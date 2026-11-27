@@ -82,7 +82,7 @@ function mockNative(opts) {
     const p = await c.newPage(); p.errs = [];
     p.on('pageerror', e => p.errs.push('pageerror: ' + e));
     p.on('console', m => { if (m.type() === 'error') p.errs.push('console: ' + m.text()); });
-    await p.addInitScript(([pr, l]) => { if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.setItem('wabao_intro_seen', '1'); localStorage.setItem('wabao_tut_seen', '1'); localStorage.setItem('wabao_profile_v2', JSON.stringify(pr)); if (l) localStorage.setItem('wabao_lang', l); } }, [PROF, lang]);
+    await p.addInitScript(([pr, l]) => { if (!localStorage.getItem('wb_test_init')) { localStorage.setItem('wb_test_init', '1'); localStorage.setItem('wabao_intro_seen', '1'); localStorage.setItem('wabao_tut_seen', '1'); localStorage.setItem('wabao_profile_v2', JSON.stringify(pr)); if (l) localStorage.setItem('wabao_lang', l); } }, [PROF, lang]);
     if (init) await p.addInitScript(init.fn, init.arg);
     await p.goto(URL); await p.waitForTimeout(1500);
     return p;
@@ -202,7 +202,7 @@ function mockNative(opts) {
   await p.click('#nbAcc [data-nact="apple"]'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => document.getElementById('mConfirm').classList.contains('show') && /Floor 12/.test(document.getElementById('cfTxt').textContent)), 'cloud save found -> offered');
   await p.screenshot({ path: `${SHOTS}/C_native_en_cloud_found.png` });
-  await p.click('#btnCfYes'); await p.waitForTimeout(1500);
+  await Promise.all([p.waitForNavigation({ waitUntil: 'load', timeout: 20000 }), p.click('#btnCfYes')]); await p.waitForTimeout(1500);
   const st = await p.evaluate(() => ({ f: P.floor, g: P.gold, na: P.noAds, url: location.href, ls: (localStorage.getItem('wabao_profile_v2') || '').slice(0, 120) }));
   ok(st.f === 12 && st.na === true, 'cloud restored after reload (floor 12), purchase kept ' + JSON.stringify(st));
   ok(p.errs.length === 0, 'zero JS errors ' + p.errs.join(' | '));
