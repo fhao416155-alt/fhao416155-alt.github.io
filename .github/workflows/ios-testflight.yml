@@ -86,7 +86,19 @@ jobs:
           xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App \
             -skipPackagePluginValidation -skipMacroValidation
 
-      - name: Archive (automatic signing via API key)
+      - name: App Store Connect preflight (App ID, Sign in with Apple, app record)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
+          "$RUNNER_TEMP/venv/bin/python" ci/asc_preflight.py
+
+      # Archive WITHOUT signing: automatic *development* signing needs a registered
+      # device, which this team does not have. The export step below signs with the
+      # cloud-managed Apple Distribution certificate + an App Store profile instead.
+      - name: Archive (unsigned; signed for distribution at export)
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -101,13 +113,25 @@ jobs:
             -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             -skipPackagePluginValidation -skipMacroValidation \
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" $EXTRA \
             | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*(sign|provision)|\*\* ARCHIVE" || true
           test -d "$RUNNER_TEMP/App.xcarchive" || { tail -200 "$RUNNER_TEMP/archive.log"; exit 1; }
+          # Ad-hoc sign so the archive carries the app's entitlements (Sign in with Apple);
+          # exportArchive re-signs everything with the distribution identity.
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          ENT="$RUNNER_TEMP/app.entitlements"
+          cp ios/App/App/App.entitlements "$ENT"
+          /usr/libexec/PlistBuddy -c "Add :application-identifier string $TEAM_ID.$BUNDLE_ID" "$ENT"
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $TEAM_ID" "$ENT"
+          /usr/libexec/PlistBuddy -c "Add :get-task-allow bool false" "$ENT"
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) -exec codesign --force --sign - --timestamp=none {} \;
+          fi
+          codesign --force --sign - --timestamp=none --entitlements "$ENT" "$APP"
+          codesign -d --entitlements - "$APP"
 
       - name: Export + upload to App Store Connect / TestFlight
         env:
