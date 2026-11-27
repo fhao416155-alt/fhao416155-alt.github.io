@@ -1,0 +1,142 @@
+# Build にゃんにゃん宝さがし on a cloud Mac and upload it to TestFlight.
+# Trigger: GitHub → Actions → "iOS → TestFlight" → Run workflow  (or push a tag like v1.0.0)
+#
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   ASC_KEY_ID      App Store Connect API key ID           (e.g. 2X9R4HXF34)
+#   ASC_ISSUER_ID   App Store Connect issuer ID (UUID)
+#   ASC_KEY_P8      full text of AuthKey_XXXXXXXXXX.p8      (-----BEGIN PRIVATE KEY----- …)
+# Optional repository variable:
+#   DOCS_BASE_URL   where docs/ is published (default: GitHub Pages URL of this repo)
+name: iOS → TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: "Version shown in the App Store (leave empty = keep project value 1.0.0)"
+        required: false
+        default: ""
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 75
+    env:
+      TEAM_ID: 8J37HUKTD9
+      BUNDLE_ID: com.fhao.meowtreasurehunt
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26 (App Store requires the iOS 26 SDK since 2026-04-28)
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XC" ]; then echo "::error::No Xcode 26 on this runner image — switch runs-on to macos-26"; exit 1; fi
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Point in-app legal links at the published docs
+        env:
+          DOCS_BASE_URL: ${{ vars.DOCS_BASE_URL }}
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          REPO="${{ github.event.repository.name }}"
+          REPO_LC=$(echo "$REPO" | tr '[:upper:]' '[:lower:]')
+          if [ -n "$DOCS_BASE_URL" ]; then BASE="$DOCS_BASE_URL";
+          elif [ "$REPO_LC" = "$OWNER.github.io" ]; then BASE="https://$OWNER.github.io/";
+          else BASE="https://$OWNER.github.io/$REPO/"; fi
+          case "$BASE" in */) ;; *) BASE="$BASE/";; esac
+          sed -i '' "s#__DOCS_BASE__#${BASE}#" www/native-bridge.js
+          grep -n "docsBase:" www/native-bridge.js
+
+      - name: Sync web assets + native plugins (Capacitor 8, Swift Package Manager)
+        run: |
+          node scripts/sync-web.mjs
+          npx cap sync ios
+          # CocoaPods fallback, only if the project was ever switched to a Podfile
+          if [ -f ios/App/Podfile ]; then (cd ios/App && pod install --repo-update); fi
+
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8" ]; then echo "::error::Missing ASC_KEY_ID / ASC_KEY_P8 secrets (see CI_SETUP.md)"; exit 1; fi
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+
+      - name: Resolve Swift packages
+        run: |
+          xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App \
+            -skipPackagePluginValidation -skipMacroValidation
+
+      - name: Archive (automatic signing via API key)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          BUILD_NUMBER=$(( ${{ github.run_number }} + 100 ))
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          MV="${{ github.event.inputs.marketing_version }}"
+          if [ -z "$MV" ] && [[ "${GITHUB_REF}" == refs/tags/v* ]]; then MV="${GITHUB_REF#refs/tags/v}"; fi
+          EXTRA=""; if [ -n "$MV" ]; then EXTRA="MARKETING_VERSION=$MV"; fi
+          set -o pipefail
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            -skipPackagePluginValidation -skipMacroValidation \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" $EXTRA \
+            | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*(sign|provision)|\*\* ARCHIVE" || true
+          test -d "$RUNNER_TEMP/App.xcarchive" || { tail -200 "$RUNNER_TEMP/archive.log"; exit 1; }
+
+      - name: Export + upload to App Store Connect / TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist ci/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tee "$RUNNER_TEMP/export.log"
+          echo "### ✅ Uploaded build $BUILD_NUMBER to App Store Connect" >> "$GITHUB_STEP_SUMMARY"
+          echo "It appears in TestFlight after Apple finishes processing (usually 5–30 min)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-logs-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export.log
+            ${{ runner.temp }}/export/*.plist
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Remove API key
+        if: always()
+        run: rm -rf "$HOME/.appstoreconnect/private_keys"

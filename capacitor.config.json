@@ -1,0 +1,36 @@
+{
+  "appId": "com.fhao.meowtreasurehunt",
+  "appName": "にゃんにゃん宝さがし",
+  "webDir": "www",
+  "backgroundColor": "#1a0f08",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1a0f08",
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": false,
+      "providers": ["apple.com", "google.com"]
+    },
+    "FirebaseFirestore": {
+      "databaseId": "(default)"
+    }
+  },
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.1",
+        "packageOptions": {
+          "@capacitor-firebase/authentication": { "symlink": true },
+          "@capacitor-firebase/firestore": { "symlink": true }
+        },
+        "packageTraits": {
+          "@capacitor-firebase/authentication": ["Google"]
+        }
+      }
+    }
+  }
+}
