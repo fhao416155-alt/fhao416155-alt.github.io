@@ -43,9 +43,9 @@ else:
 
 caps = [c["attributes"]["capabilityType"] for c in call("GET", f"/bundleIds/{bid_id}/bundleIdCapabilities")["data"]]
 print("Capabilities:", caps)
-if "SIGN_IN_WITH_APPLE" not in caps:
+if not {"APPLE_ID_AUTH", "SIGN_IN_WITH_APPLE"} & set(caps):
     call("POST", "/bundleIdCapabilities", {"data": {"type": "bundleIdCapabilities",
-        "attributes": {"capabilityType": "SIGN_IN_WITH_APPLE", "settings": [{"key": "APPLE_ID_AUTH_APP_CONSENT",
+        "attributes": {"capabilityType": "APPLE_ID_AUTH", "settings": [{"key": "APPLE_ID_AUTH_APP_CONSENT",
                        "options": [{"key": "PRIMARY_APP_CONSENT"}]}]},
         "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bid_id}}}}})
     print("Enabled Sign in with Apple on the App ID")
