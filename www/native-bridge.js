@@ -9,7 +9,8 @@
  *   iapBuyNoAds()       -> StoreKit 2 purchase of com.fhao.meowtreasurehunt.noads (+ startup entitlement sync)
  *   renderSettings()    -> original settings + "Account & Cloud Save / Restore Purchases / Legal / Delete Account"
  *   saveProf()          -> original local save + debounced Firestore cloud save (users/{uid}) when signed in
- *   T(id, v)            -> original text; only the ¥1500 price label follows the App Store's localized price
+ *   T(id, v)            -> original text; only the no-ads price label follows StoreKit's displayPrice
+ *   #btnStartPlay       -> (native) first tap: Sign in with Apple / Google / Play as Guest popup, then the game starts as before
  *
  * On the web (no Capacitor) everything falls back to the original behaviour.
  */
@@ -78,7 +79,9 @@
       uploaded: '已保存到云端 ✓', uploadFail: '云端保存失败，请检查网络。', noCloud: '云端还没有存档。', loading: '正在读取云端存档…', loadFail: '读取失败，请检查网络。',
       restoreOk: '已恢复「{n}」✓', restoreNone: '没有找到可恢复的购买记录。', restoreFail: '恢复失败，请检查网络后重试。',
       buyOk: '购买成功，感谢支持！', buyPending: '购买等待确认中（例如需要家长同意），确认后会自动生效。', buyFail: '购买未完成：{e}',
-      appOnly: '此功能仅在 App 版中可用。', working: '处理中…', adLoading: '广告加载中…'
+      appOnly: '此功能仅在 App 版中可用。', working: '处理中…', adLoading: '广告加载中…',
+      loginT: '账号登录', guest: '游客直接玩', loginCancel: '已取消登录。',
+      loginNote: '登录后进度会自动备份到云端，换手机也能继续玩。也可以先当游客直接玩，之后随时在「设置」里登录。'
     },
     ja: {
       acc: 'アカウントとクラウドセーブ', apple: 'Appleでサインイン', google: 'Googleでサインイン',
@@ -100,7 +103,9 @@
       uploaded: 'クラウドに保存しました ✓', uploadFail: 'クラウドに保存できませんでした。通信環境をご確認ください。', noCloud: 'クラウドにはまだデータがありません。', loading: 'クラウドから読みこみ中…', loadFail: '読みこめませんでした。通信環境をご確認ください。',
       restoreOk: '「{n}」を復元しました ✓', restoreNone: '復元できる購入が見つかりませんでした。', restoreFail: '復元できませんでした。通信環境をご確認のうえ、もう一度お試しください。',
       buyOk: 'ご購入ありがとうございます！', buyPending: '購入の承認待ちです（保護者の承認など）。承認されると自動で反映されます。', buyFail: '購入が完了しませんでした：{e}',
-      appOnly: 'この機能はアプリ版でのみ使えます。', working: '処理中…', adLoading: '広告を読みこみ中…'
+      appOnly: 'この機能はアプリ版でのみ使えます。', working: '処理中…', adLoading: '広告を読みこみ中…',
+      loginT: 'ログイン', guest: 'ゲストであそぶ', loginCancel: 'サインインをキャンセルしました。',
+      loginNote: 'サインインすると進行状況がクラウドに自動で保存され、機種変更しても続きから遊べます。まずはゲストで遊んで、あとから「設定」でサインインすることもできます。'
     },
     en: {
       acc: 'Account & Cloud Save', apple: 'Sign in with Apple', google: 'Sign in with Google',
@@ -122,7 +127,9 @@
       uploaded: 'Saved to cloud ✓', uploadFail: 'Cloud save failed. Please check your connection.', noCloud: 'No cloud save yet.', loading: 'Loading cloud save…', loadFail: 'Could not load. Please check your connection.',
       restoreOk: '"{n}" restored ✓', restoreNone: 'No purchases to restore were found.', restoreFail: 'Restore failed. Please check your connection and try again.',
       buyOk: 'Thank you for your purchase!', buyPending: 'Purchase pending approval (e.g. Ask to Buy). It will apply automatically once approved.', buyFail: 'Purchase not completed: {e}',
-      appOnly: 'Available in the app only.', working: 'Working…', adLoading: 'Loading ad…'
+      appOnly: 'Available in the app only.', working: 'Working…', adLoading: 'Loading ad…',
+      loginT: 'Sign In', guest: 'Play as Guest', loginCancel: 'Sign-in cancelled.',
+      loginNote: 'Sign in to back up your progress to the cloud automatically and keep playing on a new phone. Or just play as a guest now and sign in later from Settings.'
     }
   };
   function L(key, vars) {
@@ -209,26 +216,36 @@
       buying = false;
       if (r && r.purchased) { grantNoAds(); toast(L('buyOk'), 3000); }
       else if (r && r.pending) toast(L('buyPending'), 4500);
+      refreshPrice();
     }).catch(function (e) {
       buying = false;
       if (!isCancel(e)) toast(L('buyFail', { e: errText(e) }), 4000);
+      refreshPrice();
     });
   }
   if (Store && typeof origBuy === 'function') {
     W.iapBuyNoAds = nativeBuyNoAds;
   }
 
-  /* Show the App Store's localized price instead of the hard-coded "¥1500" when they differ. */
+  /* Show the App Store's localized price (StoreKit displayPrice) wherever the game shows the no-ads price.
+     The game's own strings carry a default like "¥1500"; whatever currency amount they contain
+     (US$9.99, $9.99, ¥1,500, ¥1500, ￥1500 ...) is swapped for storePrice once StoreKit has answered.
+     Before that the default stays. Only no-ads strings are touched. */
+  var PRICE_RE = /(?:[A-Za-z]{2,3})?[$¥￥€£₩]\s?\d+(?:[,.\u00a0]\d+)*/g;
+  function withStorePrice(id, s) {
+    if (!storePrice || typeof s !== 'string' || typeof id !== 'string') return s;
+    if (!/noads/i.test(id) || /owned/i.test(id)) return s;
+    return s.replace(PRICE_RE, function () { return storePrice; });
+  }
   var origT = W.T;
   if (Store && typeof origT === 'function') {
-    W.T = function (id, v) {
-      var s = origT.apply(this, arguments);
-      if (storePrice && (id === 'shop.noAdsBuy' || id === 'shop.noAdsConfirm') && typeof s === 'string') {
-        var norm = storePrice.replace(/[\s,.\u00a0]/g, '').replace('￥', '¥');
-        if (norm !== '¥1500') s = s.replace(/[¥￥]\s?1,?500/g, storePrice);
-      }
-      return s;
-    };
+    W.T = function (id, v) { return withStorePrice(id, origT.apply(this, arguments)); };
+  }
+  function refreshPrice() {
+    if (!Store) return Promise.resolve();
+    return Store.getProduct({ productId: CFG.productId }).then(function (p) {
+      if (p && p.displayPrice && p.displayPrice !== storePrice) { storePrice = p.displayPrice; if (shopOpen() && has('renderShop')) renderShop(); }
+    }).catch(function (e) { log('getProduct failed', errText(e)); });
   }
 
   function restorePurchases() {
@@ -249,9 +266,8 @@
         if (d.active) grantNoAds(); else if (d.revoked) revokeNoAds();
       });
     } catch (e) {}
-    Store.getProduct({ productId: CFG.productId }).then(function (p) {
-      if (p && p.displayPrice) { storePrice = p.displayPrice; if (shopOpen() && has('renderShop')) renderShop(); }
-    }).catch(function (e) { log('getProduct failed', errText(e)); });
+    refreshPrice();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshPrice(); });
     return Store.checkEntitlement({ productId: CFG.productId }).then(function (r) {
       if (r && r.active) grantNoAds();
     }).catch(function (e) { log('checkEntitlement failed', errText(e)); });
@@ -486,19 +502,21 @@
     }).catch(function () { setNbMsg(L('loadFail'), false); });
   }
 
+  var reconcileP = null, lastSignInErr = '';
   function signIn(provider) {
     if (!Auth) { setNbMsg(L('appOnly'), false); return Promise.resolve(null); }
     if (acct.busy) return Promise.resolve(null);
-    acct.busy = true;
+    acct.busy = true; lastSignInErr = '';
     var fn = provider === 'apple.com' ? Auth.signInWithApple() : Auth.signInWithGoogle();
     return fn.then(function (res) {
       acct.busy = false;
       acct.user = (res && res.user) || null;
       rerenderSettings();
-      if (acct.user) { setNbMsg(L('signedInOk'), true); reconcileAfterSignIn(); }
+      if (acct.user) { setNbMsg(L('signedInOk'), true); reconcileP = reconcileAfterSignIn(); }
       return res;
     }).catch(function (e) {
       acct.busy = false;
+      lastSignInErr = isCancel(e) ? 'cancel' : 'fail';
       if (!isCancel(e)) setNbMsg(L('signInFail'), false);
       log('sign-in failed', errText(e));
       return null;
@@ -681,6 +699,70 @@
     });
   }
 
+
+  /* ------------------------------------------------------------------ first-launch account popup (native only) */
+  /* The game remembers "already asked" in localStorage.wabao_login (see isLoggedIn() in the game).
+     First tap on 开始冒险 / Start in the app: Sign in with Apple · Sign in with Google · Play as Guest,
+     then continue into the game exactly as before. Guest never needs a network. */
+  var LOGIN_KEY = 'wabao_login';
+  function loginDone() { try { return !!localStorage.getItem(LOGIN_KEY); } catch (e) { return false; } }
+  function markLogin(how) { try { localStorage.setItem(LOGIN_KEY, how); } catch (e) {} }
+  function buildLogin() {
+    var m = el('nbLogin');
+    if (!m) {
+      m = document.createElement('div');
+      m.className = 'modalBk'; m.id = 'nbLogin';
+      m.innerHTML = '<div class="modal pzModal colModal setModal cfModal"><div class="pzFrame">' +
+        '<div class="pzHead"><h2 id="nbLoginT"></h2></div><div class="pzWell" id="nbLoginBody"></div><div class="pzFoot"></div></div></div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-nlogin]');
+        if (b) loginChoice(b.getAttribute('data-nlogin'));
+      });
+    }
+    el('nbLoginT').textContent = L('loginT');
+    el('nbLoginBody').innerHTML =
+      '<button type="button" class="lBtn a nbOn" data-nlogin="apple">' + setIc('apple') + '<span class="lab">' + L('apple') + '</span></button>' +
+      '<button type="button" class="lBtn g nbOn" data-nlogin="google">' + setIc('google') + '<span class="lab">' + L('google') + '</span></button>' +
+      '<p class="setNote">' + L('loginNote') + '</p>' +
+      '<div class="btns"><button type="button" class="mbtn woodBtn" data-nlogin="guest">' + L('guest') + '</button></div>';
+    return m;
+  }
+  var loginBusy = false;
+  function closeLogin() { var m = el('nbLogin'); if (m) m.classList.remove('show'); }
+  function enterGame() { closeLogin(); try { if (has('beginAdventure')) beginAdventure(); } catch (e) { log('beginAdventure failed', e); } }
+  function loginChoice(which) {
+    if (loginBusy) return;
+    if (which === 'guest') { markLogin('guest'); enterGame(); return; }
+    if (!Auth) { toast(L('appOnly')); return; }
+    loginBusy = true;
+    signIn(which === 'apple' ? 'apple.com' : 'google.com').then(function (res) {
+      if (!(res && acct.user)) { loginBusy = false; if (lastSignInErr === 'cancel') toast(L('loginCancel')); return null; }
+      markLogin(which);
+      closeLogin();
+      // a cloud save that differs from this device is offered first (same flow as Settings); pressing
+      // "Cancel" there just keeps this device's progress — the player then taps Start again, no popup.
+      return Promise.resolve(reconcileP).then(function () {
+        loginBusy = false;
+        var c = el('mConfirm');
+        if (!(c && c.classList.contains('show'))) enterGame();
+      });
+    }).catch(function () { loginBusy = false; });
+  }
+  function showLogin() {
+    if (acct.user) { markLogin(providerOf(acct.user) === 'google.com' ? 'google' : 'apple'); enterGame(); return; }
+    buildLogin();
+    try { if (has('showModal')) showModal('nbLogin'); else el('nbLogin').classList.add('show'); } catch (e) { el('nbLogin').classList.add('show'); }
+  }
+  if (NATIVE && Auth) {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('#btnStartPlay');
+      if (!b || loginDone()) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      showLogin();
+    }, true);
+  }
+
   /* ------------------------------------------------------------------ start-up */
   W.NativeBridge = {
     native: NATIVE,
@@ -688,7 +770,8 @@
     get user() { return acct.user; },
     get adsReady() { return ads.ready; },
     get storePrice() { return storePrice; },
-    uploadNow: function () { return uploadNow(true); }
+    uploadNow: function () { return uploadNow(true); },
+    showLogin: showLogin
   };
 
   if (NATIVE) {

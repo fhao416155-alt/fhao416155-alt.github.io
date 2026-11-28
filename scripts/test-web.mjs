@@ -15,6 +15,7 @@ const { chromium } = require(process.env.PW || 'playwright');
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const URL = 'file://' + resolve(root, 'www/index.html');
 const SHOTS = resolve(root, 'test-shots'); mkdirSync(SHOTS, { recursive: true });
+const LSHOTS = resolve(root, 'shots'); mkdirSync(LSHOTS, { recursive: true });
 
 let fails = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { fails++; console.log('  FAIL', m); } else console.log('  ok  ', m); };
@@ -39,7 +40,7 @@ function mockNative(opts) {
     Plugins: {
       NativeStoreKit: {
         addListener: on('NativeStoreKit'),
-        getProduct: rec('store.getProduct', { productId: 'com.fhao.meowtreasurehunt.noads', displayPrice: opts.price || '¥1,500' }),
+        getProduct: rec('store.getProduct', () => new Promise(r => setTimeout(() => r({ productId: 'com.fhao.meowtreasurehunt.noads', displayPrice: opts.price || '¥1,500' }), opts.priceDelay || 0))),
         checkEntitlement: rec('store.checkEntitlement', () => Promise.resolve({ active: owned })),
         purchase: rec('store.purchase', (o) => { owned = o.productId === 'com.fhao.meowtreasurehunt.noads'; return Promise.resolve({ purchased: owned }); }),
         restore: rec('store.restore', () => Promise.resolve({ active: owned, synced: true })),
@@ -59,8 +60,8 @@ function mockNative(opts) {
       FirebaseAuthentication: {
         addListener: on('FirebaseAuthentication'),
         getCurrentUser: rec('auth.getCurrentUser', () => Promise.resolve({ user })),
-        signInWithApple: rec('auth.signInWithApple', () => { user = U; return Promise.resolve({ user, credential: { providerId: 'apple.com', authorizationCode: 'code-xyz' } }); }),
-        signInWithGoogle: rec('auth.signInWithGoogle', () => { user = Object.assign({}, U, { providerData: [{ providerId: 'google.com' }] }); return Promise.resolve({ user }); }),
+        signInWithApple: rec('auth.signInWithApple', () => { if (opts.authErr) return Promise.reject(opts.authErr === 'cancel' ? { code: '1001', message: 'The operation couldn\u2019t be completed. canceled' } : { message: 'network down' }); user = U; return Promise.resolve({ user, credential: { providerId: 'apple.com', authorizationCode: 'code-xyz' } }); }),
+        signInWithGoogle: rec('auth.signInWithGoogle', () => { if (opts.authErr) return Promise.reject({ message: 'network down' }); user = Object.assign({}, U, { providerData: [{ providerId: 'google.com' }] }); return Promise.resolve({ user }); }),
         signOut: rec('auth.signOut', () => { user = null; return Promise.resolve(); }),
         revokeAccessToken: rec('auth.revokeAccessToken', (o) => { window.__revoked = o.token; return Promise.resolve(); }),
         deleteUser: rec('auth.deleteUser', () => { user = null; return Promise.resolve(); })
@@ -158,7 +159,7 @@ function mockNative(opts) {
   // purchase via the game's shop button
   await p.click('#setBody [data-act="close"]'); await p.waitForTimeout(150);
   await p.evaluate(() => openShopFromTitle()); await p.waitForTimeout(400);
-  ok(/¥1500/.test(await txt(p, '.shopIap .buyBtn') || ''), 'JP price label unchanged (¥1,500 == ¥1500)');
+  ok(/¥1,500/.test(await txt(p, '.shopIap .buyBtn') || ''), 'JP price label = StoreKit displayPrice (¥1,500)');
   await p.click('.shopIap .buyBtn'); await p.waitForTimeout(400);
   c = await calls();
   ok(c.includes('store.purchase'), 'shop button -> StoreKit purchase');
@@ -207,6 +208,109 @@ function mockNative(opts) {
   ok(st.f === 12 && st.na === true, 'cloud restored after reload (floor 12), purchase kept ' + JSON.stringify(st));
   ok(p.errs.length === 0, 'zero JS errors ' + p.errs.join(' | '));
   await p.context().close();
+
+  /* ---------- D) first-launch account popup (simulated native), zh / ja / en ---------- */
+  const LOGIN_TXT = {
+    zh: { t: '账号登录', apple: '通过 Apple 登录', google: '通过 Google 登录', guest: '游客直接玩' },
+    ja: { t: 'ログイン', apple: 'Appleでサインイン', google: 'Googleでサインイン', guest: 'ゲストであそぶ' },
+    en: { t: 'Sign In', apple: 'Sign in with Apple', google: 'Sign in with Google', guest: 'Play as Guest' }
+  };
+  let ps;
+  const popupState = (p) => p.evaluate(() => ({ shown: document.getElementById('nbLogin') && document.getElementById('nbLogin').classList.contains('show'),
+    start: document.getElementById('startScreen').classList.contains('show'), login: localStorage.getItem('wabao_login'),
+    inputs: document.querySelectorAll('#nbLogin input').length }));
+  for (const [l, loc] of [['zh', 'zh-CN'], ['ja', 'ja-JP'], ['en', 'en-US']]) {
+    console.log(`\n[D] native first-launch account popup · ${l}`);
+    const T_ = LOGIN_TXT[l];
+    let p = await page(loc, { fn: mockNative, arg: {} }, l);
+    ok((await popupState(p)).login === null, 'fresh install: no wabao_login yet');
+    await p.click('#btnStartPlay'); await p.waitForTimeout(400);
+    ps = await popupState(p);
+    ok(ps.shown && ps.start, 'tap Start -> account popup, game not started yet');
+    ok(ps.inputs === 0, 'no account/password input fields');
+    ok((await txt(p, '#nbLoginT')) === T_.t, 'title localized: ' + T_.t);
+    const labs = await p.$$eval('#nbLoginBody [data-nlogin]', e => e.map(x => x.dataset.nlogin + ':' + x.textContent.trim()));
+    ok(labs.join('|') === `apple:${T_.apple}|google:${T_.google}|guest:${T_.guest}`, 'Apple first, then Google, then Guest: ' + labs.join('|'));
+    const box = await p.$$eval('#nbLoginBody .lBtn', e => e.map(x => { const r = x.getBoundingClientRect(); return [r.width, r.height, r.top]; }));
+    ok(box[0][0] === box[1][0] && box[0][1] === box[1][1] && box[0][2] < box[1][2], 'Apple button same size as Google and above it');
+    await p.screenshot({ path: `${LSHOTS}/login_popup_${l}.png` });
+    await p.click('[data-nlogin="apple"]'); await p.waitForTimeout(900);
+    ps = await popupState(p);
+    ok(!ps.shown && !ps.start && ps.login === 'apple', 'Apple sign-in -> popup gone, wabao_login=apple, game started');
+    ok(await p.evaluate(() => window.NativeBridge.user && window.NativeBridge.user.uid === 'uid-123'), 'signed in (Firebase user set)');
+    ok(await p.evaluate(() => window.__calls.includes('fs.setDocument')), 'cloud save uploaded after sign-in (no cloud doc yet)');
+    ok(p.errs.length === 0, 'zero JS errors ' + p.errs.join(' | '));
+    await p.context().close();
+  }
+
+  console.log('\n[D2] popup: guest, cancel, failure, remembered, cloud save offered');
+  p = await page('zh-CN', { fn: mockNative, arg: { authErr: 'cancel' } }, 'zh');
+  await p.click('#btnStartPlay'); await p.waitForTimeout(300);
+  await p.click('[data-nlogin="apple"]'); await p.waitForTimeout(600);
+  ps = await popupState(p);
+  ok(ps.shown && ps.start && ps.login === null, 'cancelled Apple sign-in: popup stays, nothing saved');
+  ok(/已取消登录/.test(await txt(p, '#nbToast')) && await p.evaluate(() => document.getElementById('nbToast').classList.contains('show')), 'cancel -> toast');
+  await p.click('[data-nlogin="google"]'); await p.waitForTimeout(600);
+  ps = await popupState(p);
+  ok(ps.shown && ps.login === null && /登录失败/.test(await txt(p, '#nbToast')), 'failed Google sign-in: popup stays + failure toast');
+  await p.screenshot({ path: `${SHOTS}/D_popup_fail_toast.png` });
+  await p.context().close();
+
+  p = await page('en-US', { fn: mockNative, arg: { authErr: 'fail' } }, 'en');
+  await p.click('#btnStartPlay'); await p.waitForTimeout(300);
+  await p.click('[data-nlogin="guest"]'); await p.waitForTimeout(500);
+  ps = await popupState(p);
+  ok(!ps.shown && !ps.start && ps.login === 'guest', 'guest works with sign-in broken/offline: game starts, wabao_login=guest');
+  ok(!(await p.evaluate(() => window.__calls.some(c => c.startsWith('auth.signIn')))), 'guest makes no sign-in call');
+  ok(p.errs.length === 0, 'zero JS errors ' + p.errs.join(' | '));
+  // remembered: back on the title, Start goes straight in
+  await p.evaluate(() => { showStartScreen(); });
+  await p.click('#btnStartPlay'); await p.waitForTimeout(300);
+  ps = await popupState(p);
+  ok(!ps.shown && !ps.start, 'second Start tap: no popup (remembered)');
+  await p.context().close();
+
+  const cloudDocD = { schema: 1, updatedAt: Date.now() + 5000, floor: 12, gold: 5000, ls: { wabao_profile_v2: JSON.stringify(Object.assign({}, PROF, { floor: 12, gold: 5000 })) } };
+  p = await page('en-US', { fn: mockNative, arg: { cloudDoc: cloudDocD } }, 'en');
+  await p.click('#btnStartPlay'); await p.waitForTimeout(300);
+  await p.click('[data-nlogin="google"]'); await p.waitForTimeout(900);
+  ps = await popupState(p);
+  ok(!ps.shown && ps.start && ps.login === 'google', 'Google sign-in with a newer cloud save: popup closes, cloud save offered first');
+  ok(await p.evaluate(() => document.getElementById('mConfirm').classList.contains('show') && /Floor 12/.test(document.getElementById('cfTxt').textContent)), 'cloud-save confirm shown');
+  await p.click('#btnCfNo'); await p.waitForTimeout(200);
+  await p.click('#btnStartPlay'); await p.waitForTimeout(400);
+  ps = await popupState(p);
+  ok(!ps.shown && !ps.start, 'keep local -> Start now enters the game without the popup');
+  ok(p.errs.length === 0, 'zero JS errors ' + p.errs.join(' | '));
+  await p.context().close();
+
+  p = await page('en-US', null, 'en');
+  await p.click('#btnStartPlay'); await p.waitForTimeout(400);
+  ok(!(await p.evaluate(() => !!document.getElementById('nbLogin'))) && !(await p.evaluate(() => document.getElementById('startScreen').classList.contains('show'))), 'web (non-native) build: no popup, game behaves as before');
+  await p.context().close();
+
+  /* ---------- E) no-ads price = StoreKit displayPrice, all languages and all price formats ---------- */
+  console.log('\n[E] no-ads price follows StoreKit displayPrice');
+  for (const price of ['¥68.00', '¥1,500', '$9.99', 'US$9.99', '￥1,500', '€9,99']) {
+    for (const [l, loc] of [['zh', 'zh-CN'], ['ja', 'ja-JP'], ['en', 'en-US']]) {
+      p = await page(loc, { fn: mockNative, arg: { price } }, l);
+      await p.evaluate(() => { P.noAds = false; openShopFromTitle(); }); await p.waitForTimeout(300);
+      const btn = await txt(p, '.shopIap .buyBtn') || '';
+      const conf = await p.evaluate(() => T('shop.noAdsConfirm'));
+      const bad = /1,?500|9\.99|¥|\$/.test(btn.replace(price, '')) || /1,?500|9\.99|¥|\$/.test(conf.replace(price, ''));
+      ok(btn.includes(price) && conf.includes(price) && !bad, `${l} ${price}: button "${btn.trim()}" + confirm text`);
+      if (l === 'zh' && price === '¥68.00') await p.screenshot({ path: `${SHOTS}/E_shop_price_cny.png` });
+      ok(p.errs.length === 0, 'zero JS errors ' + p.errs.join(' | '));
+      await p.context().close();
+    }
+  }
+  p = await page('zh-CN', { fn: mockNative, arg: { price: '¥68.00', priceDelay: 5000 } }, 'zh');
+  await p.evaluate(() => { P.noAds = false; openShopFromTitle(); });
+  ok(/¥1500/.test(await txt(p, '.shopIap .buyBtn') || ''), 'before StoreKit answers: default price kept (¥1500)');
+  await p.waitForTimeout(4500);
+  ok(/¥68\.00/.test(await txt(p, '.shopIap .buyBtn') || ''), 'shop open while price loads -> button updates to ¥68.00');
+  await p.context().close();
+
 
   await b.close();
   console.log(`\n${n - fails}/${n} checks passed`);
