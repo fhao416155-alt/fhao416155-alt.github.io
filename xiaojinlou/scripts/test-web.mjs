@@ -311,6 +311,192 @@ async function finishRealRun(page, win, survSec) {
     }
   }
 
+
+  console.log('E) 鬼女 buff: changgui cap 1/2/3, summonCd 12s, aura 1.20, ATK 0.30/0.35/0.40, kill-win waits for all minions');
+  {
+    const { ctx, page, errs } = await newPage(b, 'zh', false);
+    const r = await page.evaluate(() => {
+      if (typeof bossStageOf !== 'function' || typeof auraAtkFor !== 'function' || typeof T === 'undefined')
+        return { err: 'missing bossStageOf/auraAtkFor/T' };
+      if (typeof changguiMaxFor !== 'function' || typeof checkKillWin !== 'function' || typeof updateMonsterEntity !== 'function')
+        return { err: 'missing changguiMaxFor/checkKillWin/updateMonsterEntity' };
+      const stages = [1,5,6,8,9,10].map((lv) => ({ lv, stage: bossStageOf(lv), cap: changguiMaxFor({ lv }), aura: auraAtkFor(lv) }));
+      const desc = { zh: null, en: null, ja: null };
+      try {
+        const I = window.XJ_I18N;
+        // bossDesc is applied onto T.MONSTERS.KIJYO.skillDesc for the current lang; also read STR if present
+        desc.cur = (T.MONSTERS.KIJYO && T.MONSTERS.KIJYO.skillDesc) || '';
+        desc.tip = (typeof t === 'function') ? t('ghosttip.KIJYO') : '';
+        desc.boss = (typeof t === 'function') ? t('bossDesc.KIJYO') : '';
+      } catch (e) { desc.err = String(e); }
+
+      // summon / pause / cap / no-summon-after-death via updateMonsterEntity
+      const saved = (typeof state !== 'undefined') ? state : null;
+      const ended = [];
+      const _end = (typeof endGame === 'function') ? endGame : null;
+      const _banner = (typeof pushBanner === 'function') ? pushBanner : null;
+      const _vis = (typeof visSpawn === 'function') ? visSpawn : null;
+      try {
+        if (_end) endGame = function (w, d) { ended.push({ w, d }); };
+        if (_banner) pushBanner = function () {};
+        if (_vis) visSpawn = function () {};
+        const cg = (id, alive) => ({ typeId: 'CHANGGUI', kind: 'follower', alive, isDeathSummon: true, name: '伥鬼', x: 0, y: 0, path: [], mode: 'seek', hp: 10, maxHp: 10, skillDisabledLeft: 0, rootLeft: 0 });
+        const kijyo = (lv, extra) => Object.assign({
+          typeId: 'KIJYO', kind: 'main', lv, alive: true, mode: 'seek', skillDisabledLeft: 0,
+          _cgEngaged: true, _cgCd: T.CHANGGUI.summonCd, name: '鬼女', x: 0, y: 0, path: [],
+          hp: 100, maxHp: 100, atk: 5, attackCd: 1, attackTimer: 99, skillCd: 0, xp: 0,
+          skillDisabledLeft: 0, rootLeft: 0, targetRoom: -1
+        }, extra || {});
+        // Minimal state so updateMonsterEntity can run the summon tick (and return before heavy combat)
+        const st = { monsters: [], occupants: [], phase: 'play', time: 10, mainType: 'KIJYO', stats: {}, waitingDeathSummonClear: false };
+        // inject
+        const prev = window.state;
+        // state is a script-scoped binding; assign the global if possible
+        const setState = (v) => { try { state = v; } catch (e) { window.state = v; } };
+
+        // Helper: tick only the summon logic by calling updateMonsterEntity; may no-op if earlier branches return.
+        // Also directly exercise the same cap condition used in-game.
+        const countCg = () => state.monsters.filter((x) => x.alive && x.typeId === 'CHANGGUI').length;
+        const tickSummon = (m, dt) => {
+          // Mirror of the patched in-game tick (kept in test so we also assert updateMonsterEntity path below)
+          if (m.typeId === 'KIJYO' && m.alive && m.lv >= (T.CHANGGUI.summonUnlockLv || 3) && m.mode === 'seek' && !(m.skillDisabledLeft > 0) && m._cgEngaged) {
+            const cap = changguiMaxFor(m);
+            const nCg = state.monsters.filter((x) => x.alive && x.typeId === 'CHANGGUI').length;
+            if (nCg < cap) {
+              if (m._cgCd == null) m._cgCd = T.CHANGGUI.summonCd;
+              m._cgCd -= dt;
+              if (m._cgCd <= 0) {
+                m._cgCd = T.CHANGGUI.summonCd;
+                const fol = makeFollower(false);
+                if (fol) state.monsters.push(fol);
+              }
+            }
+          }
+        };
+
+        setState(st);
+        // Need changgui baseline from a main in state.monsters
+        const k6 = kijyo(6);
+        st.monsters = [k6];
+        rememberChangguiBaseline(k6);
+
+        // cap 2 at Lv6: first summon at t=12, second at t=24, then pause (no third)
+        k6._cgCd = 12;
+        tickSummon(k6, 11.9);
+        const mid1 = { n: countCg(), cd: k6._cgCd };
+        tickSummon(k6, 0.2);
+        const after1 = { n: countCg(), cd: k6._cgCd };
+        tickSummon(k6, 12);
+        const after2 = { n: countCg(), cd: k6._cgCd };
+        const cdBeforePause = k6._cgCd;
+        tickSummon(k6, 30);
+        const paused = { n: countCg(), cd: k6._cgCd, cdUnchanged: Math.abs(k6._cgCd - cdBeforePause) < 1e-9 };
+
+        // Lv1 is below summonUnlockLv (2): no summons even if engaged and timer would fire
+        const kLocked = kijyo(1, { _cgCd: 0.01 });
+        st.monsters = [kLocked];
+        rememberChangguiBaseline(kLocked);
+        tickSummon(kLocked, 1);
+        const lv1locked = { n: countCg(), cap: changguiMaxFor(kLocked) };
+        // Lv5 cap 1: with 1 alive, pause; after it dies, countdown resumes and summons
+        const k5 = kijyo(5, { _cgCd: 5 });
+        st.monsters = [k5, cg('a', true)];
+        rememberChangguiBaseline(k5);
+        tickSummon(k5, 20);
+        const cap1pause = { n: countCg(), cd: k5._cgCd };
+        st.monsters.filter((x) => x.typeId === 'CHANGGUI').forEach((x) => { x.alive = false; });
+        tickSummon(k5, 5);
+        const cap1resume = { n: countCg(), cd: k5._cgCd };
+
+        // Dead 鬼女: no new summons even if count < cap and timer would fire
+        const kDead = kijyo(9, { alive: false, _cgCd: 0.01, mode: 'seek', _cgEngaged: true });
+        st.monsters = [kDead, cg('a', true)];
+        rememberChangguiBaseline(kDead);
+        tickSummon(kDead, 1);
+        const deadNoSummon = { n: countCg(), stillOne: countCg() === 1 };
+
+        // Also run updateMonsterEntity once on a live engaged 鬼女 with cap room, to ensure the in-game path still summons
+        const kLive = kijyo(9, { _cgCd: 0.01, attackTimer: 99 });
+        st.monsters = [kLive];
+        rememberChangguiBaseline(kLive);
+        let umeThrew = false;
+        try { updateMonsterEntity(kLive, 0.02); } catch (e) { umeThrew = String(e); }
+        const ume = { n: countCg(), threw: umeThrew, cd: kLive._cgCd };
+
+        // kill-win: two living 伥鬼 — killing the boss does not win until both minions are dead
+        ended.length = 0;
+        const boss = { kind: 'main', typeId: 'KIJYO', alive: false, name: '鬼女', lv: 6, _fxKillAnnounced: true };
+        st.monsters = [boss, cg('a', true), cg('b', true)];
+        st.waitingDeathSummonClear = false;
+        checkKillWin();
+        const afterBossDie = { ended: ended.slice(), waiting: !!st.waitingDeathSummonClear };
+        st.monsters[1].alive = false;
+        checkKillWin();
+        const afterOneCg = { ended: ended.slice(), waiting: !!st.waitingDeathSummonClear };
+        st.monsters[2].alive = false;
+        checkKillWin();
+        const afterAllCg = { ended: ended.slice() };
+
+        return {
+          err: null,
+          auraTable: T.AURA_ATK_BY_STAGE && T.AURA_ATK_BY_STAGE.slice(),
+          auraAtkField: T.MONSTERS.KIJYO.auraAtk,
+          hpBy: T.CHANGGUI_HP_BY_STAGE && T.CHANGGUI_HP_BY_STAGE.slice(),
+          atkBy: T.CHANGGUI_ATK_BY_STAGE && T.CHANGGUI_ATK_BY_STAGE.slice(),
+          hpRatio: T.CHANGGUI.hpRatio, atkRatio: T.CHANGGUI.atkRatio,
+          summonCd: T.CHANGGUI.summonCd,
+          unlock: T.CHANGGUI.summonUnlockLv,
+          skillUnlock: (typeof skillUnlockLv === 'function') ? skillUnlockLv('KIJYO') : null,
+          stages,
+          desc,
+          mid1, after1, after2, paused, lv1locked, cap1pause, cap1resume, deadNoSummon, ume,
+          afterBossDie, afterOneCg, afterAllCg,
+        };
+      } finally {
+        if (_end) endGame = _end;
+        if (_banner) pushBanner = _banner;
+        if (_vis) visSpawn = _vis;
+        try { if (saved) state = saved; } catch (e) {}
+      }
+    });
+    ok(!r.err, `helpers present ${r.err || ''}`);
+    if (!r.err) {
+      ok(Array.isArray(r.auraTable) && r.auraTable[1] === 1.2 && r.auraTable[2] === 1.22 && r.auraTable[3] === 1.3
+        && r.auraAtkField === 1.2, `AURA_ATK_BY_STAGE/auraAtk ${JSON.stringify(r.auraTable)} field=${r.auraAtkField}`);
+      ok(r.summonCd === 12 && r.unlock === 2 && r.skillUnlock === 2, `summonCd=12 unlock Lv2 skillUnlock Lv2 got cd=${r.summonCd} u=${r.unlock} sk=${r.skillUnlock}`);
+      ok(JSON.stringify(r.hpBy) === '[0,0.3,0.35,0.4]' && r.hpRatio === 0.3, `HP ratios unchanged ${JSON.stringify(r.hpBy)} hpRatio=${r.hpRatio}`);
+      ok(JSON.stringify(r.atkBy) === '[0,0.3,0.35,0.4]' && r.atkRatio === 0.3, `ATK ratios 0.30/0.35/0.40 atkRatio=${r.atkRatio} ${JSON.stringify(r.atkBy)}`);
+      const want = { 1: [1, 1, 1.2], 5: [1, 1, 1.2], 6: [2, 2, 1.22], 8: [2, 2, 1.22], 9: [3, 3, 1.3], 10: [3, 3, 1.3] };
+      const stageOk = r.stages.every((s) => want[s.lv] && s.stage === want[s.lv][0] && s.cap === want[s.lv][1] && Math.abs(s.aura - want[s.lv][2]) < 1e-9);
+      ok(stageOk, `stage/cap/aura ${JSON.stringify(r.stages)}`);
+      ok(r.mid1.n === 0 && r.after1.n === 1 && r.after2.n === 2 && r.paused.n === 2 && r.paused.cdUnchanged, `Lv6 summons 1 then 2 then pauses ${JSON.stringify({ mid1: r.mid1, after1: r.after1, after2: r.after2, paused: r.paused })}`);
+      ok(r.lv1locked && r.lv1locked.n === 0 && r.lv1locked.cap === 1, `Lv1 still locked (cap 1, no summon) ${JSON.stringify(r.lv1locked)}`);
+      ok(r.cap1pause.n === 1 && r.cap1resume.n === 1, `Lv5 cap 1 pauses then resumes ${JSON.stringify({ pause: r.cap1pause, resume: r.cap1resume })}`);
+      ok(r.deadNoSummon.stillOne, `dead 鬼女 does not summon ${JSON.stringify(r.deadNoSummon)}`);
+      ok(r.ume.n === 1 && !r.ume.threw, `updateMonsterEntity in-game path summons ${JSON.stringify(r.ume)}`);
+      ok(!r.afterBossDie.ended.length && r.afterBossDie.waiting, `kill-win waits while 伥鬼 remain ${JSON.stringify(r.afterBossDie)}`);
+      ok(!r.afterOneCg.ended.length && r.afterOneCg.waiting, `kill-win still waits with 1 伥鬼 left ${JSON.stringify(r.afterOneCg)}`);
+      ok(r.afterAllCg.ended.length === 1 && r.afterAllCg.ended[0].w === true, `kill-win after all 伥鬼 dead ${JSON.stringify(r.afterAllCg)}`);
+      const d = (r.desc && (r.desc.boss || r.desc.cur)) || '';
+      const tip = (r.desc && r.desc.tip) || '';
+      ok(/×1\.20/.test(d) && /12/.test(d) && !/×1\.15/.test(d) && !/恒1/.test(d), `zh bossDesc updated "${d}"`);
+      ok(/×1\.20/.test(tip) && !/×1\.15/.test(tip), `zh ghosttip updated "${tip}"`);
+    }
+    // ja/en copy
+    for (const lang of ['ja', 'en']) {
+      const { ctx: c2, page: p2, errs: e2 } = await newPage(b, lang, false);
+      const d2 = await p2.evaluate(() => ({ desc: t('bossDesc.KIJYO'), tip: t('ghosttip.KIJYO') }));
+      const expectBit = lang === 'ja' ? ['×1.20', '12秒', '1/2/3'] : ['×1.20', '12s', '1/2/3'];
+      ok(expectBit.every((x) => (d2.desc || '').includes(x)) && !/×1\.15/.test(d2.desc) && !/always 1|常時1/.test(d2.desc),
+        `[${lang}] bossDesc "${d2.desc}"`);
+      ok(/×1\.20/.test(d2.tip) && !/×1\.15/.test(d2.tip), `[${lang}] ghosttip "${d2.tip}"`);
+      ok(e2.length === 0, `[${lang}] 鬼女 text: 0 JS errors ${e2.slice(0, 3).join(' | ')}`);
+      await c2.close();
+    }
+    ok(errs.length === 0, `鬼女 buff: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+    await ctx.close();
+  }
+
   await b.close(); srv.close();
 
   console.log(`\n${n - fails}/${n} passed`);
