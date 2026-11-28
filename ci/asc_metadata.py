@@ -139,16 +139,26 @@ def s_age():
     known = set(decl['attributes'].keys())
     want = {k: v for k, v in CFG['ageRating'].items() if k in known}
     skipped = sorted(set(CFG['ageRating']) - known)
-    for _ in range(6):
+    defaulted = {}
+    for _ in range(20):
         try:
             api('PATCH', f"/v1/ageRatingDeclarations/{decl['id']}", {'data': {'type': 'ageRatingDeclarations', 'id': decl['id'], 'attributes': want}})
             break
         except ApiError as e:
-            bad = [er.get('source', {}).get('pointer', '').split('/')[-1] for er in json.loads(e.body).get('errors', [])]
-            bad = [b for b in bad if b in want]
-            if not bad: raise
-            for b in bad: want.pop(b); skipped.append(b)
-    return f'set {len(want)} answers; not in API: {skipped}'
+            errs = json.loads(e.body).get('errors', [])
+            progressed = False
+            for er in errs:
+                attr = er.get('source', {}).get('pointer', '').split('/')[-1]; code = er.get('code', '')
+                if not attr: continue
+                if 'REQUIRED' in code and attr not in want:
+                    want[attr] = False; defaulted[attr] = False; progressed = True      # every extra question: "No"
+                elif attr in defaulted and defaulted[attr] is False:
+                    want[attr] = 'NONE'; defaulted[attr] = 'NONE'; progressed = True    # enum question: "None"
+                elif attr in want and attr not in defaulted:
+                    want.pop(attr); skipped.append(attr); progressed = True
+            if not progressed: raise
+    got = api('GET', f"/v1/ageRatingDeclarations/{decl['id']}")['data']['attributes'] if False else {}
+    return f'set {len(want)} answers; extra questions answered No/None: {defaulted}; not in API: {skipped}'
 
 VERSION = None
 @step('4 version (copyright, release type MANUAL)')
@@ -381,6 +391,15 @@ def s_iap():
     api('PATCH', f"/v1/inAppPurchaseAppStoreReviewScreenshots/{r['id']}", {'data': {'type': 'inAppPurchaseAppStoreReviewScreenshots', 'id': r['id'],
         'attributes': {'uploaded': True, 'sourceFileChecksum': md5}}})
     out.append('review screenshot uploaded')
+    ss = None
+    for _ in range(30):
+        ss = (api('GET', f"/v1/inAppPurchaseAppStoreReviewScreenshots/{r['id']}")['data']['attributes'].get('assetDeliveryState') or {})
+        if ss.get('state') in ('COMPLETE', 'FAILED'): break
+        time.sleep(4)
+    out.append(f"screenshot {ss.get('state')} {ss.get('errors') or ''}")
+    full = api('GET', f'/v2/inAppPurchases/{iid}')['data']['attributes']
+    out.append('attrs ' + json.dumps({k: full.get(k) for k in ('name', 'productId', 'inAppPurchaseType', 'state', 'familySharable', 'contentHosting', 'reviewNote')}, ensure_ascii=False))
+    out.append('locs ' + json.dumps({l['attributes']['locale']: l['attributes'].get('state') for l in get_all(f'/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations')}))
     st = api('GET', f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state')
     out.append(f'state now {st}')
     return '; '.join(out)
