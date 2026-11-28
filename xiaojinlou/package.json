@@ -1,0 +1,24 @@
+{
+  "name": "xiaojinlou-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "宵禁楼 / Curfew Tower · Night Shrine — native iOS shell (Capacitor 8)",
+  "type": "module",
+  "scripts": {
+    "build:game": "python3 ../../tools/build_game.py",
+    "sync:web": "node scripts/sync-web.mjs",
+    "sync:ios": "node scripts/sync-web.mjs && npx cap sync ios",
+    "test:web": "node scripts/test-web.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "8.5.0",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

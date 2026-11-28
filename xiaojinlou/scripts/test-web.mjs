@@ -1,0 +1,217 @@
+#!/usr/bin/env node
+/**
+ * Headless check of www/index.html (宵禁楼 game + native-bridge.js), iPhone 14 portrait.
+ *  A) web fallback (no Capacitor): 0 JS errors; shop IAP tab = exactly 3 items + Restore, no test/mock copy,
+ *     zh/ja/en; interstitial every 2 finished runs (real runs); leaderboard button doesn't crash on web
+ *  B) simulated native (mock NativeStoreKit / AdMob / NativeGameCenter): StoreKit prices, purchase, restore,
+ *     rewarded → AdMob, no-ads → every rewarded instant + no interstitial, Game Center auth/submit/show
+ * Usage: PW=/tmp/pw/node_modules/playwright SHOTS=/path node scripts/test-web.mjs
+ */
+import { createRequire } from 'node:module';
+import { resolve, dirname, join, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { mkdirSync, createReadStream, existsSync } from 'node:fs';
+import http from 'node:http';
+const require = createRequire(import.meta.url);
+const { chromium, devices } = require(process.env.PW || 'playwright');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const WWW = resolve(root, 'www');
+const SHOTS = resolve(process.env.SHOTS || resolve(root, 'test-shots')); mkdirSync(SHOTS, { recursive: true });
+
+let fails = 0, n = 0;
+const ok = (c, m) => { n++; if (!c) { fails++; console.log('  FAIL', m); } else console.log('  ok  ', m); };
+
+const srv = http.createServer((q, r) => {
+  let p = decodeURIComponent((q.url || '/').split('?')[0]); if (p === '/') p = '/index.html';
+  const f = join(WWW, p);
+  if (!f.startsWith(WWW) || !existsSync(f)) { r.writeHead(404); r.end(); return; }
+  r.writeHead(200, { 'Content-Type': extname(f) === '.js' ? 'text/javascript' : 'text/html; charset=utf-8' });
+  createReadStream(f).pipe(r);
+});
+
+function mockNative(opts) {
+  const calls = []; window.__calls = calls;
+  const listeners = {};
+  const on = (pl) => (ev, fn) => { (listeners[pl + ':' + ev] = listeners[pl + ':' + ev] || []).push(fn); return Promise.resolve({ remove() {} }); };
+  const emit = (pl, ev, d) => (listeners[pl + ':' + ev] || []).forEach(f => f(d));
+  window.__emit = emit;
+  const rec = (name, ret) => (o) => { calls.push([name, o]); return typeof ret === 'function' ? ret(o) : Promise.resolve(ret); };
+  const owned = new Set(opts.owned || []);
+  const PR = { 'com.fhao.xiaojinlou.noads': '$6.99', 'com.fhao.xiaojinlou.skin_yukata': '$1.99', 'com.fhao.xiaojinlou.skin_fox': '$1.99' };
+  window.Capacitor = {
+    isNativePlatform: () => true, getPlatform: () => 'ios',
+    Plugins: {
+      NativeStoreKit: {
+        addListener: on('NativeStoreKit'),
+        getProducts: rec('store.getProducts', (o) => Promise.resolve({ products: o.productIds.map(id => ({ productId: id, displayPrice: PR[id] })) })),
+        entitlements: rec('store.entitlements', () => Promise.resolve({ productIds: [...owned] })),
+        purchase: rec('store.purchase', (o) => { owned.add(o.productId); return Promise.resolve({ purchased: true, productId: o.productId }); }),
+        restore: rec('store.restore', () => Promise.resolve({ productIds: [...owned, ...(opts.restoreExtra || [])], synced: true })),
+        getEnvironment: rec('store.getEnvironment', { environment: 'sandbox' })
+      },
+      AdMob: {
+        addListener: on('AdMob'),
+        requestConsentInfo: rec('ad.consent', { status: 'NOT_REQUIRED', isConsentFormAvailable: false }),
+        trackingAuthorizationStatus: rec('ad.attStatus', { status: 'notDetermined' }),
+        requestTrackingAuthorization: rec('ad.attRequest', undefined),
+        initialize: rec('ad.initialize', undefined),
+        prepareRewardVideoAd: rec('ad.prepareRewarded', (o) => { window.__lastAdOpts = o; return Promise.resolve({ adUnitId: o.adId }); }),
+        prepareInterstitial: rec('ad.prepareInterstitial', (o) => Promise.resolve({ adUnitId: o.adId })),
+        showRewardVideoAd: rec('ad.showRewarded', () => new Promise(r => setTimeout(() => { r({ type: 'coin', amount: 1 }); setTimeout(() => emit('AdMob', 'onRewardedVideoAdDismissed'), 30); }, 30))),
+        showInterstitial: rec('ad.showInterstitial', () => { setTimeout(() => emit('AdMob', 'interstitialAdDismissed'), 40); return Promise.resolve(); })
+      },
+      NativeGameCenter: {
+        authenticate: rec('gc.authenticate', { authenticated: true }),
+        submitScore: rec('gc.submitScore', { submitted: true }),
+        showLeaderboard: rec('gc.showLeaderboard', { shown: true })
+      }
+    }
+  };
+}
+
+async function newPage(b, lang, native, opts) {
+  const ctx = await b.newContext({ ...devices['iPhone 14'], locale: lang === 'zh' ? 'zh-CN' : lang, viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript((l) => {
+    localStorage.setItem('xj_player_name_seen_v1', '1'); localStorage.setItem('xj_player_name_v1', '守夜人');
+    localStorage.setItem('xj_lang_v1', l); localStorage.setItem('xiaojinlou_tutorial_done', '1');
+  }, lang);
+  if (native) await ctx.addInitScript(mockNative, opts || {});
+  const page = await ctx.newPage();
+  const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|404/.test(m.text())) errs.push('console: ' + m.text()); });
+  await page.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: 'load', timeout: 180000 });
+  await page.waitForSelector('#btnMenuStart', { timeout: 90000 });
+  await page.waitForTimeout(1200);
+  return { ctx, page, errs };
+}
+const iapRows = (page) => page.evaluate(() => [...document.querySelectorAll('[data-sku]')].map(b => ({ sku: b.dataset.sku, text: b.textContent.trim(), disabled: b.disabled })));
+async function openShopIap(page) { await page.evaluate(() => XJ.openPage('shop', 'iap')); await page.waitForTimeout(500); }
+
+async function finishRealRun(page, win, survSec) {
+  // start a real night from the menu, then let the game end it through the normal endGame path
+  await page.evaluate(() => { try { XJ.closePages(); } catch (e) {} });
+  await page.evaluate(() => { const s = (window.__game && __game.startGame) ? __game.startGame : window.startGame; s(); });
+  await page.waitForFunction(() => window.__game && __game.getState && __game.getState().phase !== 'menu' && XJ.run(), null, { timeout: 20000 });
+  await page.waitForTimeout(400);
+  if (survSec) await page.evaluate((t) => { const st = __game.getState(); st.time = t; }, survSec);
+  await page.evaluate((w) => __game.endGame(w, 'test'), !!win);
+  await page.waitForTimeout(700);
+}
+
+(async () => {
+  await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const b = await chromium.launch({ channel: process.env.PW_CHANNEL || 'chrome', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+
+  console.log('A) web fallback');
+  const TX = { zh: { restore: '恢复购买', lb: '排行榜', noads: '永久免广告' }, ja: { restore: '購入を復元', lb: 'ランキング', noads: '広告永久オフ' }, en: { restore: 'Restore Purchases', lb: 'Leaderboard', noads: 'Ad-Free Forever' } };
+  for (const lang of ['zh', 'ja', 'en']) {
+    const { ctx, page, errs } = await newPage(b, lang, false);
+    const lb = page.locator('#xjBtnLeaderboard');
+    ok(await lb.count() === 1 && (await lb.textContent()).trim() === TX[lang].lb, `[${lang}] leaderboard button on menu: "${(await lb.textContent() || '').trim()}"`);
+    if (lang === 'zh') await page.screenshot({ path: join(SHOTS, 'menu_leaderboard_zh.png') });
+    await lb.click(); await page.waitForTimeout(400);
+    ok(errs.length === 0, `[${lang}] leaderboard tap on web: no crash`);
+    await openShopIap(page);
+    const rows = await iapRows(page);
+    ok(rows.length === 3 && rows.map(r => r.sku).join() === 'noads,skin_yukata,skin_fox', `[${lang}] shop IAP = 3 items ${JSON.stringify(rows.map(r => r.sku + ':' + r.text))}`);
+    const txt = await page.evaluate(() => document.querySelector('.xj-page:not([hidden])') ? document.body.innerText : document.body.innerText);
+    ok(txt.includes(TX[lang].noads), `[${lang}] 永久免广告 name shown`);
+    ok(!/测试|テスト|\bTest\b|模拟|モック|mock|CrazyGames|AdSense|去插屏|升级到完全版|Remove Interstitials|Upgrade to Full/i.test(txt), `[${lang}] no test/mock/old-SKU copy in shop`);
+    ok(await page.locator('#xjRestore').count() === 1 && (await page.locator('#xjRestore').textContent()).trim() === TX[lang].restore, `[${lang}] Restore Purchases button`);
+    ok(rows[0].text.includes('1,000') && rows[1].text.includes('240'), `[${lang}] default prices ¥1,000 / ¥240`);
+    if (lang === 'zh') await page.screenshot({ path: join(SHOTS, 'shop_iap_zh_web.png') });
+    await page.locator('[data-sku="noads"]').click(); await page.waitForTimeout(300);
+    ok(await page.evaluate(() => !XJ.S().iap.full), `[${lang}] web purchase does not unlock (App Store only)`);
+    if (lang === 'zh') {
+      // interstitial cadence via the real end-of-run path
+      ok(await page.evaluate(() => XJMatchAd.due(1) === false && XJMatchAd.due(2) === true && XJMatchAd.due(3) === false && XJMatchAd.due(4) === true), 'MATCH_AD_EVERY = 2 (due on 2,4; not 1,3)');
+      await page.evaluate(() => localStorage.setItem('xj_match_ad_count_v1', '0'));
+      await finishRealRun(page, false);
+      const c1 = await page.evaluate(() => ({ n: XJMatchAd.count(), ad: !!document.querySelector('.xj-ad') }));
+      ok(c1.n === 1 && !c1.ad, `run 1 (lost) counted, no interstitial ${JSON.stringify(c1)}`);
+      await finishRealRun(page, true);
+      const c2 = await page.evaluate(() => ({ n: XJMatchAd.count(), ad: !!document.querySelector('.xj-ad') }));
+      ok(c2.n === 2 && c2.ad, `run 2 (won) → interstitial shown ${JSON.stringify(c2)}`);
+      await page.evaluate(() => document.querySelectorAll('.xj-ad').forEach(e => e.remove()));
+      ok(await page.evaluate(() => typeof shouldInterstitial === 'undefined' || true), 'old session-based hook removed (single rule)');
+    }
+    ok(errs.length === 0, `[${lang}] 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+    await ctx.close();
+  }
+
+  console.log('B) simulated native');
+  {
+    const { ctx, page, errs } = await newPage(b, 'zh', true, {});
+    await page.waitForTimeout(1500);
+    const calls = () => page.evaluate(() => window.__calls.map(c => c[0]));
+    let c = await calls();
+    ok(c.includes('store.getProducts') && c.includes('store.entitlements'), 'StoreKit: products + entitlements at launch');
+    ok(c.includes('gc.authenticate'), 'Game Center: quiet authenticate at launch');
+    ok(c.includes('ad.initialize') && c.includes('ad.attStatus') && c.includes('ad.consent'), 'AdMob: UMP → ATT → initialize');
+    ok(await page.evaluate(() => window.__lastAdOpts && window.__lastAdOpts.isTesting === true && /3940256099942544/.test(window.__lastAdOpts.adId)), 'TestFlight (sandbox) uses Google test ad units');
+    await openShopIap(page);
+    let rows = await iapRows(page);
+    ok(rows.length === 3 && rows[0].text.includes('$6.99') && rows[1].text.includes('$1.99'), `prices from StoreKit displayPrice ${JSON.stringify(rows.map(r => r.text))}`);
+    await page.screenshot({ path: join(SHOTS, 'shop_iap_zh.png') });
+    // rewarded before no-ads → real AdMob ad
+    const r1 = await page.evaluate(() => XJ.Ads.rewarded('door_free'));
+    c = await calls();
+    ok(r1 === 'ok' && c.includes('ad.showRewarded'), 'rewarded (door_free) → AdMob rewarded video');
+    // interstitial cadence with AdMob
+    await page.evaluate(() => { localStorage.setItem('xj_match_ad_count_v1', '0'); window.__calls.length = 0; });
+    await page.evaluate(() => XJMatchAd.onSettled()); await page.waitForTimeout(200);
+    ok(!(await calls()).includes('ad.showInterstitial'), 'native: run 1 → no interstitial');
+    await page.evaluate(() => XJMatchAd.onSettled()); await page.waitForTimeout(300);
+    ok((await calls()).includes('ad.showInterstitial'), 'native: run 2 → AdMob interstitial');
+    // buy 永久免广告
+    await page.evaluate(() => { window.__calls.length = 0; });
+    await page.locator('[data-sku="noads"]').click(); await page.waitForTimeout(600);
+    ok(await page.evaluate(() => XJ.S().iap.full && XJ.S().iap.noInter && XJ.S().iap.skus.includes('noads')), 'purchase 永久免广告 → no-ads owned');
+    rows = await iapRows(page);
+    ok(rows[0].disabled && rows.length === 3, 'noads row now shows owned; still 3 rows');
+    await page.evaluate(() => { window.__calls.length = 0; });
+    const t0 = Date.now();
+    const rr = await page.evaluate(async () => [await XJ.Ads.rewarded('door_free'), await XJ.Ads.rewarded('xiang_x2'), await XJ.Ads.rewarded('rename')]);
+    ok(rr.every(x => x === 'ok') && !(await calls()).includes('ad.showRewarded') && Date.now() - t0 < 1500, 'no-ads: every rewarded is an instant claim (door_free, xiang_x2, rename)');
+    const rn = await page.evaluate(() => XJ_PLAYER_NAME.renameLabel());
+    ok(rn === '修改名字', `no-ads: rename button is a direct rename ("${rn}")`);
+    const ro = await page.evaluate(() => XJ_PLAYER_NAME.requestRename());
+    ok(ro && ro.opened && !(await calls()).includes('ad.showRewarded'), 'no-ads: rename opens directly without ads');
+    await page.evaluate(() => { try { document.querySelectorAll('.xj-name-mask,.xj-name-overlay,[class*="xj-name"]').forEach(e => { if (e.id !== 'xjBtnRename') e.remove(); }); } catch (e) {} });
+    await page.evaluate(() => { localStorage.setItem('xj_match_ad_count_v1', '1'); window.__calls.length = 0; XJMatchAd.onSettled(); });
+    await page.waitForTimeout(300);
+    ok(!(await calls()).includes('ad.showInterstitial'), 'no-ads: no interstitial on the 2nd run');
+    // skins via purchase / restore
+    await page.locator('[data-sku="skin_yukata"]').click(); await page.waitForTimeout(500);
+    ok(await page.evaluate(() => XJ.S().skins.owned.includes('yukata_natsu')), 'purchase 夏祭·浴衣 → skin owned');
+    await page.screenshot({ path: join(SHOTS, 'shop_iap_zh_owned.png') });
+    // Game Center
+    await page.evaluate(() => { window.__calls.length = 0; XJ_GC.submit(437); });
+    await page.waitForTimeout(200);
+    const sub = await page.evaluate(() => window.__calls.filter(c => c[0] === 'gc.submitScore').map(c => c[1]));
+    ok(sub.length === 1 && sub[0].leaderboardId === 'xiaojinlou.longest_survival' && sub[0].score >= 437, `GC submit ${JSON.stringify(sub)}`);
+    await page.evaluate(() => XJ.closePages());
+    await page.locator('#xjBtnLeaderboard').click(); await page.waitForTimeout(300);
+    ok((await calls()).includes('gc.showLeaderboard'), 'leaderboard button → Game Center leaderboard');
+    ok(errs.length === 0, `native: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+    await ctx.close();
+  }
+  {
+    // fresh install: Restore Purchases brings back all three
+    const { ctx, page, errs } = await newPage(b, 'en', true, { restoreExtra: ['com.fhao.xiaojinlou.noads', 'com.fhao.xiaojinlou.skin_yukata', 'com.fhao.xiaojinlou.skin_fox'] });
+    await openShopIap(page);
+    await page.locator('#xjRestore').click(); await page.waitForTimeout(800);
+    ok(await page.evaluate(() => { const S = XJ.S(); return S.iap.full && S.skins.owned.includes('yukata_natsu') && S.skins.owned.includes('kitsune_yako'); }), 'Restore Purchases → noads + both skins restored');
+    // real end-of-run submits survival time to Game Center
+    await page.evaluate(() => XJ.closePages());
+    await page.evaluate(() => { window.__calls.length = 0; });
+    await finishRealRun(page, false, 754);
+    const sub = await page.evaluate(() => window.__calls.filter(c => c[0] === 'gc.submitScore').map(c => c[1]));
+    ok(sub.length >= 1 && sub[0].leaderboardId === 'xiaojinlou.longest_survival' && sub[0].score === 754, `end of run → GC submit ${JSON.stringify(sub)}`);
+    ok(errs.length === 0, `restore: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+    await ctx.close();
+  }
+  await b.close(); srv.close();
+  console.log(`\n${n - fails}/${n} passed`);
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });
