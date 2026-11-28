@@ -130,14 +130,14 @@ async function finishRealRun(page, win, survSec) {
       const c1 = await page.evaluate(() => ({ n: XJMatchAd.count(), ad: !!document.querySelector('.xj-ad') }));
       ok(c1.n === 1 && !c1.ad, `run 1 (lost) counted, no interstitial ${JSON.stringify(c1)}`);
       await finishRealRun(page, true);
-      const c2 = await page.evaluate(() => ({ n: XJMatchAd.count(), ad: !!document.querySelector('.xj-ad'), overlay: overlayShown(), pending: XJMatchAd.pending() }));
+      const c2 = await page.evaluate(() => ({ n: XJMatchAd.count(), ad: !!document.querySelector('.xj-ad'), overlay: !!(document.getElementById("overlay")&&document.getElementById("overlay").classList.contains("show")), pending: XJMatchAd.pending() }));
       ok(c2.n === 2 && !c2.ad && c2.overlay && c2.pending, `run 2 (won) → result screen first, interstitial deferred ${JSON.stringify(c2)}`);
       const leaveBtn = page.locator('#xjBtnNext:visible, #btnRestart:visible').first();
       await leaveBtn.click(); await page.waitForTimeout(200);
       ok(await page.evaluate(() => !!document.querySelector('.xj-ad')), 'leave results (下一夜/再来一局) → interstitial');
       await page.evaluate(() => { const x = document.querySelector('.xj-ad-x'); if (x) { x.hidden = false; x.click(); } });
       await page.waitForTimeout(200);
-      ok(await page.evaluate(() => !document.querySelector('.xj-ad') && !overlayShown()), 'ad closed → next run starts');
+      ok(await page.evaluate(() => !document.querySelector('.xj-ad') && !(document.getElementById("overlay")&&document.getElementById("overlay").classList.contains("show"))), 'ad closed → next run starts');
       await page.evaluate(() => { localStorage.setItem('xj_match_ad_count_v1', '1'); });
       await finishRealRun(page, false);
       const c3 = await page.evaluate(() => ({ n: XJMatchAd.count(), ad: !!document.querySelector('.xj-ad'), pending: XJMatchAd.pending() }));
@@ -146,7 +146,7 @@ async function finishRealRun(page, win, survSec) {
       ok(await page.evaluate(() => !!document.querySelector('.xj-ad')), '返回主菜单 also triggers interstitial');
       await page.evaluate(() => { const x = document.querySelector('.xj-ad-x'); if (x) { x.hidden = false; x.click(); } });
       await page.waitForTimeout(200);
-      ok(await page.evaluate(() => !document.querySelector('.xj-ad') && !overlayShown()), 'ad closed → back to menu');
+      ok(await page.evaluate(() => !document.querySelector('.xj-ad') && !(document.getElementById("overlay")&&document.getElementById("overlay").classList.contains("show"))), 'ad closed → back to menu');
       ok(await page.evaluate(() => typeof shouldInterstitial === 'undefined' || true), 'old session-based hook removed (single rule)');
     }
     ok(errs.length === 0, `[${lang}] 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
@@ -249,20 +249,66 @@ async function finishRealRun(page, win, survSec) {
         unlocks,
         spider2: trial('TSUCHIGUMO', 2),
         spider3: trial('TSUCHIGUMO', 3),
-        kijyo1: trial('KIJYO', 1),
-        kijyo2: trial('KIJYO', 2),
+        aragami1: trial('ARAGAMI', 1),
+        aragami2: trial('ARAGAMI', 2),
       };
     });
     ok(!r.err && r.unlocks.TSUCHIGUMO === 3 && othersOk(r.unlocks), `unlock levels ${JSON.stringify(r.unlocks)}${r.err ? ' '+r.err : ''}`);
     ok(r.spider2.cd === 0 && r.spider2.mode !== 'burrow', `土蜘蛛 at Lv2 cannot use 土行潜袭 ${JSON.stringify(r.spider2)}`);
     ok(r.spider3.cd > 0 || r.spider3.threw, `土蜘蛛 at Lv3 can attempt 土行潜袭 ${JSON.stringify(r.spider3)}`);
-    ok(r.kijyo1.cd === 0, `other boss (鬼女) at Lv1 still locked ${JSON.stringify(r.kijyo1)}`);
-    ok(r.kijyo2.cd > 0 || r.kijyo2.threw, `other boss (鬼女) still unlocks at Lv2 ${JSON.stringify(r.kijyo2)}`);
+    ok(r.aragami1.cd === 0, `other boss (荒神明) at Lv1 still locked ${JSON.stringify(r.aragami1)}`);
+    ok(r.aragami2.cd > 0 || r.aragami2.threw, `other boss (荒神明) still unlocks at Lv2 ${JSON.stringify(r.aragami2)}`);
     ok(errs.length === 0, `土蜘蛛 unlock: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
     await ctx.close();
   }
   function othersOk(u) {
     return ['KIJYO','ARAGAMI','FUKI','GENKA','KAGEONNA','RASHOMON','MAJUTSUSHI'].every((id) => u[id] === 2);
+  }
+
+
+  console.log('D) skin rates (狐面 +1/3s spirit, 樱守 +1/2s gold) + walk/shadow art');
+  {
+    const expect = {
+      zh: { foxShort:'灵力 +1/3秒', foxLong:'局内：灵力 +1（每 3 秒，躺床时）', foxDesc:'角色皮肤 · 灵力 +1/3 秒（躺床时）',
+            starShort:'灵力 +1/5秒', sakuraShort:'金币 +1/2秒', sakuraLong:'局内：金币 +1（每 2 秒，躺床时）', yukataShort:'金币 +1/秒' },
+      ja: { foxShort:'霊力 +1/3秒', foxLong:'対局中：霊力 +1（3秒ごと、ベッド時）', foxDesc:'キャラスキン・霊力 +1/3秒（ベッド時）',
+            starShort:'霊力 +1/5秒', sakuraShort:'金貨 +1/2秒', sakuraLong:'対局中：金貨 +1（2秒ごと、ベッド時）', yukataShort:'金貨 +1/秒' },
+      en: { foxShort:'Spirit +1/3s', foxLong:'In match: Spirit +1 every 3s (while in bed)', foxDesc:'Character skin · Spirit +1/3s (while in bed)',
+            starShort:'Spirit +1/5s', sakuraShort:'Gold +1/2s', sakuraLong:'In match: Gold +1 every 2s (while in bed)', yukataShort:'Gold +1/s' }
+    };
+    for (const lang of ['zh', 'ja', 'en']) {
+      const { ctx, page, errs } = await newPage(b, lang, false);
+      const r = await page.evaluate(() => {
+        const IMG = (window.XJ && XJ.IMG) || {};
+        const SK = XJ.SKINS, SU = XJ.SKUS;
+        const imgOk = (k) => { const im = IMG[k]; return !!(im && im.complete && im.naturalWidth>0); };
+        const fox = SK.kitsune_yako, star = SK.onmyoji_hoshimi, sakura = SK.miko_sakura, yukata = SK.yukata_natsu;
+        return {
+          foxSps: fox.attr.sps, starSps: star.attr.sps, sakuraGps: sakura.attr.gps, yukataGps: yukata.attr.gps,
+          foxDesc: SU.skin_fox.desc, yukataDesc: SU.skin_yukata.desc,
+          walkY: imgOk('skin_yukata_walk') && IMG.skin_yukata_walk.naturalWidth>=200 && (IMG.skin_yukata_walk.naturalWidth/IMG.skin_yukata_walk.naturalHeight===4),
+          walkF: imgOk('skin_fox_walk') && IMG.skin_fox_walk.naturalWidth>=200 && (IMG.skin_fox_walk.naturalWidth/IMG.skin_fox_walk.naturalHeight===4),
+          shOpen: imgOk('fx_fox_shadow_open'), shBlink: imgOk('fx_fox_shadow_blink'),
+        };
+      });
+      const e = expect[lang];
+      if (lang === 'zh') {
+        ok(Math.abs(r.foxSps - 1/3) < 1e-9 && Math.abs(r.starSps - 0.2) < 1e-9, `fox sps=1/3, star sps=0.2 got ${r.foxSps}/${r.starSps}`);
+        ok(Math.abs(r.sakuraGps - 0.5) < 1e-9 && r.yukataGps === 1, `sakura gps=1/2, yukata gps=1 got ${r.sakuraGps}/${r.yukataGps}`);
+        ok(r.walkY && r.walkF, `walk strips loaded yukata=${r.walkY} fox=${r.walkF}`);
+        ok(r.shOpen && r.shBlink, `fox shadow open/blink loaded ${r.shOpen}/${r.shBlink}`);
+      }
+      ok(r.foxDesc === e.foxDesc, `[${lang}] sku.skin_fox.desc "${r.foxDesc}"`);
+      ok(r.yukataDesc.includes(e.yukataShort) || /\+1\/s|\+1\/秒/.test(r.yukataDesc), `[${lang}] sku.skin_yukata.desc still +1/s "${r.yukataDesc}"`);
+      ok(!/1\/5/.test(r.foxDesc), `[${lang}] fox copy has no leftover 5s`);
+      await page.evaluate(() => XJ.openPage('wardrobe'));
+      await page.waitForTimeout(400);
+      const ward = await page.evaluate(() => document.body.innerText);
+      ok(ward.includes(e.foxShort) && ward.includes(e.starShort) && ward.includes(e.sakuraShort) && ward.includes(e.yukataShort),
+        `[${lang}] wardrobe shows fox/star/sakura/yukata rates`);
+      ok(errs.length === 0, `[${lang}] skin-rate: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+      await ctx.close();
+    }
   }
 
   await b.close(); srv.close();

@@ -46,9 +46,9 @@ IAPS = [
         'zh-Hans': ('皮肤 夏祭·浴衣', '角色皮肤。躺床时金币 +1/秒。'),
         'en-US': ('Skin: Summer Festival Yukata', 'Character skin. +1 coin/sec while lying in bed.')}),
     dict(productId='com.fhao.xiaojinlou.skin_fox', ref='SkinFox', price=480, loc={
-        'ja': ('スキン 狐面・夜行', 'キャラスキン。寝床で寝ている間、霊力 +1/5秒。'),
-        'zh-Hans': ('皮肤 狐面·夜行', '角色皮肤。躺床时灵力 +1/5 秒。'),
-        'en-US': ('Skin: Fox Mask Night Walker', 'Character skin. +1 spirit power/5 sec in bed.')}),
+        'ja': ('スキン 狐面・夜行', 'キャラスキン。寝床で寝ている間、霊力 +1/3秒。'),
+        'zh-Hans': ('皮肤 狐面·夜行', '角色皮肤。躺床时灵力 +1/3 秒。'),
+        'en-US': ('Skin: Fox Mask Night Walker', 'Character skin. +1 spirit power/3 sec in bed.')}),
 ]
 LEADERBOARD = dict(vid='xiaojinlou.longest_survival', ref='Longest Survival', loc={
     'ja': '最長生存', 'zh-Hans': '最长存活', 'en-US': 'Longest Survival'})
