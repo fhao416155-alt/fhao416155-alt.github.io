@@ -90,6 +90,7 @@ function mockNative(opts) {
   };
   const openSettings = async (p) => { await p.click('#btnStartSettings'); await p.waitForTimeout(250); };
   const txt = (p, sel) => p.$eval(sel, e => e.textContent).catch(() => null);
+  let p;
 
   /* ---------- A) web fallback, zh / ja / en ---------- */
   for (const [l, loc] of [['zh', 'zh-CN'], ['ja', 'ja-JP'], ['en', 'en-US']]) {
@@ -121,7 +122,7 @@ function mockNative(opts) {
 
   /* ---------- B) simulated native ---------- */
   console.log('\n[B] simulated native · zh');
-  let p = await page('zh-CN', { fn: mockNative, arg: {} }, 'zh');
+  p = await page('zh-CN', { fn: mockNative, arg: {} }, 'zh');
   await p.waitForTimeout(1500); // initAds runs after 1.2 s
   const calls = () => p.evaluate(() => window.__calls.slice());
   let c = await calls();
@@ -311,6 +312,254 @@ function mockNative(opts) {
   ok(/¥68\.00/.test(await txt(p, '.shopIap .buyBtn') || ''), 'shop open while price loads -> button updates to ¥68.00');
   await p.context().close();
 
+
+  /* ---------- F) 敲敲小老鼠 kitten rule + help text ---------- */
+  console.log('\n[F] whack kitten rule and help text');
+  const openWhack = async (p) => {
+    await p.evaluate(() => {
+      try { if (typeof DBG === 'object') DBG.nocd = true; } catch (e) {}
+      const start = document.getElementById('startScreen');
+      if (start && start.classList.contains('show') && typeof hideStartScreen === 'function') hideStartScreen();
+      if (typeof startFloor === 'function') startFloor((typeof P !== 'undefined' && P.floor) || 1);
+    });
+    // startFloor assigns S inside a 30ms timeout
+    await p.waitForTimeout(200);
+    return p.evaluate(() => {
+      if (typeof startPuzzle !== 'function') return { ok: false, reason: 'no startPuzzle' };
+      startPuzzle('whack');
+      const body = document.getElementById('pzBody');
+      const count = document.getElementById('pzCount');
+      if (count) count.remove();
+      if (body) body.classList.remove('counting');
+      if (typeof pzClearTimer === 'function') pzClearTimer();
+      if (typeof PZ !== 'undefined' && PZ) {
+        PZ.counting = false;
+        PZ.paused = false;
+        const modal = document.getElementById('mPuzzle');
+        if (modal) modal.classList.remove('pzPaused');
+      }
+      return { ok: document.querySelectorAll('.whackHole').length === 9, holes: document.querySelectorAll('.whackHole').length, type: PZ && PZ.type };
+    });
+  };
+  const HINT = {
+    zh: { ph: /小心别敲到小猫/, hp: /小心别敲到小猫/ },
+    ja: { ph: /子猫/, hp: /子猫/ },
+    en: { ph: /kitten/i, hp: /kitten/i }
+  };
+
+  p = await page('zh-CN', null, 'zh');
+  ok(await p.evaluate(() => !!(window.NativeBridge && typeof NativeBridge.whackDecideKitten === 'function')), 'NativeBridge.whackDecideKitten exposed');
+  const freq = await p.evaluate(() => {
+    const decide = NativeBridge.whackDecideKitten;
+    const N = 8000;
+    let indep = 0;
+    for (let i = 0; i < N; i++) {
+      if (decide({ need: 8, hits: 0, upMs: 1200, gapMs: 250, timeLeft: 20, wasKitten: false })) indep++;
+    }
+    let seqK = 0, repeats = 0, prev = false;
+    for (let i = 0; i < 6000; i++) {
+      const isK = decide({ need: 8, hits: 0, upMs: 1200, gapMs: 250, timeLeft: 20, wasKitten: prev });
+      if (isK && prev) repeats++;
+      if (isK) seqK++;
+      prev = isK;
+    }
+    let tight = 0;
+    for (let i = 0; i < 400; i++) {
+      if (decide({ need: 8, hits: 6, upMs: 1200, gapMs: 250, timeLeft: 2, wasKitten: false })) tight++;
+    }
+    return { indep: indep / N, seq: seqK / 6000, repeats, tight };
+  });
+  ok(freq.indep >= 0.15 && freq.indep <= 0.25, `independent kitten rate ${freq.indep.toFixed(3)} is ~20%`);
+  ok(freq.repeats === 0, `no two kittens in a row (repeats=${freq.repeats})`);
+  ok(freq.seq >= 0.12 && freq.seq <= 0.22, `sequential rate ${freq.seq.toFixed(3)} stays near 1/6 with the no-repeat rule`);
+  ok(freq.tight === 0, `tight remaining time never spawns a kitten (got ${freq.tight})`);
+
+  for (const [l, loc] of [['zh', 'zh-CN'], ['ja', 'ja-JP'], ['en', 'en-US']]) {
+    if (p) { await p.context().close(); p = null; }
+    p = await page(loc, null, l);
+    await p.evaluate((lang) => { if (typeof setLang === 'function') setLang(lang); }, l);
+    const texts = await p.evaluate(() => ({ ph: T('ph.whack'), hp: T('hp.whack'), hint: (typeof PZ_HINT !== 'undefined' && PZ_HINT.whack) || '' }));
+    ok(HINT[l].ph.test(texts.ph) && HINT[l].ph.test(texts.hint), `${l} ph.whack / PZ_HINT mention the kitten`);
+    ok(HINT[l].hp.test(texts.hp) && texts.hp.split('|').length >= 5, `${l} hp.whack has a kitten step`);
+    const opened = await openWhack(p);
+    ok(opened.ok, `${l} startPuzzle('whack') -> 9 holes (${JSON.stringify(opened)})`);
+    const hintUi = (await txt(p, '#pzHint')) || '';
+    ok(HINT[l].ph.test(hintUi), `${l} #pzHint shows the new warning`);
+    const help = await p.evaluate(() => {
+      if (typeof openPzHelp === 'function') openPzHelp();
+      const steps = [...document.querySelectorAll('#pzHelpSteps li')].map(li => li.textContent);
+      if (typeof closePzHelp === 'function') closePzHelp();
+      return steps;
+    });
+    ok(help.some(s => HINT[l].hp.test(s)), `${l} help card lists the kitten warning`);
+    ok(p.errs.length === 0, `${l} help/open: zero JS errors ` + p.errs.join(' | '));
+    await p.context().close();
+    p = null;
+  }
+
+  p = await page('zh-CN', null, 'zh');
+  ok((await openWhack(p)).ok, 'reopen whack for tap/ignore tests');
+  await p.evaluate(() => {
+    const orig = NativeBridge.whackDecideKitten;
+    NativeBridge.whackDecideKitten = () => true;
+    window.__restoreDecide = () => { NativeBridge.whackDecideKitten = orig; };
+    if (typeof pzClearTimer === 'function') pzClearTimer();
+    PZ.counting = false;
+    const puz = PZ.puzzle;
+    window.__whackSnap = { hits: puz.hits, misses: puz.misses };
+    whackNext(0);
+  });
+  await p.waitForTimeout(120);
+  const popped = await p.evaluate(() => !!document.querySelector('.whackHole.kitten.up'));
+  ok(popped, 'forced decide -> a kitten popped up');
+  await p.waitForTimeout(1300);
+  const ign = await p.evaluate(() => {
+    if (window.__restoreDecide) window.__restoreDecide();
+    const puz = PZ && PZ.puzzle;
+    return {
+      hits: puz && puz.hits,
+      misses: puz && puz.misses,
+      snap: window.__whackSnap,
+      stillOpen: !!(PZ && !PZ.closed && document.getElementById('mPuzzle') && document.getElementById('mPuzzle').classList.contains('show')),
+      failed: !!(document.getElementById('mPzFail') && document.getElementById('mPzFail').classList.contains('show'))
+    };
+  });
+  ok(ign.stillOpen && !ign.failed && ign.hits === ign.snap.hits && ign.misses === ign.snap.misses,
+    `ignoring a kitten is not a hit or a miss (hits ${ign.hits}/${ign.snap.hits}, misses ${ign.misses}/${ign.snap.misses}, open=${ign.stillOpen}, fail=${ign.failed})`);
+
+  await p.evaluate(() => {
+    if (typeof pzClearTimer === 'function') pzClearTimer();
+    if (!PZ || PZ.closed) startPuzzle('whack');
+    const count = document.getElementById('pzCount'); if (count) count.remove();
+    const body = document.getElementById('pzBody'); if (body) body.classList.remove('counting');
+    if (PZ) { PZ.counting = false; PZ.paused = false; }
+    if (typeof pzClearTimer === 'function') pzClearTimer();
+    const puz = PZ.puzzle;
+    puz.up = 4; puz.isKitten = true; puz.wasKitten = true; puz.upToken = (puz.upToken || 0) + 1;
+    puz.hits = 2; puz.misses = 1;
+    paintWhack();
+  });
+  await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.querySelectorAll('.whackHole')[4].classList.contains('kitten')), 'center hole shows the kitten');
+  await p.evaluate(() => {
+    const el = document.querySelectorAll('.whackHole')[4];
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+  });
+  await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.querySelectorAll('.whackHole')[4].classList.contains('hit')), 'kitten hit face shown before fail');
+  await p.waitForTimeout(500);
+  const fail = await p.evaluate(() => ({
+    failShown: !!(document.getElementById('mPzFail') && document.getElementById('mPzFail').classList.contains('show')),
+    closed: !PZ || PZ.closed
+  }));
+  ok(fail.failShown && fail.closed, `tapping the kitten triggers pzLose / trap (failShown=${fail.failShown}, closed=${fail.closed})`);
+  ok(p.errs.length === 0, 'kitten tap/ignore: zero JS errors ' + p.errs.join(' | '));
+  await p.context().close();
+
+  /* ---------- G) interstitial every 2 finished runs, including deaths ---------- */
+  console.log('\n[G] interstitial every 2 finished runs');
+  p = await page('zh-CN', { fn: mockNative, arg: {} }, 'zh');
+  await p.waitForTimeout(400);
+  const due = await p.evaluate(() => [0, 1, 2, 3, 4, 5, 6].map(n => ({ n, due: forcedAdDue(n) })));
+  ok(due.every(x => x.due === (x.n > 0 && x.n % 2 === 0)), `forcedAdDue every 2 runs: ${JSON.stringify(due)}`);
+
+  const runLog = await p.evaluate(() => {
+    const log = [];
+    const orig = showAd;
+    showAd = function (opt, cb) { log.push({ forced: !!(opt && opt.forced), noAds: !!(typeof P !== 'undefined' && P.noAds) }); if (cb) cb(); };
+    const out = {};
+    P.noAds = false;
+    P.runCount = 0;
+    endRun(() => {});
+    out.after1 = { runCount: P.runCount, ads: log.length };
+    endRun(() => {});
+    out.after2 = { runCount: P.runCount, ads: log.slice(), last: log[log.length - 1] };
+    endRun(() => {});
+    out.after3 = { runCount: P.runCount, ads: log.length };
+    endRun(() => {});
+    out.after4 = { runCount: P.runCount, ads: log.length };
+    showAd = orig;
+    window.__adLog = log;
+    window.__adRunOut = out;
+    return out;
+  });
+  // finishDeath needs a live floor (startFloor assigns S after 30ms)
+  await p.evaluate(() => {
+    if (typeof hideStartScreen === 'function' && document.getElementById('startScreen') && document.getElementById('startScreen').classList.contains('show')) hideStartScreen();
+    if (typeof startFloor === 'function') startFloor((typeof P !== 'undefined' && P.floor) || 1);
+  });
+  await p.waitForTimeout(250);
+  const deathLog = await p.evaluate(() => {
+    const log = [];
+    const orig = showAd;
+    showAd = function (opt, cb) { log.push({ forced: !!(opt && opt.forced), noAds: !!(typeof P !== 'undefined' && P.noAds) }); if (cb) cb(); };
+    P.noAds = false;
+    P.runCount = 1;
+    S.dead = true; S.over = false; S.amulet = false; S.revived = true;
+    S.floorGold = 20; S.startGold = P.gold; S.startInv = Object.assign({}, P.inv);
+    S.gold = P.gold; S.f = P.floor || 3;
+    finishDeath();
+    const death = { runCount: P.runCount, ads: log.slice() };
+    log.length = 0;
+    P.noAds = true;
+    P.runCount = 1;
+    let continued = false;
+    endRun(() => { continued = true; });
+    const noAds = { runCount: P.runCount, ads: log.slice(), continued };
+    showAd = orig;
+    return { death, noAds };
+  });
+  runLog.death = deathLog.death;
+  runLog.noAds = deathLog.noAds;
+  ok(runLog.after1.runCount === 1 && runLog.after1.ads === 0, `1st finished run: no interstitial (runCount=${runLog.after1.runCount}, ads=${runLog.after1.ads})`);
+  ok(runLog.after2.runCount === 2 && runLog.after2.ads.length === 1 && runLog.after2.last.forced, `2nd finished run: interstitial (runCount=${runLog.after2.runCount})`);
+  ok(runLog.after3.runCount === 3 && runLog.after3.ads === 1, `3rd finished run: no new interstitial (ads=${runLog.after3.ads})`);
+  ok(runLog.after4.runCount === 4 && runLog.after4.ads === 2, `4th finished run: interstitial again (ads=${runLog.after4.ads})`);
+  ok(runLog.death.runCount === 2 && runLog.death.ads.length === 1 && runLog.death.ads[0].forced, `finishDeath increments runCount and can fire the interstitial (runCount=${runLog.death.runCount}, ads=${JSON.stringify(runLog.death.ads)})`);
+  ok(runLog.noAds.runCount === 2 && runLog.noAds.ads.length === 1 && runLog.noAds.ads[0].noAds && runLog.noAds.continued, 'no-ads owner: endRun still continues, showAd sees noAds');
+  ok(await p.evaluate(() => {
+    P.noAds = true;
+    showAd({ forced: true }, () => {});
+    const el = document.getElementById('adFull');
+    return !el || !el.classList.contains('show');
+  }), 'no-ads: real showAd does not show an overlay');
+  ok(p.errs.length === 0, 'ad frequency: zero JS errors ' + p.errs.join(' | '));
+  await p.context().close();
+
+  /* ---------- official in-game kitten screenshots (zh / ja / en) ---------- */
+  console.log('\n[shots] whack_kitten_final_{zh,ja,en}');
+  for (const [l, loc] of [['zh', 'zh-CN'], ['ja', 'ja-JP'], ['en', 'en-US']]) {
+    const sp = await page(loc, null, l);
+    await sp.evaluate((lang) => {
+      if (typeof setLang === 'function') setLang(lang);
+      if (typeof P !== 'undefined') P.floor = 3; // shorter 'need' so the zh status fits on one line
+    }, l);
+    const opened = await openWhack(sp);
+    ok(opened.ok, `${l} screenshot: puzzle opened`);
+    await sp.evaluate(() => {
+      if (typeof setMsg === 'function') setMsg('');
+      const msg = document.getElementById('msg');
+      if (msg) { msg.textContent = ''; msg.hidden = true; msg.style.setProperty('display', 'none', 'important'); }
+      if (typeof pzClearTimer === 'function') pzClearTimer();
+      if (PZ) { PZ.counting = false; PZ.paused = false; }
+      const puz = PZ.puzzle;
+      puz.up = 4; puz.isKitten = true; puz.wasKitten = true; puz.upToken = (puz.upToken || 0) + 1;
+      puz.hits = 3; puz.misses = 0;
+      if (typeof pzStatus === 'function') pzStatus();
+      paintWhack();
+    });
+    await sp.waitForTimeout(400);
+    await sp.screenshot({ path: `${LSHOTS}/whack_kitten_final_${l}.png` });
+    const vis = await sp.evaluate(({ src, flags }) => {
+      const re = new RegExp(src, flags);
+      const hint = (document.getElementById('pzHint') || {}).textContent || '';
+      const kit = document.querySelectorAll('.whackHole')[4];
+      return { hintOk: re.test(hint), kitten: !!(kit && kit.classList.contains('kitten') && kit.classList.contains('up')), hint };
+    }, { src: HINT[l].ph.source, flags: HINT[l].ph.flags });
+    ok(vis.kitten && vis.hintOk, `${l} screenshot: kitten up and new hint visible`);
+    ok(sp.errs.length === 0, `${l} screenshot: zero JS errors ` + sp.errs.join(' | '));
+    await sp.context().close();
+  }
 
   await b.close();
   console.log(`\n${n - fails}/${n} checks passed`);

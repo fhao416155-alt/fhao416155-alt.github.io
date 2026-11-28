@@ -8,7 +8,9 @@
  *
  * The game file itself is never edited by hand: the only change is one <script> tag
  * for native-bridge.js placed right before the final </body>, so every game function
- * already exists when the bridge runs.
+ * already exists when the bridge runs. iOS-only gameplay patches (kitten in 敲敲小老鼠,
+ * help text, interstitial frequency) live in www/native-bridge.js and www/art/; this
+ * script recopies v3 and must not strip those files.
  *
  * In CI (GitHub Actions) the repo contains www/index.html already, so this script is
  * optional there; set WABAO_V3=/path/to/index.html to point at another source.

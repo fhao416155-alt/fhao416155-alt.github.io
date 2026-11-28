@@ -2,10 +2,12 @@
  * native-bridge.js — にゃんにゃん宝さがし / 喵喵寻宝记 / Meow Treasure Hunt
  *
  * Loaded by www/index.html AFTER the game's own scripts (scripts/sync-web.mjs adds the tag).
- * The game file itself is untouched: this file only re-points a handful of the game's global
- * functions to native services. No numbers, balance, timings or visuals of the game change.
+ * The game file itself is never edited by hand. This file re-points a handful of the game's
+ * global functions to native services, and also applies a few iOS-layer gameplay patches
+ * (kitten in 敲敲小老鼠, help text, interstitial every 2 finished runs) that stay here so
+ * `sync-web.mjs` can recopy v3 without losing them.
  *
- *   showAd(opt, cb)     -> Google AdMob (rewarded for revive / bonus floor, interstitial every 3 runs)
+ *   showAd(opt, cb)     -> Google AdMob (rewarded for revive / bonus floor, interstitial every 2 runs)
  *   iapBuyNoAds()       -> StoreKit 2 purchase of com.fhao.meowtreasurehunt.noads (+ startup entitlement sync)
  *   renderSettings()    -> original settings + "Account & Cloud Save / Restore Purchases / Legal / Delete Account"
  *   saveProf()          -> original local save + debounced Firestore cloud save (users/{uid}) when signed in
@@ -765,6 +767,147 @@
     }, true);
   }
 
+  /* ------------------------------------------------------------------ iOS gameplay patches
+   * Kept here (not in v3) so `npm run sync:web` can recopy the game without losing them.
+   *  - 敲敲小老鼠: ~1 in 5 pops is a kitten; tapping it fails like a time-out; ignoring it is fine
+   *  - help text (ph.whack / hp.whack) warns about the kitten in zh / ja / en
+   *  - interstitial after every 2 finished runs (clear or death); no-ads owners still see none
+   */
+  var WHACK_KITTEN_CHANCE = 0.2;
+  var WHACK_KITTEN_HIT_MS = 450;
+
+  function patchWhackHelpText() {
+    if (!has('S_')) return;
+    S_(
+      'ph.whack',
+      '小老鼠会从洞里冒出来，快点它把它敲回去。时间内敲够数量就能开门；点空太多次或时间到，机关就会触发。小心别敲到小猫，敲到就直接失败。',
+      '穴から小さなネズミが顔を出すよ。すばやくタップして穴にもどそう。時間内に決まった数をたたけば扉が開く。空ぶりが多すぎたり時間切れになったりすると、しかけが作動する。子猫が出てきたらたたかないでね。たたいてしまうとその場で失敗だよ。',
+      'Little mice pop out of the holes. Tap them fast to bonk them back in. Hit enough before time\'s up to open the door; too many misses or running out of time sets off the trap. Watch out — don\'t bonk the kitten, or you fail at once.'
+    );
+    S_(
+      'hp.whack',
+      '小老鼠会一只一只从洞里冒出来。|趁它露头时快点它，把它敲回去。|小心别敲到小猫，敲到就直接失败；不敲让它缩回去就没事。|在时间内敲够数量（看下面的提示）就开门。|点到空洞算一次失误；失误太多或时间到，机关就会触发。',
+      '小さなネズミが1ぴきずつ穴から顔を出すよ。|顔を出しているうちにすばやくタップして、穴にもどそう。|子猫が出てきたらたたかないでね。たたいてしまうとその場で失敗になるよ。たたかずに引っこめれば大丈夫。|時間内に決まった数（下に表示）をたたけば扉が開く。|からっぽの穴をタップするとミス1回。ミスが多すぎたり時間切れになったりすると、しかけが作動する。',
+      'Mice pop out of the holes one at a time.|Tap one quickly while it\'s up to bonk it back in.|Watch out — don\'t bonk the kitten. Hitting it fails the puzzle at once; letting it hide is fine.|Hit enough (shown below) before time\'s up to open the door.|Tapping an empty hole is a miss. Too many misses or running out of time sets off the trap.'
+    );
+    try {
+      if (typeof PZ_HINT !== 'undefined' && PZ_HINT && has('T')) PZ_HINT.whack = T('ph.whack');
+    } catch (e) {}
+  }
+
+  function injectWhackKittenCss() {
+    if (document.getElementById('nbWhackKittenCss')) return;
+    var st = document.createElement('style');
+    st.id = 'nbWhackKittenCss';
+    st.textContent =
+      '.whackHole.kitten .knob{background-image:url("art/whack_cat_up.webp")}' +
+      '.whackHole.kitten.hit .knob{background-image:url("art/whack_cat_hit.webp")}';
+    document.head.appendChild(st);
+  }
+
+  /* ~1/5 chance, never twice in a row, and leave enough time to still hit `need` mice. */
+  function whackDecideKitten(p, rnd) {
+    if (!p || p.wasKitten) return false;
+    var remaining = (p.need || 0) - (p.hits || 0);
+    if (remaining <= 0) return false;
+    var cycle = ((p.upMs || 1200) + (p.gapMs || 250)) / 1000;
+    var timeLeft = (p.timeLeft != null) ? p.timeLeft : (p.timeLimit || 0);
+    if (timeLeft < remaining * cycle + cycle) return false;
+    var roll = (typeof rnd === 'function') ? rnd() : Math.random();
+    return roll < WHACK_KITTEN_CHANCE;
+  }
+
+  function patchWhackKitten() {
+    if (!has('paintWhack') || !has('whackNext') || !has('tapWhack')) return;
+    injectWhackKittenCss();
+
+    W.paintWhack = function () {
+      var p = PZ && PZ.puzzle;
+      if (!p) return;
+      var holes = document.querySelectorAll('#pzBody .whackHole');
+      for (var i = 0; i < holes.length; i++) {
+        holes[i].classList.toggle('up', i === p.up);
+        holes[i].classList.toggle('kitten', i === p.up && !!p.isKitten);
+      }
+      if (has('pzStatus')) pzStatus();
+    };
+
+    W.whackNext = function (delay) {
+      if (!has('pzLater')) return;
+      pzLater(function () {
+        if (!PZ || PZ.closed) return;
+        var p = PZ.puzzle;
+        p.up = p.seq[p.at++ % p.seq.length];
+        p.upToken = (p.upToken || 0) + 1;
+        var tok = p.upToken;
+        var decide = (W.NativeBridge && W.NativeBridge.whackDecideKitten) || whackDecideKitten;
+        p.isKitten = !!decide(p, Math.random);
+        p.wasKitten = !!p.isKitten;
+        W.paintWhack();
+        pzLater(function () {
+          if (p.up >= 0 && p.upToken === tok) {
+            p.up = -1;
+            p.isKitten = false;
+            W.paintWhack();
+            W.whackNext(p.gapMs);
+          }
+        }, p.upMs);
+      }, delay);
+    };
+
+    W.tapWhack = function (i, el) {
+      if (has('pzBusy') && pzBusy()) return;
+      if (!PZ || !PZ.puzzle) return;
+      var p = PZ.puzzle;
+      if (i === p.up) {
+        if (p.isKitten) {
+          p.up = -1;
+          p.upToken = (p.upToken || 0) + 1;
+          if (el) {
+            el.classList.add('up', 'hit', 'kitten');
+          }
+          try { if (typeof sfx !== 'undefined' && sfx.hurt) sfx.hurt(); } catch (e) {}
+          if (has('pzLater')) {
+            pzLater(function () { if (PZ && !PZ.closed && has('pzLose')) pzLose(); }, WHACK_KITTEN_HIT_MS);
+          } else if (has('pzLose')) {
+            setTimeout(function () { if (PZ && !PZ.closed) pzLose(); }, WHACK_KITTEN_HIT_MS);
+          }
+          return;
+        }
+        p.hits++;
+        p.up = -1;
+        p.upToken++;
+        p.isKitten = false;
+        p.wasKitten = false;
+        try { if (typeof sfx !== 'undefined' && sfx.dig) sfx.dig(); } catch (e) {}
+        if (el) el.classList.add('hit');
+        setTimeout(function () { if (el) el.classList.remove('hit'); }, 180);
+        W.paintWhack();
+        if (has('whackComplete') && whackComplete(p)) {
+          if (has('pzWin')) pzWin();
+        } else {
+          W.whackNext(p.gapMs);
+        }
+      } else {
+        p.misses++;
+        try { if (typeof sfx !== 'undefined' && sfx.hurt) sfx.hurt(); } catch (e) {}
+        if (el) el.classList.add('miss');
+        setTimeout(function () { if (el) el.classList.remove('miss'); }, 300);
+        if (has('pzStatus')) pzStatus();
+        if (p.misses >= p.missLimit && has('pzLose')) pzLose();
+      }
+    };
+  }
+
+  function patchAdFrequency() {
+    // Every finished run counts (endRun is already called from a clear and from finishDeath).
+    W.forcedAdDue = function (runCount) { return runCount > 0 && runCount % 2 === 0; };
+  }
+
+  patchWhackHelpText();
+  patchWhackKitten();
+  patchAdFrequency();
+
   /* ------------------------------------------------------------------ start-up */
   W.NativeBridge = {
     native: NATIVE,
@@ -773,7 +916,10 @@
     get adsReady() { return ads.ready; },
     get storePrice() { return storePrice; },
     uploadNow: function () { return uploadNow(true); },
-    showLogin: showLogin
+    showLogin: showLogin,
+    whackDecideKitten: whackDecideKitten,
+    WHACK_KITTEN_CHANCE: WHACK_KITTEN_CHANCE,
+    WHACK_KITTEN_HIT_MS: WHACK_KITTEN_HIT_MS
   };
 
   if (NATIVE) {
