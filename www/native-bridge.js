@@ -80,8 +80,7 @@
       restoreOk: '已恢复「{n}」✓', restoreNone: '没有找到可恢复的购买记录。', restoreFail: '恢复失败，请检查网络后重试。',
       buyOk: '购买成功，感谢支持！', buyPending: '购买等待确认中（例如需要家长同意），确认后会自动生效。', buyFail: '购买未完成：{e}',
       appOnly: '此功能仅在 App 版中可用。', working: '处理中…', adLoading: '广告加载中…',
-      loginT: '账号登录', guest: '游客直接玩', loginCancel: '已取消登录。',
-      loginNote: '登录后进度会自动备份到云端，换手机也能继续玩。也可以先当游客直接玩，之后随时在「设置」里登录。'
+      loginT: '账号登录', guest: '游客直接玩', loginCancel: '已取消登录。'
     },
     ja: {
       acc: 'アカウントとクラウドセーブ', apple: 'Appleでサインイン', google: 'Googleでサインイン',
@@ -104,8 +103,7 @@
       restoreOk: '「{n}」を復元しました ✓', restoreNone: '復元できる購入が見つかりませんでした。', restoreFail: '復元できませんでした。通信環境をご確認のうえ、もう一度お試しください。',
       buyOk: 'ご購入ありがとうございます！', buyPending: '購入の承認待ちです（保護者の承認など）。承認されると自動で反映されます。', buyFail: '購入が完了しませんでした：{e}',
       appOnly: 'この機能はアプリ版でのみ使えます。', working: '処理中…', adLoading: '広告を読みこみ中…',
-      loginT: 'ログイン', guest: 'ゲストであそぶ', loginCancel: 'サインインをキャンセルしました。',
-      loginNote: 'サインインすると進行状況がクラウドに自動で保存され、機種変更しても続きから遊べます。まずはゲストで遊んで、あとから「設定」でサインインすることもできます。'
+      loginT: 'ログイン', guest: 'ゲストであそぶ', loginCancel: 'サインインをキャンセルしました。'
     },
     en: {
       acc: 'Account & Cloud Save', apple: 'Sign in with Apple', google: 'Sign in with Google',
@@ -128,8 +126,7 @@
       restoreOk: '"{n}" restored ✓', restoreNone: 'No purchases to restore were found.', restoreFail: 'Restore failed. Please check your connection and try again.',
       buyOk: 'Thank you for your purchase!', buyPending: 'Purchase pending approval (e.g. Ask to Buy). It will apply automatically once approved.', buyFail: 'Purchase not completed: {e}',
       appOnly: 'Available in the app only.', working: 'Working…', adLoading: 'Loading ad…',
-      loginT: 'Sign In', guest: 'Play as Guest', loginCancel: 'Sign-in cancelled.',
-      loginNote: 'Sign in to back up your progress to the cloud automatically and keep playing on a new phone. Or just play as a guest now and sign in later from Settings.'
+      loginT: 'Sign In', guest: 'Play as Guest', loginCancel: 'Sign-in cancelled.'
     }
   };
   function L(key, vars) {
@@ -158,7 +155,13 @@
     ' box-shadow:0 0 0 1.5px #c9a24a,0 6px 18px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;text-align:center}',
     '#nbToast.show{opacity:1;transform:translateX(-50%) translateY(0)}',
     'html.nb-native,html.nb-native body{-webkit-touch-callout:none;overscroll-behavior:none}',
-    'html.nb-native input,html.nb-native textarea{-webkit-user-select:text;user-select:text}'
+    'html.nb-native input,html.nb-native textarea{-webkit-user-select:text;user-select:text}',
+    /* first-launch login: three equal buttons fully inside the inner dark panel of the wood frame */
+    '#nbLogin .pzWell{padding:16px 32px 16px !important;box-sizing:border-box}',
+    '#nbLoginBody{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;box-sizing:border-box;margin:0;padding:0}',
+    '#nbLoginBody>button{box-sizing:border-box;width:100%;height:50px;min-height:50px;max-height:50px;margin:0;border-radius:12px;flex:0 0 50px}',
+    '#nbLoginBody>.lBtn{opacity:1;cursor:pointer}',
+    '#nbLoginBody>.mbtn.woodBtn{min-width:0;min-height:50px;padding:0 14px;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;background-size:220% 280%;background-position:center;box-shadow:inset 0 0 0 2px #d4b06a,inset 0 0 0 3px #3a240c}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -724,8 +727,7 @@
     el('nbLoginBody').innerHTML =
       '<button type="button" class="lBtn a nbOn" data-nlogin="apple">' + setIc('apple') + '<span class="lab">' + L('apple') + '</span></button>' +
       '<button type="button" class="lBtn g nbOn" data-nlogin="google">' + setIc('google') + '<span class="lab">' + L('google') + '</span></button>' +
-      '<p class="setNote">' + L('loginNote') + '</p>' +
-      '<div class="btns"><button type="button" class="mbtn woodBtn" data-nlogin="guest">' + L('guest') + '</button></div>';
+      '<button type="button" class="mbtn woodBtn" data-nlogin="guest">' + L('guest') + '</button>';
     return m;
   }
   var loginBusy = false;
