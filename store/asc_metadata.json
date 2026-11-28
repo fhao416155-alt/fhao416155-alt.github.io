@@ -1,0 +1,131 @@
+{
+ "bundleId": "com.fhao.meowtreasurehunt",
+ "version": "1.0.0",
+ "build": "107",
+ "copyright": "2026 HAO FENG",
+ "releaseType": "MANUAL",
+ "primaryLocale": "ja",
+ "urls": {
+  "privacy": "https://fhao416155-alt.github.io/privacy.html",
+  "support": "https://fhao416155-alt.github.io/support.html",
+  "marketing": "https://fhao416155-alt.github.io/"
+ },
+ "category": {
+  "primary": "GAMES",
+  "sub1": "GAMES_PUZZLE",
+  "sub2": "GAMES_ADVENTURE"
+ },
+ "locales": {
+  "ja": {
+   "name": "にゃんにゃん宝さがし",
+   "subtitle": "ネコと掘って進む、宝さがしパズル",
+   "promotionalText": "かわいいネコの探検家と一緒に、土を掘ってお宝をゲット！数字のヒントでワナをよけ、扉のなぞ解きミニゲームにも挑戦しよう。サインインなしですぐ遊べます。",
+   "description": "「にゃんにゃん宝さがし」は、ネコの探検家と一緒に地下の遺跡を掘り進む、ひとり用の宝さがしパズルアドベンチャーです。\n\n【遊び方】\n・土をタップして掘ると数字が出ます。数字は、そのマスのまわり8マスにあるワナの数。ヒントをたよりに安全なマスを見きわめよう！\n・旗でワナに目印をつけたり、まとめて掘ったりしながら、出口の階段を目指します。\n・宝箱からはコインやカギ、アイテムが。金色の大きな宝箱には、宝物の「かけら」が入っています。\n\n【特徴】\n・階を下りるたびに新しいマップ。地下へどんどん進もう\n・扉の前ではミニゲームが始まります：まちがい探し、神経衰弱、パイプまわし、スライドパズル、ねずみたたき、鏡の反射、足あとたどり\n・かけらを4つ集めると宝物が完成！ 図鑑にコレクションして、宝物にまつわる「思い出」も見てみよう\n・ショップで、ダイナマイト・つるはし・地図・盾・復活のお守りなどを購入できます（ゲーム内コインを使用）\n・実績（メダル）を集めよう\n・日本語・中国語・英語に対応\n\n【広告とアカウントについて】\n・復活やボーナス階のときに、広告を見る選択ができます。\n・「広告を永久にオフ」（買い切り・アプリ内課金）で、すべての広告が不要になり、毎日メールボックスに1000コインが届きます。購入済みの方は「設定」から購入を復元できます。\n・サインインは不要です。Apple または Google でサインインすると、クラウドにセーブして機種変更後も続きから遊べます（任意）。アカウントは「設定」からいつでも削除できます。\n\n利用規約：https://fhao416155-alt.github.io/terms.html\nプライバシーポリシー：https://fhao416155-alt.github.io/privacy.html",
+   "keywords": "パズル,宝探し,ネコ,猫,冒険,脳トレ,ロジック,ミニゲーム,ダンジョン,掘る,推理,ひとり,かわいい,暇つぶし,カジュアル",
+   "whatsNew": "初めてのリリースです。ネコの探検家と地下の遺跡で宝さがしを楽しんでください！"
+  },
+  "zh-Hans": {
+   "name": "喵喵寻宝记",
+   "subtitle": "和小猫一起挖宝的解谜冒险",
+   "promotionalText": "和可爱的小猫探险家一起挖土寻宝！靠数字线索避开陷阱，开门时还有解谜小游戏等你挑战。无需登录，打开就能玩。",
+   "description": "《喵喵寻宝记》是一款单人寻宝解谜冒险游戏：带着小猫探险家，一层一层挖开地下遗迹。\n\n【玩法】\n· 点击土块把它挖开，会出现数字——数字表示这一格周围 8 格里有几个陷阱。根据线索，找出安全的格子！\n· 用小红旗标记陷阱，也可以一键挖开周围的土块，一路走向出口楼梯。\n· 宝箱里有金币、钥匙和道具；金色大宝箱里藏着宝物碎片。\n\n【特色】\n· 每下一层都是全新的地图，一直挖到地底深处\n· 走到门前会触发小游戏：找不同、记忆翻牌、管道旋转、滑块拼图、敲敲小老鼠、镜子反光、跟着脚印走\n· 集齐 4 块碎片，宝物就完整现身！收进图鉴，还能看到宝物背后的“回忆”小故事\n· 商店里可以用游戏金币购买炸弹、镐子、地图、盾牌、重生护符等道具\n· 收集成就勋章\n· 支持日文、中文、英文\n\n【关于广告与账号】\n· 复活、进入奖励关时，可以选择观看广告。\n· 一次性内购“永久去广告”：所有广告都不用看，并且每天邮箱赠送 1000 金币。已购买的玩家可在“设置”里恢复购买。\n· 无需登录即可游玩。你也可以选择用 Apple 或 Google 登录，把存档保存到云端，换手机后继续玩（可选）。账号可随时在“设置”里删除。\n\n使用条款：https://fhao416155-alt.github.io/terms.html\n隐私政策：https://fhao416155-alt.github.io/privacy.html",
+   "keywords": "寻宝,解谜,小猫,猫,冒险,益智,推理,逻辑,小游戏,挖宝,探险,休闲,单机,可爱,烧脑",
+   "whatsNew": "首次发布！和小猫探险家一起，在地下遗迹里寻宝吧！"
+  },
+  "en-US": {
+   "name": "Meow Treasure Hunt",
+   "subtitle": "Dig for loot with a brave cat",
+   "promotionalText": "Dig through ancient ruins with an adventurous cat! Use number clues to dodge traps and crack door puzzles with quick mini-games. No sign-in needed - just play.",
+   "description": "Meow Treasure Hunt is a single-player treasure-digging puzzle adventure. Join a kitten explorer and dig floor by floor through underground ruins.\n\nHOW IT PLAYS\n- Tap a dirt block to dig it open. The number you uncover tells you how many traps hide in the 8 tiles around it - use the clues to find the safe ground!\n- Plant flags to mark traps, dig around a number in one tap, and make your way to the exit stairs.\n- Chests hold coins, keys and items. The big golden chests hide treasure fragments.\n\nFEATURES\n- A fresh map on every floor, all the way down\n- Door puzzles with quick mini-games: spot the difference, memory match, pipe turning, slide puzzle, bonk the mice, mirror beams and following footprints\n- Collect 4 fragments to restore a treasure! Fill your album and read the little \"memories\" behind each find\n- Spend your in-game coins in the shop on dynamite, pickaxes, maps, shields and revival charms\n- Earn achievement medals\n- Available in English, Japanese and Chinese\n\nADS & ACCOUNTS\n- You can choose to watch an ad to revive or to enter a bonus floor.\n- \"Remove Ads Forever\" (one-time in-app purchase) removes every ad and sends 1000 coins to your mailbox every day. Already bought it? Use Restore Purchases in Settings.\n- No sign-in is required. Optionally sign in with Apple or Google to back up your save to the cloud and continue on a new phone. You can delete your account any time in Settings.\n\nTerms of Use: https://fhao416155-alt.github.io/terms.html\nPrivacy Policy: https://fhao416155-alt.github.io/privacy.html",
+   "keywords": "puzzle,cat,kitten,dig,adventure,logic,deduction,mini games,dungeon,casual,offline,cute,brain,explore",
+   "whatsNew": "First release! Grab your hat and dig for treasure with a brave kitten explorer."
+  }
+ },
+ "screenshotDirs": {
+  "ja": "store/screenshots/ja",
+  "zh-Hans": "store/screenshots/zh-Hans",
+  "en-US": "store/screenshots/en"
+ },
+ "review": {
+  "firstName": "HAO",
+  "lastName": "FENG",
+  "demoAccountRequired": false,
+  "notes": "No account is needed. The first time the player taps Start, the game asks to continue with \"Sign in with Apple\", \"Sign in with Google\", or \"Play as Guest\". Please tap \"Play as Guest\" to play right away - everything works offline as a guest. (Sign-in is only used for an optional cloud save; Sign in with Apple is offered with equal prominence to Google.)\n\nAds and tracking: Google AdMob rewarded/interstitial ads. The App Tracking Transparency prompt appears once at first launch; the game works the same if the player declines. Players who buy \"Remove Ads Forever\" never see ads or the ATT prompt.\n\nIn-app purchase (non-consumable \"Remove Ads Forever\", com.fhao.meowtreasurehunt.noads): title screen > \"Shop\" button > the top card \"Remove Ads Forever\".\nRestore Purchases: title screen > Settings (gear) > \"Purchases\" > Restore Purchases.\nDelete Account (5.1.1(v)): Settings > scroll to the bottom > \"Delete Account\" (visible when signed in; two confirmations, deletes the cloud save and the sign-in account). Local progress stays on the device.\nPrivacy Policy / Terms / Support links: Settings > \"Legal & Help\".\n\nThe game is a single-player puzzle with cartoon mild peril only (the cat loses hearts on traps). It has no chat, user-generated content or gambling. Languages: Japanese, Simplified Chinese, English (follows the device language)."
+ },
+ "excludeTerritories": [
+  "CHN",
+  "AUT",
+  "BEL",
+  "BGR",
+  "HRV",
+  "CYP",
+  "CZE",
+  "DNK",
+  "EST",
+  "FIN",
+  "FRA",
+  "DEU",
+  "GRC",
+  "HUN",
+  "IRL",
+  "ITA",
+  "LVA",
+  "LTU",
+  "LUX",
+  "MLT",
+  "NLD",
+  "POL",
+  "PRT",
+  "ROU",
+  "SVK",
+  "SVN",
+  "ESP",
+  "SWE"
+ ],
+ "iap": {
+  "productId": "com.fhao.meowtreasurehunt.noads",
+  "baseTerritory": "JPN",
+  "basePrice": "1500",
+  "reviewNote": "Title screen > Shop > top card \"Remove Ads Forever\". Restore Purchases: title screen > Settings > Purchases > Restore Purchases.",
+  "reviewScreenshot": "store/iap_review_screenshot.png",
+  "loc": {
+   "ja": {
+    "name": "広告を永久にオフ",
+    "description": "すべての広告が不要に。毎日メールボックスに1000コインが届きます。"
+   },
+   "zh-Hans": {
+    "name": "永久去广告",
+    "description": "去掉所有广告，并且每天邮箱赠送 1000 金币。"
+   },
+   "en-US": {
+    "name": "Remove Ads Forever",
+    "description": "No more ads, plus 1000 coins in your mailbox daily."
+   }
+  }
+ },
+ "ageRating": {
+  "advertising": true,
+  "gambling": false,
+  "lootBox": false,
+  "unrestrictedWebAccess": false,
+  "userGeneratedContent": false,
+  "messagingAndChat": false,
+  "parentalControls": false,
+  "ageAssurance": false,
+  "healthOrWellnessTopics": false,
+  "violenceCartoonOrFantasy": "INFREQUENT_OR_MILD",
+  "violenceRealistic": "NONE",
+  "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+  "gunsOrOtherWeapons": "NONE",
+  "profanityOrCrudeHumor": "NONE",
+  "horrorOrFearThemes": "NONE",
+  "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+  "sexualContentOrNudity": "NONE",
+  "sexualContentGraphicAndNudity": "NONE",
+  "matureOrSuggestiveThemes": "NONE",
+  "medicalOrTreatmentInformation": "NONE",
+  "gamblingSimulated": "NONE",
+  "contests": "NONE",
+  "kidsAgeBand": null
+ }
+}

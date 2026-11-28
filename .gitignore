@@ -14,3 +14,4 @@ xcuserdata/
 *.mobileprovision
 *.p12
 shots/
+__pycache__/
