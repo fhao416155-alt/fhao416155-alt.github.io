@@ -497,6 +497,148 @@ async function finishRealRun(page, win, survSec) {
     await ctx.close();
   }
 
+
+  // F. pickTargetRoom player-room weighting (approved 2026-11-29)
+  {
+    const { ctx, page, errs } = await newPage(b, 'zh');
+    const r = await page.evaluate(() => {
+      const pick = (typeof pickTargetRoom === 'function') ? pickTargetRoom
+        : (window.__game && __game.pickTargetRoom);
+      if (typeof pick !== 'function') return { err: 'pickTargetRoom missing' };
+      if (typeof ROOMS === 'undefined' || !ROOMS.length) return { err: 'ROOMS missing' };
+
+      const prevState = state;
+      const NTRIAL = 10000;
+
+      function setOcc(nAlive, playerIn, playerIdx) {
+        const occ = new Array(ROOMS.length).fill(null);
+        for (let i = 0; i < nAlive; i++) {
+          occ[i] = { alive: true, isPlayer: !!(playerIn && i === playerIdx) };
+        }
+        // keep a shallow state object so protect hook (state._xj) stays off
+        state = Object.assign({}, state || {}, { occupants: occ, _xj: null });
+      }
+
+      function measure(kind, targetGen, nAlive, playerIn, trials) {
+        setOcc(nAlive, playerIn, 0);
+        const counts = new Array(ROOMS.length).fill(0);
+        let neg = 0, playerHits = 0, otherHits = 0;
+        const m = { kind, targetGen };
+        for (let i = 0; i < trials; i++) {
+          const t = pick(m);
+          if (t < 0) { neg++; continue; }
+          counts[t] = (counts[t] || 0) + 1;
+          const o = state.occupants[t];
+          if (o && o.isPlayer) playerHits++;
+          else otherHits++;
+        }
+        return { playerRate: playerHits / trials, otherHits, neg, counts: counts.slice(0, nAlive) };
+      }
+
+      function expectedPlayer(n, pickIdx) {
+        if (n <= 0) return 0;
+        if (n === 1) return 1;
+        const pWant = pickIdx === 1 ? 0.20 : pickIdx === 2 ? 0.40 : pickIdx === 3 ? 0.50 : 0;
+        if (pWant > 0) return Math.max(pWant, 1 / n);
+        return 1 / n;
+      }
+
+      const cases = [];
+      // n=12 (all rooms): bias kicks in for picks 1–3
+      for (const [label, kind, gen, n, pickIdx] of [
+        ['n12 pick1', 'main', 0, 12, 1],
+        ['n12 pick2', 'main', 1, 12, 2],
+        ['n12 pick3', 'main', 2, 12, 3],
+        ['n12 pick4', 'main', 3, 12, 4],
+        ['n12 pick5', 'main', 4, 12, 5],
+        ['n6 pick1', 'main', 0, 6, 1],
+        ['n6 pick2', 'main', 1, 6, 2],
+        ['n6 pick3', 'main', 2, 6, 3],
+        ['n6 pick4', 'main', 3, 6, 4],
+        ['n3 pick1 (max 20%, 1/3)', 'main', 0, 3, 1],
+        ['n3 pick2', 'main', 1, 3, 2],
+        ['n3 pick3', 'main', 2, 3, 3],
+        ['n2 pick1 (=uniform 50%)', 'main', 0, 2, 1],
+        ['n2 pick3 (=uniform 50%)', 'main', 2, 2, 3],
+        ['follower pick1 stays uniform', 'follower', 0, 12, 4], // pWant=0 → 1/12
+      ]) {
+        const m = measure(kind, gen, n, true, NTRIAL);
+        const exp = expectedPlayer(n, pickIdx);
+        cases.push({ label, n, pickIdx, kind, gen, exp, got: m.playerRate, counts: m.counts, neg: m.neg });
+      }
+
+      // n=1: always the player, every pick index
+      const only = {};
+      for (const gen of [0, 1, 2, 3, 10]) {
+        setOcc(1, true, 0);
+        let okAll = true;
+        for (let i = 0; i < 200; i++) {
+          const t = pick({ kind: 'main', targetGen: gen });
+          if (t !== 0) okAll = false;
+        }
+        only['gen' + gen] = okAll;
+      }
+
+      // player not a valid candidate → never picked, uniform among the rest
+      setOcc(6, false, 0);
+      const noP = { hits: 0, invalid: 0, counts: new Array(6).fill(0) };
+      for (let i = 0; i < NTRIAL; i++) {
+        const t = pick({ kind: 'main', targetGen: 0 }); // would be 20% if player were present
+        if (t < 0 || t >= 6 || !state.occupants[t] || !state.occupants[t].alive) noP.invalid++;
+        else noP.counts[t]++;
+        if (state.occupants[t] && state.occupants[t].isPlayer) noP.hits++;
+      }
+      noP.uniform = noP.counts.every((c) => Math.abs(c / NTRIAL - 1 / 6) < 0.02);
+
+      // empty: -1
+      setOcc(0, false, 0);
+      const empty = pick({ kind: 'main', targetGen: 0 });
+
+      // dead player in a room should not count (not a valid candidate)
+      {
+        const occ = new Array(ROOMS.length).fill(null);
+        occ[0] = { alive: false, isPlayer: true };
+        occ[1] = { alive: true, isPlayer: false };
+        occ[2] = { alive: true, isPlayer: false };
+        state = Object.assign({}, state || {}, { occupants: occ, _xj: null });
+        let playerHit = 0, bad = 0;
+        for (let i = 0; i < 500; i++) {
+          const t = pick({ kind: 'main', targetGen: 0 });
+          if (t === 0) playerHit++;
+          if (t !== 1 && t !== 2) bad++;
+        }
+        only.deadPlayer = { playerHit, bad };
+      }
+
+      // seven bosses share this same function (no per-type override besides newbie protect)
+      const types = (T && T.MONSTERS) ? Object.keys(T.MONSTERS) : [];
+
+      state = prevState;
+      return { err: null, nRooms: ROOMS.length, nTrial: NTRIAL, cases, only, noP, empty, types };
+    });
+
+    ok(!r.err, `pickTargetRoom available ${r.err || ''}`);
+    if (!r.err) {
+      ok(r.nRooms === 12, `ROOMS.length is 12 (got ${r.nRooms})`);
+      ok(r.empty === -1, `no candidates → -1 (got ${r.empty})`);
+      ok(Object.values(r.only).filter((v) => v === true).length === 5, `n=1 always player ${JSON.stringify(r.only)}`);
+      ok(r.only.deadPlayer && r.only.deadPlayer.playerHit === 0 && r.only.deadPlayer.bad === 0,
+        `dead player is not a candidate ${JSON.stringify(r.only.deadPlayer)}`);
+      ok(r.noP.hits === 0 && r.noP.invalid === 0 && r.noP.uniform,
+        `no-player-candidate is uniform among others ${JSON.stringify(r.noP)}`);
+      const tol = 0.02;
+      for (const c of r.cases) {
+        const d = Math.abs(c.got - c.exp);
+        ok(d <= tol && c.neg === 0, `${c.label}: got ${(c.got * 100).toFixed(2)}% exp ${(c.exp * 100).toFixed(2)}% Δ=${(d * 100).toFixed(2)}pp`);
+        console.log(`    [pickTargetRoom] ${c.label}: ${(c.got * 100).toFixed(2)}% (exp ${(c.exp * 100).toFixed(2)}%) counts=${JSON.stringify(c.counts)}`);
+      }
+      // all 7 boss type ids exist; they share pickTargetRoom
+      ok(Array.isArray(r.types) && r.types.length >= 7 && r.types.includes('KIJYO') && r.types.includes('MAJUTSUSHI'), `all main types share pickTargetRoom (${(r.types || []).join(',')})`);
+    }
+    ok(errs.length === 0, `pickTargetRoom: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+    await ctx.close();
+  }
+
   await b.close(); srv.close();
 
   console.log(`\n${n - fails}/${n} passed`);
