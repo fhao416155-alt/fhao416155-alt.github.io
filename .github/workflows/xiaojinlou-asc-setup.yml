@@ -1,10 +1,15 @@
-# 宵禁楼: create the 3 IAPs + Game Center leaderboard in App Store Connect via the API (idempotent, never submits).
+# 宵禁楼: IAPs, Game Center leaderboard, TestFlight internal group (idempotent, never submits).
+# tester_email is a workflow input only — do not commit an Apple ID to the repo.
 name: 宵禁楼 ASC setup (IAP + leaderboard)
 on:
   workflow_dispatch:
     inputs:
       only_steps:
-        description: 'Run only these steps, e.g. 1 or 2 (empty = all)'
+        description: 'Run only these steps, e.g. 1 or 2 or 4 (empty = all)'
+        required: false
+        default: ''
+      tester_email:
+        description: 'Internal tester Apple ID (must be an ASC user). Leave empty to skip tester assignment.'
         required: false
         default: ''
 jobs:
@@ -25,6 +30,8 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}
+          ASC_TESTER_EMAIL: ${{ github.event.inputs.tester_email }}
           ONLY_STEPS: ${{ github.event.inputs.only_steps }}
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"

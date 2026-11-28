@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""宵禁楼: create the 3 non-consumable IAPs + the Game Center leaderboard in App Store Connect (idempotent).
-Never submits anything for review. Secrets from env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH."""
-import hashlib, json, os, sys, time, traceback, urllib.error, urllib.request
+"""宵禁楼: IAPs, Game Center leaderboard, and TestFlight internal group in App Store Connect (idempotent).
+Never submits anything for review.
+Secrets / env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, optional ASC_TESTER_EMAIL (workflow input) and ASC_REVIEW_EMAIL.
+Emails are never written to the repo and are scrubbed from logs.
+"""
+import hashlib, json, os, sys, time, traceback, urllib.error, urllib.request, urllib.parse
 import jwt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10,6 +13,26 @@ KEY = open(os.environ['ASC_KEY_PATH']).read()
 API = 'https://api.appstoreconnect.apple.com'
 BUNDLE = 'com.fhao.xiaojinlou'
 ONLY = set(filter(None, os.environ.get('ONLY_STEPS', '').split(',')))
+# Tester Apple ID comes from the workflow input or secret — never hardcoded here.
+TESTER_EMAIL = os.environ.get('ASC_TESTER_EMAIL', '').strip()
+REVIEW_EMAIL = os.environ.get('ASC_REVIEW_EMAIL', '').strip()
+SECRETS = [e for e in (TESTER_EMAIL, REVIEW_EMAIL) if e]
+
+def scrub(text):
+    text = str(text)
+    for x in sorted(SECRETS, key=len, reverse=True):
+        text = text.replace(x, '***')
+        text = text.replace(x.lower(), '***')
+        text = text.replace(urllib.parse.quote(x), '***')
+        text = text.replace(urllib.parse.quote(x.lower()), '***')
+    return text
+
+def mask_email(e):
+    if not e or '@' not in e:
+        return '***'
+    local, _, domain = e.partition('@')
+    keep = local[:2] if len(local) >= 2 else local[:1]
+    return f'{keep}***@{domain}'
 
 REVIEW_NOTE = ("Non-consumable in-app purchase. In the game: main menu > shop (香火商店) > the 'No ads' tab "
                "(免广告). Restore Purchases button is at the bottom of that tab. No account or login is required.")
@@ -40,7 +63,7 @@ def token():
     return _tok['t']
 
 class ApiError(Exception):
-    def __init__(self, code, body): self.code = code; self.body = body; super().__init__(f'HTTP {code}: {body[:1800]}')
+    def __init__(self, code, body): self.code = code; self.body = body; super().__init__(f'HTTP {code}: {scrub(body)[:1800]}')
 
 def api(method, path, body=None):
     url = path if path.startswith('http') else API + path
@@ -68,7 +91,7 @@ def try_get(path):
         if e.code == 404: return None
         raise
 
-def log(*a): print(' '.join(str(x) for x in a), flush=True)
+def log(*a): print(scrub(' '.join(str(x) for x in a)), flush=True)
 RESULTS = []
 def step(name):
     def deco(fn):
@@ -78,7 +101,7 @@ def step(name):
             try:
                 r = fn(*a, **k); RESULTS.append((name, 'OK', r or '')); log('  ->', r or 'ok')
             except Exception as e:
-                msg = str(e) if isinstance(e, ApiError) else traceback.format_exc()
+                msg = scrub(str(e) if isinstance(e, ApiError) else traceback.format_exc())
                 RESULTS.append((name, 'FAILED', msg[:600])); log('  FAILED:', msg[:3500])
         return run
     return deco
@@ -214,7 +237,159 @@ def s_builds():
     bs = api('GET', f'/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=5')['data']
     return ' | '.join(f"build {b['attributes'].get('version')} state={b['attributes'].get('processingState')} expired={b['attributes'].get('expired')} uploaded={b['attributes'].get('uploadedDate')}" for b in bs) or 'no builds yet'
 
-s_iaps(); s_gc(); s_builds()
+
+def find_meow_internal_testers():
+    apps = [a for a in api('GET', '/v1/apps?filter[bundleId]=com.fhao.meowtreasurehunt&limit=10')['data']
+            if a['attributes'].get('bundleId') == 'com.fhao.meowtreasurehunt']
+    if not apps:
+        return [], '喵喵 app not found'
+    notes = []
+    testers = []
+    for g in get_all(f"/v1/apps/{apps[0]['id']}/betaGroups?limit=50"):
+        if not g['attributes'].get('isInternalGroup'):
+            continue
+        ts = get_all(f"/v1/betaGroups/{g['id']}/betaTesters?limit=50")
+        notes.append(f"meow group '{g['attributes'].get('name')}' testers={len(ts)}")
+        testers.extend(ts)
+    uniq = {}
+    for t in testers:
+        uniq[t['id']] = t
+    return list(uniq.values()), '; '.join(notes) or '喵喵 has no internal testers'
+
+@step('4 TestFlight internal group + build 2')
+def s_tf():
+    out = []
+    # --- build 2 + export compliance ---
+    bs = [b for b in api('GET', f'/v1/builds?filter[app]={APP}&filter[version]=2&limit=20')['data']
+          if str(b['attributes'].get('version')) == '2']
+    if not bs:
+        raise Exception('build 2 not found')
+    b = bs[0]; bid = b['id']; ba = b['attributes']
+    out.append(f"build 2 id={bid} processing={ba.get('processingState')} expired={ba.get('expired')} usesNonExemptEncryption={ba.get('usesNonExemptEncryption')}")
+    if ba.get('usesNonExemptEncryption') is not False:
+        api('PATCH', f'/v1/builds/{bid}', {'data': {'type': 'builds', 'id': bid, 'attributes': {'usesNonExemptEncryption': False}}})
+        ba = api('GET', f'/v1/builds/{bid}')['data']['attributes']
+        out.append(f"set usesNonExemptEncryption=false (now {ba.get('usesNonExemptEncryption')})")
+    else:
+        out.append('export compliance already false')
+
+    def beta_detail():
+        d = try_get(f'/v1/builds/{bid}/buildBetaDetail')
+        return (d or {}).get('data') or {}
+
+    # --- internal group (hasAccessToAllBuilds must be set at creation) ---
+    groups = get_all(f'/v1/apps/{APP}/betaGroups?limit=50')
+    internal = [g for g in groups if g['attributes'].get('isInternalGroup')]
+    grp = next((g for g in internal if g['attributes'].get('name') == '内部测试'), None)
+    if grp and not grp['attributes'].get('hasAccessToAllBuilds'):
+        api('DELETE', f"/v1/betaGroups/{grp['id']}")
+        out.append("deleted 内部测试 (had hasAccessToAllBuilds=false; can only be set at creation)")
+        grp = None
+    if not grp:
+        grp = api('POST', '/v1/betaGroups', {'data': {'type': 'betaGroups', 'attributes': {
+            'name': '内部测试', 'isInternalGroup': True, 'hasAccessToAllBuilds': True, 'feedbackEnabled': True},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})['data']
+        out.append(f"created group 内部测试 id={grp['id']} hasAccessToAllBuilds={grp['attributes'].get('hasAccessToAllBuilds')}")
+    else:
+        out.append(f"group 内部测试 exists id={grp['id']} hasAccessToAllBuilds={grp['attributes'].get('hasAccessToAllBuilds')}")
+    gid = grp['id']
+
+    # --- find the ASC user to add as internal tester ---
+    users = get_all('/v1/users?limit=200')
+    wanted = (TESTER_EMAIL or '').lower()
+    picked = None
+    source = None
+    if wanted:
+        picked = next((u for u in users if (u['attributes'].get('email') or '').lower() == wanted), None)
+        if picked:
+            source = 'ASC_TESTER_EMAIL matched /v1/users'
+    meow_testers, meow_note = find_meow_internal_testers()
+    out.append(meow_note)
+    if not picked and wanted:
+        # maybe already a beta tester with that email
+        for t in meow_testers:
+            if (t['attributes'].get('email') or '').lower() == wanted:
+                picked = t; source = '喵喵 internal tester (email matches ASC_TESTER_EMAIL)'; break
+    if not picked:
+        raise Exception('target ASC user not found in /v1/users (pass tester_email workflow input)')
+
+    pa = picked['attributes']
+    email = pa.get('email') or TESTER_EMAIL
+    first = pa.get('firstName') or 'HAO'
+    last = pa.get('lastName') or 'FENG'
+    roles = pa.get('roles') or []
+    out.append(f"tester {first} {last} {mask_email(email)} roles={roles} source={source}")
+
+    # existing testers in the 宵禁楼 group
+    existing = {t['id']: t for t in get_all(f'/v1/betaGroups/{gid}/betaTesters?limit=50')}
+    already = any((t['attributes'].get('email') or '').lower() == (email or '').lower() or t['id'] == picked['id'] for t in existing.values())
+
+    # Prefer adding an existing betaTester record (same person on 喵喵) by id
+    bt = None
+    if wanted:
+        try:
+            found = api('GET', '/v1/betaTesters?filter[email]=' + urllib.parse.quote(email) + '&limit=10').get('data') or []
+            found = [t for t in found if (t['attributes'].get('email') or '').lower() == email.lower()]
+            if found:
+                bt = found[0]
+        except ApiError as e:
+            out.append(f'betaTesters filter skipped ({e})')
+    if not already:
+        added = False
+        if bt:
+            try:
+                api('POST', f'/v1/betaGroups/{gid}/relationships/betaTesters',
+                    {'data': [{'type': 'betaTesters', 'id': bt['id']}]})
+                added = True
+                out.append(f"added existing betaTester {bt['id']} to group")
+            except ApiError as e:
+                out.append(f'add-by-id failed ({e}); will POST new assignment')
+        if not added:
+            try:
+                r = api('POST', '/v1/betaTesters', {'data': {'type': 'betaTesters', 'attributes': {
+                    'email': email, 'firstName': first, 'lastName': last},
+                    'relationships': {'betaGroups': {'data': [{'type': 'betaGroups', 'id': gid}]}}}})
+                bt = r.get('data') or bt
+                out.append('created/assigned betaTester via POST /v1/betaTesters')
+            except ApiError as e:
+                raise Exception(f'failed to add tester: {e}')
+    else:
+        out.append('tester already in group')
+
+    # confirm membership
+    members = get_all(f'/v1/betaGroups/{gid}/betaTesters?limit=50')
+    out.append('group testers: ' + ', '.join(f"{t['attributes'].get('firstName','')} {t['attributes'].get('lastName','')} {mask_email(t['attributes'].get('email'))}" for t in members) or '(none)')
+
+    # assign build 2 (may be a no-op when hasAccessToAllBuilds is true)
+    try:
+        api('POST', f'/v1/betaGroups/{gid}/relationships/builds', {'data': [{'type': 'builds', 'id': bid}]})
+        out.append('POST group/builds for build 2 returned ok')
+    except ApiError as e:
+        out.append(f'POST group/builds: {e}')
+
+    state = None
+    for i in range(18):
+        d = beta_detail()
+        attrs = d.get('attributes') or {}
+        state = attrs.get('internalBuildState')
+        enc = api('GET', f'/v1/builds/{bid}')['data']['attributes'].get('usesNonExemptEncryption')
+        out.append(f"internalBuildState={state} external={attrs.get('externalBuildState')} encryption={enc} (poll {i})")
+        if state == 'MISSING_EXPORT_COMPLIANCE':
+            api('PATCH', f'/v1/builds/{bid}', {'data': {'type': 'builds', 'id': bid, 'attributes': {'usesNonExemptEncryption': False}}})
+        if state == 'IN_BETA_TESTING':
+            break
+        if state in ('EXPIRED', 'PROCESSING_EXCEPTION') and i >= 2:
+            break
+        time.sleep(8)
+    appear = state == 'IN_BETA_TESTING'
+    maybe = state == 'READY_FOR_BETA_TESTING'
+    out.append(
+        'should appear in TestFlight: yes (IN_BETA_TESTING)' if appear else
+        'may appear shortly (READY_FOR_BETA_TESTING; still distributing)' if maybe else
+        f'not yet, state={state}')
+    return '; '.join(out)
+
+s_iaps(); s_gc(); s_builds(); s_tf()
 log('\n================ SUMMARY (nothing submitted for review)')
 for n, s, m in RESULTS: log(f'{s:7} {n} :: {m}')
 sys.exit(1 if any(s != 'OK' for _, s, _ in RESULTS) else 0)
