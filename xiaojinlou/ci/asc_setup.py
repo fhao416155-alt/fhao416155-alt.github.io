@@ -209,7 +209,12 @@ def s_gc():
     out.append('locs ' + ','.join(sorted(l['attributes']['locale'] for l in get_all(f'/v1/gameCenterLeaderboards/{lid}/localizations?limit=50'))))
     return '; '.join(out)
 
-s_iaps(); s_gc()
+@step('3 builds (processing status)')
+def s_builds():
+    bs = api('GET', f'/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=5')['data']
+    return ' | '.join(f"build {b['attributes'].get('version')} state={b['attributes'].get('processingState')} expired={b['attributes'].get('expired')} uploaded={b['attributes'].get('uploadedDate')}" for b in bs) or 'no builds yet'
+
+s_iaps(); s_gc(); s_builds()
 log('\n================ SUMMARY (nothing submitted for review)')
 for n, s, m in RESULTS: log(f'{s:7} {n} :: {m}')
 sys.exit(1 if any(s != 'OK' for _, s, _ in RESULTS) else 0)
