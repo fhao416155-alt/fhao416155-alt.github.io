@@ -13915,8 +13915,8 @@ function mockAdOverlay(kind, placement){
   });
 }
 /* ---------------- 每 2 局广告位（唯一插屏规则） ----------------
-   每第 2 局（第 2、4、6 局以此类推，胜负都算）结算后弹一次插屏（Ads.interstitial）。
-   不显示秒数/倒计时；已买「永久免广告」则不弹。 */
+   每第 2 局（第 2、4、6 局以此类推，胜负都算）先正常出结算画面；离开结算（下一夜 / 再来一局 / 返回主菜单）时再弹一次插屏。
+   广告关闭或失败后再继续。不显示秒数/倒计时；已买「永久免广告」则不弹。 */
 const MATCH_AD_KEY="xj_match_ad_count_v1";   // 已完成局数：走到胜/负结算才 +1，localStorage 持久化，刷新不丢
 const MATCH_AD_EVERY=2;                      // 每第 2 局（第 2、4、6 局以此类推）结算后触发一次广告位
 function matchAdCount(){
@@ -13929,7 +13929,7 @@ function matchAdBump(){
 }
 function matchAdDue(n){ return n>0 && n%MATCH_AD_EVERY===0; }
 function showForcedAd(){
-  // 每第 2 局结算后弹一次插屏；不显示秒数/倒计时；已买永久免广告则不弹。
+  // 每第 2 局离开结算画面时弹一次插屏；不显示秒数/倒计时；已买永久免广告则不弹。
   try{
     if(S.iap && (S.iap.noInter || S.iap.full)) return Promise.resolve("skipped");
     if(S.stats){ S.stats.lastInter=Date.now(); save(); }
@@ -13937,11 +13937,21 @@ function showForcedAd(){
   }catch(e){}
   return Promise.resolve("skipped");
 }
+let matchAdPending=false, matchAdLeaving=false;
 function matchAdOnSettled(){
   const n=matchAdBump();
-  if(matchAdDue(n)) showForcedAd();
+  matchAdPending=matchAdDue(n);
+  return n;
 }
-window.XJMatchAd={ count:matchAdCount, due:matchAdDue, onSettled:matchAdOnSettled, show:showForcedAd };
+function matchAdOnLeave(then){
+  const go=typeof then==="function"?then:()=>{};
+  if(matchAdLeaving) return Promise.resolve("busy");
+  if(!matchAdPending){ go(); return Promise.resolve("idle"); }
+  matchAdPending=false;
+  matchAdLeaving=true;
+  return Promise.resolve().then(()=>showForcedAd()).catch(()=>null).then(()=>{ matchAdLeaving=false; go(); });
+}
+window.XJMatchAd={ count:matchAdCount, due:matchAdDue, onSettled:matchAdOnSettled, show:showForcedAd, onLeave:matchAdOnLeave, pending:()=>matchAdPending };
 
 /* ---------------- 内购适配层（iOS：StoreKit 2，由 native-bridge.js 注入 window.XJ_HOOKS） ----------------
    XJ_HOOKS.purchase(sku) -> Promise<'ok'|'cancel'|'pending'|'fail'>
@@ -14533,10 +14543,14 @@ function launch(){
 startGame=function(){
   const n=runNight();
   const fromResults=overlayShown();
-  const go=()=>{
-    launch();   // 插屏只走「每 2 局」一条规则（matchAdOnSettled），开局不再额外弹
-  };
+  const go=()=>{ launch(); };
+  if(fromResults) return matchAdOnLeave(go);
   return go();   // 2026-11-16：体力制取消，开局无条件进入（原体力不足弹窗 showEmptyDialog 已删除）
+};
+const _xjGoToMenu=goToMenu;
+goToMenu=function(){
+  if(typeof overlayShown==="function" && overlayShown()) return matchAdOnLeave(()=>_xjGoToMenu());
+  return _xjGoToMenu();
 };
 let sessionRuns=0, lastRunWasAd=false;
 function shouldInterstitial(){ return false; }   // 旧的按会话插屏规则已停用（只保留每 2 局一条规则）

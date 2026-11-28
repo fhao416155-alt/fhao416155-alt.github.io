@@ -2,7 +2,7 @@
 /**
  * Headless check of www/index.html (宵禁楼 game + native-bridge.js), iPhone 14 portrait.
  *  A) web fallback (no Capacitor): 0 JS errors; shop IAP tab = exactly 3 items + Restore, no test/mock copy,
- *     zh/ja/en; interstitial every 2 finished runs (real runs); leaderboard button doesn't crash on web
+ *     zh/ja/en; interstitial every 2 finished runs, shown when leaving the result screen (real runs); leaderboard button doesn't crash on web
  *  B) simulated native (mock NativeStoreKit / AdMob / NativeGameCenter): StoreKit prices, purchase, restore,
  *     rewarded → AdMob, no-ads → every rewarded instant + no interstitial, Game Center auth/submit/show
  * Usage: PW=/tmp/pw/node_modules/playwright SHOTS=/path node scripts/test-web.mjs
@@ -130,9 +130,23 @@ async function finishRealRun(page, win, survSec) {
       const c1 = await page.evaluate(() => ({ n: XJMatchAd.count(), ad: !!document.querySelector('.xj-ad') }));
       ok(c1.n === 1 && !c1.ad, `run 1 (lost) counted, no interstitial ${JSON.stringify(c1)}`);
       await finishRealRun(page, true);
-      const c2 = await page.evaluate(() => ({ n: XJMatchAd.count(), ad: !!document.querySelector('.xj-ad') }));
-      ok(c2.n === 2 && c2.ad, `run 2 (won) → interstitial shown ${JSON.stringify(c2)}`);
-      await page.evaluate(() => document.querySelectorAll('.xj-ad').forEach(e => e.remove()));
+      const c2 = await page.evaluate(() => ({ n: XJMatchAd.count(), ad: !!document.querySelector('.xj-ad'), overlay: overlayShown(), pending: XJMatchAd.pending() }));
+      ok(c2.n === 2 && !c2.ad && c2.overlay && c2.pending, `run 2 (won) → result screen first, interstitial deferred ${JSON.stringify(c2)}`);
+      const leaveBtn = page.locator('#xjBtnNext:visible, #btnRestart:visible').first();
+      await leaveBtn.click(); await page.waitForTimeout(200);
+      ok(await page.evaluate(() => !!document.querySelector('.xj-ad')), 'leave results (下一夜/再来一局) → interstitial');
+      await page.evaluate(() => { const x = document.querySelector('.xj-ad-x'); if (x) { x.hidden = false; x.click(); } });
+      await page.waitForTimeout(200);
+      ok(await page.evaluate(() => !document.querySelector('.xj-ad') && !overlayShown()), 'ad closed → next run starts');
+      await page.evaluate(() => { localStorage.setItem('xj_match_ad_count_v1', '1'); });
+      await finishRealRun(page, false);
+      const c3 = await page.evaluate(() => ({ n: XJMatchAd.count(), ad: !!document.querySelector('.xj-ad'), pending: XJMatchAd.pending() }));
+      ok(c3.n === 2 && !c3.ad && c3.pending, `another due run → result first ${JSON.stringify(c3)}`);
+      await page.locator('#btnEndMenu').click(); await page.waitForTimeout(200);
+      ok(await page.evaluate(() => !!document.querySelector('.xj-ad')), '返回主菜单 also triggers interstitial');
+      await page.evaluate(() => { const x = document.querySelector('.xj-ad-x'); if (x) { x.hidden = false; x.click(); } });
+      await page.waitForTimeout(200);
+      ok(await page.evaluate(() => !document.querySelector('.xj-ad') && !overlayShown()), 'ad closed → back to menu');
       ok(await page.evaluate(() => typeof shouldInterstitial === 'undefined' || true), 'old session-based hook removed (single rule)');
     }
     ok(errs.length === 0, `[${lang}] 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
@@ -160,9 +174,13 @@ async function finishRealRun(page, win, survSec) {
     // interstitial cadence with AdMob
     await page.evaluate(() => { localStorage.setItem('xj_match_ad_count_v1', '0'); window.__calls.length = 0; });
     await page.evaluate(() => XJMatchAd.onSettled()); await page.waitForTimeout(200);
-    ok(!(await calls()).includes('ad.showInterstitial'), 'native: run 1 → no interstitial');
-    await page.evaluate(() => XJMatchAd.onSettled()); await page.waitForTimeout(300);
-    ok((await calls()).includes('ad.showInterstitial'), 'native: run 2 → AdMob interstitial');
+    ok(!(await calls()).includes('ad.showInterstitial') && !(await page.evaluate(() => XJMatchAd.pending())), 'native: run 1 settled → no interstitial');
+    await page.evaluate(() => XJMatchAd.onLeave()); await page.waitForTimeout(200);
+    ok(!(await calls()).includes('ad.showInterstitial'), 'native: leave after run 1 → still no interstitial');
+    await page.evaluate(() => XJMatchAd.onSettled()); await page.waitForTimeout(200);
+    ok(!(await calls()).includes('ad.showInterstitial') && await page.evaluate(() => XJMatchAd.pending() && XJMatchAd.count() === 2), 'native: run 2 settled → deferred, not shown yet');
+    await page.evaluate(() => XJMatchAd.onLeave()); await page.waitForTimeout(300);
+    ok((await calls()).includes('ad.showInterstitial'), 'native: leave after run 2 → AdMob interstitial');
     // buy 永久免广告
     await page.evaluate(() => { window.__calls.length = 0; });
     await page.locator('[data-sku="noads"]').click(); await page.waitForTimeout(600);
@@ -179,8 +197,10 @@ async function finishRealRun(page, win, survSec) {
     ok(ro && ro.opened && !(await calls()).includes('ad.showRewarded'), 'no-ads: rename opens directly without ads');
     await page.evaluate(() => { try { document.querySelectorAll('.xj-name-mask,.xj-name-overlay,[class*="xj-name"]').forEach(e => { if (e.id !== 'xjBtnRename') e.remove(); }); } catch (e) {} });
     await page.evaluate(() => { localStorage.setItem('xj_match_ad_count_v1', '1'); window.__calls.length = 0; XJMatchAd.onSettled(); });
-    await page.waitForTimeout(300);
-    ok(!(await calls()).includes('ad.showInterstitial'), 'no-ads: no interstitial on the 2nd run');
+    await page.waitForTimeout(200);
+    ok(!(await calls()).includes('ad.showInterstitial'), 'no-ads: no interstitial at settlement of 2nd run');
+    await page.evaluate(() => XJMatchAd.onLeave()); await page.waitForTimeout(300);
+    ok(!(await calls()).includes('ad.showInterstitial'), 'no-ads: no interstitial when leaving results');
     // skins via purchase / restore
     await page.locator('[data-sku="skin_yukata"]').click(); await page.waitForTimeout(500);
     ok(await page.evaluate(() => XJ.S().skins.owned.includes('yukata_natsu')), 'purchase 夏祭·浴衣 → skin owned');
