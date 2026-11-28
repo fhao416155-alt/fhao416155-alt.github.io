@@ -3763,7 +3763,7 @@ const T = {
     greedy:    { name:"贪经济", doorLead:0, minDoor:2, minTowers:1, saveMul:1.0, ringBed:4, thinkMul:0.95, advancedPref:["SEALMON","WARD"] },
     defensive: { name:"防守", doorLead:1, minDoor:2, minTowers:2, saveMul:0.7, ringBed:5, thinkMul:1.00, advancedPref:["WARD","REPAIR","SHIELD"] },
   },
-  // —— 主怪选目标：第 1/2/3 次（出生为第 1 次）玩家房 20%/40%/50%，且不低于 1/n；未中则在其余存活已占房间均匀随机。第 4 次起全体均匀随机。无强弱/残血/距离加权 —— 
+  // —— 主怪选目标：第 1/2/3 次（出生为第 1 次）玩家房 20%/35%/50%，且不低于 1/n；未中则在其余存活已占房间均匀随机。第 4 次起全体均匀随机。无强弱/残血/距离加权 —— 
   // 重选时机仍为：出生、当前目标失守、残血回血后再战（再战重新掷骰，可抽中同一间）
 
   BOX_SPAWN_WEIGHTS: [0.1, 0.5, 0.28, 0.12],
@@ -8437,7 +8437,7 @@ function auraAtkMul(opts){
 }
 
 function pickTargetRoom(m){
-  // 主怪选目标（2026-11-29）：第 1/2/3 次（出生为第 1 次，用 (targetGen||0)+1）玩家房概率 20%/40%/50%，
+  // 主怪选目标（2026-11-29）：第 1/2/3 次（出生为第 1 次，用 (targetGen||0)+1）玩家房概率 20%/35%/50%，
   // 且不低于 1/n（n=存活已占房间数，含玩家）。未抽中则在其余存活已占房间中均匀随机。
   // 第 4 次起恢复全体均匀随机。玩家是唯一存活者则必选玩家；玩家不是合法候选则在其余中均匀随机。
   // 调用点不变：出生、当前目标失守、残血回血后再战（再战重新掷骰，可抽中同一间）。随从仍全体均匀随机。
@@ -8453,7 +8453,7 @@ function pickTargetRoom(m){
   if(!cands.length) return -1;
   if(cands.length===1) return cands[0];
   const gen=(m&&m.kind==="main") ? ((m.targetGen||0)+1) : 0;
-  const pWant=gen===1?0.20:gen===2?0.40:gen===3?0.50:0;
+  const pWant=gen===1?0.20:gen===2?0.35:gen===3?0.50:0;
   if(pWant>0 && playerRoom>=0){
     const p=Math.max(pWant, 1/cands.length);
     if(Math.random()<p) return playerRoom;
