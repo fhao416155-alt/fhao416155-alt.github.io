@@ -231,8 +231,6 @@ async function finishRealRun(page, win, survSec) {
     ok(errs.length === 0, `restore: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
     await ctx.close();
   }
-  await b.close(); srv.close();
-
   console.log('C) 土蜘蛛 unique skill unlocks at Lv3; other bosses stay Lv2');
   {
     const { ctx, page, errs } = await newPage(b, 'zh', false);
@@ -266,6 +264,8 @@ async function finishRealRun(page, win, survSec) {
   function othersOk(u) {
     return ['KIJYO','ARAGAMI','FUKI','GENKA','KAGEONNA','RASHOMON','MAJUTSUSHI'].every((id) => u[id] === 2);
   }
+
+  await b.close(); srv.close();
 
   console.log(`\n${n - fails}/${n} passed`);
   process.exit(fails ? 1 : 0);
