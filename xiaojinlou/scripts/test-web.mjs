@@ -232,6 +232,41 @@ async function finishRealRun(page, win, survSec) {
     await ctx.close();
   }
   await b.close(); srv.close();
+
+  console.log('C) 土蜘蛛 unique skill unlocks at Lv3; other bosses stay Lv2');
+  {
+    const { ctx, page, errs } = await newPage(b, 'zh', false);
+    const r = await page.evaluate(() => {
+      if (typeof skillUnlockLv !== 'function' || typeof castSkill !== 'function') return { err: 'missing skillUnlockLv/castSkill' };
+      const others = ['KIJYO','ARAGAMI','FUKI','GENKA','KAGEONNA','RASHOMON','MAJUTSUSHI'];
+      const unlocks = { TSUCHIGUMO: skillUnlockLv('TSUCHIGUMO') };
+      others.forEach((id) => { unlocks[id] = skillUnlockLv(id); });
+      const trial = (type, lv) => {
+        const m = { typeId: type, lv, skillCd: 0, skillDisabledLeft: 0, name: type, mode: 'seek', x: 0, y: 0, path: [], skillStatus: '' };
+        let threw = false;
+        try { castSkill(m); } catch (e) { threw = true; }
+        return { cd: m.skillCd || 0, threw, mode: m.mode };
+      };
+      return {
+        unlocks,
+        spider2: trial('TSUCHIGUMO', 2),
+        spider3: trial('TSUCHIGUMO', 3),
+        kijyo1: trial('KIJYO', 1),
+        kijyo2: trial('KIJYO', 2),
+      };
+    });
+    ok(!r.err && r.unlocks.TSUCHIGUMO === 3 && othersOk(r.unlocks), `unlock levels ${JSON.stringify(r.unlocks)}${r.err ? ' '+r.err : ''}`);
+    ok(r.spider2.cd === 0 && r.spider2.mode !== 'burrow', `土蜘蛛 at Lv2 cannot use 土行潜袭 ${JSON.stringify(r.spider2)}`);
+    ok(r.spider3.cd > 0 || r.spider3.threw, `土蜘蛛 at Lv3 can attempt 土行潜袭 ${JSON.stringify(r.spider3)}`);
+    ok(r.kijyo1.cd === 0, `other boss (鬼女) at Lv1 still locked ${JSON.stringify(r.kijyo1)}`);
+    ok(r.kijyo2.cd > 0 || r.kijyo2.threw, `other boss (鬼女) still unlocks at Lv2 ${JSON.stringify(r.kijyo2)}`);
+    ok(errs.length === 0, `土蜘蛛 unlock: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+    await ctx.close();
+  }
+  function othersOk(u) {
+    return ['KIJYO','ARAGAMI','FUKI','GENKA','KAGEONNA','RASHOMON','MAJUTSUSHI'].every((id) => u[id] === 2);
+  }
+
   console.log(`\n${n - fails}/${n} passed`);
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
