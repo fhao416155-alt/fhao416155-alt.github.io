@@ -41,11 +41,11 @@ IAPS = [
         'ja': ('永久広告なし', '全ての広告を非表示に。動画視聴の報酬も、その場で受け取れます。'),
         'zh-Hans': ('永久免广告', '永久去掉所有广告，所有「看视频」都改为直接领取。'),
         'en-US': ('Remove Ads Forever', 'Removes all ads; rewarded videos are claimed instantly.')}),
-    dict(productId='com.fhao.xiaojinlou.skin_yukata', ref='SkinYukata', price=240, loc={
+    dict(productId='com.fhao.xiaojinlou.skin_yukata', ref='SkinYukata', price=480, loc={
         'ja': ('スキン 夏祭り・浴衣', 'キャラスキン。寝床で寝ている間、コイン +1/秒。'),
         'zh-Hans': ('皮肤 夏祭·浴衣', '角色皮肤。躺床时金币 +1/秒。'),
         'en-US': ('Skin: Summer Festival Yukata', 'Character skin. +1 coin/sec while lying in bed.')}),
-    dict(productId='com.fhao.xiaojinlou.skin_fox', ref='SkinFox', price=240, loc={
+    dict(productId='com.fhao.xiaojinlou.skin_fox', ref='SkinFox', price=480, loc={
         'ja': ('スキン 狐面・夜行', 'キャラスキン。寝床で寝ている間、霊力 +1/5秒。'),
         'zh-Hans': ('皮肤 狐面·夜行', '角色皮肤。躺床时灵力 +1/5 秒。'),
         'en-US': ('Skin: Fox Mask Night Walker', 'Character skin. +1 spirit power/5 sec in bed.')}),
@@ -120,7 +120,45 @@ def upload_ops(ops, path):
         with urllib.request.urlopen(req, timeout=300) as r: r.read()
     return hashlib.md5(blob).hexdigest()
 
+def current_price(iid, territory='JPN'):
+    """Return the current customerPrice in a territory, or None if unset/unreadable."""
+    ps = try_get(f'/v2/inAppPurchases/{iid}/iapPriceSchedule')
+    if not ps or not ps.get('data'):
+        return None
+    sid = ps['data']['id']
+    for rel in ('manualPrices', 'automaticPrices'):
+        try:
+            resp = api('GET', f'/v1/inAppPurchasePriceSchedules/{sid}/{rel}?include=inAppPurchasePricePoint,territory&filter[territory]={territory}&limit=50')
+        except ApiError:
+            continue
+        pts = {x['id']: x for x in (resp.get('included') or []) if x.get('type') == 'inAppPurchasePricePoints'}
+        for price in resp.get('data') or []:
+            tid = ((price.get('relationships') or {}).get('territory') or {}).get('data') or {}
+            pid = ((price.get('relationships') or {}).get('inAppPurchasePricePoint') or {}).get('data') or {}
+            if tid.get('id') and tid['id'] != territory:
+                continue
+            pp = pts.get(pid.get('id')) or {}
+            cust = (pp.get('attributes') or {}).get('customerPrice')
+            if cust is not None:
+                return float(cust)
+    return None
+
+def set_base_price(iid, amount, territory='JPN'):
+    pts = get_all(f'/v2/inAppPurchases/{iid}/pricePoints?filter[territory]={territory}&limit=200')
+    pp = next((p for p in pts if abs(float(p['attributes']['customerPrice']) - float(amount)) < 0.01), None)
+    if not pp:
+        sample = sorted({float(p['attributes']['customerPrice']) for p in pts})[:12]
+        raise Exception(f'no {territory} price point for {amount}; sample={sample}')
+    api('POST', '/v1/inAppPurchasePriceSchedules', {'data': {'type': 'inAppPurchasePriceSchedules', 'relationships': {
+        'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
+        'baseTerritory': {'data': {'type': 'territories', 'id': territory}},
+        'manualPrices': {'data': [{'type': 'inAppPurchasePrices', 'id': '${p0}'}]}}},
+        'included': [{'type': 'inAppPurchasePrices', 'id': '${p0}', 'attributes': {'startDate': None},
+                      'relationships': {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}},
+                                        'inAppPurchasePricePoint': {'data': {'type': 'inAppPurchasePricePoints', 'id': pp['id']}}}}]})
+
 def one_iap(c):
+
     out = []
     iaps = get_all(f'/v1/apps/{APP}/inAppPurchasesV2?limit=200')
     iap = next((i for i in iaps if i['attributes'].get('productId') == c['productId']), None)
@@ -142,21 +180,20 @@ def one_iap(c):
             api('POST', '/v1/inAppPurchaseLocalizations', {'data': {'type': 'inAppPurchaseLocalizations', 'attributes': {'locale': loc, 'name': name, 'description': desc},
                 'relationships': {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}}}}})
     out.append('loc ja/zh-Hans/en-US')
-    # price
-    ps = try_get(f'/v2/inAppPurchases/{iid}/iapPriceSchedule?include=manualPrices')
-    if ps and (ps.get('data') or {}).get('relationships', {}).get('manualPrices', {}).get('data'):
-        out.append('price already set')
+    # price (Japan base, start immediately; other territories auto-equalized)
+    want = float(c['price'])
+    cur = current_price(iid, 'JPN')
+    if cur is not None and abs(cur - want) < 0.01:
+        out.append(f'price already JPN {cur:g}')
     else:
-        pts = get_all(f'/v2/inAppPurchases/{iid}/pricePoints?filter[territory]=JPN&limit=200')
-        pp = next(p for p in pts if float(p['attributes']['customerPrice']) == float(c['price']))
-        api('POST', '/v1/inAppPurchasePriceSchedules', {'data': {'type': 'inAppPurchasePriceSchedules', 'relationships': {
-            'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
-            'baseTerritory': {'data': {'type': 'territories', 'id': 'JPN'}},
-            'manualPrices': {'data': [{'type': 'inAppPurchasePrices', 'id': '${p0}'}]}}},
-            'included': [{'type': 'inAppPurchasePrices', 'id': '${p0}', 'attributes': {'startDate': None},
-                          'relationships': {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}},
-                                            'inAppPurchasePricePoint': {'data': {'type': 'inAppPurchasePricePoints', 'id': pp['id']}}}}]})
-        out.append(f"price JPN {c['price']}")
+        set_base_price(iid, want)
+        out.append(f'price JPN {cur if cur is not None else "unset"} -> {want:g}')
+    confirmed = current_price(iid, 'JPN')
+    usa = current_price(iid, 'USA')
+    twn = current_price(iid, 'TWN')
+    if confirmed is None or abs(confirmed - want) > 0.01:
+        raise Exception(f'JPN price not confirmed (got {confirmed}, want {want:g})')
+    out.append(f'confirmed JPN {confirmed:g} (USA={usa} TWN={twn})')
     # availability: all territories
     av = try_get(f'/v2/inAppPurchases/{iid}/inAppPurchaseAvailability')
     if av and av.get('data'):

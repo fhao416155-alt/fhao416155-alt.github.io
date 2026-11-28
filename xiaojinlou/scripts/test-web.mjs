@@ -118,7 +118,7 @@ async function finishRealRun(page, win, survSec) {
     ok(txt.includes(TX[lang].noads), `[${lang}] 永久免广告 name shown`);
     ok(!/测试|テスト|\bTest\b|模拟|モック|mock|CrazyGames|AdSense|去插屏|升级到完全版|Remove Interstitials|Upgrade to Full/i.test(txt), `[${lang}] no test/mock/old-SKU copy in shop`);
     ok(await page.locator('#xjRestore').count() === 1 && (await page.locator('#xjRestore').textContent()).trim() === TX[lang].restore, `[${lang}] Restore Purchases button`);
-    ok(rows[0].text.includes('1,000') && rows[1].text.includes('240'), `[${lang}] default prices ¥1,000 / ¥240`);
+    ok(rows[0].text.includes('1,000') && rows[1].text.includes('480'), `[${lang}] default prices ¥1,000 / ¥480`);
     if (lang === 'zh') await page.screenshot({ path: join(SHOTS, 'shop_iap_zh_web.png') });
     await page.locator('[data-sku="noads"]').click(); await page.waitForTimeout(300);
     ok(await page.evaluate(() => !XJ.S().iap.full), `[${lang}] web purchase does not unlock (App Store only)`);

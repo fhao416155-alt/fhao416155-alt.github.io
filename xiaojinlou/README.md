@@ -11,8 +11,8 @@ Separate app from にゃんにゃん宝さがし (repo root). Nothing here touch
 | What | ID |
 |---|---|
 | IAP 永久免广告 ¥1,000 (non-consumable) | `com.fhao.xiaojinlou.noads` |
-| IAP 夏祭·浴衣 ¥240 (non-consumable) | `com.fhao.xiaojinlou.skin_yukata` |
-| IAP 狐面·夜行 ¥240 (non-consumable) | `com.fhao.xiaojinlou.skin_fox` |
+| IAP 夏祭·浴衣 ¥480 (non-consumable) | `com.fhao.xiaojinlou.skin_yukata` |
+| IAP 狐面·夜行 ¥480 (non-consumable) | `com.fhao.xiaojinlou.skin_fox` |
 | Leaderboard 最长存活 (Elapsed Time – to the second, High→Low) | `xiaojinlou.longest_survival` |
 | AdMob rewarded / interstitial | **placeholders** in `www/native-bridge.js` (`CFG.admob`) + `GADApplicationIdentifier` in Info.plist (Google sample ID for now) |
 

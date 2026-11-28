@@ -19,8 +19,8 @@
   var CFG = {
     products: {
       noads: 'com.fhao.xiaojinlou.noads',              // 永久免广告  ¥1,000
-      skin_yukata: 'com.fhao.xiaojinlou.skin_yukata',  // 夏祭·浴衣  ¥240
-      skin_fox: 'com.fhao.xiaojinlou.skin_fox'         // 狐面·夜行  ¥240
+      skin_yukata: 'com.fhao.xiaojinlou.skin_yukata',  // 夏祭·浴衣  ¥480
+      skin_fox: 'com.fhao.xiaojinlou.skin_fox'         // 狐面·夜行  ¥480
     },
     leaderboardId: 'xiaojinlou.longest_survival',      // 「最长存活」 Elapsed Time (seconds), High→Low
     admob: {
