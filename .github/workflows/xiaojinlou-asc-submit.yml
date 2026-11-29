@@ -1,0 +1,49 @@
+# Submit 宵禁楼 1.0.0 (build 13) for App Review.
+# Review phone / email come from GitHub secrets and are never committed or printed.
+# Does not auto-release (MANUAL).
+name: 宵禁楼 ASC submit 1.0.0
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type SUBMIT to send 1.0.0 (build 13) for App Review. Anything else is a no-op.'
+        required: true
+        default: ''
+      build_number:
+        description: 'CFBundleVersion to submit (default 13)'
+        required: false
+        default: '13'
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard
+        run: |
+          if [ "${{ github.event.inputs.confirm }}" != "SUBMIT" ]; then
+            echo "Refusing to submit: confirm was not SUBMIT"
+            exit 1
+          fi
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+      - name: Submit 1.0.0 for review
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
+          ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}
+          BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
+          "$RUNNER_TEMP/venv/bin/python" xiaojinlou/ci/asc_submit.py
+      - name: Remove API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
