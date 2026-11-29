@@ -1,0 +1,37 @@
+# Fill 宵禁楼 App Store listing (1.0 draft): names, text, privacy URL, age rating, screenshots.
+# Never submits for review. Never changes price, availability, IAP, or review contact.
+# Do not add phone / email / address to the repo.
+name: 宵禁楼 ASC listing (no submit)
+on:
+  workflow_dispatch:
+    inputs:
+      only_steps:
+        description: 'Run only these steps, e.g. 5 or 6 (empty = all of 1-6)'
+        required: false
+        default: ''
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+      - name: Fill listing (no submit)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ONLY_STEPS: ${{ github.event.inputs.only_steps }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
+          "$RUNNER_TEMP/venv/bin/python" xiaojinlou/ci/asc_listing.py
+      - name: Remove API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"

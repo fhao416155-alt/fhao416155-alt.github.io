@@ -1,0 +1,83 @@
+{
+  "bundleId": "com.fhao.xiaojinlou",
+  "version": "1.0.0",
+  "copyright": "2026 HAO FENG",
+  "releaseType": "MANUAL",
+  "primaryLocale": "ja",
+  "urls": {
+    "privacy": "https://fhao416155-alt.github.io/xiaojinlou/privacy.html",
+    "support": "https://fhao416155-alt.github.io/xiaojinlou/support.html"
+  },
+  "category": {
+    "primary": "GAMES",
+    "sub1": "GAMES_STRATEGY",
+    "sub2": "GAMES_CASUAL"
+  },
+  "screenshotSets": [
+    {
+      "displayType": "APP_IPHONE_67",
+      "dir": "store/screenshots/iphone_69",
+      "fallbackType": "APP_IPHONE_69"
+    },
+    {
+      "displayType": "APP_IPHONE_65",
+      "dir": "store/screenshots/iphone_65"
+    }
+  ],
+  "screenshotLocales": [
+    "ja",
+    "zh-Hans",
+    "en-US"
+  ],
+  "locales": {
+    "ja": {
+      "name": "宵禁楼",
+      "subtitle": "一夜を生き延び、ドアを守り抜け。",
+      "promotionalText": "夜の神社で部屋を選んで横になり、扉を強化し、塔を建てて夜明けまで守り抜け。七つの夜と個性豊かな妖怪ボス、香火のショップと衣装、Game Centerの最長生存ランキングを収録。広告はいつでもオフにできます。",
+      "keywords": "神社,妖怪,防衛,タワーディフェンス,和風,サバイバル,扉,ボス,育成,ランキング,夜,ストラテジー",
+      "whatsNew": "最初の公開です。夜の神社で扉を守り、七つの夜と妖怪ボスに挑みましょう。",
+      "description": "「宵禁楼」は、夜の神社で自分の扉を守り抜く、ひとり用のナイトサバイバル・ストラテジーです。\n\n【遊び方】\n・部屋を選んでベッドに横になり、その夜の守りを始めます。\n・準備のあいだに扉を強化し、石塔や結界、産金・産霊の建物を配置しましょう。\n・夜が更けると妖怪のボスが現れ、扉を狙って攻撃します。扉の体力に注意し、修理やアップグレードで持ちこたえましょう。\n・結縁箱を開けてランダムな建物を得たり、お守りや開局アイテムで戦い方を変えたりできます。\n\n【七つの夜】\n第一夜から第七夜まで、土蜘蛛、鬼女、荒神、風鬼、幻火、影女、羅生鬼と、それぞれ異なる技能を持つボスが待ち構えています。第七夜を越えると、さらに長い夜にも挑めます。\n\n【成長とコレクション】\n・勝負の報酬で香火を集め、ショップで開局アイテムやお守りを交換できます。\n・欠片を集めて衣装を解放。夏祭の浴衣や狐面など、見た目も効果もある衣装が揃っています。\n・セーブコードで端末をまたいで進行を引き継げます。アカウント登録は不要です。\n\n【ランキングと広告】\nApple Game Centerの「最長生存」ランキングに参加できます。広告（リワード動画・インタースティシャル）は、いつでも「広告永久オフ」の購入ですべて消せます。購入済みの内容はショップから復元できます。\n\n対応言語：日本語、簡体字中国語、英語。"
+    },
+    "zh-Hans": {
+      "name": "宵禁楼",
+      "subtitle": "撑过一夜，守住房门。",
+      "promotionalText": "在夜色神社挑选房间、躺下、升级房门并建造防御，撑到天亮。七个夜晚与各具特色的妖怪首领，香火商店与服装收集，以及 Game Center「最长存活」排行榜。也可随时永久关闭广告。",
+      "keywords": "神社,妖怪,塔防,策略,生存,守门,和风,夜间,首领,排行榜,养成,神社防御",
+      "whatsNew": "首次上架。在夜色神社守护房门，挑战七个夜晚与妖怪首领。",
+      "description": "「宵禁楼」是一款单人夜间生存策略游戏：在夜色神社守住自己的房门，撑过一整夜。\n\n【玩法】\n· 挑选一间房间，躺到床上，开始今夜的守护。\n· 在准备阶段升级房门，建造石塔、结界以及产金、产灵建筑。\n· 夜深后，妖怪首领会出现并攻击房门。留意门的耐久，及时修理或升级。\n· 可开启结缘箱随机获得一座建筑，也可用护符和开局道具改变打法。\n\n【七个夜晚】\n从第一夜到第七夜，将依次面对土蜘蛛、鬼女、荒神、风鬼、幻火、影女、罗生鬼，各有不同技能。通过第七夜后，还可以挑战更长的夜晚。\n\n【成长与收集】\n· 对局奖励香火，可在商店兑换开局道具和护符。\n· 收集碎片解锁服装。夏祭浴衣、狐面等服装既改变外观，也带有效果。\n· 可用存档码在设备之间自行转移进度。无需注册账号。\n\n【排行榜与广告】\n可参加 Apple Game Center「最长存活」排行榜。广告（激励视频与插屏）可随时通过购买「永久免广告」全部关闭。已购内容可在商店恢复。\n\n支持语言：简体中文、日语、英语。"
+    },
+    "en-US": {
+      "name": "Curfew Tower",
+      "subtitle": "Survive the night, guard doors",
+      "promotionalText": "Guard your door at the night shrine until dawn. Seven yokai boss nights, incense shop and outfits, plus a Game Center survival leaderboard. Ads can be turned off forever.",
+      "keywords": "shrine,yokai,defense,strategy,survival,night,door,boss,japanese,leaderboard",
+      "whatsNew": "First release. Guard your door at the night shrine through seven nights and yokai bosses.",
+      "description": "Curfew Tower is a single-player night-survival strategy game: at a shrine after dark, you guard your own door and try to last until dawn.\n\nHOW TO PLAY\n• Choose a room, lie down on the bed, and begin the night’s watch.\n• During prep, upgrade your door and place stone towers, wards, and buildings that earn gold or spirit.\n• As the night deepens, a yokai boss appears and attacks doors. Watch the door’s health, and repair or upgrade it to hold out.\n• Open a Fate Box for a random building, or use charms and starting items to change how you play.\n\nSEVEN NIGHTS\nFrom Night 1 to Night 7 you face Tsuchigumo, the Demoness, Aragami, the Wind Demon, Phantom Flame, Shadow Woman, and Rashomon, each with a different skill. After Night 7, even longer nights await.\n\nGROWTH AND COLLECTION\n• Earn incense from matches and redeem starting items and charms in the shop.\n• Collect shards to unlock outfits. Summer-festival yukata, a fox mask, and other outfits change your look and add effects.\n• Transfer progress between devices with a save code you keep yourself. No account is required.\n\nLEADERBOARDS AND ADS\nJoin the Apple Game Center “Longest Survival” leaderboard. Ads (rewarded video and interstitials) can be removed at any time with the “Ad-Free Forever” purchase. Restore purchases from the shop.\n\nLanguages: English, Japanese, and Simplified Chinese."
+    }
+  },
+  "ageRating": {
+    "advertising": true,
+    "gambling": false,
+    "lootBox": false,
+    "unrestrictedWebAccess": false,
+    "userGeneratedContent": false,
+    "messagingAndChat": false,
+    "parentalControls": false,
+    "ageAssurance": false,
+    "healthOrWellnessTopics": false,
+    "violenceCartoonOrFantasy": "INFREQUENT_OR_MILD",
+    "violenceRealistic": "NONE",
+    "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+    "gunsOrOtherWeapons": "NONE",
+    "profanityOrCrudeHumor": "NONE",
+    "horrorOrFearThemes": "NONE",
+    "alcoholTobaccoOrDrugUseOrReferences": "NONE",
+    "sexualContentOrNudity": "NONE",
+    "sexualContentGraphicAndNudity": "NONE",
+    "matureOrSuggestiveThemes": "NONE",
+    "medicalOrTreatmentInformation": "NONE",
+    "gamblingSimulated": "NONE",
+    "contests": "NONE",
+    "kidsAgeBand": null
+  }
+}
