@@ -93,10 +93,14 @@ def try_get(path):
 
 def log(*a): print(scrub(' '.join(str(x) for x in a)), flush=True)
 RESULTS = []
-def step(name):
+def step(name, opt_in=False):
     def deco(fn):
         def run(*a, **k):
-            if ONLY and name.split()[0] not in ONLY: return None
+            tag = name.split()[0]
+            if ONLY:
+                if tag not in ONLY: return None
+            elif opt_in:
+                return None
             log(f'\n=== {name}')
             try:
                 r = fn(*a, **k); RESULTS.append((name, 'OK', r or '')); log('  ->', r or 'ok')
@@ -119,6 +123,49 @@ def upload_ops(ops, path):
                                      headers={h['name']: h['value'] for h in op.get('requestHeaders', [])})
         with urllib.request.urlopen(req, timeout=300) as r: r.read()
     return hashlib.md5(blob).hexdigest()
+
+REVIEW_SHOT = os.path.join(ROOT, 'store/iap_review_screenshot.png')
+
+def png_size(path):
+    import struct
+    with open(path, 'rb') as f:
+        if f.read(8) != b'\x89PNG\r\n\x1a\n':
+            raise Exception(f'{path} is not a PNG')
+        length, typ = struct.unpack('>I4s', f.read(8))
+        if typ != b'IHDR':
+            raise Exception(f'{path} has no IHDR')
+        w, h = struct.unpack('>II', f.read(8))
+        return w, h
+
+def delete_review_screenshot(iid):
+    cur = try_get(f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot')
+    if not cur or not cur.get('data'):
+        return 'none'
+    sid = cur['data']['id']
+    api('DELETE', f'/v1/inAppPurchaseAppStoreReviewScreenshots/{sid}')
+    for _ in range(30):
+        gone = try_get(f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot')
+        if not gone or not gone.get('data'):
+            return f'deleted {sid}'
+        time.sleep(2)
+    raise Exception(f'old screenshot {sid} still present after delete')
+
+def upload_review_screenshot(iid, path):
+    r = api('POST', '/v1/inAppPurchaseAppStoreReviewScreenshots', {'data': {'type': 'inAppPurchaseAppStoreReviewScreenshots',
+        'attributes': {'fileName': os.path.basename(path), 'fileSize': os.path.getsize(path)},
+        'relationships': {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}}}}})['data']
+    md5 = upload_ops(r['attributes']['uploadOperations'], path)
+    api('PATCH', f"/v1/inAppPurchaseAppStoreReviewScreenshots/{r['id']}", {'data': {'type': 'inAppPurchaseAppStoreReviewScreenshots', 'id': r['id'],
+        'attributes': {'uploaded': True, 'sourceFileChecksum': md5}}})
+    ss = {}
+    for _ in range(45):
+        ss = api('GET', f"/v1/inAppPurchaseAppStoreReviewScreenshots/{r['id']}")['data']['attributes'].get('assetDeliveryState') or {}
+        if ss.get('state') in ('COMPLETE', 'FAILED'):
+            break
+        time.sleep(4)
+    if ss.get('state') != 'COMPLETE':
+        raise Exception(f'screenshot not COMPLETE: {ss}')
+    return r['id'], ss
 
 def current_price(iid, territory='JPN'):
     """Return the current customerPrice in a territory, or None if unset/unreadable."""
@@ -203,23 +250,12 @@ def one_iap(c):
             'relationships': {'inAppPurchase': {'data': {'type': 'inAppPurchases', 'id': iid}},
                               'availableTerritories': {'data': [{'type': 'territories', 'id': t} for t in TERR]}}}})
         out.append(f'availability all ({len(TERR)} territories)')
-    # review screenshot
+    # review screenshot (create only if missing; use step 5 to replace an existing one)
     cur = try_get(f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot')
     if cur and cur.get('data'):
         out.append('review screenshot already present')
     else:
-        p = os.path.join(ROOT, 'store/iap_review_screenshot.png')
-        r = api('POST', '/v1/inAppPurchaseAppStoreReviewScreenshots', {'data': {'type': 'inAppPurchaseAppStoreReviewScreenshots',
-            'attributes': {'fileName': os.path.basename(p), 'fileSize': os.path.getsize(p)},
-            'relationships': {'inAppPurchaseV2': {'data': {'type': 'inAppPurchases', 'id': iid}}}}})['data']
-        md5 = upload_ops(r['attributes']['uploadOperations'], p)
-        api('PATCH', f"/v1/inAppPurchaseAppStoreReviewScreenshots/{r['id']}", {'data': {'type': 'inAppPurchaseAppStoreReviewScreenshots', 'id': r['id'],
-            'attributes': {'uploaded': True, 'sourceFileChecksum': md5}}})
-        ss = {}
-        for _ in range(30):
-            ss = api('GET', f"/v1/inAppPurchaseAppStoreReviewScreenshots/{r['id']}")['data']['attributes'].get('assetDeliveryState') or {}
-            if ss.get('state') in ('COMPLETE', 'FAILED'): break
-            time.sleep(4)
+        _sid, ss = upload_review_screenshot(iid, REVIEW_SHOT)
         out.append(f"screenshot {ss.get('state')} {ss.get('errors') or ''}")
     st = api('GET', f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state')
     out.append(f'state={st}')
@@ -426,7 +462,52 @@ def s_tf():
         f'not yet, state={state}')
     return '; '.join(out)
 
-s_iaps(); s_gc(); s_builds(); s_tf()
+
+@step('5 replace IAP review screenshots', opt_in=True)
+def s_replace_shots():
+    """Delete each IAP's existing review screenshot and upload store/iap_review_screenshot.png.
+    Does not touch prices, names, localizations, or availability. Opt-in: only_steps=5.
+    """
+    path = REVIEW_SHOT
+    if not os.path.isfile(path):
+        raise Exception(f'missing {path}')
+    w, h = png_size(path)
+    if (w, h) != (1320, 2868):
+        raise Exception(f'review screenshot must be 1320x2868 (iPhone 6.9"), got {w}x{h}')
+    iaps = get_all(f'/v1/apps/{APP}/inAppPurchasesV2?limit=200')
+    res = []
+    for c in IAPS:
+        iap = next((i for i in iaps if i['attributes'].get('productId') == c['productId']), None)
+        if not iap:
+            res.append(f"{c['productId']}: FAILED not found")
+            continue
+        iid = iap['id']
+        st_before = iap['attributes'].get('state')
+        try:
+            deleted = delete_review_screenshot(iid)
+            sid, ss = upload_review_screenshot(iid, path)
+            st = api('GET', f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state')
+            # brief wait if Apple is still flipping out of MISSING_METADATA
+            for _ in range(15):
+                if st == 'READY_TO_SUBMIT':
+                    break
+                time.sleep(2)
+                st = api('GET', f'/v2/inAppPurchases/{iid}')['data']['attributes'].get('state')
+            shot = try_get(f'/v2/inAppPurchases/{iid}/appStoreReviewScreenshot')
+            ads = ((shot or {}).get('data') or {}).get('attributes', {}).get('assetDeliveryState') or {}
+            line = f"{c['productId']}: {deleted}; screenshot={ads.get('state')} id={sid}; state={st} (was {st_before})"
+            if ads.get('state') != 'COMPLETE' or st != 'READY_TO_SUBMIT':
+                res.append(f"{line} FAILED")
+            else:
+                res.append(line)
+        except Exception as e:
+            res.append(f"{c['productId']}: FAILED {e if isinstance(e, ApiError) else traceback.format_exc()[-600:]}")
+            log('  !!', res[-1])
+    if any('FAILED' in r for r in res):
+        raise Exception(' | '.join(res))
+    return ' | '.join(res)
+
+s_iaps(); s_gc(); s_builds(); s_tf(); s_replace_shots()
 log('\n================ SUMMARY (nothing submitted for review)')
 for n, s, m in RESULTS: log(f'{s:7} {n} :: {m}')
 sys.exit(1 if any(s != 'OK' for _, s, _ in RESULTS) else 0)
