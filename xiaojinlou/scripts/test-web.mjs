@@ -538,7 +538,7 @@ async function finishRealRun(page, win, survSec) {
       function expectedPlayer(n, pickIdx) {
         if (n <= 0) return 0;
         if (n === 1) return 1;
-        const pWant = pickIdx === 1 ? 0.20 : pickIdx === 2 ? 0.35 : pickIdx === 3 ? 0.50 : 0;
+        const pWant = pickIdx === 1 ? 0.20 : pickIdx === 2 ? 0.30 : pickIdx === 3 ? 0.40 : 0;
         if (pWant > 0) return Math.max(pWant, 1 / n);
         return 1 / n;
       }
