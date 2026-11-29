@@ -177,6 +177,7 @@ Languages: English, Japanese, and Simplified Chinese.
 
 | 问题 | 答案 |
 |---|---|
+| Social media（社交媒体功能或向第三方分享社交内容） | 否 |
 | Parental controls / Age assurance（家长控制 / 年龄核验） | 否 / 否 |
 | Unrestricted web access（不受限网页访问） | 否（隐私和支持链接在 Safari 打开） |
 | User-generated content（用户生成内容） | 否 |

@@ -78,6 +78,7 @@
     "medicalOrTreatmentInformation": "NONE",
     "gamblingSimulated": "NONE",
     "contests": "NONE",
-    "kidsAgeBand": null
+    "kidsAgeBand": null,
+    "socialMedia": false
   }
 }

@@ -4,7 +4,7 @@
 Never submits for review. Never changes price, availability, IAP, or review contact.
 Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH. Do not print or commit them.
 """
-import hashlib, json, os, sys, time, traceback, urllib.error, urllib.request
+import hashlib, json, os, re, sys, time, traceback, urllib.error, urllib.request
 import jwt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -147,10 +147,30 @@ def s_age():
         v = get_version()
         decl = api('GET', f"/v1/appStoreVersions/{v['id']}/ageRatingDeclaration")['data']
     known = set((decl.get('attributes') or {}).keys())
-    want = {k: v for k, v in CFG['ageRating'].items() if k in known}
-    skipped = sorted(set(CFG['ageRating']) - known)
-    api('PATCH', f"/v1/ageRatingDeclarations/{decl['id']}", {'data': {'type': 'ageRatingDeclarations', 'id': decl['id'], 'attributes': want}})
-    return f'patched {sorted(want)} skipped {skipped}'
+    want = {k: v for k, v in CFG['ageRating'].items() if (not known) or k in known}
+    skipped = sorted(set(CFG['ageRating']) - set(want))
+    # Apple sometimes requires newly added yes/no fields on every PATCH.
+    for attempt in range(6):
+        try:
+            api('PATCH', f"/v1/ageRatingDeclarations/{decl['id']}", {'data': {'type': 'ageRatingDeclarations', 'id': decl['id'], 'attributes': want}})
+            return f'patched {sorted(want)} skipped {skipped}'
+        except ApiError as e:
+            m = re.search(r"attribute '([A-Za-z]+)'", str(e) or '')
+            if e.code == 409 and m and 'REQUIRED' in str(e):
+                attr = m.group(1)
+                if attr not in want:
+                    # Boolean-style questions default to no; string scales default to NONE.
+                    cur = (decl.get('attributes') or {}).get(attr)
+                    if isinstance(cur, bool) or attr in ('socialMedia', 'advertising', 'gambling', 'lootBox',
+                                                         'unrestrictedWebAccess', 'userGeneratedContent',
+                                                         'messagingAndChat', 'parentalControls', 'ageAssurance',
+                                                         'healthOrWellnessTopics'):
+                        want[attr] = False
+                    else:
+                        want[attr] = 'NONE'
+                    log(f'  retry with required {attr}={want[attr]}')
+                    continue
+            raise
 
 @step('4 version (copyright, release type MANUAL)')
 def s_version():
