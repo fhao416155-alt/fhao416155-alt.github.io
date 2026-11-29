@@ -94,7 +94,7 @@ def try_get(path):
     try:
         return api('GET', path)
     except ApiError as e:
-        if e.code in (404, 400):
+        if e.code in (404, 400, 403):
             return None
         raise
 
@@ -421,16 +421,8 @@ def item_target(it):
         d = (rels.get(key) or {}).get('data') or {}
         if d.get('id'):
             out.append((key, d['id'], d.get('type')))
-    if not out:
-        # List payloads sometimes omit relationship data; fetch the item.
-        full = try_get(f"/v1/reviewSubmissionItems/{it['id']}?include=appStoreVersion,inAppPurchaseVersion,gameCenterLeaderboardVersion,gameCenterAppVersion")
-        if full and full.get('data'):
-            rels = full['data'].get('relationships') or {}
-            for key in ('appStoreVersion', 'inAppPurchaseVersion', 'gameCenterLeaderboardVersion',
-                        'gameCenterAppVersion', 'subscriptionVersion', 'subscriptionGroupVersion'):
-                d = (rels.get(key) or {}).get('data') or {}
-                if d.get('id'):
-                    out.append((key, d['id'], d.get('type')))
+    # reviewSubmissionItems does not allow GET_INSTANCE; if the list omitted
+    # relationship ids, add_item will treat a later "already added" 409 as success.
     return out
 
 have = set()
