@@ -183,6 +183,53 @@ else:
         'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': VID}}}}})
     log('  created review details (HAO FENG, demo account not required, notes set; phone/email from secrets)')
 
+# ------------------------------------------------------------------ 3b price (Free) — required even for a free app; do not change availability
+log('\n=== 3b app price (Free)')
+price_ok = False
+try:
+    sched = api('GET', f'/v1/apps/{APP_ID}/appPriceSchedule?include=manualPrices')
+    manuals = (((sched.get('data') or {}).get('relationships') or {}).get('manualPrices') or {}).get('data') or []
+    inc_prices = [x for x in (sched.get('included') or []) if x.get('type') == 'appPrices']
+    price_ok = bool(manuals or inc_prices)
+except ApiError as e:
+    if e.code != 404:
+        raise
+if price_ok:
+    log('  price schedule already has a manual price; left as is')
+else:
+    pts = api('GET', f'/v1/apps/{APP_ID}/appPricePoints?filter[territory]=USA&limit=200')['data']
+    free = next((pt for pt in pts if float((pt.get('attributes') or {}).get('customerPrice') or '1') == 0), None)
+    if not free:
+        stop('Could not find the USA Free (0) price point. In App Store Connect: 宵禁楼 → Monetization (货币化) → Pricing and Availability (价格与销售范围) → Price → choose Free (免费 / $0.00) → Save, then retry.')
+    else:
+        payloads = [
+            {'data': {'type': 'appPriceSchedules', 'relationships': {
+                'app': {'data': {'type': 'apps', 'id': APP_ID}},
+                'baseTerritory': {'data': {'type': 'territories', 'id': 'USA'}},
+                'manualPrices': {'data': [{'type': 'appPrices', 'id': '${p0}'}]}}},
+             'included': [{'type': 'appPrices', 'id': '${p0}', 'attributes': {},
+                           'relationships': {'appPricePoint': {'data': {'type': 'appPricePoints', 'id': free['id']}}}}]},
+            {'data': {'type': 'appPriceSchedules', 'relationships': {
+                'app': {'data': {'type': 'apps', 'id': APP_ID}},
+                'baseTerritory': {'data': {'type': 'territories', 'id': 'USA'}},
+                'manualPrices': {'data': [{'type': 'appPrices', 'id': '${p0}'}]}}},
+             'included': [{'type': 'appPrices', 'id': '${p0}', 'attributes': {'startDate': None},
+                           'relationships': {'appPricePoint': {'data': {'type': 'appPricePoints', 'id': free['id']}}}}]},
+        ]
+        last = None
+        set_ok = False
+        for body in payloads:
+            try:
+                api('POST', '/v1/appPriceSchedules', body)
+                set_ok = True
+                log('  price set to Free (USD 0, base territory USA); availability was not changed')
+                break
+            except ApiError as e:
+                last = e
+                log('  price POST attempt failed:', e)
+        if not set_ok:
+            stop(f'Could not set the Free price via the API: {last}. In App Store Connect: 宵禁楼 → Monetization (货币化) → Pricing and Availability (价格与销售范围) → Price → choose Free (免费 / $0.00) → Save. Do not change countries. Then retry this workflow.')
+
 # ------------------------------------------------------------------ 4 IAP versions
 log('\n=== 4 In-app purchases')
 iaps = get_all(f'/v1/apps/{APP_ID}/inAppPurchasesV2?limit=200')
@@ -247,18 +294,37 @@ else:
                 rel = ((g.get('relationships') or {}).get('appStoreVersion') or {}).get('data') or {}
                 if rel.get('id') == VID:
                     has = True
+            # Also check the relationship on the App Store version itself.
             if not has:
+                rel = try_get(f'/v1/appStoreVersions/{VID}/gameCenterAppVersion')
+                if rel and rel.get('data'):
+                    has = True
+                    gavs = [rel['data']]
+            if has:
+                gav = next((g for g in gavs if (((g.get('relationships') or {}).get('appStoreVersion') or {}).get('data') or {}).get('id') == VID), gavs[0] if gavs else None)
+                if gav:
+                    log('  gameCenterAppVersion already linked', gav.get('id'), 'enabled=', (gav.get('attributes') or {}).get('enabled'))
+                    if (gav.get('attributes') or {}).get('enabled') is False:
+                        try:
+                            api('PATCH', f"/v1/gameCenterAppVersions/{gav['id']}", {'data': {
+                                'type': 'gameCenterAppVersions', 'id': gav['id'],
+                                'attributes': {'enabled': True}}})
+                            log('  enabled Game Center on this version')
+                        except ApiError as e:
+                            stop(f'Game Center is linked but disabled, and could not be enabled via the API: {e}. In App Store Connect: 宵禁楼 → iOS 1.0.0 → Game Center → turn it on for this version.')
+            else:
                 try:
-                    created = api('POST', '/v1/gameCenterAppVersions', {'data': {'type': 'gameCenterAppVersions',
+                    created = api('POST', '/v1/gameCenterAppVersions', {'data': {
+                        'type': 'gameCenterAppVersions',
+                        'attributes': {'enabled': True},
                         'relationships': {
                             'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': VID}},
-                            'gameCenterDetail': {'data': {'type': 'gameCenterDetails', 'id': gcd['id']}},
                         }}})['data']
-                    log('  created gameCenterAppVersion', created['id'])
+                    log('  created gameCenterAppVersion', created['id'], 'enabled=true')
                 except ApiError as e:
-                    log('  gameCenterAppVersion create skipped/failed:', e)
+                    stop(f'Could not enable Game Center on version 1.0.0 via the API: {e}. In App Store Connect: 宵禁楼 → iOS 1.0.0 → scroll to Game Center → enable Game Center for this version, then retry.')
         except Exception as e:
-            log('  gameCenterAppVersion check skipped:', e)
+            stop(f'Game Center app-version check failed: {e}. In App Store Connect: 宵禁楼 → iOS 1.0.0 → Game Center → enable Game Center for this version.')
         vers = []
         for path in (f'/v1/gameCenterLeaderboards/{lid}/gameCenterLeaderboardVersions?limit=50',
                      f'/v1/gameCenterLeaderboards/{lid}/versions?limit=50',
@@ -364,14 +430,21 @@ if gc_ver_id:
 if STOPS or not ok:
     log('\n=== assembled draft but some items could not be attached; NOT submitting ===')
     log('Draft submission id:', SID)
+    blob = ' '.join(STOPS).lower()
     log('Please finish in App Store Connect, then you can either submit there or re-run this workflow:')
-    log('  • Version 1.0.0 → In-App Purchases and Subscriptions → + → check')
-    for pid in IAP_IDS:
-        log('      ', pid)
-    log('  • Game Center → Longest Survival / 最长存活 → Add for Review (same submission as 1.0.0)')
+    if 'pricing' in blob or 'app_pricing' in blob or 'price' in blob:
+        log('  • Monetization (货币化) → Pricing and Availability (价格与销售范围) → Price → Free (免费 / $0.00) → Save')
+    if 'game center' in blob or 'gamecenter' in blob or 'game-center' in blob or 'gamecenterconfigurations' in blob:
+        log('  • Version 1.0.0 → Game Center section → enable Game Center for this version')
+    if 'in-app' in blob or 'inapppurchase' in blob or 'iap ' in blob:
+        log('  • Version 1.0.0 → In-App Purchases and Subscriptions → + → check')
+        for pid in IAP_IDS:
+            log('      ', pid)
+    if 'leaderboard' in blob:
+        log('  • Game Center → Longest Survival / 最长存活 → Add for Review (same submission as 1.0.0)')
     log('  • Then Submit for Review. Leave the release as Manual (you release after approval).')
-    for s in STOPS:
-        log('-', s)
+    for msg in STOPS:
+        log('-', msg)
     print('\nBLOCKED')
     sys.exit(1)
 
@@ -399,8 +472,10 @@ except ApiError as e:
         hint.append('Advertising identifier: confirm the age-rating “Advertising” answer is Yes and the ATT usage description is set.')
     if 'in-app purchase' in low or 'inapppurchase' in low or 'iap' in low:
         hint.append('IAPs: on version 1.0.0, “In-App Purchases and Subscriptions” → + → add the three products, then Submit for Review.')
-    if 'game center' in low or 'leaderboard' in low:
-        hint.append('Game Center: open the Longest Survival leaderboard → Add for Review (same submission as 1.0.0), then Submit for Review.')
+    if 'pricing' in low or 'app_pricing' in low or 'appprices' in low:
+        hint.append('Pricing: 宵禁楼 → Monetization (货币化) → Pricing and Availability (价格与销售范围) → set Price to Free (免费 / $0.00) → Save, then retry.')
+    if 'game center' in low or 'leaderboard' in low or 'gamecenterconfigurations' in low or 'game-center' in low:
+        hint.append('Game Center: on version 1.0.0, enable Game Center for this version; then open the Longest Survival leaderboard → Add for Review (same submission as 1.0.0).')
     if not hint:
         hint.append('Open App Store Connect → 宵禁楼 → iOS 1.0.0 and read the error at the top of the page; fix the highlighted required items, then click Submit for Review (release type: Manual).')
     log('\n=== NOT submitted ===')
