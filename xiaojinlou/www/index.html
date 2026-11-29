@@ -2302,6 +2302,9 @@ Object.assign(STR.zh, {
 "item.orb.name": "灵珠", "item.orb.desc": "躺下时 +5 灵力", "item.orb.glyph": "珠",
 "item.ring.name": "聚灵令", "item.ring.desc": "躺下时免费建 1 座聚灵阵 Lv1", "item.ring.glyph": "灵",
 "item.saisen.name": "赛钱箱", "item.saisen.desc": "躺下时免费建 1 座赛钱箱 Lv1", "item.saisen.glyph": "賽",
+"item.jieyuan.name": "结缘宝箱",
+"item.jieyuan.desc": "躺下时免费获得 1 个结缘箱（本局可开启，耗金随机得一座建筑）",
+"item.jieyuan.glyph": "箱",
 "item.fortune.name": "财运符", "item.fortune.desc": "局中点按使用：产金 ×2，持续 30 秒", "item.fortune.glyph": "财",
 "item.mend.name": "修门符", "item.mend.desc": "局中点按使用：门回复最大耐久的 30%", "item.mend.glyph": "修",
 "item.storm.name": "雷暴符", "item.storm.desc": "局中点按使用：炮塔伤害 ×1.5，持续 30 秒", "item.storm.glyph": "雷",
@@ -2471,6 +2474,9 @@ Object.assign(STR.en, {
 "item.orb.name": "Spirit Orb", "item.orb.desc": "+5 Spirit when you lie down", "item.orb.glyph": "O",
 "item.ring.name": "Spirit Gathering Token", "item.ring.desc": "Build 1 free Lv1 Spirit Array when you lie down", "item.ring.glyph": "S",
 "item.saisen.name": "Saisen Box", "item.saisen.desc": "Build 1 free Lv1 Saisen Box when you lie down", "item.saisen.glyph": "¥",
+"item.jieyuan.name": "Fate Treasure Box",
+"item.jieyuan.desc": "Get 1 Fate Box when you lie down (open it this run: spend gold for a random building)",
+"item.jieyuan.glyph": "B",
 "item.fortune.name": "Fortune Charm", "item.fortune.desc": "Tap during a match: Gold output ×2 for 30s", "item.fortune.glyph": "F",
 "item.mend.name": "Door Mend Charm", "item.mend.desc": "Tap during a match: door regains 30% of max durability", "item.mend.glyph": "M",
 "item.storm.name": "Storm Charm", "item.storm.desc": "Tap during a match: turret damage ×1.5 for 30s", "item.storm.glyph": "L",
@@ -2640,6 +2646,9 @@ Object.assign(STR.ja, {
 "item.orb.name": "霊珠", "item.orb.desc": "横になると +5 霊力", "item.orb.glyph": "珠",
 "item.ring.name": "聚霊令", "item.ring.desc": "横になると無料で聚霊陣 Lv1 を1つ建築", "item.ring.glyph": "霊",
 "item.saisen.name": "賽銭箱", "item.saisen.desc": "横になると無料で賽銭箱 Lv1 を1つ建築", "item.saisen.glyph": "賽",
+"item.jieyuan.name": "結縁宝箱",
+"item.jieyuan.desc": "横になると結縁箱を1個入手（この局で開封、金貨でランダムな建築）",
+"item.jieyuan.glyph": "箱",
 "item.fortune.name": "財運符", "item.fortune.desc": "対局中タップで使用：金産出 ×2、30秒持続", "item.fortune.glyph": "財",
 "item.mend.name": "修門符", "item.mend.desc": "対局中タップで使用：ドアが最大耐久の30%回復", "item.mend.glyph": "修",
 "item.storm.name": "雷暴符", "item.storm.desc": "対局中タップで使用：砲塔ダメージ ×1.5、30秒持続", "item.storm.glyph": "雷",
@@ -13758,6 +13767,7 @@ const ITEMS={
   orb:    {name:"灵珠",   cat:"start", price:40, glyph:"珠", col:"#9a6ae0", desc:"躺下时 +5 灵力", off:true},
   ring:   {name:"聚灵令", cat:"start", price:100, glyph:"灵", col:"#6a7ee8", desc:"躺下时免费建 1 座聚灵阵 Lv1"},
   saisen: {name:"赛钱箱", cat:"start", price:100, glyph:"賽", col:"#c07a40", desc:"躺下时免费建 1 座赛钱箱 Lv1"},
+  jieyuan: {name:"结缘宝箱", cat:"start", price:50, glyph:"箱", col:"#c9a24a", desc:"躺下时免费获得 1 个结缘箱（本局可开启，耗金随机得一座建筑）"},
   fortune:{name:"财运符", cat:"charm", price:70, glyph:"财", col:"#d8901c", desc:"局中点按使用：产金 ×2，持续 30 秒"},
   mend:   {name:"修门符", cat:"charm", price:60, glyph:"修", col:"#3f9a5a", desc:"局中点按使用：门回复最大耐久的 30%"},
   storm:  {name:"雷暴符", cat:"charm", price:70, glyph:"雷", col:"#3c78d8", desc:"局中点按使用：炮塔伤害 ×1.5，持续 30 秒"},
@@ -14089,7 +14099,7 @@ function starsHtml(n, max){
   for(let i=0;i<max;i++) h+=artIco(i<n?"icon_star_on":"icon_star_off", 14, i<n?"★":"☆");
   return `<span class="xj-stars">${h}</span>`;
 }
-const ITEM_ICO={tower:"icon_item_tower", gold30:"icon_item_gold30", orb:"icon_item_orb", ring:"icon_item_ring", saisen:"icon_bld_saisen",
+const ITEM_ICO={tower:"icon_item_tower", gold30:"icon_item_gold30", orb:"icon_item_orb", ring:"icon_item_ring", saisen:"icon_bld_saisen", jieyuan:"icon_jieyuan",
   fortune:"icon_item_fortune", mend:"icon_item_mend", storm:"icon_item_storm", bind:"icon_item_bind"};
 function svgLantern(lit, size){
   size=size||18;
@@ -14649,6 +14659,7 @@ claimRoom=function(id, reason){
       if(it==="tower"){ if(!placeBuilding(state.playerRoom,"TOWER",true)) state.pendingPlace="TOWER"; }
       if(it==="ring"){ if(!placeBuilding(state.playerRoom,"RING",true)) state.pendingPlace="RING"; }
       if(it==="saisen"){ if(!placeBuilding(state.playerRoom,"MINE_CU",true)) state.pendingPlace="MINE_CU"; }
+      if(it==="jieyuan"){ state.boxPicked=(state.boxPicked|0)+1; }
       if(it==="gold30" && o){ o.gold+=30; if(state.stats) state.stats.goldEarned+=30; }
       if(it==="orb"){ state.spirit+=5; if(state.stats) state.stats.spiritEarned+=5; }
       try{ pushBanner(t("banner.itemCarried",{name:ITEMS[it].name})); }catch(e){}

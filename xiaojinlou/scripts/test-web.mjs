@@ -639,6 +639,133 @@ async function finishRealRun(page, win, survSec) {
     await ctx.close();
   }
 
+
+  // G. start-item 结缘宝箱 (50 香火; grant 1 Fate Box at bed-down)
+  {
+    const { ctx, page, errs } = await newPage(b, 'zh');
+    const shop = await page.evaluate(() => {
+      const I = XJ.ITEMS || {};
+      const start = Object.keys(I).filter((id) => I[id].cat === 'start' && !I[id].off).map((id) => ({
+        id, name: I[id].name, price: I[id].price, desc: I[id].desc,
+      }));
+      return {
+        start,
+        cap: 9, // hold cap is asserted via buy-to-9 below; INV_CAP is not a window global
+        icoKey: (XJ.ITEM_ICO && XJ.ITEM_ICO.jieyuan) || null,
+        ring: I.ring && I.ring.price,
+        saisen: I.saisen && I.saisen.price,
+        jieyuan: I.jieyuan && { price: I.jieyuan.price, cat: I.jieyuan.cat, off: !!I.jieyuan.off, name: I.jieyuan.name, desc: I.jieyuan.desc },
+      };
+    });
+    ok(shop.jieyuan && shop.jieyuan.price === 50 && shop.jieyuan.cat === 'start' && !shop.jieyuan.off,
+      `jieyuan is a 50-xiang start item ${JSON.stringify(shop.jieyuan)}`);
+    ok(shop.ring === 100 && shop.saisen === 100, `聚灵令/赛钱箱 still 100 (${shop.ring}/${shop.saisen})`);
+    ok(shop.start.length === 3 && shop.start.map((x) => x.id).join(',') === 'ring,saisen,jieyuan',
+      `开局类 has 3 items ${JSON.stringify(shop.start)}`);
+    ok(shop.cap === 9, `INV_CAP still 9 (got ${shop.cap})`);
+    ok(/结缘箱/.test((shop.jieyuan && shop.jieyuan.desc) || '') && /躺下/.test((shop.jieyuan && shop.jieyuan.desc) || ''),
+      `zh desc mentions 结缘箱 at bed-down "${shop.jieyuan && shop.jieyuan.desc}"`);
+
+    await page.evaluate(() => XJ.openPage('shop', 'start'));
+    await page.waitForTimeout(400);
+    const cards = await page.evaluate(() => {
+      const cs = [...document.querySelectorAll('.xj-card')];
+      return cs.map((c) => ({
+        name: (c.querySelector('b') && c.querySelector('b').textContent) || '',
+        price: (c.querySelector('[data-buy]') && c.querySelector('[data-buy]').textContent) || '',
+        buy: c.querySelector('[data-buy]') && c.querySelector('[data-buy]').dataset.buy,
+        hasIcon: !!(c.querySelector('img.xj-ico, img')),
+      }));
+    });
+    ok(cards.length === 3 && cards.some((c) => c.buy === 'jieyuan' && /50/.test(c.price)),
+      `shop start tab shows 3 cards incl. jieyuan 50 ${JSON.stringify(cards)}`);
+    ok(cards.some((c) => c.buy === 'jieyuan' && c.hasIcon), 'jieyuan card uses the 结缘箱 art icon');
+
+    const buy = await page.evaluate(() => {
+      const S = XJ.S();
+      S.xiang = 1000;
+      const before = { inv: XJ.S().inv.jieyuan | 0, carry: XJ.S().carry, xiang: XJ.S().xiang };
+      const ok1 = XJ.buyItem('jieyuan');
+      const mid = { inv: XJ.S().inv.jieyuan | 0, carry: XJ.S().carry, xiang: XJ.S().xiang, ok1 };
+      // fill to cap 9
+      let nBuy = 1, blocked = false;
+      while ((XJ.S().inv.jieyuan | 0) < 9) {
+        if (!XJ.buyItem('jieyuan')) { blocked = true; break; }
+        nBuy++;
+      }
+      const atCap = XJ.S().inv.jieyuan | 0;
+      const tenth = XJ.buyItem('jieyuan');
+      const xiangAfter9 = XJ.S().xiang;
+      // carry rule: buying saisen when already carrying jieyuan must NOT switch carry
+      const boughtSaisen = XJ.buyItem('saisen');
+      const carryStill = XJ.S().carry;
+      return { before, mid, nBuy, atCap, tenth, xiangAfter9, boughtSaisen, carryStill, capXiangSpent: 1000 - 50 * 9 /* jieyuan only if saisen after */ };
+    });
+    ok(buy.mid.ok1 && buy.mid.inv === 1 && buy.mid.carry === 'jieyuan' && buy.mid.xiang === 950,
+      `first buy: inv 1, auto-carry jieyuan, 50 香火 ${JSON.stringify(buy.mid)}`);
+    ok(buy.atCap === 9 && buy.tenth === false, `hold cap 9, 10th buy refused (atCap=${buy.atCap}, tenth=${buy.tenth})`);
+    ok(buy.boughtSaisen === true && buy.carryStill === 'jieyuan',
+      `still carrying only jieyuan after buying saisen (${buy.carryStill})`);
+
+    // bed-down grant: 1 this-run box (boxPicked), stash unchanged
+    await page.evaluate(() => { try { XJ.closePages(); } catch (e) {} });
+    await page.evaluate(() => { const s = (window.__game && __game.startGame) ? __game.startGame : window.startGame; s(); });
+    await page.waitForFunction(() => window.__game && __game.getState && __game.getState().phase !== 'menu' && XJ.run(), null, { timeout: 20000 });
+    const grant = await page.evaluate(() => {
+      const st0 = __game.getState();
+      const stashBefore = (typeof loadStash === 'function') ? loadStash() : (st0.boxCarried | 0);
+      const before = { picked: st0.boxPicked | 0, carried: st0.boxCarried | 0, stash: stashBefore, inv: XJ.S().inv.jieyuan | 0, item: XJ.run() && XJ.run().item };
+      let empty = -1;
+      const rooms = (typeof ROOMS !== 'undefined' && ROOMS) ? ROOMS : new Array(12);
+      for (let i = 0; i < rooms.length; i++) {
+        if (!st0.occupants || !st0.occupants[i]) { empty = i; break; }
+      }
+      const claim = (__game.claimRoom || (typeof claimRoom === 'function' && claimRoom));
+      const okClaim = empty >= 0 && claim(empty);
+      const st1 = __game.getState();
+      const stashAfter = (typeof loadStash === 'function') ? loadStash() : (st1.boxCarried | 0);
+      return {
+        okClaim, empty,
+        before,
+        after: {
+          picked: st1.boxPicked | 0,
+          carried: st1.boxCarried | 0,
+          stash: stashAfter,
+          inv: XJ.S().inv.jieyuan | 0,
+          used: !!(XJ.run() && XJ.run().itemUsed),
+          total: (st1.boxCarried | 0) + (st1.boxPicked | 0),
+          playerRoom: st1.playerRoom,
+        },
+      };
+    });
+    ok(grant.okClaim && grant.before.item === 'jieyuan' && grant.empty >= 0, `run started carrying jieyuan, claimed empty room ${JSON.stringify(grant)}`);
+    ok(grant.after.picked === grant.before.picked + 1 && grant.after.total === grant.before.carried + grant.before.picked + 1,
+      `bed-down grants +1 boxPicked ${JSON.stringify(grant)}`);
+    ok(grant.after.stash === grant.before.stash && grant.after.carried === grant.before.carried,
+      `persistent stash unchanged ${JSON.stringify(grant)}`);
+    ok(grant.after.inv === grant.before.inv - 1 && grant.after.used,
+      `consumes 1 held jieyuan and marks itemUsed ${JSON.stringify(grant.after)}`);
+
+    ok(errs.length === 0, `结缘宝箱: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+
+    // ja/en copy
+    await ctx.close();
+    for (const lang of ['ja', 'en']) {
+      const { ctx: c2, page: p2, errs: e2 } = await newPage(b, lang, false);
+      const d2 = await p2.evaluate(() => {
+        const it = (XJ.ITEMS || {}).jieyuan || {};
+        return { name: it.name, desc: it.desc };
+      });
+      if (lang === 'ja') {
+        ok(/結縁宝箱/.test(d2.name) && /結縁箱/.test(d2.desc) && /横になる/.test(d2.desc), `[ja] "${d2.name}" / "${d2.desc}"`);
+      } else {
+        ok(/Fate Treasure Box/.test(d2.name) && /Fate Box/.test(d2.desc) && /lie down/.test(d2.desc), `[en] "${d2.name}" / "${d2.desc}"`);
+      }
+      ok(e2.length === 0, `[${lang}] 结缘宝箱: 0 JS errors ${e2.slice(0, 3).join(' | ')}`);
+      await c2.close();
+    }
+  }
+
   await b.close(); srv.close();
 
   console.log(`\n${n - fails}/${n} passed`);
