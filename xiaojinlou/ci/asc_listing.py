@@ -275,8 +275,48 @@ def s_shots():
         summary.append(f'{loc}: ' + ', '.join(parts))
     return '; '.join(summary)
 
+@step('7 attach build to the 1.0.0 draft')
+def s_attach():
+    num = os.environ.get('BUILD_NUMBER', '').strip()
+    if not num:
+        return 'skipped (no BUILD_NUMBER)' 
+    ver = CFG['version']
+    b = None
+    last = 'none'
+    # Apple often needs several minutes after a TestFlight upload before processingState=VALID.
+    for i in range(60):
+        found = api('GET', f"/v1/builds?filter[app]={APP}&filter[version]={num}&filter[preReleaseVersion.version]={ver}&limit=10")['data']
+        # fall back: some queries miss preReleaseVersion; filter by version only then match
+        if not found:
+            found = [x for x in api('GET', f"/v1/builds?filter[app]={APP}&filter[version]={num}&limit=20")['data']
+                     if True]
+        if found:
+            b = found[0]
+            st = (b['attributes'] or {}).get('processingState')
+            last = f"{b['id']} processingState={st} expired={b['attributes'].get('expired')}"
+            log('  ', last)
+            if st == 'VALID':
+                break
+            if st == 'FAILED' or st == 'INVALID':
+                raise Exception(f'build {num} is {st}')
+        else:
+            last = 'not found yet'
+            log('  ', last)
+        time.sleep(20)
+    if not b or (b['attributes'] or {}).get('processingState') != 'VALID':
+        raise Exception(f'build {num} for {ver} not VALID after waiting ({last})')
+    a = b['attributes']
+    if a.get('usesNonExemptEncryption') is None:
+        api('PATCH', f"/v1/builds/{b['id']}", {'data': {'type': 'builds', 'id': b['id'], 'attributes': {'usesNonExemptEncryption': False}}})
+    v = version()
+    api('PATCH', f"/v1/appStoreVersions/{v['id']}/relationships/build", {'data': {'type': 'builds', 'id': b['id']}})
+    # confirm
+    rel = api('GET', f"/v1/appStoreVersions/{v['id']}/build").get('data') or {}
+    got = rel.get('id')
+    return f"build {num} ({b['id']}) attached to {v['attributes'].get('versionString')} ({v['id']}); link={got}"
+
 # run
-s_app(); s_appinfo(); s_age(); s_version(); s_vloc(); s_shots()
+s_app(); s_appinfo(); s_age(); s_version(); s_vloc(); s_shots(); s_attach()
 
 log('\n========== SUMMARY ==========')
 failed = 0

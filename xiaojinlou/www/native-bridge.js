@@ -24,12 +24,11 @@
     },
     leaderboardId: 'xiaojinlou.longest_survival',      // 「最长存活」 Elapsed Time (seconds), High→Low
     admob: {
-      // ⚠️ PLACEHOLDERS — 宵禁楼 has no AdMob ad units yet. Replace both with the real unit IDs
-      // (AdMob → Apps → 宵禁楼 → Ad units) AND set GADApplicationIdentifier in ios/App/App/Info.plist.
-      // While these still contain "XXXX", App Store (production) builds show NO ads at all
-      // (rewarded rewards are granted directly); TestFlight / Xcode builds always use Google's test ads.
-      rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX',
-      interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX'
+      // Production units (AdMob iOS app ca-app-pub-4639269024657899~8349657404).
+      // TestFlight / Xcode builds always use CFG.admobTest (Google sample units) so
+      // you never click your own live ads. See ads.testing below.
+      rewarded: 'ca-app-pub-4639269024657899/9255544966',
+      interstitial: 'ca-app-pub-4639269024657899/3488212963'
     },
     admobTest: { // Google's official sample units (always safe to load)
       rewarded: 'ca-app-pub-3940256099942544/1712485313',

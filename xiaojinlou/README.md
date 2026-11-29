@@ -14,6 +14,6 @@ Separate app from にゃんにゃん宝さがし (repo root). Nothing here touch
 | IAP 夏祭·浴衣 ¥480 (non-consumable) | `com.fhao.xiaojinlou.skin_yukata` |
 | IAP 狐面·夜行 ¥480 (non-consumable) | `com.fhao.xiaojinlou.skin_fox` |
 | Leaderboard 最长存活 (Elapsed Time – to the second, High→Low) | `xiaojinlou.longest_survival` |
-| AdMob rewarded / interstitial | **placeholders** in `www/native-bridge.js` (`CFG.admob`) + `GADApplicationIdentifier` in Info.plist (Google sample ID for now) |
+| AdMob rewarded / interstitial | production units in `www/native-bridge.js` (`CFG.admob`) + `GADApplicationIdentifier` `ca-app-pub-4639269024657899~8349657404` in Info.plist. TestFlight / Xcode still use Google test ads. |
 
 Local test: `PW=/tmp/pw/node_modules/playwright node scripts/test-web.mjs`

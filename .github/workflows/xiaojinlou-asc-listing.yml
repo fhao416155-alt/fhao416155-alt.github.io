@@ -6,7 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       only_steps:
-        description: 'Run only these steps, e.g. 5 or 6 (empty = all of 1-6)'
+        description: 'Run only these steps, e.g. 5 or 6 or 7 (empty = 1-7; 7 attaches a build only if build_number is set)'
+        required: false
+        default: ''
+      build_number:
+        description: 'CFBundleVersion to attach to the 1.0.0 draft (step 7). Leave empty to skip attach.'
         required: false
         default: ''
 jobs:
@@ -28,6 +32,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ONLY_STEPS: ${{ github.event.inputs.only_steps }}
+          BUILD_NUMBER: ${{ github.event.inputs.build_number }}
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
