@@ -312,7 +312,7 @@ async function finishRealRun(page, win, survSec) {
   }
 
 
-  console.log('E) 鬼女 buff: changgui cap 1/2/3, summonCd 12s, aura 1.20, ATK 0.30/0.35/0.40, kill-win waits for all minions');
+  console.log('E) 鬼女 buff: changgui cap 1 at all lv, summonCd 12s, aura 1.15, ATK 0.30/0.35/0.40, kill-win waits for all minions');
   {
     const { ctx, page, errs } = await newPage(b, 'zh', false);
     const r = await page.evaluate(() => {
@@ -380,7 +380,7 @@ async function finishRealRun(page, win, survSec) {
         st.monsters = [k6];
         rememberChangguiBaseline(k6);
 
-        // cap 2 at Lv6: first summon at t=12, second at t=24, then pause (no third)
+        // cap 1 at all levels (incl. Lv6): first summon at t=12, then pause (no second)
         k6._cgCd = 12;
         tickSummon(k6, 11.9);
         const mid1 = { n: countCg(), cd: k6._cgCd };
@@ -461,15 +461,15 @@ async function finishRealRun(page, win, survSec) {
     });
     ok(!r.err, `helpers present ${r.err || ''}`);
     if (!r.err) {
-      ok(Array.isArray(r.auraTable) && r.auraTable[1] === 1.2 && r.auraTable[2] === 1.22 && r.auraTable[3] === 1.3
-        && r.auraAtkField === 1.2, `AURA_ATK_BY_STAGE/auraAtk ${JSON.stringify(r.auraTable)} field=${r.auraAtkField}`);
+      ok(Array.isArray(r.auraTable) && r.auraTable[1] === 1.15 && r.auraTable[2] === 1.22 && r.auraTable[3] === 1.3
+        && r.auraAtkField === 1.15, `AURA_ATK_BY_STAGE/auraAtk ${JSON.stringify(r.auraTable)} field=${r.auraAtkField}`);
       ok(r.summonCd === 12 && r.unlock === 2 && r.skillUnlock === 2, `summonCd=12 unlock Lv2 skillUnlock Lv2 got cd=${r.summonCd} u=${r.unlock} sk=${r.skillUnlock}`);
       ok(JSON.stringify(r.hpBy) === '[0,0.3,0.35,0.4]' && r.hpRatio === 0.3, `HP ratios unchanged ${JSON.stringify(r.hpBy)} hpRatio=${r.hpRatio}`);
       ok(JSON.stringify(r.atkBy) === '[0,0.3,0.35,0.4]' && r.atkRatio === 0.3, `ATK ratios 0.30/0.35/0.40 atkRatio=${r.atkRatio} ${JSON.stringify(r.atkBy)}`);
-      const want = { 1: [1, 1, 1.2], 5: [1, 1, 1.2], 6: [2, 2, 1.22], 8: [2, 2, 1.22], 9: [3, 3, 1.3], 10: [3, 3, 1.3] };
+      const want = { 1: [1, 1, 1.15], 5: [1, 1, 1.15], 6: [2, 1, 1.22], 8: [2, 1, 1.22], 9: [3, 1, 1.3], 10: [3, 1, 1.3] };
       const stageOk = r.stages.every((s) => want[s.lv] && s.stage === want[s.lv][0] && s.cap === want[s.lv][1] && Math.abs(s.aura - want[s.lv][2]) < 1e-9);
       ok(stageOk, `stage/cap/aura ${JSON.stringify(r.stages)}`);
-      ok(r.mid1.n === 0 && r.after1.n === 1 && r.after2.n === 2 && r.paused.n === 2 && r.paused.cdUnchanged, `Lv6 summons 1 then 2 then pauses ${JSON.stringify({ mid1: r.mid1, after1: r.after1, after2: r.after2, paused: r.paused })}`);
+      ok(r.mid1.n === 0 && r.after1.n === 1 && r.after2.n === 1 && r.paused.n === 1 && r.paused.cdUnchanged, `Lv6 cap 1 summons once then pauses ${JSON.stringify({ mid1: r.mid1, after1: r.after1, after2: r.after2, paused: r.paused })}`);
       ok(r.lv1locked && r.lv1locked.n === 0 && r.lv1locked.cap === 1, `Lv1 still locked (cap 1, no summon) ${JSON.stringify(r.lv1locked)}`);
       ok(r.cap1pause.n === 1 && r.cap1resume.n === 1, `Lv5 cap 1 pauses then resumes ${JSON.stringify({ pause: r.cap1pause, resume: r.cap1resume })}`);
       ok(r.deadNoSummon.stillOne, `dead 鬼女 does not summon ${JSON.stringify(r.deadNoSummon)}`);
@@ -479,17 +479,17 @@ async function finishRealRun(page, win, survSec) {
       ok(r.afterAllCg.ended.length === 1 && r.afterAllCg.ended[0].w === true, `kill-win after all 伥鬼 dead ${JSON.stringify(r.afterAllCg)}`);
       const d = (r.desc && (r.desc.boss || r.desc.cur)) || '';
       const tip = (r.desc && r.desc.tip) || '';
-      ok(/×1\.20/.test(d) && /12/.test(d) && !/×1\.15/.test(d) && !/恒1/.test(d), `zh bossDesc updated "${d}"`);
-      ok(/×1\.20/.test(tip) && !/×1\.15/.test(tip), `zh ghosttip updated "${tip}"`);
+      ok(/×1\.15/.test(d) && /12/.test(d) && /最多 1/.test(d) && !/×1\.20/.test(d) && !/1\/2\/3/.test(d), `zh bossDesc updated "${d}"`);
+      ok(/×1\.15/.test(tip) && !/×1\.20/.test(tip), `zh ghosttip updated "${tip}"`);
     }
     // ja/en copy
     for (const lang of ['ja', 'en']) {
       const { ctx: c2, page: p2, errs: e2 } = await newPage(b, lang, false);
       const d2 = await p2.evaluate(() => ({ desc: t('bossDesc.KIJYO'), tip: t('ghosttip.KIJYO') }));
-      const expectBit = lang === 'ja' ? ['×1.20', '12秒', '1/2/3'] : ['×1.20', '12s', '1/2/3'];
-      ok(expectBit.every((x) => (d2.desc || '').includes(x)) && !/×1\.15/.test(d2.desc) && !/always 1|常時1/.test(d2.desc),
+      const expectBit = lang === 'ja' ? ['×1.15', '12秒', '最大 1'] : ['×1.15', '12s', 'max 1'];
+      ok(expectBit.every((x) => (d2.desc || '').includes(x)) && !/×1\.20/.test(d2.desc) && !/1\/2\/3/.test(d2.desc),
         `[${lang}] bossDesc "${d2.desc}"`);
-      ok(/×1\.20/.test(d2.tip) && !/×1\.15/.test(d2.tip), `[${lang}] ghosttip "${d2.tip}"`);
+      ok(/×1\.15/.test(d2.tip) && !/×1\.20/.test(d2.tip), `[${lang}] ghosttip "${d2.tip}"`);
       ok(e2.length === 0, `[${lang}] 鬼女 text: 0 JS errors ${e2.slice(0, 3).join(' | ')}`);
       await c2.close();
     }
