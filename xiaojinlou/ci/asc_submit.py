@@ -401,7 +401,18 @@ else:
     log('  reusing draft reviewSubmission', sub['id'])
 SID = sub['id']
 
-items = get_all(f'/v1/reviewSubmissions/{SID}/items?limit=200')
+item_paths = (
+    f'/v1/reviewSubmissions/{SID}/items?include=appStoreVersion,inAppPurchaseVersion,gameCenterLeaderboardVersion,gameCenterAppVersion&limit=200',
+    f'/v1/reviewSubmissions/{SID}/items?limit=200',
+)
+items = []
+for path in item_paths:
+    try:
+        items = get_all(path)
+        break
+    except ApiError:
+        continue
+
 def item_target(it):
     rels = it.get('relationships') or {}
     out = []
@@ -410,6 +421,16 @@ def item_target(it):
         d = (rels.get(key) or {}).get('data') or {}
         if d.get('id'):
             out.append((key, d['id'], d.get('type')))
+    if not out:
+        # List payloads sometimes omit relationship data; fetch the item.
+        full = try_get(f"/v1/reviewSubmissionItems/{it['id']}?include=appStoreVersion,inAppPurchaseVersion,gameCenterLeaderboardVersion,gameCenterAppVersion")
+        if full and full.get('data'):
+            rels = full['data'].get('relationships') or {}
+            for key in ('appStoreVersion', 'inAppPurchaseVersion', 'gameCenterLeaderboardVersion',
+                        'gameCenterAppVersion', 'subscriptionVersion', 'subscriptionGroupVersion'):
+                d = (rels.get(key) or {}).get('data') or {}
+                if d.get('id'):
+                    out.append((key, d['id'], d.get('type')))
     return out
 
 have = set()
@@ -431,6 +452,11 @@ def add_item(rel_name, typ, iid, label):
         log('  added', label, typ, iid)
         return True
     except ApiError as e:
+        # Already on this draft is success, not a blocker.
+        if e.code == 409 and 'already added' in str(e).lower():
+            have.add((rel_name, iid))
+            log('  already attached:', label, iid)
+            return True
         stop(f'Could not add {label} ({typ} {iid}) to the review submission: {e}')
         return False
 
