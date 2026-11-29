@@ -282,49 +282,63 @@ else:
         lid = lb['id']
         log(f'  leaderboard {lid} vendor={LEADERBOARD_VID}')
         # Ensure a Game Center app version is tied to this App Store version (first-time requirement).
+        # CREATE cannot include the `enabled` attribute; set it with a later PATCH.
         try:
             gavs = []
-            for path in (f"/v1/gameCenterDetails/{gcd['id']}/gameCenterAppVersions?limit=50",
-                         f"/v1/apps/{APP_ID}/gameCenterAppVersions?limit=50"):
+            for path in (f"/v1/gameCenterDetails/{gcd['id']}/gameCenterAppVersions?include=appStoreVersion&limit=50",
+                         f"/v1/gameCenterDetails/{gcd['id']}/gameCenterAppVersions?limit=50",
+                         f"/v1/apps/{APP_ID}/gameCenterAppVersions?include=appStoreVersion&limit=50"):
                 r = try_get(path)
                 if r and r.get('data'):
-                    gavs = r['data']; break
-            has = False
-            for g in gavs:
-                rel = ((g.get('relationships') or {}).get('appStoreVersion') or {}).get('data') or {}
-                if rel.get('id') == VID:
-                    has = True
-            # Also check the relationship on the App Store version itself.
+                    gavs = r['data']
+                    # Resolve appStoreVersion ids when the list payload omits relationship data.
+                    for g in gavs:
+                        rel = ((g.get('relationships') or {}).get('appStoreVersion') or {}).get('data') or {}
+                        if not rel.get('id'):
+                            r2 = try_get(f"/v1/gameCenterAppVersions/{g['id']}/appStoreVersion")
+                            if r2 and r2.get('data'):
+                                g.setdefault('relationships', {})['appStoreVersion'] = {'data': r2['data']}
+                    break
+            def _asv_id(g):
+                return (((g.get('relationships') or {}).get('appStoreVersion') or {}).get('data') or {}).get('id')
+            has = any(_asv_id(g) == VID for g in gavs)
             if not has:
                 rel = try_get(f'/v1/appStoreVersions/{VID}/gameCenterAppVersion')
                 if rel and rel.get('data'):
                     has = True
                     gavs = [rel['data']]
-            if has:
-                gav = next((g for g in gavs if (((g.get('relationships') or {}).get('appStoreVersion') or {}).get('data') or {}).get('id') == VID), gavs[0] if gavs else None)
-                if gav:
-                    log('  gameCenterAppVersion already linked', gav.get('id'), 'enabled=', (gav.get('attributes') or {}).get('enabled'))
-                    if (gav.get('attributes') or {}).get('enabled') is False:
-                        try:
-                            api('PATCH', f"/v1/gameCenterAppVersions/{gav['id']}", {'data': {
-                                'type': 'gameCenterAppVersions', 'id': gav['id'],
-                                'attributes': {'enabled': True}}})
-                            log('  enabled Game Center on this version')
-                        except ApiError as e:
-                            stop(f'Game Center is linked but disabled, and could not be enabled via the API: {e}. In App Store Connect: 宵禁楼 → iOS 1.0.0 → Game Center → turn it on for this version.')
-            else:
+            gav = next((g for g in gavs if _asv_id(g) == VID), gavs[0] if has and gavs else None)
+            if not gav:
                 try:
-                    created = api('POST', '/v1/gameCenterAppVersions', {'data': {
+                    gav = api('POST', '/v1/gameCenterAppVersions', {'data': {
                         'type': 'gameCenterAppVersions',
-                        'attributes': {'enabled': True},
                         'relationships': {
                             'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': VID}},
                         }}})['data']
-                    log('  created gameCenterAppVersion', created['id'], 'enabled=true')
+                    log('  created gameCenterAppVersion', gav['id'])
                 except ApiError as e:
-                    stop(f'Could not enable Game Center on version 1.0.0 via the API: {e}. In App Store Connect: 宵禁楼 → iOS 1.0.0 → scroll to Game Center → enable Game Center for this version, then retry.')
+                    # A 409 may mean it already exists; try to re-read the relationship.
+                    rel = try_get(f'/v1/appStoreVersions/{VID}/gameCenterAppVersion')
+                    if rel and rel.get('data'):
+                        gav = rel['data']
+                        log('  found existing gameCenterAppVersion after create conflict', gav['id'])
+                    else:
+                        stop(f'Could not enable Game Center on version 1.0.0 via the API: {e}. In App Store Connect: 宵禁楼 → iOS 1.0.0 → scroll to Game Center → enable Game Center for this version, then retry.')
+            if gav:
+                log('  gameCenterAppVersion', gav.get('id'), 'enabled=', (gav.get('attributes') or {}).get('enabled'))
+                if (gav.get('attributes') or {}).get('enabled') is not True:
+                    try:
+                        api('PATCH', f"/v1/gameCenterAppVersions/{gav['id']}", {'data': {
+                            'type': 'gameCenterAppVersions', 'id': gav['id'],
+                            'attributes': {'enabled': True}}})
+                        log('  enabled Game Center on this version')
+                    except ApiError as e:
+                        stop(f'Game Center is linked but could not be enabled via the API: {e}. In App Store Connect: 宵禁楼 → iOS 1.0.0 → Game Center → turn it on for this version.')
         except Exception as e:
-            stop(f'Game Center app-version check failed: {e}. In App Store Connect: 宵禁楼 → iOS 1.0.0 → Game Center → enable Game Center for this version.')
+            if not isinstance(e, SystemExit):
+                stop(f'Game Center app-version check failed: {e}. In App Store Connect: 宵禁楼 → iOS 1.0.0 → Game Center → enable Game Center for this version.')
+            else:
+                raise
         vers = []
         for path in (f'/v1/gameCenterLeaderboards/{lid}/gameCenterLeaderboardVersions?limit=50',
                      f'/v1/gameCenterLeaderboards/{lid}/versions?limit=50',
