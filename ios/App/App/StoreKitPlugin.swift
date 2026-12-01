@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import Capacitor
 import StoreKit
 
@@ -14,6 +15,8 @@ import StoreKit
   - restore({ productId? })          -> { active: Bool, synced: Bool }   (AppStore.sync() + Transaction.currentEntitlements)
   - checkEntitlement({ productId })  -> { active: Bool }                 (Transaction.currentEntitlements, no UI)
   - getEnvironment()                 -> { environment: "xcode" | "sandbox" | "production" }  (TestFlight = sandbox)
+  - requestReview()                  -> { requested: Bool, reason? }  (SKStoreReviewController / AppStore.requestReview)
+  - getAppVersion()                  -> { version, build }            (CFBundleShortVersionString / CFBundleVersion)
  Events
   - "entitlementChanged" { productId, active, revoked }  (from Transaction.updates: Ask-to-Buy approvals, refunds, other devices)
  */
@@ -26,7 +29,9 @@ public class StoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "checkEntitlement", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "getEnvironment", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "getEnvironment", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getAppVersion", returnType: CAPPluginReturnPromise)
     ]
 
     static let defaultProductId = "com.fhao.meowtreasurehunt.noads"
@@ -162,5 +167,33 @@ public class StoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
         let isSandbox = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
         call.resolve(["environment": isSandbox ? "sandbox" : "production"])
         #endif
+    }
+
+    /// Native in-app rating dialog. Apple may silently no-op (about 3 times a year)
+    /// and never shows this UI in TestFlight; in a development build it usually appears.
+    @objc func requestReview(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let scene = self.bridge?.viewController?.view.window?.windowScene
+                ?? UIApplication.shared.connectedScenes
+                    .compactMap({ $0 as? UIWindowScene })
+                    .first(where: { $0.activationState == .foregroundActive })
+            guard let scene else {
+                call.resolve(["requested": false, "reason": "no-scene"])
+                return
+            }
+            if #available(iOS 16.0, *) {
+                AppStore.requestReview(in: scene)
+            } else {
+                SKStoreReviewController.requestReview(in: scene)
+            }
+            call.resolve(["requested": true])
+        }
+    }
+
+    @objc func getAppVersion(_ call: CAPPluginCall) {
+        let info = Bundle.main.infoDictionary
+        let version = (info?["CFBundleShortVersionString"] as? String) ?? ""
+        let build = (info?["CFBundleVersion"] as? String) ?? ""
+        call.resolve(["version": version, "build": build])
     }
 }

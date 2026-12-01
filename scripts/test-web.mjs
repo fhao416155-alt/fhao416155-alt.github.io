@@ -44,7 +44,9 @@ function mockNative(opts) {
         checkEntitlement: rec('store.checkEntitlement', () => Promise.resolve({ active: owned })),
         purchase: rec('store.purchase', (o) => { owned = o.productId === 'com.fhao.meowtreasurehunt.noads'; return Promise.resolve({ purchased: owned }); }),
         restore: rec('store.restore', () => Promise.resolve({ active: owned, synced: true })),
-        getEnvironment: rec('store.getEnvironment', { environment: 'sandbox' })
+        getEnvironment: rec('store.getEnvironment', { environment: 'sandbox' }),
+        requestReview: rec('store.requestReview', { requested: true }),
+        getAppVersion: rec('store.getAppVersion', { version: opts.appVersion || '1.0.1', build: opts.appBuild || '108' })
       },
       AdMob: {
         addListener: on('AdMob'),
@@ -525,6 +527,109 @@ function mockNative(opts) {
   }), 'no-ads: real showAd does not show an overlay');
   ok(p.errs.length === 0, 'ad frequency: zero JS errors ' + p.errs.join(' | '));
   await p.context().close();
+
+  /* ---------- H) App Store rating prompt (day 2+, once per version) ---------- */
+  console.log('\n[H] in-app review prompt · day 2+ after a finished run');
+  p = await page('zh-CN', { fn: mockNative, arg: {} }, 'zh');
+  await p.waitForTimeout(400);
+  const reviewCount = () => p.evaluate(() => (window.__calls || []).filter(x => x === 'store.requestReview').length);
+  ok(await p.evaluate(() => !!(window.NativeBridge && typeof NativeBridge.maybeAskReview === 'function')), 'maybeAskReview is exposed');
+  ok(await reviewCount() === 0, 'cold launch / first title screen does not request a review');
+  ok(await p.evaluate(() => {
+    const first = localStorage.getItem(NativeBridge.REVIEW_FIRST_KEY);
+    // test profile already has runCount>0, so a returning player is stamped yesterday
+    return first === NativeBridge.reviewYesterday();
+  }), 'returning player: first-launch date stamped as yesterday');
+
+  // First calendar day: do not prompt
+  const day1 = await p.evaluate(() => {
+    localStorage.setItem(NativeBridge.REVIEW_FIRST_KEY, NativeBridge.reviewToday());
+    localStorage.removeItem(NativeBridge.REVIEW_ASKED_KEY);
+    const before = (window.__calls || []).filter(x => x === 'store.requestReview').length;
+    return NativeBridge.maybeAskReview('test-day1').then(r => ({
+      r, after: (window.__calls || []).filter(x => x === 'store.requestReview').length, before
+    }));
+  });
+  ok(day1.r && day1.r.asked === false && day1.r.reason === 'too-soon' && day1.after === day1.before, `day 1: no prompt (${JSON.stringify(day1.r)})`);
+
+  // Day 2+ via maybeAskReview: prompt once
+  const day2 = await p.evaluate(() => {
+    localStorage.setItem(NativeBridge.REVIEW_FIRST_KEY, NativeBridge.reviewYesterday());
+    localStorage.removeItem(NativeBridge.REVIEW_ASKED_KEY);
+    const before = (window.__calls || []).filter(x => x === 'store.requestReview').length;
+    return NativeBridge.maybeAskReview('test-day2').then(r => ({
+      r, after: (window.__calls || []).filter(x => x === 'store.requestReview').length, before,
+      askedVer: localStorage.getItem(NativeBridge.REVIEW_ASKED_KEY)
+    }));
+  });
+  ok(day2.r && day2.r.asked === true && day2.after === day2.before + 1 && day2.askedVer === '1.0.1', `day 2+: prompts once (${JSON.stringify(day2.r)})`);
+
+  const day2again = await p.evaluate(() => NativeBridge.maybeAskReview('test-day2-again').then(r => ({
+    r, count: (window.__calls || []).filter(x => x === 'store.requestReview').length
+  })));
+  ok(day2again.r && day2again.r.asked === false && day2again.r.reason === 'already' && day2again.count === day2.after, 'same version: no second prompt');
+
+  // New marketing version may ask again
+  const newVer = await p.evaluate(() => {
+    // simulate a version bump while keeping the already-asked flag from 1.0.0
+    localStorage.setItem(NativeBridge.REVIEW_ASKED_KEY, '1.0.0');
+    return NativeBridge.maybeAskReview('test-new-ver').then(r => ({
+      r, askedVer: localStorage.getItem(NativeBridge.REVIEW_ASKED_KEY)
+    }));
+  });
+  ok(newVer.r && newVer.r.asked === true && newVer.askedVer === '1.0.1', `new app version can prompt again (${JSON.stringify(newVer.r)})`);
+
+  // endRun hook (after a finished run, after the shop continuation) requests once
+  // Do not replace window.__calls — the mock plugin closes over the original array.
+  const viaEnd = await p.evaluate(() => {
+    localStorage.setItem(NativeBridge.REVIEW_FIRST_KEY, NativeBridge.reviewYesterday());
+    localStorage.removeItem(NativeBridge.REVIEW_ASKED_KEY);
+    const before = (window.__calls || []).filter(x => x === 'store.requestReview').length;
+    let continued = false;
+    return new Promise(r => {
+      endRun(() => { continued = true; r(); });
+    }).then(() => ({
+      continued,
+      added: (window.__calls || []).filter(x => x === 'store.requestReview').length - before,
+      askedVer: localStorage.getItem(NativeBridge.REVIEW_ASKED_KEY)
+    }));
+  });
+  ok(viaEnd.continued && viaEnd.added === 1 && viaEnd.askedVer === '1.0.1', `endRun hook requests review after the continuation (added=${viaEnd.added})`);
+
+  const viaEnd2 = await p.evaluate(() => {
+    let continued = false;
+    const before = (window.__calls || []).filter(x => x === 'store.requestReview').length;
+    return new Promise(r => {
+      endRun(() => { continued = true; r(); });
+    }).then(() => ({
+      continued,
+      added: (window.__calls || []).filter(x => x === 'store.requestReview').length - before
+    }));
+  });
+  ok(viaEnd2.continued && viaEnd2.added === 0, 'endRun hook does not request again in the same version');
+
+  // Returning to the title (not the cold-launch one) may also prompt
+  const viaTitle = await p.evaluate(() => {
+    localStorage.setItem(NativeBridge.REVIEW_FIRST_KEY, NativeBridge.reviewYesterday());
+    localStorage.removeItem(NativeBridge.REVIEW_ASKED_KEY);
+    const before = (window.__calls || []).filter(x => x === 'store.requestReview').length;
+    showStartScreen();
+    return {
+      added: (window.__calls || []).filter(x => x === 'store.requestReview').length - before,
+      askedVer: localStorage.getItem(NativeBridge.REVIEW_ASKED_KEY)
+    };
+  });
+  ok(viaTitle.added === 1 && viaTitle.askedVer === '1.0.1', `returning to the title can prompt (added=${viaTitle.added})`);
+
+  ok(p.errs.length === 0, 'review prompt: zero JS errors ' + p.errs.join(' | '));
+  await p.context().close();
+
+  // Web fallback never talks to StoreKit
+  const web = await page('zh-CN', null, 'zh');
+  const webOut = await web.evaluate(() => NativeBridge.maybeAskReview('web').then(r => r));
+  ok(webOut && webOut.asked === false && webOut.reason === 'no-plugin', `web fallback: no native review call (${JSON.stringify(webOut)})`);
+  ok(web.errs.length === 0, 'web review: zero JS errors ' + web.errs.join(' | '));
+  await web.context().close();
 
   /* ---------- official in-game kitten screenshots (zh / ja / en) ---------- */
   console.log('\n[shots] whack_kitten_final_{zh,ja,en}');

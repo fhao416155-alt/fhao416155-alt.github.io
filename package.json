@@ -1,6 +1,6 @@
 {
   "name": "meow-treasure-hunt-ios",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "にゃんにゃん宝さがし / 喵喵寻宝记 / Meow Treasure Hunt — native iOS shell (Capacitor 8)",
   "type": "module",

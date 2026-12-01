@@ -13,6 +13,7 @@
  *   saveProf()          -> original local save + debounced Firestore cloud save (users/{uid}) when signed in
  *   T(id, v)            -> original text; only the no-ads price label follows StoreKit's displayPrice
  *   #btnStartPlay       -> (native) first tap: Sign in with Apple / Google / Play as Guest popup, then the game starts as before
+ *   endRun / showStartScreen -> (native) on calendar day 2+ after first launch, request Apple's in-app rating once per version
  *
  * On the web (no Capacitor) everything falls back to the original behaviour.
  */
@@ -908,6 +909,113 @@
   patchWhackKitten();
   patchAdFrequency();
 
+  /* ------------------------------------------------------------------ App Store rating prompt (native only)
+   * Store the first-launch calendar date locally. On a later day (day 2+), after a
+   * finished run (shop is opening, interstitial already closed if one ran) or after
+   * returning to the title (not the cold-launch title), request Apple's in-app review
+   * once per marketing version. Apple also rate-limits this to about 3 times a year,
+   * and the dialog does not appear in TestFlight.
+   */
+  var REVIEW_FIRST_KEY = 'wabao_review_first_ymd';
+  var REVIEW_ASKED_KEY = 'wabao_review_asked_version';
+  var REVIEW_VERSION_FALLBACK = '1.0.1';
+  var reviewVersion = REVIEW_VERSION_FALLBACK;
+  var reviewBusy = false;
+
+  function reviewToday() {
+    var d = new Date();
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function reviewYesterday() {
+    var d = new Date();
+    d.setDate(d.getDate() - 1);
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function reviewGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function reviewSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function recordFirstLaunch() {
+    if (reviewGet(REVIEW_FIRST_KEY)) return reviewGet(REVIEW_FIRST_KEY);
+    // Players who already finished a run in a previous install (e.g. 1.0.0) are
+    // already past "first launch"; start their clock yesterday so a finished run
+    // today can show the prompt. Brand-new players start today.
+    var returning = false;
+    try {
+      var p = profile();
+      returning = !!(p && ((p.runCount || 0) > 0 || (p.floor || 1) > 1));
+    } catch (e) {}
+    var ymd = returning ? reviewYesterday() : reviewToday();
+    reviewSet(REVIEW_FIRST_KEY, ymd);
+    return ymd;
+  }
+
+  function maybeAskReview(reason) {
+    if (!NATIVE || !Store || typeof Store.requestReview !== 'function') {
+      return Promise.resolve({ asked: false, reason: 'no-plugin' });
+    }
+    if (reviewBusy) return Promise.resolve({ asked: false, reason: 'busy' });
+    var first = reviewGet(REVIEW_FIRST_KEY) || recordFirstLaunch();
+    var today = reviewToday();
+    if (!first || today <= first) {
+      return Promise.resolve({ asked: false, reason: 'too-soon', first: first, today: today });
+    }
+    var ver = reviewVersion || REVIEW_VERSION_FALLBACK;
+    if (reviewGet(REVIEW_ASKED_KEY) === ver) {
+      return Promise.resolve({ asked: false, reason: 'already', version: ver });
+    }
+    reviewBusy = true;
+    var pending;
+    try {
+      pending = Store.requestReview();
+    } catch (e) {
+      reviewBusy = false;
+      log('requestReview failed', errText(e));
+      return Promise.resolve({ asked: false, reason: 'error', error: errText(e) });
+    }
+    // Apple does not say whether the dialog actually appeared, so "once per
+    // version" is counted at the moment we ask.
+    reviewSet(REVIEW_ASKED_KEY, ver);
+    reviewBusy = false;
+    log('requestReview', reason, ver);
+    return Promise.resolve(pending).then(function (res) {
+      return { asked: true, reason: reason || 'endRun', version: ver, result: res };
+    }).catch(function (e) {
+      log('requestReview failed', errText(e));
+      return { asked: true, reason: reason || 'endRun', version: ver, error: errText(e) };
+    });
+  }
+
+  function patchReviewPrompt() {
+    if (!NATIVE) return;
+    recordFirstLaunch();
+    if (Store && typeof Store.getAppVersion === 'function') {
+      Promise.resolve(Store.getAppVersion()).then(function (info) {
+        if (info && info.version) reviewVersion = String(info.version);
+      }).catch(function () {});
+    }
+    if (has('endRun')) {
+      var origEnd = W.endRun;
+      W.endRun = function (cont) {
+        origEnd(function () {
+          try { if (typeof cont === 'function') cont(); } finally { maybeAskReview('endRun'); }
+        });
+      };
+    }
+    // The game already showed the title before this file ran. Later showStartScreen
+    // calls are "back to the menu" and may prompt; the cold-launch title does not.
+    if (has('showStartScreen')) {
+      var origTitle = W.showStartScreen;
+      W.showStartScreen = function () {
+        origTitle.apply(this, arguments);
+        maybeAskReview('title');
+      };
+    }
+  }
+
+  patchReviewPrompt();
+
   /* ------------------------------------------------------------------ start-up */
   W.NativeBridge = {
     native: NATIVE,
@@ -919,7 +1027,14 @@
     showLogin: showLogin,
     whackDecideKitten: whackDecideKitten,
     WHACK_KITTEN_CHANCE: WHACK_KITTEN_CHANCE,
-    WHACK_KITTEN_HIT_MS: WHACK_KITTEN_HIT_MS
+    WHACK_KITTEN_HIT_MS: WHACK_KITTEN_HIT_MS,
+    maybeAskReview: maybeAskReview,
+    recordFirstLaunch: recordFirstLaunch,
+    reviewToday: reviewToday,
+    reviewYesterday: reviewYesterday,
+    REVIEW_FIRST_KEY: REVIEW_FIRST_KEY,
+    REVIEW_ASKED_KEY: REVIEW_ASKED_KEY,
+    get reviewVersion() { return reviewVersion; }
   };
 
   if (NATIVE) {
