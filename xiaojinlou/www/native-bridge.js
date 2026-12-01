@@ -10,6 +10,7 @@
  *   StoreKit 2 (NativeStoreKit): 3 non-consumables, prices from displayPrice, Restore Purchases
  *   AdMob (@capacitor-community/admob): rewarded + interstitial; Google test ads on TestFlight/Xcode
  *   Game Center (NativeGameCenter): quiet sign-in at launch, leaderboard 「最长存活」
+ *   Rating prompt (NativeStoreKit.requestReview): day 2+, once per version, after a finished night / back at the menu
  *
  * On the web (no Capacitor) nothing is replaced; the game keeps its own fallbacks.
  */
@@ -227,6 +228,151 @@
     };
   }
 
+  /* ------------------------------------------------------------------ App Store rating prompt (native only)
+   * Store the first-launch calendar date locally. On a later calendar day (day 2+), once a
+   * night has finished (result screen) or the player returns to the menu from a result screen,
+   * request Apple's in-app review once per marketing version. Never during a night, never on
+   * the cold-launch menu, never while an ad or another overlay is up. Apple also rate-limits
+   * the dialog (about 3 a year) and does not show it in TestFlight. Wrapper layer only: the
+   * game's own functions are called unchanged.
+   */
+  var REVIEW_FIRST_KEY = 'xj_review_first_ymd';
+  var REVIEW_ASKED_KEY = 'xj_review_asked_version';
+  var REVIEW_VERSION_FALLBACK = '1.0.1';
+  var reviewVersion = REVIEW_VERSION_FALLBACK;
+  var reviewBusy = false;
+
+  function reviewYmd(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function reviewToday() { return reviewYmd(new Date()); }
+  function reviewYesterday() { var d = new Date(); d.setDate(d.getDate() - 1); return reviewYmd(d); }
+  function reviewGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function reviewSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function recordFirstLaunch() {
+    var have = reviewGet(REVIEW_FIRST_KEY);
+    if (have) return have;
+    // Players who already finished a night in 1.0.0 are past "first launch": start their clock
+    // yesterday so the next finished night can show the prompt. Brand-new players start today.
+    var returning = false;
+    try {
+      var s = S();
+      returning = !!(s && s.stats && (s.stats.runs || 0) > 0);
+      if (!returning) returning = (parseInt(reviewGet('xj_match_ad_count_v1'), 10) || 0) > 0;
+    } catch (e) {}
+    var ymd = returning ? reviewYesterday() : reviewToday();
+    reviewSet(REVIEW_FIRST_KEY, ymd);
+    return ymd;
+  }
+
+  function overlayUp() {
+    // an ad on screen means: not now
+    try {
+      if (document.querySelector('.xj-ad')) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function maybeAskReview(reason) {
+    if (!NATIVE || !Store || typeof Store.requestReview !== 'function') {
+      return Promise.resolve({ asked: false, reason: 'no-plugin' });
+    }
+    if (reviewBusy) return Promise.resolve({ asked: false, reason: 'busy' });
+    var first = reviewGet(REVIEW_FIRST_KEY) || recordFirstLaunch();
+    var today = reviewToday();
+    if (!first || today <= first) {
+      return Promise.resolve({ asked: false, reason: 'too-soon', first: first, today: today });
+    }
+    var ver = reviewVersion || REVIEW_VERSION_FALLBACK;
+    if (reviewGet(REVIEW_ASKED_KEY) === ver) {
+      return Promise.resolve({ asked: false, reason: 'already', version: ver });
+    }
+    if (overlayUp()) return Promise.resolve({ asked: false, reason: 'ad-showing' });
+    reviewBusy = true;
+    var pending;
+    try {
+      pending = Store.requestReview();
+    } catch (e) {
+      reviewBusy = false;
+      log('requestReview failed', errText(e));
+      return Promise.resolve({ asked: false, reason: 'error', error: errText(e) });
+    }
+    // Apple does not say whether the dialog actually appeared, so "once per version"
+    // is counted at the moment we ask.
+    reviewSet(REVIEW_ASKED_KEY, ver);
+    reviewBusy = false;
+    log('requestReview', reason, ver);
+    return Promise.resolve(pending).then(function (res) {
+      return { asked: true, reason: reason || 'result', version: ver, result: res };
+    }).catch(function (e) {
+      log('requestReview failed', errText(e));
+      return { asked: true, reason: reason || 'result', version: ver, error: errText(e) };
+    });
+  }
+
+  function gameState() { try { return W.__game && W.__game.getState ? W.__game.getState() : null; } catch (e) { return null; } }
+  function resultPhase() { var st = gameState(); return !!(st && (st.phase === 'win' || st.phase === 'lose')); }
+  function resultShown() { var o = document.getElementById('overlay'); return !!(o && o.classList.contains('show')); }
+  function atMenu() { try { return !!(W.__game && W.__game.atMenu); } catch (e) { return false; } }
+
+  var reviewTimer = null;
+  function reviewLater(ms, check, reason) {
+    if (reviewTimer) { clearTimeout(reviewTimer); reviewTimer = null; }
+    reviewTimer = setTimeout(function () {
+      reviewTimer = null;
+      if (check()) maybeAskReview(reason);
+    }, ms);
+  }
+  // After leaving a result screen the interstitial (if due) runs first, then the menu opens.
+  // Poll until the player is at the menu with nothing else on top, then ask once.
+  function reviewWhenMenu(deadlineMs) {
+    var t0 = Date.now();
+    (function poll() {
+      if (Date.now() - t0 > deadlineMs) return;
+      if (atMenu() && !overlayUp() && !document.hidden) { reviewLater(1200, function () { return atMenu() && !overlayUp() && !document.hidden; }, 'menu'); return; }
+      setTimeout(poll, 400);
+    })();
+  }
+
+  function patchReviewPrompt() {
+    if (!NATIVE) return;
+    recordFirstLaunch();
+    if (Store && typeof Store.getAppVersion === 'function') {
+      Promise.resolve(Store.getAppVersion()).then(function (info) {
+        if (info && info.version) reviewVersion = String(info.version);
+      }).catch(function () {});
+    }
+    // 1) A night just finished (result screen). Only if no interstitial is due when leaving
+    //    (otherwise the ad would collide with the dialog); that case asks at the menu instead.
+    //    Detected by watching the game phase (works however the game ends the night).
+    var lastPhase = null;
+    setInterval(function () {
+      var st = gameState(), ph = st && st.phase;
+      if (ph === lastPhase) return;
+      var prev = lastPhase; lastPhase = ph;
+      if ((ph === 'win' || ph === 'lose') && prev !== 'win' && prev !== 'lose' && prev !== null) {
+        var due = false;
+        try { var sx = S(); due = !!(W.XJMatchAd && W.XJMatchAd.pending()) && !(sx && sx.iap && (sx.iap.noInter || sx.iap.full)); } catch (e) {}
+        if (!due) reviewLater(2500, function () { return resultPhase() && resultShown() && !overlayUp() && !document.hidden; }, 'result');
+      }
+    }, 400);
+    // 2) Back to the menu from a result screen (after any interstitial). Leaving mid-night via
+    //    the pause menu is quitting, not finishing: no prompt.
+    if (typeof W.goToMenu === 'function') {
+      var origMenu = W.goToMenu;
+      W.goToMenu = function () {
+        var fromResult = resultPhase() && resultShown();
+        var r = origMenu.apply(this, arguments);
+        if (fromResult) reviewWhenMenu(90000);
+        return r;
+      };
+    }
+  }
+
+  patchReviewPrompt();
+
   /* ------------------------------------------------------------------ boot */
   function boot() {
     initStore().then(function () {
@@ -237,5 +383,7 @@
   if (document.readyState === 'complete') setTimeout(boot, 300);
   else W.addEventListener('load', function () { setTimeout(boot, 300); });
 
-  W.__nativeBridge = { CFG: CFG, ads: ads, prices: prices, refreshPrices: refreshPrices, syncEntitlements: syncEntitlements };
+  W.__nativeBridge = { CFG: CFG, ads: ads, prices: prices, refreshPrices: refreshPrices, syncEntitlements: syncEntitlements,
+    maybeAskReview: maybeAskReview, recordFirstLaunch: recordFirstLaunch, reviewToday: reviewToday, reviewYesterday: reviewYesterday,
+    REVIEW_FIRST_KEY: REVIEW_FIRST_KEY, REVIEW_ASKED_KEY: REVIEW_ASKED_KEY, get reviewVersion() { return reviewVersion; } };
 })();

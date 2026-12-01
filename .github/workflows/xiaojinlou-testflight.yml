@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       marketing_version:
-        description: "Version shown in the App Store (empty = project value 1.0.0)"
+        description: "Version shown in the App Store (empty = project value 1.0.1)"
         required: false
         default: ""
   push:

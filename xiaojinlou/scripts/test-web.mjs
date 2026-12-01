@@ -5,6 +5,7 @@
  *     zh/ja/en; interstitial every 2 finished runs, shown when leaving the result screen (real runs); leaderboard button doesn't crash on web
  *  B) simulated native (mock NativeStoreKit / AdMob / NativeGameCenter): StoreKit prices, purchase, restore,
  *     rewarded → AdMob, no-ads → every rewarded instant + no interstitial, Game Center auth/submit/show
+ *  H) App Store rating prompt: day 2+, once per version, after a finished night / back at the menu, never mid-night or cold launch
  * Usage: PW=/tmp/pw/node_modules/playwright SHOTS=/path node scripts/test-web.mjs
  */
 import { createRequire } from 'node:module';
@@ -47,7 +48,9 @@ function mockNative(opts) {
         entitlements: rec('store.entitlements', () => Promise.resolve({ productIds: [...owned] })),
         purchase: rec('store.purchase', (o) => { owned.add(o.productId); return Promise.resolve({ purchased: true, productId: o.productId }); }),
         restore: rec('store.restore', () => Promise.resolve({ productIds: [...owned, ...(opts.restoreExtra || [])], synced: true })),
-        getEnvironment: rec('store.getEnvironment', { environment: 'sandbox' })
+        getEnvironment: rec('store.getEnvironment', { environment: 'sandbox' }),
+        requestReview: rec('store.requestReview', { requested: true }),
+        getAppVersion: rec('store.getAppVersion', { version: opts.appVersion || '1.0.1', build: opts.appBuild || '14' })
       },
       AdMob: {
         addListener: on('AdMob'),
@@ -764,6 +767,88 @@ async function finishRealRun(page, win, survSec) {
       ok(e2.length === 0, `[${lang}] 结缘宝箱: 0 JS errors ${e2.slice(0, 3).join(' | ')}`);
       await c2.close();
     }
+  }
+
+
+  console.log('H) in-app review prompt');
+  {
+    const { ctx, page, errs } = await newPage(b, 'zh', true, {});
+    await page.waitForTimeout(1500);
+    const rv = () => page.evaluate(() => window.__calls.filter(c => c[0] === 'store.requestReview').length);
+    const order = () => page.evaluate(() => window.__calls.map(c => c[0]).filter(n => n === 'store.requestReview' || n === 'ad.showInterstitial'));
+    const NB = () => page.evaluate(() => typeof __nativeBridge.maybeAskReview === 'function');
+    ok(await NB(), 'maybeAskReview is exposed');
+    ok(await rv() === 0, 'cold launch (menu) does not request a review');
+    ok(await page.evaluate(() => localStorage.getItem(__nativeBridge.REVIEW_FIRST_KEY) === __nativeBridge.reviewToday()), 'new player: first-launch date = today');
+    // returning player (finished nights in 1.0.0) -> stamped yesterday
+    ok(await page.evaluate(() => {
+      localStorage.removeItem(__nativeBridge.REVIEW_FIRST_KEY); XJ.S().stats.runs = 3;
+      const v = __nativeBridge.recordFirstLaunch(); XJ.S().stats.runs = 0;
+      return v === __nativeBridge.reviewYesterday();
+    }), 'returning player (stats.runs>0): first-launch date = yesterday');
+
+    // day 1: a finished night does not prompt
+    await page.evaluate(() => { localStorage.setItem(__nativeBridge.REVIEW_FIRST_KEY, __nativeBridge.reviewToday()); localStorage.removeItem(__nativeBridge.REVIEW_ASKED_KEY); localStorage.setItem('xj_match_ad_count_v1', '0'); });
+    await finishRealRun(page, true); await page.waitForTimeout(3200);
+    ok(await rv() === 0, 'day 1: finished night, no prompt');
+    await page.evaluate(() => __game.goToMenu()); await page.waitForTimeout(2800);
+    ok(await rv() === 0, 'day 1: back at menu, no prompt');
+
+    // day 2+: mid-night quit to menu (pause menu) does not prompt
+    await page.evaluate(() => { localStorage.setItem(__nativeBridge.REVIEW_FIRST_KEY, __nativeBridge.reviewYesterday()); localStorage.removeItem(__nativeBridge.REVIEW_ASKED_KEY); localStorage.setItem('xj_match_ad_count_v1', '0'); });
+    await page.evaluate(() => { try { XJ.closePages(); } catch (e) {} });
+    await page.evaluate(() => startGame());
+    await page.waitForFunction(() => window.__game && __game.getState().phase !== 'menu' && XJ.run(), null, { timeout: 20000 });
+    await page.waitForTimeout(500);
+    ok(await rv() === 0, 'day 2: starting / playing a night does not prompt (mid-night)');
+    await page.evaluate(() => goToMenu()); await page.waitForTimeout(3200);
+    ok(await rv() === 0 && await page.evaluate(() => __game.atMenu), 'day 2: quitting mid-night to the menu does not prompt');
+
+    // day 2+: a finished night (no interstitial due) prompts once, a few seconds after the result screen
+    await finishRealRun(page, false);
+    ok(await rv() === 0, 'result screen just shown: not instant');
+    await page.waitForTimeout(3200);
+    ok(await rv() === 1 && await page.evaluate(() => localStorage.getItem(__nativeBridge.REVIEW_ASKED_KEY) === '1.0.1'), 'day 2: finished night → exactly one prompt');
+    await page.evaluate(() => __game.goToMenu()); await page.waitForTimeout(3000);
+    ok(await rv() === 1, 'back to the menu afterwards: no second prompt (once per version)');
+    await finishRealRun(page, true); await page.waitForTimeout(3200);
+    ok(await rv() === 1, 'another finished night, same version: still one prompt');
+    await page.evaluate(() => __game.goToMenu()); await page.waitForTimeout(500);
+
+    // finished night whose leave triggers the interstitial: ad first, the prompt only after the menu is back
+    await page.evaluate(() => { localStorage.removeItem(__nativeBridge.REVIEW_ASKED_KEY); localStorage.setItem('xj_match_ad_count_v1', '1'); window.__calls.length = 0; });
+    await finishRealRun(page, false);
+    ok(await page.evaluate(() => XJMatchAd.pending()), 'interstitial due on leaving this result screen');
+    await page.waitForTimeout(3200);
+    ok(await rv() === 0, 'result screen with a due interstitial: no prompt while it is showing');
+    await page.locator('#btnEndMenu').click(); await page.waitForTimeout(3500);
+    const ord = await order();
+    ok(ord.join() === 'ad.showInterstitial,store.requestReview', `interstitial first, then prompt at the menu (${ord.join()})`);
+    ok(await page.evaluate(() => __game.atMenu), 'player is at the menu');
+
+    // new marketing version may ask again; the prompt never runs without a plugin
+    await page.evaluate(() => { localStorage.setItem(__nativeBridge.REVIEW_ASKED_KEY, '1.0.0'); });
+    const nv = await page.evaluate(() => __nativeBridge.maybeAskReview('test').then(r => r));
+    ok(nv && nv.asked === true && await page.evaluate(() => localStorage.getItem(__nativeBridge.REVIEW_ASKED_KEY) === '1.0.1'), `new app version can prompt again (${JSON.stringify(nv)})`);
+    ok(errs.length === 0, `review (native): 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+    await ctx.close();
+
+    // purchased no-ads players: a finished night on day 2+ prompts too (no ad conflict)
+    const n2 = await newPage(b, 'zh', true, { owned: ['com.fhao.xiaojinlou.noads'] });
+    await n2.page.waitForTimeout(1500);
+    await n2.page.evaluate(() => { localStorage.setItem(__nativeBridge.REVIEW_FIRST_KEY, __nativeBridge.reviewYesterday()); localStorage.removeItem(__nativeBridge.REVIEW_ASKED_KEY); localStorage.setItem('xj_match_ad_count_v1', '1'); });
+    await finishRealRun(n2.page, true); await n2.page.waitForTimeout(3200);
+    ok(await n2.page.evaluate(() => window.__calls.filter(c => c[0] === 'store.requestReview').length) === 1, 'ad-free owner: finished night on day 2 → one prompt');
+    ok(n2.errs.length === 0, `review (ad-free): 0 JS errors ${n2.errs.slice(0, 3).join(' | ')}`);
+    await n2.ctx.close();
+
+    // web: no plugin → never calls StoreKit, game unaffected
+    const w = await newPage(b, 'zh', false);
+    await w.page.evaluate(() => localStorage.setItem('xj_match_ad_count_v1', '0'));
+    await finishRealRun(w.page, true); await w.page.waitForTimeout(3200);
+    ok(await w.page.evaluate(() => !window.__nativeBridge), 'web: no native bridge, no review code path');
+    ok(w.errs.length === 0, `review (web): 0 JS errors ${w.errs.slice(0, 3).join(' | ')}`);
+    await w.ctx.close();
   }
 
   await b.close(); srv.close();
