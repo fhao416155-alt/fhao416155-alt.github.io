@@ -1,0 +1,21 @@
+{
+  "name": "maomao-shooter-ios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小猫大乱斗 / Meow Brawl — native iOS shell (Capacitor 8), landscape only, offline bundled assets",
+  "type": "module",
+  "scripts": {
+    "sync:web": "node scripts/sync-web.mjs",
+    "sync:ios": "node scripts/sync-web.mjs && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

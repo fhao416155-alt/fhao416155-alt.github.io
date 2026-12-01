@@ -1,0 +1,277 @@
+{
+  "name": "v14 meta placeholders",
+  "note": "占位图，专业美术到位后按 path 直接替换即可。已接入正稿：assets/fish/{orange,blue,pink,rainbow,gold}.png 与 assets/ui/coin.png（及 @2x）。shatter_yarn 本批未接入（重画中）。",
+  "files": [
+    {
+      "id": "fish_rainbow",
+      "path": "assets/fish/rainbow.png",
+      "w": 176,
+      "h": 176,
+      "role": "彩虹鱼",
+      "status": "official",
+      "anchor": [
+        88,
+        88
+      ],
+      "display": 34
+    },
+    {
+      "id": "fish_gold",
+      "path": "assets/fish/gold.png",
+      "w": 176,
+      "h": 176,
+      "role": "金鱼",
+      "status": "official",
+      "anchor": [
+        88,
+        88
+      ],
+      "display": 34
+    },
+    {
+      "id": "ui_coin",
+      "path": "assets/ui/coin.png",
+      "w": 176,
+      "h": 176,
+      "role": "金币图标",
+      "status": "official",
+      "display": {
+        "hud": 28,
+        "shop": 32,
+        "results": 44
+      },
+      "anchor": [
+        88,
+        88
+      ],
+      "also": [
+        "assets/ui/coin@2x.png"
+      ]
+    },
+    {
+      "id": "sk_calico",
+      "path": "assets/skins/sk_calico.png",
+      "w": 176,
+      "h": 200,
+      "role": "三花小妹车头",
+      "anchor": [
+        88,
+        88
+      ]
+    },
+    {
+      "id": "sk_black",
+      "path": "assets/skins/sk_black.png",
+      "w": 176,
+      "h": 200,
+      "role": "黑猫绅士车头",
+      "anchor": [
+        88,
+        88
+      ]
+    },
+    {
+      "id": "sk_conductor",
+      "path": "assets/skins/sk_conductor.png",
+      "w": 176,
+      "h": 200,
+      "role": "列车员车头",
+      "anchor": [
+        88,
+        88
+      ]
+    },
+    {
+      "id": "sk_sakura",
+      "path": "assets/skins/sk_sakura.png",
+      "w": 176,
+      "h": 200,
+      "role": "樱花和服车头",
+      "anchor": [
+        88,
+        88
+      ]
+    },
+    {
+      "id": "sk_star",
+      "path": "assets/skins/sk_star.png",
+      "w": 176,
+      "h": 200,
+      "role": "星空猫车头",
+      "anchor": [
+        88,
+        88
+      ]
+    },
+    {
+      "id": "panel_shop",
+      "path": "assets/ui/panel_shop.png",
+      "w": 506,
+      "h": 720,
+      "role": "商店面板框"
+    },
+    {
+      "id": "panel_sign",
+      "path": "assets/ui/panel_sign.png",
+      "w": 506,
+      "h": 720,
+      "role": "签到面板框"
+    },
+    {
+      "id": "panel_tasks",
+      "path": "assets/ui/panel_tasks.png",
+      "w": 506,
+      "h": 720,
+      "role": "任务面板框"
+    },
+    {
+      "id": "panel_codex",
+      "path": "assets/ui/panel_codex.png",
+      "w": 506,
+      "h": 720,
+      "role": "图鉴面板框"
+    },
+    {
+      "id": "panel_settings",
+      "path": "assets/ui/panel_settings.png",
+      "w": 506,
+      "h": 720,
+      "role": "设置面板框"
+    },
+    {
+      "id": "panel_pause",
+      "path": "assets/ui/panel_pause.png",
+      "w": 506,
+      "h": 720,
+      "role": "暂停面板框"
+    },
+    {
+      "id": "panel_pick",
+      "path": "assets/ui/panel_pick.png",
+      "w": 506,
+      "h": 720,
+      "role": "选择道具面板框"
+    },
+    {
+      "id": "panel_results",
+      "path": "assets/ui/panel_results.png",
+      "w": 506,
+      "h": 720,
+      "role": "结算面板框"
+    },
+    {
+      "id": "icon_shop",
+      "path": "assets/ui/icon_shop.png",
+      "w": 64,
+      "h": 64,
+      "role": "底栏图标"
+    },
+    {
+      "id": "icon_tasks",
+      "path": "assets/ui/icon_tasks.png",
+      "w": 64,
+      "h": 64,
+      "role": "底栏图标"
+    },
+    {
+      "id": "icon_sign",
+      "path": "assets/ui/icon_sign.png",
+      "w": 64,
+      "h": 64,
+      "role": "底栏图标"
+    },
+    {
+      "id": "icon_codex",
+      "path": "assets/ui/icon_codex.png",
+      "w": 64,
+      "h": 64,
+      "role": "底栏图标"
+    },
+    {
+      "id": "item_magnet",
+      "path": "assets/ui/item_magnet.png",
+      "w": 96,
+      "h": 96,
+      "role": "道具卡图"
+    },
+    {
+      "id": "item_shield",
+      "path": "assets/ui/item_shield.png",
+      "w": 96,
+      "h": 96,
+      "role": "道具卡图"
+    },
+    {
+      "id": "item_slow",
+      "path": "assets/ui/item_slow.png",
+      "w": 96,
+      "h": 96,
+      "role": "道具卡图"
+    },
+    {
+      "id": "ui_logo",
+      "path": "assets/ui/logo.png",
+      "w": 512,
+      "h": 220,
+      "role": "标题 logo"
+    },
+    {
+      "id": "bg_start",
+      "path": "assets/ui/bg_start.png",
+      "w": 506,
+      "h": 1005,
+      "role": "开始界面背景"
+    },
+    {
+      "id": "loading_train",
+      "path": "assets/ui/loading_train.png",
+      "w": 300,
+      "h": 80,
+      "role": "加载页小猫火车"
+    },
+    {
+      "id": "share_template",
+      "path": "assets/share/template.png",
+      "w": 750,
+      "h": 1334,
+      "role": "分享图底图"
+    },
+    {
+      "id": "red_dot",
+      "path": "assets/ui/red_dot.png",
+      "w": 24,
+      "h": 24,
+      "role": "红点"
+    }
+  ],
+  "official": [
+    {
+      "path": "assets/fish/orange.png",
+      "role": "橙鱼灰度中档"
+    },
+    {
+      "path": "assets/fish/blue.png",
+      "role": "蓝鱼灰度深档"
+    },
+    {
+      "path": "assets/fish/pink.png",
+      "role": "粉鱼灰度浅档"
+    },
+    {
+      "path": "assets/fish/rainbow.png",
+      "role": "彩虹鱼正稿"
+    },
+    {
+      "path": "assets/fish/gold.png",
+      "role": "金鱼正稿"
+    },
+    {
+      "path": "assets/ui/coin.png",
+      "role": "金币图标正稿 176，HUD 26–28 / 商店 32 / 结算 44"
+    },
+    {
+      "path": "assets/ui/coin@2x.png",
+      "role": "金币 @2x 256"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "appId": "com.fhao.maomaoshooter",
+  "appName": "小猫大乱斗",
+  "webDir": "www",
+  "backgroundColor": "#1E140C",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1E140C",
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile",
+    "limitsNavigationsToAppBoundDomains": false,
+    "scrollEnabled": false
+  },
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.1"
+      }
+    }
+  }
+}
