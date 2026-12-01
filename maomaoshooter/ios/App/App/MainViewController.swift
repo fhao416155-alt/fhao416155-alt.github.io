@@ -26,9 +26,12 @@ class MainViewController: CAPBridgeViewController {
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
     override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation { .landscapeRight }
     override var shouldAutorotate: Bool { true }
-    // Full-screen game: no status bar, home indicator fades out, edge swipes need a second swipe
-    // so thumbs on the joysticks don't trigger Control Center / Home by accident.
+    // Full-screen game: no status bar (Info.plist UIStatusBarHidden + Capacitor SystemBars).
+    // Do not override prefersHomeIndicatorAutoHidden: Capacitor 8's SystemBars plugin already
+    // overrides it as public (not open) on CAPBridgeViewController, so a subclass in this
+    // module cannot override it (Swift: "overriding non-open property outside of its defining
+    // module"). Hide the home indicator via plugins.SystemBars.hidden in capacitor.config.json.
+    // Edge swipes need a second swipe so thumbs on the joysticks don't trigger Control Center / Home.
     override var prefersStatusBarHidden: Bool { true }
-    override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
 }
