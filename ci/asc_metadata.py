@@ -109,11 +109,17 @@ def s_app():
 def s_appinfo():
     info = edit_app_info(); iid = info['id']; done = []
     c = CFG['category']
-    api('PATCH', f'/v1/appInfos/{iid}', {'data': {'type': 'appInfos', 'id': iid, 'relationships': {
-        'primaryCategory': {'data': {'type': 'appCategories', 'id': c['primary']}},
-        'primarySubcategoryOne': {'data': {'type': 'appCategories', 'id': c['sub1']}},
-        'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': c['sub2']}}}}})
-    done.append('category GAMES/PUZZLE+ADVENTURE')
+    try:
+        api('PATCH', f'/v1/appInfos/{iid}', {'data': {'type': 'appInfos', 'id': iid, 'relationships': {
+            'primaryCategory': {'data': {'type': 'appCategories', 'id': c['primary']}},
+            'primarySubcategoryOne': {'data': {'type': 'appCategories', 'id': c['sub1']}},
+            'primarySubcategoryTwo': {'data': {'type': 'appCategories', 'id': c['sub2']}}}}})
+        done.append('category GAMES/PUZZLE+ADVENTURE')
+    except ApiError as e:
+        # Live 1.0.0 App Info is locked; a new version's App Info is editable after step 4.
+        if e.code != 409:
+            raise
+        done.append(f'category left unchanged (HTTP 409, appInfo state={info["attributes"].get("appStoreState") or info["attributes"].get("state")})')
     locs = {l['attributes']['locale']: l for l in get_all(f'/v1/appInfos/{iid}/appInfoLocalizations')}
     errs = []
     for loc, d in CFG['locales'].items():
@@ -147,6 +153,8 @@ def s_age():
             api('PATCH', f"/v1/ageRatingDeclarations/{decl['id']}", {'data': {'type': 'ageRatingDeclarations', 'id': decl['id'], 'attributes': want}})
             break
         except ApiError as e:
+            if e.code == 409 and 'not editable' in (e.body or '').lower():
+                return 'age rating already locked on the live app info; left unchanged (same as 1.0.0)'
             errs = json.loads(e.body).get('errors', [])
             progressed = False
             for er in errs:
@@ -493,7 +501,7 @@ def s_submit():
     sstate = (sub2.get('attributes') or {}).get('state')
     return f"SUBMITTED version {CFG['version']} build {CFG['build']} appState={vstate2} reviewSubmission={sid} state={sstate} releaseType=MANUAL"
 
-for fn in (s_app, s_appinfo, s_age, s_version, s_vloc, s_shots, s_review, s_build, s_avail, s_iap, s_submit):
+for fn in (s_app, s_version, s_appinfo, s_age, s_vloc, s_shots, s_review, s_build, s_avail, s_iap, s_submit):
     fn()
 
 submitted = any('SUBMITTED' in str(m) for _, s, m in RESULTS if s == 'OK')
