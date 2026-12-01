@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Fill the App Store Connect listing for version 1.0.0 from store/asc_metadata.json (run in CI).
+"""Fill the App Store Connect listing from store/asc_metadata.json (run in CI).
 
-Never submits for review. Each step is independent; a summary is printed at the end and the
-script exits 1 if any step failed (so the workflow can be re-run after a fix).
+Each step is independent; a summary is printed at the end and the script exits 1 if any
+step failed (so the workflow can be re-run after a fix).
+Set SUBMIT=SUBMIT to also send the version for App Review (release type stays MANUAL;
+nothing is auto-released). Any other value only fills the listing.
 Secrets come from env: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, ASC_REVIEW_PHONE, ASC_REVIEW_EMAIL.
 The phone / email are never printed.
 """
@@ -181,10 +183,13 @@ def version_locs():
 @step('5 version localizations (description, keywords, promo text, URLs)')
 def s_vloc():
     locs = version_locs(); done = []; errs = []
-    first = True  # whatsNew can't be set on an app's first version
+    # what's New is allowed from the second version onward (1.0.0 could not set it).
+    set_whats_new = CFG.get('version') != '1.0.0'
     for loc, d in CFG['locales'].items():
         attrs = {'description': d['description'], 'keywords': d['keywords'], 'promotionalText': d['promotionalText'],
                  'supportUrl': CFG['urls']['support'], 'marketingUrl': CFG['urls']['marketing']}
+        if set_whats_new and d.get('whatsNew'):
+            attrs['whatsNew'] = d['whatsNew']
         try:
             if loc in locs:
                 api('PATCH', f"/v1/appStoreVersionLocalizations/{locs[loc]['id']}", {'data': {'type': 'appStoreVersionLocalizations', 'id': locs[loc]['id'], 'attributes': attrs}})
@@ -196,7 +201,7 @@ def s_vloc():
         except ApiError as e:
             errs.append(f'{loc}: {e}')
     if errs: raise Exception('; '.join(errs) + ' | done: ' + ', '.join(done))
-    return ', '.join(done) + " (What's New is not editable on a first version)"
+    return ', '.join(done) + (" + What's New" if set_whats_new else " (What's New is not editable on a first version)")
 
 def upload_ops(ops, path):
     blob = open(path, 'rb').read()
@@ -262,12 +267,38 @@ def s_review():
             'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': vid}}}}})
     return 'contact HAO FENG, phone+email from secrets, demo account not required, notes set'
 
+def find_build(must_exist=False):
+    queries = [
+        f"/v1/builds?filter[app]={APP}&filter[version]={CFG['build']}&filter[preReleaseVersion.version]={CFG['version']}&limit=10",
+        f"/v1/builds?filter[app]={APP}&filter[version]={CFG['build']}&limit=20",
+    ]
+    seen = []
+    for q in queries:
+        for b in api('GET', q).get('data') or []:
+            if str((b.get('attributes') or {}).get('version')) != str(CFG['build']):
+                continue
+            if b['id'] not in {x['id'] for x in seen}:
+                seen.append(b)
+    if not seen and must_exist:
+        raise Exception(f"build {CFG['build']} not found")
+    return seen[0] if seen else None
+
 @step('8 attach build')
 def s_build():
-    bs = api('GET', f"/v1/builds?filter[app]={APP}&filter[version]={CFG['build']}&filter[preReleaseVersion.version]={CFG['version']}&limit=5")['data']
-    if not bs: raise Exception(f"build {CFG['build']} not found")
-    b = bs[0]; a = b['attributes']
-    if a.get('processingState') != 'VALID': raise Exception(f"build {CFG['build']} processingState={a.get('processingState')}")
+    # TestFlight processing can lag the upload by 5–30 min; wait until VALID.
+    b = None; a = {}
+    for i in range(40):
+        b = find_build()
+        a = (b or {}).get('attributes') or {}
+        st = a.get('processingState')
+        if b and st == 'VALID':
+            break
+        log(f'  waiting for build {CFG["build"]} (found={bool(b)} processingState={st or "missing"}) try {i+1}/40')
+        time.sleep(30)
+    if not b:
+        raise Exception(f"build {CFG['build']} not found after waiting")
+    if a.get('processingState') != 'VALID':
+        raise Exception(f"build {CFG['build']} processingState={a.get('processingState')} (need VALID)")
     if a.get('usesNonExemptEncryption') is None:
         api('PATCH', f"/v1/builds/{b['id']}", {'data': {'type': 'builds', 'id': b['id'], 'attributes': {'usesNonExemptEncryption': False}}})
     api('PATCH', f"/v1/appStoreVersions/{version()['id']}/relationships/build", {'data': {'type': 'builds', 'id': b['id']}})
@@ -331,7 +362,11 @@ def s_iap():
     iaps = get_all(f'/v1/apps/{APP}/inAppPurchasesV2?limit=200')
     iap = next((i for i in iaps if i['attributes'].get('productId') == c['productId']), None)
     if not iap: raise Exception(f"IAP {c['productId']} not found in App Store Connect")
-    iid = iap['id']; out.append(f"IAP state {iap['attributes'].get('state')}")
+    iid = iap['id']; st0 = iap['attributes'].get('state'); out.append(f"IAP state {st0}")
+    # Already-approved IAP must stay unchanged on a version update (do not re-upload the review screenshot).
+    if st0 in ('APPROVED', 'READY_FOR_SALE', 'ACCEPTED', 'PENDING_BINARY_APPROVAL'):
+        out.append('already approved; left unchanged')
+        return '; '.join(out)
     api('PATCH', f'/v2/inAppPurchases/{iid}', {'data': {'type': 'inAppPurchases', 'id': iid, 'attributes': {'reviewNote': c['reviewNote']}}})
     locs = {l['attributes']['locale']: l for l in get_all(f'/v2/inAppPurchases/{iid}/inAppPurchaseLocalizations')}
     for loc, d in c['loc'].items():
@@ -404,9 +439,64 @@ def s_iap():
     out.append(f'state now {st}')
     return '; '.join(out)
 
-for fn in (s_app, s_appinfo, s_age, s_version, s_vloc, s_shots, s_review, s_build, s_avail, s_iap):
+@step('11 submit for review (MANUAL release, no auto-release)')
+def s_submit():
+    if os.environ.get('SUBMIT', '').strip() != 'SUBMIT':
+        return 'skipped (SUBMIT was not SUBMIT); listing only, not sent for review'
+    prior = [(n, s, m) for n, s, m in RESULTS if not n.startswith('11')]
+    if any(s != 'OK' for _, s, _ in prior):
+        raise Exception('not submitting because an earlier step failed')
+    vid = version()['id']
+    ver = api('GET', f'/v1/appStoreVersions/{vid}')['data']
+    attrs = ver['attributes'] or {}
+    vstate = attrs.get('appStoreState') or attrs.get('appVersionState')
+    if attrs.get('releaseType') != 'MANUAL' or attrs.get('versionString') != CFG['version']:
+        api('PATCH', f'/v1/appStoreVersions/{vid}', {'data': {'type': 'appStoreVersions', 'id': vid,
+            'attributes': {'releaseType': 'MANUAL', 'versionString': CFG['version']}}})
+    if vstate in ('WAITING_FOR_REVIEW', 'IN_REVIEW', 'PENDING_DEVELOPER_RELEASE', 'PENDING_APPLE_RELEASE', 'READY_FOR_SALE'):
+        return f'already past submission: {vstate} (releaseType=MANUAL; nothing auto-released)'
+    if vstate not in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'READY_FOR_REVIEW'):
+        raise Exception(f'version {CFG["version"]} is in state {vstate}; cannot submit from here')
+    subs = get_all(f'/v1/apps/{APP}/reviewSubmissions?filter[platform]=IOS&limit=50')
+    inflight = [s for s in subs if (s.get('attributes') or {}).get('state') in ('WAITING_FOR_REVIEW', 'IN_REVIEW')]
+    if inflight:
+        s = inflight[0]
+        return f"already in flight reviewSubmission {s['id']} state={(s.get('attributes') or {}).get('state')}"
+    draft = next((s for s in subs if (s.get('attributes') or {}).get('state') in ('READY_FOR_REVIEW', 'UNRESOLVED_ISSUES')), None)
+    if not draft:
+        draft = api('POST', '/v1/reviewSubmissions', {'data': {'type': 'reviewSubmissions',
+            'attributes': {'platform': 'IOS'},
+            'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})['data']
+    sid = draft['id']
+    items = get_all(f'/v1/reviewSubmissions/{sid}/items?limit=200')
+    already = False
+    for it in items:
+        rel = ((it.get('relationships') or {}).get('appStoreVersion') or {}).get('data') or {}
+        if rel.get('id') == vid:
+            already = True
+            break
+    if not already:
+        try:
+            api('POST', '/v1/reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {
+                'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': sid}},
+                'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': vid}}}}})
+        except ApiError as e:
+            body = (e.body or '').lower()
+            if 'already' not in body and 'duplicate' not in body and e.code not in (409,):
+                raise
+    api('PATCH', f'/v1/reviewSubmissions/{sid}', {'data': {'type': 'reviewSubmissions', 'id': sid,
+        'attributes': {'submitted': True}}})
+    time.sleep(2)
+    ver2 = api('GET', f'/v1/appStoreVersions/{vid}')['data']
+    vstate2 = ver2['attributes'].get('appStoreState') or ver2['attributes'].get('appVersionState')
+    sub2 = api('GET', f'/v1/reviewSubmissions/{sid}')['data']
+    sstate = (sub2.get('attributes') or {}).get('state')
+    return f"SUBMITTED version {CFG['version']} build {CFG['build']} appState={vstate2} reviewSubmission={sid} state={sstate} releaseType=MANUAL"
+
+for fn in (s_app, s_appinfo, s_age, s_version, s_vloc, s_shots, s_review, s_build, s_avail, s_iap, s_submit):
     fn()
 
-log('\n================ SUMMARY (nothing was submitted for review)')
+submitted = any('SUBMITTED' in str(m) for _, s, m in RESULTS if s == 'OK')
+log('\n================ SUMMARY' + (' (submitted for review, MANUAL release, not released)' if submitted else ' (listing only; not submitted for review)'))
 for n, s, m in RESULTS: log(f'{s:7} {n} :: {m}')
 sys.exit(1 if any(s != 'OK' for _, s, _ in RESULTS) else 0)

@@ -1,6 +1,6 @@
 # App Store Connect listing — にゃんにゃん宝さがし / 喵喵寻宝记 / Meow Treasure Hunt
 
-Version **1.0.0**, build **107** (commit `697c6e7`). Bundle ID `com.fhao.meowtreasurehunt`. Primary language: **Japanese**. Every limit below was counted by script.
+Version **1.0.1**, build **108**. Previous listing was 1.0.0 / 107. Bundle ID `com.fhao.meowtreasurehunt`. Primary language: **Japanese**. Every limit below was counted by script.
 Descriptions only mention features that exist in the shipped game (checked against the in-game How-to-Play and shop text).
 
 ## General (same for all languages)
@@ -13,7 +13,7 @@ Descriptions only mention features that exist in the shipped game (checked again
 | Support URL | https://fhao416155-alt.github.io/support.html |
 | Marketing URL | https://fhao416155-alt.github.io/ (AdMob finds `app-ads.txt` from this domain — keep it filled in) |
 | Copyright | `2026 HAO FENG` |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Price | Free (with one in-app purchase) |
 | Availability | All countries **except** Mainland China and the 27 EU countries (see checklist) |
 | Content rights | No third-party content (the ads are served by AdMob; answer "No") |
@@ -60,14 +60,14 @@ Descriptions only mention features that exist in the shipped game (checked again
 プライバシーポリシー：https://fhao416155-alt.github.io/privacy.html
 ```
 
-**Keywords** (62/100):
+**Keywords** (68/100):
 ```
-パズル,宝探し,ネコ,猫,冒険,脳トレ,ロジック,ミニゲーム,ダンジョン,掘る,推理,ひとり,かわいい,暇つぶし,カジュアル
+パズル,宝探し,ネコ,猫,冒険,脳トレ,ロジック,ミニゲーム,ダンジョン,掘る,推理,ひとり,かわいい,暇つぶし,カジュアル,喵喵寻宝记
 ```
 
-**What's New (1.0.0)**:
+**What's New (1.0.1)**:
 ```
-初めてのリリースです。ネコの探検家と地下の遺跡で宝さがしを楽しんでください！
+小さな改善と修正を行いました。2日目以降のプレイ時に、アプリ内で評価をお願いすることがあります。
 ```
 
 
@@ -115,9 +115,9 @@ Descriptions only mention features that exist in the shipped game (checked again
 寻宝,解谜,小猫,猫,冒险,益智,推理,逻辑,小游戏,挖宝,探险,休闲,单机,可爱,烧脑
 ```
 
-**What's New (1.0.0)**:
+**What's New (1.0.1)**:
 ```
-首次发布！和小猫探险家一起，在地下遗迹里寻宝吧！
+做了一些小改进和修复。第二天及以后游玩时，可能会弹出 App Store 评分提示。
 ```
 > Note: Mainland China is excluded from availability, so this localization is shown in the other regions where Simplified Chinese is the device language (e.g. Singapore, Malaysia). Keep it if the user wants those players covered; it costs nothing.
 
@@ -165,9 +165,9 @@ Privacy Policy: https://fhao416155-alt.github.io/privacy.html
 puzzle,cat,kitten,dig,adventure,logic,deduction,mini games,dungeon,casual,offline,cute,brain,explore
 ```
 
-**What's New (1.0.0)**:
+**What's New (1.0.1)**:
 ```
-First release! Grab your hat and dig for treasure with a brave kitten explorer.
+Small improvements and fixes. From the second day on, the app may ask you to rate it on the App Store.
 ```
 
 

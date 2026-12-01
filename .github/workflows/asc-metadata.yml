@@ -1,7 +1,8 @@
 name: App Store Connect metadata
 
-# Fills the 1.0.0 listing (texts, screenshots, age rating, review info, build, price/availability, IAP).
-# Never submits for review. Optional input: comma-separated step names to run only some steps.
+# Fills the listing (texts, screenshots, age rating, review info, build, price/availability).
+# Does not submit unless the "submit" input is exactly SUBMIT.
+# When submitting: release type stays MANUAL (the user presses 发布 after approval). Nothing is auto-released.
 on:
   workflow_dispatch:
     inputs:
@@ -9,11 +10,15 @@ on:
         description: 'Run only these step numbers, e.g. 6,10 (empty = all)'
         required: false
         default: ''
+      submit:
+        description: 'Type SUBMIT to also send this version for App Review (manual release). Anything else only fills the listing.'
+        required: false
+        default: ''
 
 jobs:
   metadata:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - name: Install App Store Connect API key
@@ -25,13 +30,14 @@ jobs:
           printf '%s\n' "$ASC_KEY_P8" > "$KEY"
           if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
           echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
-      - name: Fill App Store Connect (no submission)
+      - name: Fill App Store Connect
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
           ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}
           ONLY_STEPS: ${{ github.event.inputs.only_steps }}
+          SUBMIT: ${{ github.event.inputs.submit }}
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
