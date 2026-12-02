@@ -1,0 +1,23 @@
+{
+  "name": "voice-ledger-app",
+  "version": "1.0.0",
+  "description": "语音记账 iOS App（Capacitor 8 壳 + 原生语音识别）",
+  "main": "index.js",
+  "scripts": {
+    "test": "node tests/parser.test.js",
+    "sync": "cap sync ios",
+    "add-ios": "cap add ios"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor-community/speech-recognition": "^8.0.0",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "typescript": "^7.0.2"
+  }
+}

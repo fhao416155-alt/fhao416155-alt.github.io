@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+*.log
+
+# iOS / CocoaPods
+ios/App/Pods/
+ios/App/build/
+ios/App/output/
+*.xcuserstate
+xcuserdata/
+
+# 签名密钥：绝对不要提交到仓库
+*.p8
+AuthKey_*
+private_keys/
+
+.env
+.DS_Store

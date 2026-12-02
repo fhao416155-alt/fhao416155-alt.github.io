@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>语音记账</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="app-header">语音记账</header>
+
+  <!-- 每日 -->
+  <section id="view-day" class="view">
+    <div class="date-nav">
+      <button class="nav-arrow" id="day-prev" aria-label="前一天">‹</button>
+      <button class="date-title" id="day-title"></button>
+      <button class="nav-arrow" id="day-next" aria-label="后一天">›</button>
+    </div>
+    <div class="date-picker-row" id="day-picker-row" hidden>
+      <input type="date" id="day-picker">
+    </div>
+    <div class="back-today-row" id="back-today-row" hidden>
+      <button class="back-today" id="back-today">回到今天</button>
+    </div>
+    <div class="day-meta" id="day-count"></div>
+    <div class="day-total" id="day-total">¥0</div>
+    <div class="pay-split">
+      <div class="pay-split-head">
+        <span>📱 手机付款 <b id="day-mobile">¥0</b></span>
+        <span><b id="day-cash">¥0</b> 现金付款 💴</span>
+      </div>
+      <div class="pay-bar"><div class="pay-bar-mobile" id="day-bar"></div></div>
+    </div>
+
+    <div class="record-panel">
+      <button id="mic-btn" aria-label="按住说话">🎤</button>
+      <div class="mic-hint" id="mic-hint">按住话筒说话，松开就记账</div>
+      <div class="mic-status" id="mic-status"></div>
+      <div class="mic-live" id="mic-live"></div>
+      <div class="type-row">
+        <input type="text" id="type-input" placeholder="打字记账：电费 8500 现金">
+        <button id="type-btn">记账</button>
+      </div>
+      <button class="manual-toggle" id="manual-toggle">＋ 手动填金额记一笔</button>
+      <form class="manual-form" id="manual-form" hidden>
+        <label>金额（¥）<input type="number" id="m-amount" inputmode="decimal" min="0" step="1" required></label>
+        <label>用途<input type="text" id="m-note" placeholder="如：午饭"></label>
+        <label>类别<select id="m-category"></select></label>
+        <label>所属日期<input type="date" id="m-date"></label>
+        <div class="pay-toggle" id="m-pay">
+          <button type="button" data-pay="mobile" class="on">手机付款</button>
+          <button type="button" data-pay="cash">现金付款</button>
+        </div>
+        <button type="submit" class="primary-btn">记上</button>
+      </form>
+    </div>
+
+    <div class="list-title">这一天的账 · 按记录时间排列</div>
+    <div id="day-list"></div>
+  </section>
+
+  <!-- 周统计 -->
+  <section id="view-week" class="view" hidden>
+    <div class="date-nav">
+      <button class="nav-arrow" id="week-prev">‹</button>
+      <div class="range-title" id="week-title"></div>
+      <button class="nav-arrow" id="week-next">›</button>
+    </div>
+    <div id="week-body"></div>
+  </section>
+
+  <!-- 月统计 -->
+  <section id="view-month" class="view" hidden>
+    <div class="date-nav">
+      <button class="nav-arrow" id="month-prev">‹</button>
+      <div class="range-title" id="month-title"></div>
+      <button class="nav-arrow" id="month-next">›</button>
+    </div>
+    <div id="month-body"></div>
+  </section>
+
+  <!-- 年统计 -->
+  <section id="view-year" class="view" hidden>
+    <div class="date-nav">
+      <button class="nav-arrow" id="year-prev">‹</button>
+      <div class="range-title" id="year-title"></div>
+      <button class="nav-arrow" id="year-next">›</button>
+    </div>
+    <div id="year-body"></div>
+  </section>
+
+  <nav class="tabbar">
+    <button data-tab="day" class="on"><span>📅</span>每日</button>
+    <button data-tab="week"><span>📆</span>周统计</button>
+    <button data-tab="month"><span>📊</span>月统计</button>
+    <button data-tab="year"><span>📈</span>年统计</button>
+  </nav>
+</div>
+
+<!-- 编辑账目 -->
+<div class="modal-mask" id="edit-mask" hidden>
+  <div class="modal">
+    <div class="modal-title">这笔账</div>
+    <form id="edit-form">
+      <label>金额（¥）<input type="number" id="e-amount" inputmode="decimal" min="0" step="1" required></label>
+      <label>用途<input type="text" id="e-note"></label>
+      <label>类别<select id="e-category"></select></label>
+      <label>所属日期<input type="date" id="e-date"></label>
+      <div class="pay-toggle" id="e-pay">
+        <button type="button" data-pay="mobile">手机付款</button>
+        <button type="button" data-pay="cash">现金付款</button>
+      </div>
+      <div class="modal-raw" id="e-raw"></div>
+      <div class="modal-btns">
+        <button type="button" class="danger-btn" id="e-delete">删除</button>
+        <span class="spacer"></span>
+        <button type="button" class="ghost-btn" id="e-cancel">取消</button>
+        <button type="submit" class="primary-btn">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 没听出金额时补填 -->
+<div class="modal-mask" id="fill-mask" hidden>
+  <div class="modal">
+    <div class="modal-title">没听出金额，补一下</div>
+    <div class="modal-raw" id="f-raw"></div>
+    <form id="fill-form">
+      <label>金额（¥）<input type="number" id="f-amount" inputmode="decimal" min="0" step="1" required></label>
+      <label>用途<input type="text" id="f-note"></label>
+      <label>类别<select id="f-category"></select></label>
+      <label>所属日期<input type="date" id="f-date"></label>
+      <div class="pay-toggle" id="f-pay">
+        <button type="button" data-pay="mobile">手机付款</button>
+        <button type="button" data-pay="cash">现金付款</button>
+      </div>
+      <div class="modal-btns">
+        <span class="spacer"></span>
+        <button type="button" class="ghost-btn" id="f-cancel">算了</button>
+        <button type="submit" class="primary-btn">记上</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden><span id="toast-text"></span><button id="toast-undo" hidden>撤销</button></div>
+
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
