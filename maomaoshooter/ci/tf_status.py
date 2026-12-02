@@ -121,9 +121,10 @@ def wait_valid(app_id):
     return b, a
 
 
-def groups_of(build_id):
-    data = call("GET", f"/builds/{build_id}/betaGroups?limit=200").get("data") or []
-    return [(g["id"], g["attributes"].get("name"), g["attributes"].get("isInternalGroup")) for g in data]
+def builds_in_group(group_id):
+    # GET build→betaGroups is 403 (only CREATE/DELETE). Query the group instead.
+    data = call("GET", f"/betaGroups/{group_id}/builds?limit=200").get("data") or []
+    return [b["id"] for b in data]
 
 
 def ensure_group(app_id, build_id):
@@ -138,9 +139,14 @@ def ensure_group(app_id, build_id):
     if not target:
         print(f"::warning::no beta group named {GROUP_NAME}")
         return False
-    already = groups_of(build_id)
-    if any(i == target["id"] for i, *_ in already):
-        print(f"build already in group {GROUP_NAME}")
+    try:
+        ids = builds_in_group(target["id"])
+        already = build_id in ids
+    except ApiError as e:
+        print(f"::warning::list group builds HTTP {e.code}: {e.msg[:300]}")
+        already, ids = False, []
+    if already:
+        print(f"build already in group {GROUP_NAME} ({len(ids)} builds listed)")
         return True
     try:
         call("POST", f"/betaGroups/{target['id']}/relationships/builds", {
@@ -153,11 +159,13 @@ def ensure_group(app_id, build_id):
         print(f"add-to-group HTTP {e.code}: {e.msg[:400]}")
         if e.code == 422:
             print("422 cannot add internal group is expected/harmless")
-        already = groups_of(build_id)
-        if any(i == target["id"] or n == GROUP_NAME for i, n, *_ in already):
-            print(f"build is available in group {GROUP_NAME} despite {e.code}")
-            return True
-        # Internal groups typically receive all VALID builds automatically
+        try:
+            ids = builds_in_group(target["id"])
+            if build_id in ids:
+                print(f"build is listed in group {GROUP_NAME} despite {e.code}")
+                return True
+        except ApiError as e2:
+            print(f"::warning::relist group builds HTTP {e2.code}")
         if target["attributes"].get("isInternalGroup"):
             print(f"group {GROUP_NAME} is internal; VALID builds are available to it automatically")
             return True
@@ -172,8 +180,6 @@ def main():
     app = find_app()
     b, a = wait_valid(app["id"])
     ok = ensure_group(app["id"], b["id"])
-    names = [n for _, n, _ in groups_of(b["id"])]
-    print(f"build {BUILD} groups now: {names or '(none listed)'}")
     print(f"RESULT VALID={a.get('processingState')} expires_jst={jst(a.get('expirationDate'))} group_ok={ok}")
     if not ok:
         sys.exit(1)
