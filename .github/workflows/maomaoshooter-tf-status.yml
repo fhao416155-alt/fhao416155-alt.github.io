@@ -1,0 +1,44 @@
+# Poll App Store Connect until 小猫大乱斗 TestFlight build is VALID and
+# available to internal group 「自己」. Never archives, never submits for App Review,
+# never adds external testers. 422 on adding an internal group is expected/harmless.
+name: 小猫大乱斗 TestFlight 状态（不打包、不提交审核）
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: "TestFlight build number to wait for (e.g. 4)"
+        required: true
+        type: string
+
+concurrency:
+  group: maomaoshooter-tf-status
+  cancel-in-progress: false
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: maomaoshooter
+    env:
+      BUNDLE_ID: com.fhao.maomaoshooter
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python deps
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
+      - name: Wait VALID + internal group 「自己」
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          ASC_KEY_PATH="$KEY" "$RUNNER_TEMP/venv/bin/python" ci/tf_status.py
