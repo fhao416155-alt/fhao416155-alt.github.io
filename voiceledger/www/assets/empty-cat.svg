@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+  <defs>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFBF4"/><stop offset="1" stop-color="#FFEBD3"/></linearGradient>
+  </defs>
+  <ellipse cx="116" cy="164" rx="84" ry="9" fill="#F5DCCB"/>
+  <g stroke="#8A5A45" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 尾巴 -->
+    <path d="M150 146 C196 150 206 112 188 98 C180 92 170 98 176 106" fill="none" stroke-width="14" stroke="#8A5A45"/>
+    <path d="M150 146 C196 150 206 112 188 98 C180 92 170 98 176 106" fill="none" stroke-width="7" stroke="#FFEBD3"/>
+    <!-- 身体 -->
+    <path d="M60 150 C52 112 74 92 116 92 C158 92 180 112 172 150 C170 160 60 160 60 150 Z" fill="url(#fur)"/>
+    <!-- 耳朵 -->
+    <path d="M70 70 C64 50 66 34 74 24 C77 21 81 22 84 24 C94 30 100 36 104 44 Z" fill="url(#fur)"/>
+    <path d="M162 70 C168 50 166 34 158 24 C155 21 151 22 148 24 C138 30 132 36 128 44 Z" fill="url(#fur)"/>
+    <!-- 头 -->
+    <ellipse cx="116" cy="74" rx="52" ry="42" fill="url(#fur)"/>
+    <!-- 前脚 -->
+    <ellipse cx="96" cy="150" rx="15" ry="10" fill="url(#fur)"/>
+    <ellipse cx="136" cy="150" rx="15" ry="10" fill="url(#fur)"/>
+  </g>
+  <path d="M76 62 C73 50 74 41 78 35 C86 40 92 45 96 50 Z" fill="#FFADC2"/>
+  <path d="M156 62 C159 50 158 41 154 35 C146 40 140 45 136 50 Z" fill="#FFADC2"/>
+  <!-- 额头纹 -->
+  <g stroke="#F4B183" stroke-width="5" stroke-linecap="round"><path d="M116 36 L116 48"/><path d="M104 39 L107 49"/><path d="M128 39 L125 49"/></g>
+  <!-- 脸：圆眼睛往上看 -->
+  <g fill="#4A2F26"><ellipse cx="94" cy="76" rx="8" ry="10"/><ellipse cx="138" cy="76" rx="8" ry="10"/></g>
+  <g fill="#fff"><circle cx="91" cy="72" r="3.2"/><circle cx="135" cy="72" r="3.2"/></g>
+  <ellipse cx="76" cy="90" rx="10" ry="6" fill="#FF9FB8" opacity=".75"/>
+  <ellipse cx="156" cy="90" rx="10" ry="6" fill="#FF9FB8" opacity=".75"/>
+  <path d="M110 86 L122 86 Q122 92 116 97 Q110 92 110 86 Z" fill="#F0668A" stroke="#8A5A45" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M116 97 Q108 106 100 99 M116 97 Q124 106 132 99" fill="none" stroke="#8A5A45" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#8A5A45" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M68 80 L56 77"/><path d="M68 87 L55 88"/><path d="M164 80 L176 77"/><path d="M164 87 L177 88"/></g>
+  <!-- 空白小账本 -->
+  <g transform="rotate(-7 46 140)" stroke="#8A5A45" stroke-width="3.5" stroke-linejoin="round">
+    <rect x="20" y="112" width="52" height="44" rx="7" fill="#fff"/>
+    <rect x="20" y="112" width="52" height="11" rx="6" fill="#BFE6D6"/>
+    <g stroke="#CFE6F2" stroke-width="3.5" stroke-linecap="round"><path d="M30 134 L60 134"/><path d="M30 144 L50 144"/></g>
+  </g>
+  <!-- 小星星 -->
+  <g fill="#FFD36B"><path d="M200 44 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/><path d="M34 52 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
+  <g fill="#FFB3C6"><circle cx="212" cy="86" r="4"/><circle cx="26" cy="92" r="3"/></g>
+</svg>

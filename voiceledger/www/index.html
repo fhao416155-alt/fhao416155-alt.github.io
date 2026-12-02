@@ -3,12 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<title>语音记账</title>
+<title>喵喵爱记账</title>
+<meta name="theme-color" content="#2B1B3D">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
-  <header class="app-header">语音记账</header>
+  <header class="app-header">
+    <span class="avatar" aria-hidden="true"><img class="avatar-cat" src="assets/face_kitten.webp" alt=""><img class="avatar-ring" src="assets/avatar_frame.webp" alt=""></span>
+    <span class="title-wrap"><span class="app-title">喵喵爱记账</span></span>
+  </header>
 
   <!-- 每日 -->
   <section id="view-day" class="view">
@@ -23,6 +27,8 @@
     <div class="back-today-row" id="back-today-row" hidden>
       <button class="back-today" id="back-today">回到今天</button>
     </div>
+    <div class="total-card">
+    <img class="peek-cat" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
     <div class="day-meta" id="day-count"></div>
     <div class="day-total" id="day-total">¥0</div>
     <div class="pay-split">
@@ -47,9 +53,16 @@
       <div id="budget-day-onlycat" class="budget-onlycat" hidden>已设置分类预算，可在月统计里看进度</div>
       <button type="button" id="budget-day-edit" class="budget-edit-btn">改预算</button>
     </div>
+    </div><!-- /total-card -->
 
     <div class="record-panel">
-      <button id="mic-btn" aria-label="按住说话">🎤</button>
+      <button id="mic-btn" aria-label="按住说话">
+        <span class="mic-glow" aria-hidden="true"></span>
+        <img class="mic-cat" src="assets/face_kitten.webp" alt="">
+        <img class="mic-ring" src="assets/avatar_frame.webp" alt="">
+        <span class="mic-badge" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V21M8.5 21h7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span class="mic-waves" aria-hidden="true"><i></i><i></i></span>
+      </button>
       <div class="mic-hint" id="mic-hint">按住话筒说话，松开就记账</div>
       <div class="mic-status" id="mic-status"></div>
       <div class="mic-live" id="mic-live"></div>
@@ -78,6 +91,7 @@
 
   <!-- 周统计 -->
   <section id="view-week" class="view" hidden>
+    <img class="view-peek" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
     <div class="date-nav">
       <button class="nav-arrow" id="week-prev">‹</button>
       <div class="range-title" id="week-title"></div>
@@ -88,6 +102,7 @@
 
   <!-- 月统计 -->
   <section id="view-month" class="view" hidden>
+    <img class="view-peek" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
     <div class="date-nav">
       <button class="nav-arrow" id="month-prev">‹</button>
       <div class="range-title" id="month-title"></div>
@@ -100,6 +115,7 @@
 
   <!-- 年统计 -->
   <section id="view-year" class="view" hidden>
+    <img class="view-peek" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
     <div class="date-nav">
       <button class="nav-arrow" id="year-prev">‹</button>
       <div class="range-title" id="year-title"></div>
@@ -109,10 +125,10 @@
   </section>
 
   <nav class="tabbar">
-    <button data-tab="day" class="on"><span>📅</span>每日</button>
-    <button data-tab="week"><span>📆</span>周统计</button>
-    <button data-tab="month"><span>📊</span>月统计</button>
-    <button data-tab="year"><span>📈</span>年统计</button>
+    <button data-tab="day" class="on"><span><img src="assets/tab_day.webp" alt=""></span>每日</button>
+    <button data-tab="week"><span><img src="assets/tab_week.webp" alt=""></span>周统计</button>
+    <button data-tab="month"><span><img src="assets/tab_month.webp" alt=""></span>月统计</button>
+    <button data-tab="year"><span><img src="assets/tab_year.webp" alt=""></span>年统计</button>
   </nav>
 </div>
 
