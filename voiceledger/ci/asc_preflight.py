@@ -191,10 +191,26 @@ def testflight():
                 if g["attributes"].get("isInternalGroup") and g["attributes"].get("name") == GROUP:
                     src_testers += get_all(f"/betaGroups/{g['id']}/betaTesters?limit=50")
         have = {t["id"] for t in get_all(f"/betaGroups/{gid}/betaTesters?limit=50")}
-        new_ids = [t["id"] for t in src_testers if t["id"] not in have]
-        if new_ids:
-            call("POST", f"/betaGroups/{gid}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": i} for i in new_ids]})
-        out.append(f"copied {len(new_ids)} tester(s) from 小猫大乱斗 group {GROUP} (found {len(src_testers)})")
+        have_emails = {(t["attributes"].get("email") or "").lower() for t in get_all(f"/betaGroups/{gid}/betaTesters?limit=50")}
+        n = 0
+        for t in src_testers:
+            ta = t["attributes"]; em = (ta.get("email") or "").strip()
+            if t["id"] in have or em.lower() in have_emails: continue
+            try:
+                call("POST", f"/betaGroups/{gid}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": t["id"]}]})
+                out.append(f"added tester {mask(em)} by id"); n += 1; continue
+            except ApiError as e:
+                out.append(f"add-by-id {mask(em)}: HTTP {e.code}; trying POST /betaTesters")
+            if not em:
+                out.append("source tester has no email; skipped"); continue
+            try:
+                call("POST", "/betaTesters", {"data": {"type": "betaTesters", "attributes": {
+                    "email": em, "firstName": ta.get("firstName") or "HAO", "lastName": ta.get("lastName") or "FENG"},
+                    "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": gid}]}}}})
+                out.append(f"created/assigned betaTester {mask(em)} in {GROUP}"); n += 1
+            except ApiError as e:
+                out.append(f"POST /betaTesters {mask(em)} failed: {str(e).replace(em, '***')[:400]}")
+        out.append(f"copied {n} tester(s) from 小猫大乱斗 group {GROUP} (found {len(src_testers)})")
     members = get_all(f"/betaGroups/{gid}/betaTesters?limit=50")
     out.append(f"{GROUP} testers: " + (", ".join(mask(t["attributes"].get("email")) + f" state={t['attributes'].get('state')}" for t in members) or "(none)"))
     # 5) make sure the build is in the group (no-op with hasAccessToAllBuilds) and report state
