@@ -104,6 +104,8 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" ci/asc_preflight.py record
 
       # Archive WITHOUT signing (no registered devices); export signs for App Store distribution.
+      # Do NOT pass PRODUCT_BUNDLE_IDENTIFIER on the command line: with CocoaPods it would also rename every
+      # Pods framework to com.fhao.voiceledger (Apple rejects: "CFBundleIdentifier Collision"). The project sets it.
       - name: Archive (workspace + Pods, unsigned; signed for distribution at export)
         run: |
           BUILD_NUMBER=${{ github.run_number }}
@@ -113,7 +115,7 @@ jobs:
             -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" MARKETING_VERSION=1.0 \
             | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*(sign|provision)|\*\* ARCHIVE" || true
@@ -128,6 +130,10 @@ jobs:
           ls "$APP/Frameworks"
           test -d "$APP/Frameworks/CapacitorCommunitySpeechRecognition.framework" || { echo "::error::SpeechRecognition framework not embedded"; exit 1; }
           test -d "$APP/Frameworks/Capacitor.framework"
+          for fw in "$APP"/Frameworks/*.framework; do
+            fid=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$fw/Info.plist"); echo "$(basename "$fw") = $fid"
+            if [ "$fid" = "$BUNDLE_ID" ]; then echo "::error::$(basename "$fw") has the app's bundle ID (collision)"; exit 1; fi
+          done
           P="$APP/Info.plist"
           for k in CFBundleIdentifier CFBundleDisplayName CFBundleShortVersionString CFBundleVersion NSMicrophoneUsageDescription NSSpeechRecognitionUsageDescription ITSAppUsesNonExemptEncryption; do
             v=$(/usr/libexec/PlistBuddy -c "Print :$k" "$P") || { echo "::error::$k missing from built Info.plist"; exit 1; }
