@@ -159,11 +159,34 @@ if cur:
     except Exception as e:
         log('build lookup failed', e)
 
+if MODE == 'withdraw':
+    if not cur:
+        raise SystemExit('no 1.0.1 version')
+    log('1.0.1 state before withdraw =', vstate(cur))
+    subs = get_all(f'/v1/apps/{APP_ID}/reviewSubmissions?filter[platform]=IOS&limit=50')
+    act = [x for x in subs if x['attributes'].get('state') in ('WAITING_FOR_REVIEW', 'IN_REVIEW', 'READY_FOR_REVIEW')]
+    for x in act:
+        log('  submission', x['id'], x['attributes'].get('state'))
+    waiting = [x for x in act if x['attributes'].get('state') in ('WAITING_FOR_REVIEW', 'IN_REVIEW')]
+    if not waiting:
+        log('  nothing to withdraw'); print('\nWITHDRAW_NOOP', vstate(cur)); sys.exit(0)
+    for x in waiting:
+        api('PATCH', f"/v1/reviewSubmissions/{x['id']}", {'data': {'type': 'reviewSubmissions', 'id': x['id'], 'attributes': {'canceled': True}}})
+        log('  canceled submission', x['id'], 'at', time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime()))
+    for _ in range(10):
+        time.sleep(4)
+        v2 = api('GET', f"/v1/appStoreVersions/{cur['id']}")['data']
+        log('  1.0.1 state =', vstate(v2))
+        if vstate(v2) not in ('WAITING_FOR_REVIEW', 'IN_REVIEW'): break
+    for x in get_all(f'/v1/apps/{APP_ID}/reviewSubmissions?filter[platform]=IOS&limit=50')[:4]:
+        log('  submission', x['id'], x['attributes'].get('state'))
+    print('\nWITHDRAWN', vstate(v2)); sys.exit(0)
+
 if MODE == 'status':
     print('\nSTATUS 1.0.0=%s 1.0.1=%s' % (prev_state, vstate(cur) if cur else None))
     sys.exit(0)
 if MODE != 'submit':
-    raise SystemExit('MODE must be status or submit')
+    raise SystemExit('MODE must be status, withdraw or submit')
 
 # ------------------------------------------------------------------ guards
 if not prev or prev_state != 'READY_FOR_SALE':
