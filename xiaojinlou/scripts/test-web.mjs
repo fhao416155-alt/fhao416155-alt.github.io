@@ -5,6 +5,7 @@
  *     zh/ja/en; interstitial every 2 finished runs, shown when leaving the result screen (real runs); leaderboard button doesn't crash on web
  *  B) simulated native (mock NativeStoreKit / AdMob / NativeGameCenter): StoreKit prices, purchase, restore,
  *     rewarded → AdMob, no-ads → every rewarded instant + no interstitial, Game Center auth/submit/show
+ *  I) 守夜人·月冕 = cumulative 7 login days (no longer a Night 7 reward); progress text, grant + notice
  *  H) App Store rating prompt: day 2+, once per version, after a finished night / back at the menu, never mid-night or cold launch
  * Usage: PW=/tmp/pw/node_modules/playwright SHOTS=/path node scripts/test-web.mjs
  */
@@ -849,6 +850,64 @@ async function finishRealRun(page, win, survSec) {
     ok(await w.page.evaluate(() => !window.__nativeBridge), 'web: no native bridge, no review code path');
     ok(w.errs.length === 0, `review (web): 0 JS errors ${w.errs.slice(0, 3).join(' | ')}`);
     await w.ctx.close();
+  }
+
+
+  console.log('I) 守夜人·月冕: 7 cumulative login days');
+  {
+    const OLD = '2000-01-01';
+    for (const lang of ['zh', 'ja', 'en']) {
+      const { ctx, page, errs } = await newPage(b, lang, false);
+      const txt = { zh: (n) => `累计登录 ${n}/7 天`, ja: (n) => `累計ログイン ${n}/7日`, en: (n) => `Login days ${n}/7` }[lang];
+      const card = () => page.evaluate(() => { const b = document.querySelector('.xj-skin[data-id="shouye_yuemian"]'); const g = document.getElementById('xjWardGo'); return { em: b && b.querySelector('em').textContent, go: g && g.textContent, goDisabled: g && g.disabled, onclick: !!(g && g.onclick) }; });
+      // existing player: save without a login field -> today counts as day 1 at update, nothing invented
+      const first = await page.evaluate(() => {
+        const raw = JSON.parse(localStorage.getItem('xiaojinlou_save_v1')); delete raw.login; localStorage.setItem('xiaojinlou_save_v1', JSON.stringify(raw));
+        XJ.loadSave(); XJ_LOGIN.tick(true);
+        const L = XJ.S().login; return { days: L.days, last: L.last, owned: XJ.S().skins.owned.includes('shouye_yuemian') };
+      });
+      ok(first.days === 1 && /^\d{4}-\d\d-\d\d$/.test(first.last) && !first.owned, `[${lang}] existing save (no login field): today = day 1 ${JSON.stringify(first)}`);
+      ok(await page.evaluate(() => { XJ_LOGIN.tick(false); XJ_LOGIN.tick(false); return XJ.S().login.days === 1; }), `[${lang}] same calendar day counts once`);
+      ok(await page.evaluate(() => { XJ.S().login.last = '2999-01-01'; XJ.S().login.days = 4; XJ_LOGIN.tick(false); return XJ.S().login.days === 4; }), `[${lang}] clock set backwards does not add a day`);
+      // gaps allowed: a new (non-consecutive) day adds one
+      ok(await page.evaluate((o) => { XJ.S().login.last = o; XJ.S().login.days = 2; XJ_LOGIN.tick(false); return XJ.S().login.days === 3; }, OLD), `[${lang}] a new day (any gap) adds exactly one`);
+      await page.evaluate(() => XJ.openPage('wardrobe', 'shouye_yuemian')); await page.waitForTimeout(500);
+      const c3 = await card();
+      ok(c3.em === txt(3) && c3.go === txt(3) && c3.goDisabled && !/第七夜|第7夜|Night 7|Challenge/.test(c3.go), `[${lang}] card + button show progress ${JSON.stringify(c3)}`);
+      await page.screenshot({ path: join(SHOTS, `wardrobe_yuemian_progress_${lang}.png`) });
+      // reaching 7 grants it with the skin-got notice, once
+      await page.evaluate((o) => { XJ.closePages(); XJ.S().login.last = o; XJ.S().login.days = 6; }, OLD);
+      const g = await page.evaluate(() => { const r = XJ_LOGIN.tick(false); const toast = document.querySelector('.xj-toast'); return { r, owned: XJ.S().skins.owned.includes('shouye_yuemian'), toast: toast && toast.textContent, days: XJ.S().login.days }; });
+      const name = { zh: '守夜人·月冕', ja: '守夜人・月冕', en: 'Night Keeper · Moon Crown' }[lang];
+      ok(g.r && g.owned && g.days === 7 && g.toast && g.toast.includes(name), `[${lang}] day 7 grants the skin with the skin-got notice ${JSON.stringify(g)}`);
+      ok(await page.evaluate((o) => { XJ.S().login.last = o; return XJ_LOGIN.tick(false) === false; }, OLD), `[${lang}] no second grant`);
+      await page.evaluate(() => XJ.openPage('wardrobe', 'shouye_yuemian')); await page.waitForTimeout(500);
+      const co = await card();
+      ok(co.goDisabled === false && co.onclick && co.go === { zh: '穿上', ja: '着る', en: 'Wear' }[lang], `[${lang}] owned card: wear button (not a challenge button) ${JSON.stringify(co)}`);
+      if (lang !== 'en') await page.screenshot({ path: join(SHOTS, `wardrobe_yuemian_owned_${lang}.png`) });
+      ok(errs.length === 0, `[${lang}] login-day skin: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+      await ctx.close();
+    }
+    // Night 7 clear no longer grants it; night list no longer advertises the skin; players who already own it keep it
+    {
+      const { ctx, page, errs } = await newPage(b, 'zh', false);
+      ok(await page.evaluate(() => XJ.NIGHTS[7].skin === undefined && XJ.SKINS.shouye_yuemian.src === 'login7'), 'NIGHTS[7] has no skin reward; skin source = login7');
+      await page.evaluate(() => { XJ.S().ladder.maxCleared = 6; XJ.S().ladder.firstClear = [1, 1, 1, 1, 1, 1, 0]; XJ.save(); XJ.setNight(7); });
+      await page.evaluate(() => { try { XJ.closePages(); } catch (e) {} startGame(); });
+      await page.waitForFunction(() => window.__game && __game.getState().phase !== 'menu' && XJ.run(), null, { timeout: 20000 });
+      await page.waitForTimeout(400);
+      // the boss must have appeared for the night to pay out; then win it through the normal endGame path
+      await page.evaluate(() => { const st = __game.getState(); st.mainSpawned = true; st.time = 120; __game.endGame(true, 'test'); });
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(() => ({ n: XJ.run() && XJ.run().n, first: XJ.run().settled && XJ.run().settled.first, unlock: XJ.run().settled && XJ.run().settled.unlock, cleared: XJ.S().ladder.firstClear[6], owned: XJ.S().skins.owned.includes('shouye_yuemian'), max: XJ.S().ladder.maxCleared, title: XJ.S().ladder.title }));
+      ok(r.n === 7 && r.first === 100 && r.unlock === null && r.cleared === 1 && !r.owned && r.max === 7, `clearing Night 7 does not grant the skin ${JSON.stringify(r)}`);
+      ok(await page.evaluate(() => { XJ.openPage('nights'); return !/月冕/.test(document.body.innerText); }), 'night list no longer lists the skin as a Night 7 reward');
+      // already-owned players keep it after reload; endless (night 8+) unlock still follows Night 7
+      ok(await page.evaluate(() => { XJ.S().skins.owned.push('shouye_yuemian'); XJ.save(); XJ.loadSave(); return XJ.S().skins.owned.includes('shouye_yuemian'); }), 'players who already own it keep it');
+      ok(await page.evaluate(() => XJ.S().ladder.maxCleared >= 7), 'Night 7 clear still unlocks the endless nights');
+      ok(errs.length === 0, `night 7: 0 JS errors ${errs.slice(0, 3).join(' | ')}`);
+      await ctx.close();
+    }
   }
 
   await b.close(); srv.close();

@@ -108,9 +108,9 @@ def stop(msg):
 
 
 WHATS_NEW = {
-    'ja': "・ゲームを楽しんでくれた方に、App Storeでの評価をお願いするダイアログを追加しました。\n・いつも遊んでいただきありがとうございます！",
-    'zh-Hans': "· 新增 App Store 评分邀请：玩过一段时间后，会请你给游戏打个分。\n· 感谢你一直以来的支持！",
-    'en-US': "• Added a friendly App Store rating request for players who enjoy the game.\n• Thank you for playing!",
+    'ja': "・ゲームを楽しんでくれた方に、App Storeでの評価をお願いするダイアログを追加しました。\n・スキン「守夜人・月冕」を、第7夜クリアではなく累計7日ログインでもらえるようになりました（日数は連続でなくてOK）。すでに持っている方はそのまま使えます。",
+    'zh-Hans': "· 新增 App Store 评分邀请：玩过一段时间后，会请你给游戏打个分。\n· 皮肤「守夜人·月冕」改为累计登录 7 天即可获得（不要求连续），不再需要通关第七夜；已经拥有的玩家不受影响。",
+    'en-US': "• Added a friendly App Store rating request for players who enjoy the game.\n• The “Night Keeper · Moon Crown” skin is now earned by logging in on 7 different days (they don't have to be in a row) instead of clearing Night 7. If you already own it, nothing changes.",
 }
 STOPS = []
 def stop(msg):

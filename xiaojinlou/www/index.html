@@ -2433,6 +2433,7 @@ Object.assign(STR.zh, {
 "ward.wornBtn": "已穿上", "ward.wearBtn": "穿上",
 "toast.worn": "已穿上「{name}」",
 "ward.goNight3": "去挑战第三夜", "ward.goNight7": "去挑战第七夜",
+"ward.loginProgress": "累计登录 {n}/7 天",
 "ward.redeemBtn": "兑换（{need} 片碎片，现有 {n}）",
 "ward.testBuy": "购买 {price}",
 "page.save": "存档",
@@ -2605,6 +2606,7 @@ Object.assign(STR.en, {
 "ward.wornBtn": "Worn", "ward.wearBtn": "Wear",
 "toast.worn": "Now wearing “{name}”",
 "ward.goNight3": "Challenge Night 3", "ward.goNight7": "Challenge Night 7",
+"ward.loginProgress": "Login days {n}/7",
 "ward.redeemBtn": "Redeem ({need} shards, have {n})",
 "ward.testBuy": "Buy {price}",
 "page.save": "Save Data",
@@ -2777,6 +2779,7 @@ Object.assign(STR.ja, {
 "ward.wornBtn": "着用中", "ward.wearBtn": "着る",
 "toast.worn": "「{name}」を着ました",
 "ward.goNight3": "第3夜に挑戦", "ward.goNight7": "第7夜に挑戦",
+"ward.loginProgress": "累計ログイン {n}/7日",
 "ward.redeemBtn": "交換（欠片 {need} 個、現在 {n}）",
 "ward.testBuy": "購入 {price}",
 "page.save": "セーブ",
@@ -13735,7 +13738,7 @@ const NIGHTS=[null,
   {m:"FUKI",       hp:1.1,  ev:[2,3], xiang:50, shard:1},
   {m:"GENKA",      hp:1.1,  ev:[2,3], xiang:50, shard:1},
   {m:"KAGEONNA",   hp:1.2,  ev:[2,3], xiang:50, shard:1},
-  {m:"RASHOMON",   hp:1.2,  ev:[3,3], xiang:100, shard:1, title:"守夜人", boss:true, skin:"shouye_yuemian"},
+  {m:"RASHOMON",   hp:1.2,  ev:[3,3], xiang:100, shard:1, title:"守夜人", boss:true},
 ];
 function nightCfg(n){
   if(n>=1 && n<=7) return Object.assign({n}, NIGHTS[n]);
@@ -13751,7 +13754,7 @@ const SKINS={
   onmyoji_hoshimi:{name:"阴阳师·星见",art:"star",   attr:{sps:0.2}, src:"frag10", tier:"free"},
   yukata_natsu:   {name:"夏祭·浴衣",  art:"yukata", attr:{gps:1},   src:"iap", sku:"skin_yukata", price:480, tier:"paid"},
   kitsune_yako:   {name:"狐面·夜行",  art:"fox",    attr:{sps:1/3}, src:"iap", sku:"skin_fox",    price:480, tier:"paid"},
-  shouye_yuemian: {name:"守夜人·月冕", art:"yuemian", attr:null,     src:"night7", tier:"limited"},
+  shouye_yuemian: {name:"守夜人·月冕", art:"yuemian", attr:null,     src:"login7", tier:"limited"},
 };
 const SKIN_IDS=Object.keys(SKINS);
 function attrText(a, short){
@@ -13801,6 +13804,7 @@ function defSave(t){
     skins:{owned:["uniform"], equipped:"uniform"},
     iap:{noInter:false, full:false, skus:[]},
     stats:{runs:0, finished:0, adDay:"", adToday:0, adRunsToday:0, emptyPopups:0, lastInter:0, qmWins:0, qmLosses:0},
+    login:{days:0, last:""},   // 守夜人·月冕：累计登录天数（本地日历日，可不连续；1.0.1 起算）
     timeOffset:0, dev:{skew:0, free:false, forceShard:false, adFast:false, nofill:false},
   };
 }
@@ -13851,7 +13855,7 @@ async function syncServerTime(){
     S.timeOffset=Math.round(off); save(); regen(); refreshAll();
   }catch(e){}
 }
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ TM.wall0=Date.now(); TM.perf0=performance.now(); regen(); refreshAll(); syncServerTime(); } });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ TM.wall0=Date.now(); TM.perf0=performance.now(); regen(); try{ loginTick(false); }catch(e){} refreshAll(); syncServerTime(); } });
 
 /* ---------------- 体力 ---------------- */
 function staminaOn(){ return false; }   // 2026-11-16 用户定版：体力制彻底取消，恒为 false；一切体力判断/扣除/显示随之失效，旧存档 stamina 字段保留但忽略
@@ -13897,6 +13901,27 @@ function gainShard(){
   S.frag.n=Math.min(FRAG_CAP, S.frag.n+1); S.frag.total++; return {converted:false};
 }
 function ownSkin(id){ if(S.skins.owned.indexOf(id)<0){ S.skins.owned.push(id); return true; } return false; }
+/* 守夜人·月冕：累计登录 7 天（本地日历日，不要求连续；老玩家从本版本起算，今天计 1 天）。
+   日期只往前走才计数（把系统时间往回拨不加天数）；第 7 天发放并用已有的「获得皮肤」提示。 */
+const LOGIN_NEED=7, LOGIN_SKIN="shouye_yuemian";
+function loginYmd(){ const d=new Date(), m=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd; }
+function loginDays(){ return (S && S.login && (S.login.days|0)) || 0; }
+function loginTick(boot){
+  let granted=false;
+  try{
+    if(!S.login || typeof S.login!=="object") S.login={days:0, last:""};
+    const L=S.login, today=loginYmd(); let ch=false;
+    if(!L.last || today>L.last){ L.days=(L.days|0)+1; L.last=today; ch=true; }
+    if(L.days>=LOGIN_NEED && ownSkin(LOGIN_SKIN)){ granted=true; ch=true; }
+    if(ch) save();
+    if(granted){
+      const say=()=>{ try{ toast(t("skin.got",{name:SKINS[LOGIN_SKIN].name})); if(pageEl) renderPage(); refreshMenu(); }catch(e){} };
+      if(boot) setTimeout(say, 1500); else say();
+    }
+  }catch(e){ console.warn("loginTick", e); }
+  return granted;
+}
+window.XJ_LOGIN={ tick:loginTick, days:loginDays, need:LOGIN_NEED };
 function equipped(){ const id=S.skins.equipped; return SKINS[id]? id : "uniform"; }
 function skinArt(){ const sk=SKINS[equipped()]; return sk && sk.art; }
 function invN(id){ return S.inv[id]|0; }
@@ -15300,8 +15325,8 @@ function pageWardrobe(el, arg){
     <div class="xj-attr">${svgAttr(sk.attr,15)} ${esc(attrText(sk.attr))}${sk.attr?'<span class="xj-dim">'+t("ward.oneAtATimeSuffix")+'</span>':""}</div><div class="xj-grid3">`;
   for(const id of SKIN_IDS){
     const s=SKINS[id], own=S.skins.owned.indexOf(id)>=0, on=equipped()===id;
-    const stt= on? t("ward.worn") : own? t("ward.owned") : s.src==="night3"? t("ward.unlockNight3") : s.src==="night7"? t("ward.unlockNight7") : s.src==="frag10"? t("ward.shardCount",{n:S.frag.n, need:FRAG_NEED}) : (Iap.enabled()? Iap.price(s.sku) : t("ward.notYet"));
-    h+=`<button type="button" class="xj-skin${wardSel===id?" sel":""}${own?"":" notown"}${on?" on":""}${s.tier==="paid"?" paid":""}${s.tier==="limited"?" limited":""}" data-id="${id}">${portraitImg(id,60)}<b>${esc(s.name)}</b><small>${svgAttr(s.attr,10)}${esc(attrText(s.attr,true))}</small><em>${esc(stt)}</em></button>`;
+    const stt= on? t("ward.worn") : own? t("ward.owned") : s.src==="night3"? t("ward.unlockNight3") : s.src==="login7"? t("ward.loginProgress",{n:Math.min(loginDays(),LOGIN_NEED)}) : s.src==="frag10"? t("ward.shardCount",{n:S.frag.n, need:FRAG_NEED}) : (Iap.enabled()? Iap.price(s.sku) : t("ward.notYet"));
+    h+=`<button type="button" class="xj-skin${wardSel===id?" sel":""}${own?"":" notown"}${on?" on":""}${s.tier==="paid"?" paid":""}${s.tier==="limited"?" limited":""}" data-id="${id}">${portraitImg(id,60)}<b>${esc(s.name)}</b><small>${svgAttr(s.attr,10)}${esc(attrText(s.attr,true))}</small><em${(s.src==="login7"&&!own)?' style="font-size:10px;letter-spacing:-.02em;white-space:nowrap;padding-left:5px;padding-right:5px"':""}>${esc(stt)}</em></button>`;
   }
   h+=`</div></div><div class="xj-foot"><button type="button" class="xj-red xj-go" id="xjWardGo"></button></div>`;
   el.innerHTML=h;
@@ -15312,7 +15337,7 @@ function pageWardrobe(el, arg){
   if(own){ go.textContent= equipped()===wardSel? t("ward.wornBtn") : t("ward.wearBtn"); go.disabled=equipped()===wardSel;
     go.onclick=()=>{ S.skins.equipped=wardSel; save(); try{ syncPortraits(); }catch(e){} toast(t("toast.worn",{name:sk.name})); renderPage(); refreshMenu(); }; }
   else if(sk.src==="night3"){ go.textContent=t("ward.goNight3"); go.onclick=()=>{ selNight=Math.min(3, S.ladder.maxCleared+1); openPage("nights"); }; }
-  else if(sk.src==="night7"){ go.textContent=t("ward.goNight7"); go.onclick=()=>{ selNight=Math.min(7, S.ladder.maxCleared+1); openPage("nights"); }; }
+  else if(sk.src==="login7"){ go.textContent=t("ward.loginProgress",{n:Math.min(loginDays(),LOGIN_NEED)}); go.disabled=true; }
   else if(sk.src==="frag10"){ go.textContent=t("ward.redeemBtn",{need:FRAG_NEED, n:S.frag.n}); go.disabled=S.frag.n<FRAG_NEED; go.onclick=()=>redeem(wardSel); }
   else if(Iap.enabled()){ go.textContent=t("ward.buyPrice",{price:Iap.price(sk.sku)}); go.onclick=()=>Iap.purchase(sk.sku).then(ok=>{ if(ok){ S.skins.equipped=wardSel; save(); } renderPage(); }); }
   else { go.textContent=t("ward.notYet"); go.disabled=true; }
@@ -15644,6 +15669,7 @@ setInterval(()=>regen(), 30000);
 
 /* ---------------- 启动 ---------------- */
 loadSave(); regen();
+loginTick(true);
 if(RELEASE && !DEV) document.body.classList.add("xj-release");
 if(DEV) document.body.classList.add("xj-devmode");   // 注意：不能叫 xj-dev（那是 DEV 面板网格的类名）
 buildMenu(); refreshMenu();
