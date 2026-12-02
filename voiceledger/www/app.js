@@ -3,6 +3,30 @@
   'use strict';
   var P = window.LedgerParser;
   var CATEGORIES = P.CATEGORIES;
+  /* 11 个固定分类色：大乱斗调色、深色卡上能看清；避开状态用的金/琥珀（#F5B71E）和警戒红（#E8452A） */
+  var CAT_COLORS = {
+    '吃饭': '#FF8C42',
+    '交通': '#3D9BFF',
+    '购物': '#C77DFF',
+    '水费': '#2EC9C0',
+    '电费': '#B6E85A',
+    '网费': '#7B6CFF',
+    '煤气费': '#E8A070',
+    '电话费': '#F070C0',
+    '娱乐': '#5EDC7A',
+    '医疗': '#FF9EC0',
+    '其他': '#8FA0B8'
+  };
+  function catColor(c) { return CAT_COLORS[c] || CAT_COLORS['其他']; }
+  function catDot(c) { return '<i class="cat-dot" style="background:' + catColor(c) + '" data-category="' + String(c).replace(/"/g,'') + '"></i>'; }
+  function budgetStateTagHTML(spent, budget) {
+    if (!(budget > 0)) return '';
+    var level = budgetLevel(spent, budget);
+    if (level === 'over') return '<span class="budget-state-tag is-over">❗ 超了 ' + money(spent - budget) + '</span>';
+    if (level === 'warn') return '<span class="budget-state-tag is-warn">快超了</span>';
+    return '';
+  }
+
   var LS_KEY = 'voiceLedger.expenses.v1';
   var LS_SEED = 'voiceLedger.seeded.v1';
   var LS_BUDGET = 'voiceLedger.budget.v1';
@@ -352,7 +376,7 @@
       var d = parseISO(e.date);
       return '<div class="range-entry' + (hasPhoto(e) ? ' has-photo' : '') + '" role="button" tabindex="0" data-open-entry="' + esc(e.id) + '">' +
         '<div class="range-entry-date">' + (d.getMonth() + 1) + '/' + d.getDate() + '</div>' +
-        '<div class="entry-main"><div class="entry-note">' + esc(e.note || e.category) + '</div><div class="entry-sub">' + esc(e.category) + ' · ' + (e.payment === 'cash' ? '现金付款' : '手机付款') + '</div></div>' +
+        '<div class="entry-main"><div class="entry-note">' + esc(e.note || e.category) + '</div><div class="entry-sub"><span class="cat-tag">' + catDot(e.category) + esc(e.category) + '</span> · ' + (e.payment === 'cash' ? '现金付款' : '手机付款') + '</div></div>' +
         (hasPhoto(e) ? photoBadgeHTML(e) : '') +
         '<div class="entry-amount">' + money(e.amount) + '</div></div>';
     }).join('');
@@ -573,7 +597,7 @@
       div.innerHTML = '<div class="entry-time"></div><div class="entry-main"><div class="entry-note"></div><div class="entry-sub"></div></div>' + (hasPhoto(e) ? photoBadgeHTML(e) : '') + '<div class="entry-amount"></div>';
       div.querySelector('.entry-time').textContent = timeLabel(e.createdAt);
       div.querySelector('.entry-note').textContent = e.note || e.category;
-      div.querySelector('.entry-sub').textContent = sub;
+      div.querySelector('.entry-sub').innerHTML = '<span class="cat-tag">' + catDot(e.category) + esc(e.category) + '</span> · ' + esc(e.payment === 'cash' ? '现金付款' : '手机付款') + (sub.indexOf('录入') !== -1 ? ' · ' + esc(sub.split(' · ').slice(2).join(' · ')) : '');
       div.querySelector('.entry-amount').textContent = money(e.amount);
       div.addEventListener('click', function () { openEdit(e.id); });
       box.appendChild(div);
@@ -605,7 +629,7 @@
     var map = {};
     list.forEach(function (e) { map[e.category] = (map[e.category] || 0) + (+e.amount || 0); });
     var rows = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; })
-      .map(function (c) { return '<div class="cat-row"><span>' + c + '</span><span class="amt">' + money(map[c]) + '</span></div>'; }).join('');
+      .map(function (c) { return '<div class="cat-row"><span class="cat-tag">' + catDot(c) + c + '</span><span class="amt">' + money(map[c]) + '</span></div>'; }).join('');
     return '<div class="stat-card"><div class="section-title">按类别</div>' + (rows || '<div class="empty-tip">暂无</div>') + '</div>';
   }
   function mondayOf(iso) { var d = parseISO(iso); var off = (d.getDay() + 6) % 7; d.setDate(d.getDate() - off); return fmt(d); }
@@ -972,7 +996,7 @@
   function fillBar(el, spent, budget) {
     var level = budgetLevel(spent, budget);
     el.style.width = Math.min(100, budgetPct(spent, budget)) + '%';
-    el.className = 'budget-bar-fill budget-' + level;
+    el.className = 'budget-bar-fill';
     el.setAttribute('data-budget-level', level);
     return level;
   }
@@ -980,6 +1004,66 @@
     var left = budget - spent;
     if (left >= 0) return '本月已花 ' + money(spent) + '／预算 ' + money(budget) + '，还剩 ' + money(left);
     return '本月已花 ' + money(spent) + '／预算 ' + money(budget) + '，超了 ' + money(-left);
+  }
+  function spentByCategory(ym) {
+    var map = {};
+    CATEGORIES.forEach(function (c) { map[c] = monthSum(ym, c); });
+    return map;
+  }
+  function paintSegments(fillEl, ym, totalSpent, budget) {
+    var level = fillBar(fillEl, totalSpent, budget);
+    fillEl.innerHTML = '';
+    if (totalSpent > 0) {
+      CATEGORIES.forEach(function (c) {
+        var amt = monthSum(ym, c);
+        if (amt <= 0) return;
+        var seg = document.createElement('span');
+        seg.className = 'budget-seg';
+        seg.setAttribute('data-category', c);
+        seg.style.width = (amt / totalSpent * 100) + '%';
+        seg.style.background = catColor(c);
+        fillEl.appendChild(seg);
+      });
+    }
+    var bar = fillEl.parentNode;
+    if (bar && bar.classList && bar.classList.contains('budget-bar')) {
+      bar.setAttribute('data-budget-level', level);
+      var tail = bar.querySelector('.budget-bar-over-tail');
+      if (tail) tail.hidden = level !== 'over';
+    }
+    return level;
+  }
+  function segmentsHTML(ym, totalSpent) {
+    if (!(totalSpent > 0)) return '';
+    return CATEGORIES.map(function (c) {
+      var amt = monthSum(ym, c);
+      if (amt <= 0) return '';
+      return '<span class="budget-seg" data-category="' + c + '" style="width:' + (amt / totalSpent * 100) + '%;background:' + catColor(c) + '"></span>';
+    }).join('');
+  }
+  function paintLegend(el, ym) {
+    if (!el) return;
+    var items = CATEGORIES.map(function (c) { return { c: c, s: monthSum(ym, c) }; })
+      .filter(function (x) { return x.s > 0; })
+      .sort(function (a, b) { return b.s - a.s; });
+    if (!items.length) { el.hidden = true; el.innerHTML = ''; return; }
+    var top = items.slice(0, 4);
+    el.hidden = false;
+    el.innerHTML = top.map(function (x) {
+      return '<span class="budget-legend-item">' + catDot(x.c) + x.c + ' ' + money(x.s) + '</span>';
+    }).join('') + (items.length > 4 ? '<span class="budget-legend-more">…</span>' : '');
+  }
+  function dayCatRowHTML(c, spent, budget) {
+    var level = budgetLevel(spent, budget);
+    var left = budget - spent;
+    var tail = left >= 0 ? '还剩 ' + money(left) : '超了 ' + money(-left);
+    var pct = budgetPct(spent, budget);
+    return '<div class="budget-day-cat" id="budget-day-cat-' + c + '" data-category="' + c + '" data-budget-level="' + level + '">' +
+      '<span class="budget-day-cat-name">' + catDot(c) + c + '</span>' +
+      '<div class="budget-bar" data-budget-level="' + level + '" aria-hidden="true"><div class="budget-bar-fill" data-budget-level="' + level + '" style="width:' + Math.min(100, pct) + '%;background:' + catColor(c) + '"></div>' +
+      (level === 'over' ? '<div class="budget-bar-over-tail"></div>' : '') + '</div>' +
+      '<span class="budget-day-cat-amt">已花 ' + money(spent) + '／' + money(budget) + '，' + tail + '</span>' +
+      budgetStateTagHTML(spent, budget) + '</div>';
   }
   function renderBudgetDay() {
     var setup = $('budget-day-setup');
@@ -995,15 +1079,32 @@
     var ym = todayISO().slice(0, 7);
     var monthlyBlock = $('budget-day-monthly');
     var onlyCat = $('budget-day-onlycat');
+    var stateEl = $('budget-day-state');
     if (budgets.monthly) {
       monthlyBlock.hidden = false;
       onlyCat.hidden = true;
       var spent = monthSum(ym);
       var left = budgets.monthly - spent;
-      var level = fillBar($('budget-day-bar-fill'), spent, budgets.monthly);
+      var level = paintSegments($('budget-day-bar-fill'), ym, spent, budgets.monthly);
       card.className = 'budget-card budget-card-' + level;
       card.setAttribute('data-budget-level', level);
       $('budget-day-text').textContent = budgetText(spent, budgets.monthly);
+      if (stateEl) {
+        if (level === 'over') {
+          stateEl.hidden = false;
+          stateEl.className = 'budget-state-tag is-over';
+          stateEl.textContent = '❗ 超了 ' + money(spent - budgets.monthly);
+        } else if (level === 'warn') {
+          stateEl.hidden = false;
+          stateEl.className = 'budget-state-tag is-warn';
+          stateEl.textContent = '快超了';
+        } else {
+          stateEl.hidden = true;
+          stateEl.className = 'budget-state-tag';
+          stateEl.textContent = '';
+        }
+      }
+      paintLegend($('budget-day-legend'), ym);
       var days = remainingDaysInclToday(todayISO());
       if (left <= 0) {
         $('budget-day-pace').textContent = '这个月已经没余额了，先省着点喵';
@@ -1012,18 +1113,43 @@
       }
     } else {
       monthlyBlock.hidden = true;
-      onlyCat.hidden = false;
+      onlyCat.hidden = true;
       card.className = 'budget-card';
       card.removeAttribute('data-budget-level');
     }
+    var catsBox = $('budget-day-cats');
+    if (catsBox) {
+      var rows = [];
+      CATEGORIES.forEach(function (c) {
+        var b = catBudgetOf(c);
+        if (!b) return;
+        var st = monthSum(ym, c);
+        rows.push({ c: c, spent: st, budget: b, pct: budgetPct(st, b) });
+      });
+      rows.sort(function (a, b) { return b.pct - a.pct; });
+      var hiddenN = 0;
+      if (rows.length > 3) {
+        hiddenN = rows.length - 3;
+        rows = rows.slice(0, 3);
+      }
+      var html = rows.map(function (r) { return dayCatRowHTML(r.c, r.spent, r.budget); }).join('');
+      if (hiddenN) html += '<button type="button" class="budget-day-more" id="budget-day-more">还有' + hiddenN + '项</button>';
+      catsBox.innerHTML = html;
+      onlyCat.hidden = true;
+    }
   }
-  function monthProgressHTML(spent, budget) {
+  function monthProgressHTML(spent, budget, fillId, color) {
     var level = budgetLevel(spent, budget);
     var pct = budgetPct(spent, budget);
     var left = budget - spent;
     var tail = left >= 0 ? '还剩 ' + money(left) : '超了 ' + money(-left);
-    return '<div class="budget-text">已花 ' + money(spent) + '／' + money(budget) + '（' + pct + '%），' + tail + '</div>' +
-      '<div class="budget-bar" aria-hidden="true"><div class="budget-bar-fill budget-' + level + '" data-budget-level="' + level + '" style="width:' + Math.min(100, pct) + '%"></div></div>';
+    var fillStyle = 'width:' + Math.min(100, pct) + '%';
+    if (color) fillStyle += ';background:' + color;
+    var idAttr = fillId ? ' id="' + fillId + '"' : '';
+    return '<div class="budget-text-row"><div class="budget-text"' + (fillId === 'budget-month-bar-fill' ? ' id="budget-month-text-unused"' : '') + '>已花 ' + money(spent) + '／' + money(budget) + '（' + pct + '%），' + tail + '</div>' +
+      budgetStateTagHTML(spent, budget) + '</div>' +
+      '<div class="budget-bar" data-budget-level="' + level + '" aria-hidden="true"><div' + idAttr + ' class="budget-bar-fill" data-budget-level="' + level + '" style="' + fillStyle + '"></div>' +
+      (level === 'over' ? '<div class="budget-bar-over-tail"></div>' : '') + '</div>';
   }
   function renderBudgetMonth() {
     var slot = $('budget-month-slot');
@@ -1042,18 +1168,21 @@
       var spent = monthSum(ym);
       var level = budgetLevel(spent, budgets.monthly);
       html += '<div id="budget-month-monthly" data-budget-level="' + level + '">';
-      html += '<div class="budget-text" id="budget-month-text">' + budgetText(spent, budgets.monthly) + '</div>';
-      html += '<div class="budget-bar" aria-hidden="true"><div id="budget-month-bar-fill" class="budget-bar-fill budget-' + level + '" data-budget-level="' + level + '" style="width:' + Math.min(100, budgetPct(spent, budgets.monthly)) + '%"></div></div>';
+      html += '<div class="budget-text-row"><div class="budget-text" id="budget-month-text">' + budgetText(spent, budgets.monthly) + '</div>' + budgetStateTagHTML(spent, budgets.monthly) + '</div>';
+      html += '<div class="budget-bar" data-budget-level="' + level + '" aria-hidden="true"><div id="budget-month-bar-fill" class="budget-bar-fill" data-budget-level="' + level + '" style="width:' + Math.min(100, budgetPct(spent, budgets.monthly)) + '%">' + segmentsHTML(ym, spent) + '</div>' + (level === 'over' ? '<div class="budget-bar-over-tail"></div>' : '') + '</div>';
+      html += '<div class="budget-legend">' + CATEGORIES.map(function (c) { var amt = monthSum(ym, c); return amt > 0 ? '<span class="budget-legend-item">' + catDot(c) + c + ' ' + money(amt) + '</span>' : ''; }).join('') + '</div>';
       html += '</div>';
     }
     var catBits = '';
     CATEGORIES.forEach(function (c) {
       var b = catBudgetOf(c);
       if (!b) return;
-      var s = monthSum(ym, c);
-      var lv = budgetLevel(s, b);
+      var st = monthSum(ym, c);
+      var lv = budgetLevel(st, b);
       catBits += '<div class="budget-cat-item" id="budget-month-cat-' + c + '" data-category="' + c + '" data-budget-level="' + lv + '">' +
-        '<div class="budget-cat-name">' + c + '</div>' + monthProgressHTML(s, b) + '</div>';
+        '<div class="budget-cat-name">' + catDot(c) + c + '</div>' +
+        '<div class="budget-text-row"><div class="budget-text">已花 ' + money(st) + '／' + money(b) + '（' + budgetPct(st, b) + '%），' + (st <= b ? '还剩 ' + money(b - st) : '超了 ' + money(st - b)) + '</div>' + budgetStateTagHTML(st, b) + '</div>' +
+        '<div class="budget-bar" data-budget-level="' + lv + '" aria-hidden="true"><div class="budget-bar-fill" data-budget-level="' + lv + '" style="width:' + Math.min(100, budgetPct(st, b)) + '%;background:' + catColor(c) + '"></div>' + (lv === 'over' ? '<div class="budget-bar-over-tail"></div>' : '') + '</div></div>';
     });
     if (catBits) html += '<div class="section-title" style="margin-top:12px">分类预算</div>' + catBits;
     html += '</div>';
@@ -1066,7 +1195,7 @@
     CATEGORIES.forEach(function (c) {
       var lab = document.createElement('label');
       var val = catBudgetOf(c);
-      lab.textContent = c + '（¥）';
+      lab.innerHTML = catDot(c) + '<span>' + c + '（¥）</span>';
       var input = document.createElement('input');
       input.type = 'number';
       input.inputMode = 'decimal';
@@ -1085,6 +1214,10 @@
   function closeBudgetSettings() { $('budget-mask').hidden = true; }
   $('budget-day-setup-btn').addEventListener('click', openBudgetSettings);
   $('budget-day-edit').addEventListener('click', openBudgetSettings);
+  $('budget-day-cats').addEventListener('click', function (ev) {
+    var more = ev.target.closest && ev.target.closest('#budget-day-more, .budget-day-more');
+    if (more) openBudgetSettings();
+  });
   $('budget-month-slot').addEventListener('click', function (ev) {
     var btn = ev.target.closest && ev.target.closest('#budget-month-setup-btn, #budget-month-edit');
     if (btn) openBudgetSettings();

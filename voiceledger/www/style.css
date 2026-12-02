@@ -493,8 +493,8 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
 .budget-cat-item:last-child { border-bottom: none; }
 .budget-cat-name { font-size: 14px; font-weight: 900; color: var(--orange); }
 .budget-cat-item .budget-bar { height: 14px; margin-top: 6px; }
-.budget-cat-item[data-budget-level=warn] .budget-cat-name::after { content: " · 快到了"; color: #B87A00; font-size: 12px; }
-.budget-cat-item[data-budget-level=over] .budget-cat-name::after { content: " · 超了"; color: #C0381A; font-size: 12px; }
+.budget-cat-item[data-budget-level=warn] .budget-cat-name::after { content: none; }
+.budget-cat-item[data-budget-level=over] .budget-cat-name::after { content: none; }
 
 /* —— 设置预算弹窗（底部表单）—— */
 .budget-modal { display: flex; flex-direction: column; max-height: 88vh; overflow: hidden; }
@@ -566,3 +566,90 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
   body:has(#budget-day-card:not([hidden])) .record-panel { margin-top: 10px; }
   body:has(#budget-day-card:not([hidden])) #mic-btn { zoom: .84; }
 }
+
+/* =====================================================================
+ * [build7] 分类色 + 分段总预算条 + 每日分类行
+ * 填充只用分类色；80%/超支状态靠边框和标签，不用绿/黄/红填充
+ * ===================================================================== */
+.cat-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.35); vertical-align: 1px;
+}
+.cat-tag { display: inline-flex; align-items: center; gap: 4px; }
+
+.budget-text-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.budget-text-row .budget-text { flex: 1; min-width: 0; }
+.budget-state-tag {
+  flex: none; font-size: 11px; font-weight: 900; line-height: 1.2; padding: 2px 6px; border-radius: 8px; white-space: nowrap;
+}
+.budget-state-tag.is-warn, .budget-state-tag:not([hidden]).is-warn {
+  color: #5A2A08; background: #F5B71E; box-shadow: 0 0 0 1px #C99620;
+}
+.budget-state-tag.is-over {
+  color: #fff; background: #E8452A; box-shadow: 0 0 0 1px #BC2410;
+}
+.budget-state-tag[hidden] { display: none; }
+
+.budget-bar { display: flex; align-items: stretch; overflow: visible; }
+.budget-bar-fill { display: flex; flex-direction: row; overflow: hidden; border-radius: 0 8px 8px 0; }
+.budget-seg { display: block; height: 100%; flex: none; min-width: 0; box-shadow: inset 0 2px 0 rgba(255,255,255,.35); }
+.budget-bar-over-tail {
+  display: none; flex: none; width: 12px; margin-left: 1px; border-radius: 0 8px 8px 0;
+  background: repeating-linear-gradient(45deg, #E8452A, #E8452A 3px, #FF9A80 3px, #FF9A80 6px);
+  box-shadow: 0 0 0 1px #BC2410;
+}
+.budget-bar[data-budget-level="over"] .budget-bar-over-tail,
+.budget-bar-over-tail:not([hidden]) { display: block; }
+.budget-bar[data-budget-level="warn"] {
+  border-color: #C99620;
+  box-shadow: 0 0 0 2px #F5B71E, inset 0 3px 3px rgba(0, 0, 0, .55);
+}
+.budget-bar[data-budget-level="over"] {
+  border-color: #E8452A;
+  box-shadow: 0 0 0 2px #E8452A, inset 0 3px 3px rgba(0, 0, 0, .55);
+}
+
+.budget-legend { display: flex; flex-wrap: wrap; gap: 3px 8px; margin-top: 5px; }
+.budget-legend-item { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 800; color: #C5D2EA; font-variant-numeric: tabular-nums; }
+.budget-legend-more { font-size: 10px; color: #9AA8C4; }
+#budget-month-slot .budget-legend-item { color: var(--brown); }
+
+.budget-day-cats { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+.budget-day-cat {
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 6px; row-gap: 1px; align-items: center;
+}
+.budget-day-cat-name { font-size: 11px; font-weight: 900; color: #E8EEF8; display: inline-flex; align-items: center; gap: 4px; }
+.budget-day-cat .budget-bar { height: 8px; margin: 0; grid-column: 2; grid-row: 1; }
+.budget-day-cat .budget-bar-fill { border-radius: 0 6px 6px 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+.budget-day-cat .budget-state-tag { grid-column: 3; grid-row: 1; font-size: 10px; padding: 1px 5px; }
+.budget-day-cat-amt { grid-column: 1 / -1; font-size: 10px; font-weight: 700; color: #B9C8E0; font-variant-numeric: tabular-nums; }
+.budget-day-cat[data-budget-level="warn"] .budget-day-cat-amt { color: #F5D56A; }
+.budget-day-cat[data-budget-level="over"] .budget-day-cat-amt { color: #FFB0A0; }
+.budget-day-more {
+  cursor: pointer; font-family: inherit; background: none; border: none; padding: 2px 0 0;
+  font-size: 11px; font-weight: 900; color: var(--gold-2); text-align: left;
+}
+
+#b-cat-fields label { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; text-align: left; }
+#b-cat-fields label .cat-dot { width: 10px; height: 10px; }
+#b-cat-fields label input { flex: 1 0 100%; width: 100%; }
+
+#budget-month-slot .budget-cat-name { display: flex; align-items: center; gap: 6px; }
+#budget-month-slot .budget-cat-item .budget-bar[data-budget-level="warn"] { border-color: #C99620; box-shadow: 0 0 0 2px #F5B71E, inset 0 3px 3px rgba(90, 50, 10, .25); }
+#budget-month-slot .budget-cat-item .budget-bar[data-budget-level="over"] { border-color: #E8452A; box-shadow: 0 0 0 2px #E8452A, inset 0 3px 3px rgba(90, 50, 10, .25); }
+
+/* 有分类行时再压一点高度，避免打字行被页签挡住 */
+@media (max-height: 900px) {
+  body:has(#budget-day-cats:not(:empty)) .total-card { margin-top: 44px; padding: 8px 14px 8px; }
+  body:has(#budget-day-cats:not(:empty)) .day-total { font-size: 34px; margin-bottom: 4px; }
+  body:has(#budget-day-cats:not(:empty)) #mic-btn { zoom: .7; }
+  body:has(#budget-day-cats:not(:empty)) .mic-hint { font-size: 13px; margin-top: 2px; }
+  body:has(#budget-day-cats:not(:empty)) .record-panel { margin-top: 8px; }
+  body:has(#budget-day-cats:not(:empty)) .budget-day-cats { margin-top: 4px; gap: 3px; padding-bottom: 28px; }
+  body:has(#budget-day-cats:not(:empty)) .total-card .budget-pace { margin-top: 4px; }
+}
+
+.budget-bar-fill:has(.budget-seg), #budget-day-bar-fill, #budget-month-bar-fill { background-color: transparent; background-image: none; box-shadow: none; }

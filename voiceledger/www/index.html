@@ -46,11 +46,16 @@
     </div>
     <div id="budget-day-card" class="budget-card" hidden>
       <div id="budget-day-monthly">
-        <div id="budget-day-text" class="budget-text"></div>
-        <div class="budget-bar" aria-hidden="true"><div id="budget-day-bar-fill" class="budget-bar-fill"></div></div>
+        <div class="budget-text-row">
+          <div id="budget-day-text" class="budget-text"></div>
+          <span id="budget-day-state" class="budget-state-tag" hidden></span>
+        </div>
+        <div class="budget-bar" id="budget-day-bar" aria-hidden="true"><div id="budget-day-bar-fill" class="budget-bar-fill"></div><div class="budget-bar-over-tail" hidden></div></div>
+        <div id="budget-day-legend" class="budget-legend" hidden></div>
         <div id="budget-day-pace" class="budget-pace"></div>
       </div>
       <div id="budget-day-onlycat" class="budget-onlycat" hidden>已设置分类预算，可在月统计里看进度</div>
+      <div id="budget-day-cats" class="budget-day-cats"></div>
       <button type="button" id="budget-day-edit" class="budget-edit-btn">改预算</button>
     </div>
     </div><!-- /total-card -->
