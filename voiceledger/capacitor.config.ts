@@ -4,7 +4,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  * 不加载任何线上地址，不依赖服务器。数据存手机本地 localStorage。 */
 const config: CapacitorConfig = {
   appId: 'com.fhao.voiceledger',
-  appName: '语音记账',
+  appName: '喵喵爱记账',
   webDir: 'www',
 };
 
