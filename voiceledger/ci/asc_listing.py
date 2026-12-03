@@ -263,6 +263,35 @@ def read_iap():
     for nm, path in (("subscriptionVersions", f"/v1/subscriptions/{sid}/subscriptionVersions"), ("subscriptionSubmission", f"/v1/subscriptions/{sid}/subscriptionSubmission")):
         r = call("GET", path, soft=True)
         out[nm] = r if "_error" in r else r.get("data")
+    av = call("GET", f"/v1/subscriptions/{sid}/subscriptionAvailability", soft=True)
+    if "_error" in av:
+        out["subscriptionAvailability"] = av
+    else:
+        d = av.get("data")
+        if not d:
+            out["subscriptionAvailability"] = None
+        else:
+            ids = sorted(t["id"] for t in get_all(f"/v1/subscriptionAvailabilities/{d['id']}/availableTerritories?limit=200"))
+            out["subscriptionAvailability"] = {
+                "id": d["id"],
+                "availableInNewTerritories": d["attributes"].get("availableInNewTerritories"),
+                "total": len(ids),
+                "exclude_28_still_on": sorted(c for c in EXCLUDE_28 if c in ids),
+                "exclude_28_off": sorted(c for c in EXCLUDE_28 if c not in ids),
+                "spot": {k: (k in ids) for k in KEEP_SPOT + ["CHN", "DEU", "FRA"]},
+            }
+    pa = call("GET", f"/v1/subscriptions/{sid}/subscriptionPlanAvailabilities?limit=50", soft=True)
+    if "_error" in pa:
+        out["subscriptionPlanAvailabilities"] = pa
+    else:
+        rows = []
+        for x in pa.get("data", []):
+            ids = sorted(t["id"] for t in get_all(f"/v1/subscriptionPlanAvailabilities/{x['id']}/availableTerritories?limit=200"))
+            rows.append({"id": x["id"], "planType": x["attributes"].get("planType"),
+                         "availableInNewTerritories": x["attributes"].get("availableInNewTerritories"),
+                         "total": len(ids),
+                         "exclude_28_still_on": sorted(c for c in EXCLUDE_28 if c in ids)})
+        out["subscriptionPlanAvailabilities"] = rows
     return out
 show("IAP subscription", read_iap())
 SUBS_STATES = "READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES,CANCELING,COMPLETING,COMPLETE"
