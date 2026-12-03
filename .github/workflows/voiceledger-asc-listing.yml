@@ -22,6 +22,9 @@ on:
       set_shots:
         description: "1 = upload voiceledger/store/shots_ja/*.png to ja iPhone 6.9 set (requires read_only=0)"
         default: "0"
+      set_meta:
+        description: "1 = copyright, FINANCE category, age rating, review detail, ja data-claim fix (requires read_only=0)"
+        default: "0"
 concurrency:
   group: voiceledger-asc-listing
   cancel-in-progress: false
@@ -52,4 +55,7 @@ jobs:
           SET_NOTIFY: ${{ inputs.set_notify }}
           SET_URLS: ${{ inputs.set_urls }}
           SET_SHOTS: ${{ inputs.set_shots }}
+          SET_META: ${{ inputs.set_meta }}
+          ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
+          ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}
         run: python3 ci/asc_listing.py

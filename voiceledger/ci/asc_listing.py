@@ -26,6 +26,7 @@ SET_PRIMARY_JA = os.environ.get("SET_PRIMARY_JA") == "1"
 SET_NOTIFY = os.environ.get("SET_NOTIFY") == "1"
 SET_URLS = os.environ.get("SET_URLS") == "1"      # privacy / support / marketing URLs (voiceledger pages only)
 SET_SHOTS = os.environ.get("SET_SHOTS") == "1"    # upload store/shots_ja/*.png to ja iPhone 6.9" set
+SET_META = os.environ.get("SET_META") == "1"      # copyright, category FINANCE, age rating, review detail, ja data-claim fix
 PAGES = "https://fhao416155-alt.github.io/voiceledger/"
 
 # Store text from the app's own Japanese UI (www/lang_ja.js). Invite is not advertised: it is not on yet.
@@ -159,12 +160,28 @@ for v in vs:
     soft_get(f"appStoreReviewDetail {v['id']}", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail")
     soft_get(f"build {v['id']}", f"/v1/appStoreVersions/{v['id']}/build")
     soft_get(f"submission {v['id']}", f"/v1/appStoreVersions/{v['id']}/appStoreVersionSubmission")
-soft_get("appEncryptionDeclarations", f"/v1/apps/{aid}/appEncryptionDeclarations")
+_c = call("GET", "/v1/appCategories?filter[platforms]=IOS&limit=200", soft=True)
+show("FINANCE category", [c for c in _c.get("data", []) if c["id"] == "FINANCE"] or _c)
+for i in infos:
+    show("appInfo primaryCategory", call("GET", f"/v1/appInfos/{i['id']}/primaryCategory", soft=True).get("data"))
+    show("appInfo secondaryCategory", call("GET", f"/v1/appInfos/{i['id']}/secondaryCategory", soft=True))
+    show("appStoreAgeRating", {"appStoreAgeRating": call("GET", f"/v1/appInfos/{i['id']}")["data"]["attributes"].get("appStoreAgeRating")})
+for v in vs:
+    _r = call("GET", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail", soft=True).get("data")
+    if _r:
+        _a = dict(_r["attributes"]); _a["contactPhone"] = "<set>" if _a.get("contactPhone") else None; _a["contactEmail"] = "<set>" if _a.get("contactEmail") else None
+        show("appStoreReviewDetail REDACTED", _a)
+    else: show("appStoreReviewDetail REDACTED", None)
+    show("version copyright/releaseType", {k: v["attributes"].get(k) for k in ("copyright", "releaseType", "appStoreState")})
+soft_get("appEncryptionDeclarations", f"/v1/appEncryptionDeclarations?filter[app]={aid}")
+soft_get("app contentRights", f"/v1/apps/{aid}?fields[apps]=contentRightsDeclaration")
+soft_get("appAvailability v2", f"/v2/appAvailabilities/{aid}?include=territoryAvailabilities&limit[territoryAvailabilities]=3")
+soft_get("app dataUsages (public API?)", f"/v1/apps/{aid}/appDataUsages")
 soft_get("availability", f"/v1/apps/{aid}/appAvailabilityV2")
 soft_get("subscriptionGroups", f"/v1/apps/{aid}/subscriptionGroups")
 soft_get("appPriceSchedule", f"/v1/apps/{aid}/appPriceSchedule")
 
-if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS):
+if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META):
     print("\nREAD ONLY. No changes.")
     sys.exit(0)
 
@@ -227,6 +244,55 @@ if SET_URLS:
             call("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": l["id"], "attributes": {"supportUrl": PAGES + "support.html", "marketingUrl": PAGES}}})
             print("support/marketing set", l["attributes"]["locale"])
     dump_info(editable_info); dump_vloc(editable_ver)
+
+
+REVIEW_NOTES = ("No account or login. Languages follow the device (Japanese / Simplified Chinese / English). "
+ "To add an entry: hold the cat (speech), type in the field, or tap the camera cat to scan a receipt. Day/week/month/year totals and budgets are in the bottom tabs. "
+ "Adding a new entry requires Premium: 3-day free trial, then auto-renewing monthly subscription (StoreKit). Restore is in Settings. "
+ "Ledger data stays on the device. Speech uses iOS speech recognition. Receipts are read on-device with Apple Vision. "
+ "App Store Server Notifications V2 go to our server for subscription status. "
+ "The invite section in Settings is not offered as a store feature yet and stays inactive until a paid subscription is active; you do not need to test it to review the app.")
+AGE = {"advertising": False, "gambling": False, "lootBox": False, "unrestrictedWebAccess": False, "userGeneratedContent": False,
+       "messagingAndChat": False, "parentalControls": False, "ageAssurance": False, "healthOrWellnessTopics": False}
+for k in ("violenceCartoonOrFantasy", "violenceRealistic", "violenceRealisticProlongedGraphicOrSadistic", "gunsOrOtherWeapons", "profanityOrCrudeHumor",
+          "horrorOrFearThemes", "alcoholTobaccoOrDrugUseOrReferences", "sexualContentOrNudity", "sexualContentGraphicAndNudity",
+          "matureOrSuggestiveThemes", "medicalOrTreatmentInformation", "gamblingSimulated", "contests"):
+    AGE[k] = "NONE"
+
+if SET_META:
+    if not editable_info or not editable_ver: print("nothing editable"); sys.exit(1)
+    vid = editable_ver["id"]; iid = editable_info["id"]
+    # 1 copyright (+ releaseType only if empty)
+    at = {"copyright": "2026 HAO FENG"}
+    if not editable_ver["attributes"].get("releaseType"): at["releaseType"] = "MANUAL"
+    call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": at}}); print("version attrs set", list(at))
+    # 2 category FINANCE only
+    cats = call("GET", "/v1/appCategories?filter[platforms]=IOS&limit=200")["data"]
+    assert any(c["id"] == "FINANCE" for c in cats), "FINANCE not in IOS categories"
+    call("PATCH", f"/v1/appInfos/{iid}", {"data": {"type": "appInfos", "id": iid, "relationships": {"primaryCategory": {"data": {"type": "appCategories", "id": "FINANCE"}}}}})
+    print("primaryCategory FINANCE set")
+    # 3 age rating: only the given factual answers; stop and print any extra required field
+    decl = call("GET", f"/v1/appInfos/{iid}/ageRatingDeclaration")["data"]
+    known = set(decl["attributes"].keys()); want = {k: v for k, v in AGE.items() if k in known}
+    print("age keys not in declaration:", sorted(set(AGE) - known))
+    r = call("PATCH", f"/v1/ageRatingDeclarations/{decl['id']}", {"data": {"type": "ageRatingDeclarations", "id": decl["id"], "attributes": want}}, soft=True)
+    if "_error" in r: print("AGE RATING PATCH REJECTED:", r["_error"], r["_msg"][:1500])
+    else: print("age rating answers set:", len(want))
+    # 4 review detail
+    ph = os.environ.get("ASC_REVIEW_PHONE", "").strip(); em = os.environ.get("ASC_REVIEW_EMAIL", "").strip()
+    if not ph or not em: print("ASC_REVIEW_PHONE/EMAIL empty; abort review detail"); sys.exit(1)
+    ra = {"contactFirstName": "HAO", "contactLastName": "FENG", "contactPhone": ph, "contactEmail": em, "demoAccountRequired": False, "notes": REVIEW_NOTES}
+    cur = call("GET", f"/v1/appStoreVersions/{vid}/appStoreReviewDetail", soft=True).get("data")
+    if cur: call("PATCH", f"/v1/appStoreReviewDetails/{cur['id']}", {"data": {"type": "appStoreReviewDetails", "id": cur["id"], "attributes": ra}}); print("review detail patched")
+    else: call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": ra, "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}}); print("review detail created")
+    # 5 ja data-claim fix (exact replacements only)
+    vl = next(l for l in get_all(f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations") if l["attributes"]["locale"] == "ja")
+    pt, ds = vl["attributes"]["promotionalText"], vl["attributes"]["description"]
+    pt2 = pt.replace("データはこのiPhoneの中だけ。", "家計簿の記録はこのiPhoneの中だけに保存されます。")
+    ds2 = ds.replace("・記録はすべてこのiPhoneの中だけに保存。アカウント登録やログインは不要", "・家計簿の記録はこのiPhoneの中だけに保存。アカウント登録やログインは不要")
+    assert pt2 != pt and ds2 != ds and len(pt2) <= 170, (pt2 != pt, ds2 != ds, len(pt2))
+    call("PATCH", f"/v1/appStoreVersionLocalizations/{vl['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": vl["id"], "attributes": {"promotionalText": pt2, "description": ds2}}})
+    print("ja promo/description fixed; promo len", len(pt2))
 
 def upload_ops(ops, path):
     blob = open(path, "rb").read()
