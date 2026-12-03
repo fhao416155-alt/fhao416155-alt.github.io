@@ -15,7 +15,8 @@
     "@capacitor-community/speech-recognition": "^8.0.0",
     "@capacitor/camera": "^8.2.7",
     "@capacitor/core": "^8.6.3",
-    "@capacitor/ios": "^8.6.3"
+    "@capacitor/ios": "^8.6.3",
+    "capacitor-vision-ocr": "file:plugins/capacitor-vision-ocr"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",

@@ -149,19 +149,19 @@
   }
 
   // ---- 压缩：最长边 1600px，JPEG 0.7 ----
-  function compressImage(src) {
+  function compressImage(src, maxEdge, quality) {
     return new Promise(function (resolve, reject) {
       var img = new Image();
       img.onload = function () {
         var w = img.naturalWidth, h = img.naturalHeight;
         if (!w || !h) { reject(new Error('empty')); return; }
-        var k = Math.min(1, PHOTO_MAX_EDGE / Math.max(w, h));
+        var k = Math.min(1, (maxEdge || PHOTO_MAX_EDGE) / Math.max(w, h));
         var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
         var c = document.createElement('canvas'); c.width = cw; c.height = ch;
         var ctx = c.getContext('2d');
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
         ctx.drawImage(img, 0, 0, cw, ch);
-        try { resolve(c.toDataURL('image/jpeg', PHOTO_QUALITY)); } catch (err) { reject(err); }
+        try { resolve(c.toDataURL('image/jpeg', quality || PHOTO_QUALITY)); } catch (err) { reject(err); }
       };
       img.onerror = function () { reject(new Error('decode')); };
       img.src = src;
@@ -881,6 +881,112 @@
     fillPhoto.commit().then(function (ids) { fields.photos = ids; addExpense(fields); fillPhoto.clear(); });
   });
 
+  // ---------- 拍小票记账：拍/选一张小票 → 本机 OCR（Apple Vision，离线免费）→ 确认表 → 记账 ----------
+  var scanPay = payToggleWire('s-pay');
+  var scanDraft = null; // { data, parsed }
+  function ocrNative() {
+    var C = window.Capacitor;
+    try {
+      if (C && C.Plugins && C.Plugins.VisionOcr && (!C.isNativePlatform || C.isNativePlatform())) return C.Plugins.VisionOcr;
+    } catch (err) {}
+    return null;
+  }
+  // 返回识别出的文字；null = 这台设备/环境没有 OCR（浏览器、没同步原生插件）
+  function ocrRecognize(dataUrl) {
+    if (typeof window.__OCR_MOCK === 'function') {
+      return Promise.resolve().then(function () { return window.__OCR_MOCK(dataUrl); }).then(function (t) { return t == null ? null : String(t); });
+    }
+    var pl = ocrNative();
+    if (!pl) return Promise.resolve(null);
+    var work = pl.recognize({ image: String(dataUrl).replace(/^data:[^,]*,/, '') }).then(function (r) { return (r && r.text) || ''; });
+    var timeout = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 25000); });
+    return Promise.race([work, timeout]).catch(function () { return null; });
+  }
+  function setScanBusy(on) { $('scan-busy').hidden = !on; }
+  function scanDot() {
+    var d = $('s-cat-dot');
+    d.style.background = catColor($('s-category').value);
+    d.setAttribute('data-category', $('s-category').value);
+  }
+  function openScanSheet(data, parsed, ocrText) {
+    scanDraft = { data: data, parsed: parsed };
+    $('scan-img').src = data;
+    var amt = parsed && parsed.amount > 0 ? parsed.amount : null;
+    $('s-amount').value = amt != null ? amt : '';
+    fillCategorySelect($('s-category'), (parsed && parsed.category) || '购物');
+    scanDot();
+    $('s-note').value = (parsed && parsed.note) || '';
+    $('s-date').value = (parsed && parsed.date) || todayISO();
+    scanPay.set((parsed && parsed.payment) || 'mobile');
+    var st = $('scan-state');
+    if (amt != null) { st.textContent = '认出合计 ' + money(amt) + '，请核对再记账'; st.setAttribute('data-state', 'ok'); }
+    else if (ocrText === null) { st.textContent = '这台设备暂时不能认字，请手动填金额'; st.setAttribute('data-state', 'none'); }
+    else { st.textContent = '没认出金额，请手动填一下'; st.setAttribute('data-state', 'none'); }
+    $('scan-mask').hidden = false;
+    if (amt == null) setTimeout(function () { try { $('s-amount').focus(); } catch (err) {} }, 60);
+  }
+  function processScanPhoto(dataUrl) {
+    setScanBusy(true);
+    var stored = null, ocrText = null;
+    return Promise.all([
+      compressImage(dataUrl).then(function (d) { stored = d; }),
+      ocrRecognize(dataUrl).then(function (t) { ocrText = t; }, function () { ocrText = null; })
+    ]).then(function () {
+      var parsed = null;
+      if (ocrText && window.ReceiptParser) { try { parsed = window.ReceiptParser.parseReceipt(ocrText, todayISO()); } catch (err) { parsed = null; } }
+      setScanBusy(false);
+      openScanSheet(stored, parsed, ocrText);
+    }).catch(function () {
+      setScanBusy(false);
+      toast('这张照片没能读出来，换一张试试');
+    });
+  }
+  var scanBusyNow = false;
+  function startScan() {
+    if (scanBusyNow) return;
+    var cam = nativeCamera();
+    if (cam) {
+      scanBusyNow = true;
+      cam.getPhoto({
+        quality: 90, resultType: 'dataUrl', source: 'PROMPT',
+        width: 2400, height: 2400, correctOrientation: true, saveToGallery: false, allowEditing: false,
+        promptLabelHeader: '拍小票', promptLabelPhoto: '相册', promptLabelPicture: '拍照', promptLabelCancel: '取消'
+      }).then(function (r) { return processScanPhoto(r.dataUrl); }, function (err) {
+        var m = String(err && err.message || err || '');
+        if (/cancel/i.test(m)) return;
+        if (/denied|permission|authori/i.test(m)) toast('没有相机/相册权限，请到 设置 里允许喵喵爱记账');
+        else toast('这张照片没能读出来，换一张试试');
+      }).then(function () { scanBusyNow = false; });
+    } else {
+      $('scan-file-input').value = '';
+      $('scan-file-input').click();
+    }
+  }
+  $('scan-btn').addEventListener('click', startScan);
+  $('scan-file-input').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    setScanBusy(true);
+    compressImage(url, 2400, 0.9).then(function (d) { URL.revokeObjectURL(url); return processScanPhoto(d); }, function () {
+      URL.revokeObjectURL(url); setScanBusy(false); toast('这张照片没能读出来，换一张试试');
+    });
+  });
+  $('s-category').addEventListener('change', scanDot);
+  $('s-cancel').addEventListener('click', function () { $('scan-mask').hidden = true; scanDraft = null; });
+  $('scan-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var amt = parseFloat($('s-amount').value);
+    if (!(amt > 0) || !scanDraft) return;
+    var fields = {
+      amount: amt, note: $('s-note').value.trim(), category: $('s-category').value,
+      payment: scanPay.get(), date: $('s-date').value || todayISO(), raw: '拍小票'
+    };
+    var data = scanDraft.data, id = newPhotoId();
+    $('scan-mask').hidden = true; scanDraft = null;
+    photoPut(id, data).then(function () { fields.photos = [id]; addExpense(fields); });
+  });
+
   // ---------- 按住说话 ----------
   var SR = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition) || null;
   var WebSR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -962,7 +1068,7 @@
     if (holding) return;
     holding = true; banked = ''; sessionText = '';
     $('mic-btn').classList.add('recording');
-    $('mic-hint').textContent = '正在听……松开就记账';
+    $('mic-hint').textContent = '正在听…松开记账';
     setStatus(''); $('mic-live').textContent = '';
     if (SR) nativeBegin(); else webStart();
     if (!SR && !WebSR) { holding = false; setStatus('这个环境用不了语音，请用打字记账'); }
@@ -972,7 +1078,7 @@
     if (!holding) return;
     holding = false;
     $('mic-btn').classList.remove('recording');
-    $('mic-hint').textContent = '按住话筒说话，松开就记账';
+    $('mic-hint').textContent = '按住说话';
     var finish = function () {
       var t = (banked + ' ' + sessionText).trim();
       banked = ''; sessionText = ''; $('mic-live').textContent = '';

@@ -123,12 +123,12 @@ button { color: inherit; }
 }
 .record-panel { filter: drop-shadow(0 6px 10px rgba(10, 5, 25, .45)); }
 
-#mic-btn {
+#mic-btn, #scan-btn {
   position: relative; width: 138px; height: 138px; padding: 0; border: none; background: none; cursor: pointer; color: inherit;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   display: block; margin: 0 auto; overflow: visible;
 }
-#mic-btn img, #mic-btn span { pointer-events: none; }
+#mic-btn img, #mic-btn span, #scan-btn img, #scan-btn span { pointer-events: none; }
 .mic-glow { position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; border-radius: 50%; opacity: 0;
   background: radial-gradient(circle, rgba(255, 213, 74, .85), rgba(255, 160, 40, .35) 55%, rgba(255, 160, 40, 0) 72%); }
 .mic-cat {
@@ -144,7 +144,9 @@ button { color: inherit; }
 .mic-badge svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 0 rgba(90, 30, 0, .6)); }
 .mic-waves i { position: absolute; left: 50%; top: 50%; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%; border: 4px solid var(--gold); opacity: 0; }
 #mic-btn:active .mic-cat { transform: scale(.95); }
-#mic-btn:active .mic-ring { filter: drop-shadow(0 2px 3px rgba(70, 30, 0, .5)) brightness(.95); }
+#scan-btn:active .mic-cat { transform: scale(.95); }
+#scan-btn:active .mic-cat.mirror { transform: scaleX(-.95) scaleY(.95); }
+#mic-btn:active .mic-ring, #scan-btn:active .mic-ring { filter: drop-shadow(0 2px 3px rgba(70, 30, 0, .5)) brightness(.95); }
 #mic-btn.recording .mic-glow { opacity: 1; animation: glowpulse .8s ease-in-out infinite alternate; }
 #mic-btn.recording .mic-cat { transform: scale(1.06); animation: bob .42s ease-in-out infinite alternate; }
 #mic-btn.recording .mic-ring { filter: drop-shadow(0 0 10px rgba(255, 213, 74, .95)) brightness(1.12) saturate(1.2); }
@@ -550,7 +552,7 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
   .total-card .budget-setup-card::before { width: 36px; height: 36px; }
   .total-card .budget-setup-hint { font-size: 11px; }
   .record-panel { margin-top: 10px; }
-  #mic-btn { zoom: .84; }
+  #mic-btn, #scan-btn { zoom: .84; }
 }
 
 /* [merge] 有预算卡时，常见手机高度（≤900）也用紧凑排版，让「打字记账」那一行不被页签挡住（需要 :has，iOS 15.4+；更老的系统就保持原样） */
@@ -564,7 +566,7 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
   body:has(#budget-day-card:not([hidden])) .total-card .budget-pace { margin-top: 6px; min-height: 26px; padding-right: 66px; font-size: 12px; align-items: center; }
   body:has(#budget-day-card:not([hidden])) .total-card .budget-edit-btn { position: absolute; right: 8px; bottom: 7px; margin: 0; height: 26px; }
   body:has(#budget-day-card:not([hidden])) .record-panel { margin-top: 10px; }
-  body:has(#budget-day-card:not([hidden])) #mic-btn { zoom: .84; }
+  body:has(#budget-day-card:not([hidden])) #mic-btn, body:has(#budget-day-card:not([hidden])) #scan-btn { zoom: .84; }
 }
 
 /* =====================================================================
@@ -645,7 +647,7 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
 @media (max-height: 900px) {
   body:has(#budget-day-cats:not(:empty)) .total-card { margin-top: 44px; padding: 8px 14px 8px; }
   body:has(#budget-day-cats:not(:empty)) .day-total { font-size: 34px; margin-bottom: 4px; }
-  body:has(#budget-day-cats:not(:empty)) #mic-btn { zoom: .7; }
+  body:has(#budget-day-cats:not(:empty)) #mic-btn, body:has(#budget-day-cats:not(:empty)) #scan-btn { zoom: .7; }
   body:has(#budget-day-cats:not(:empty)) .mic-hint { font-size: 13px; margin-top: 2px; }
   body:has(#budget-day-cats:not(:empty)) .record-panel { margin-top: 8px; }
   body:has(#budget-day-cats:not(:empty)) .budget-day-cats { margin-top: 4px; gap: 3px; padding-bottom: 28px; }
@@ -653,3 +655,57 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
 }
 
 .budget-bar-fill:has(.budget-seg), #budget-day-bar-fill, #budget-month-bar-fill { background-color: transparent; background-image: none; box-shadow: none; }
+
+
+/* =====================================================================
+ * [build8] 拍小票：左右对称的两个圆形按钮（左 语音、右 拍小票）
+ * ===================================================================== */
+.mic-pair { display: flex; justify-content: center; align-items: flex-start; gap: 8px; }
+.mic-col { flex: 1 1 0; min-width: 0; max-width: 168px; text-align: center; }
+.mic-col .mic-hint { white-space: nowrap; }
+#scan-btn { touch-action: manipulation; }
+.mic-cat.mirror { transform: scaleX(-1); }
+.scan-badge { background: radial-gradient(circle at 35% 28%, #8FD0FF, #3A8EE0 55%, #1F5FB0); border-color: #FFE07A; }
+.scan-badge svg { width: 26px; height: 26px; filter: drop-shadow(0 1px 0 rgba(10, 30, 90, .6)); }
+
+.scan-modal { max-height: 92vh; }
+.scan-top { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 4px; }
+.scan-thumb {
+  flex: none; width: 84px; height: 112px; border-radius: 10px; overflow: hidden; background: #2A1E3E;
+  border: 3px solid #C9964A; box-shadow: 0 0 0 2px #5A2A08, 0 3px 6px rgba(60, 30, 0, .35);
+}
+.scan-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scan-top-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.scan-state { font-size: 13px; font-weight: 900; line-height: 1.35; color: var(--brown); min-height: 18px; }
+.scan-state[data-state="ok"] { color: #2D8A33; }
+.scan-state[data-state="none"] { color: #C0381A; }
+.scan-cat-row { display: flex; align-items: center; gap: 8px; }
+.scan-cat-row select { flex: 1; min-width: 0; }
+.scan-cat-dot { width: 16px; height: 16px; flex: none; }
+.scan-busy { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; background: rgba(15, 8, 25, .55); }
+.scan-busy[hidden] { display: none; }
+.scan-busy-box {
+  padding: 14px 22px; font-size: 16px; font-weight: 900; color: var(--cream-2, #FFF3C8); text-shadow: 0 2px 0 rgba(0, 0, 0, .6);
+  background: #2B1B3D; border: 3px solid #F5B71E; border-radius: 16px; box-shadow: 0 6px 14px rgba(0, 0, 0, .5);
+}
+
+/* [build8] 小屏（高度 ≤720）+ 预算分类行：隐藏图例、每天还能花只占一行，话筒/拍小票仍在第一屏 */
+@media (max-height: 720px) {
+  body:has(#budget-day-cats:not(:empty)) .budget-legend { display: none; }
+  body:has(#budget-day-cats:not(:empty)) .total-card .budget-pace { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0; padding-right: 66px; display: block; font-size: 11px; line-height: 20px; }
+  body:has(#budget-day-cats:not(:empty)) .total-card .budget-pace::before { display: none; }
+  body:has(#budget-day-cats:not(:empty)) .total-card .budget-text { font-size: 12px; }
+  body:has(#budget-day-cats:not(:empty)) .total-card { padding-top: 6px; padding-bottom: 6px; margin-top: 38px; }
+  body:has(#budget-day-cats:not(:empty)) .day-total { font-size: 30px; line-height: 1.1; margin-bottom: 2px; }
+  body:has(#budget-day-cats:not(:empty)) .budget-day-cat-amt { font-size: 10px; line-height: 1.2; }
+  body:has(#budget-day-cats:not(:empty)) .budget-day-cats { padding-bottom: 22px; }
+  body:has(#budget-day-cats:not(:empty)) .record-panel { margin-top: 6px; }
+}
+
+
+/* [build8] 美术正式图：徽章是图片，放在外侧下角（左 话筒 / 右 相机）；猫图不翻转 */
+img.mic-badge {
+  left: 0; right: auto; bottom: -4px; width: 50px; height: 50px; border: none; border-radius: 0; background: none; box-shadow: none; display: block;
+}
+img.mic-badge.scan-badge { left: auto; right: 0; }
+#mic-btn.recording img.mic-badge { background: none; filter: drop-shadow(0 0 6px rgba(255, 213, 74, .9)) saturate(1.3) brightness(1.1); }

@@ -53,7 +53,9 @@ jobs:
         run: npm ci
 
       - name: Parser tests
-        run: node tests/parser.test.js
+        run: |
+          node tests/parser.test.js
+          node tests/receipt.test.js
 
       - name: CocoaPods available
         run: |
@@ -65,11 +67,19 @@ jobs:
           npx cap sync ios
           test -f ios/App/App/public/index.html
           test -f ios/App/App/public/parser.js
+          test -f ios/App/App/public/receipt_parser.js || { echo "::error::receipt_parser.js not copied into the iOS app"; exit 1; }
+          test -f ios/App/App/public/assets/cat_mic_btn.webp
+          test -f ios/App/App/public/assets/cat_receipt_btn.webp
+          test -f ios/App/App/public/assets/badge_mic.webp
+          test -f ios/App/App/public/assets/badge_camera.webp
           test -f ios/App/App.xcworkspace/contents.xcworkspacedata || { echo "::error::cap sync did not produce App.xcworkspace (pod install failed?)"; exit 1; }
           test -f ios/App/Podfile.lock
           grep -q "CapacitorCommunitySpeechRecognition" ios/App/Podfile.lock || { echo "::error::SpeechRecognition pod is not installed"; exit 1; }
           grep -E "^  - (Capacitor|CapacitorCordova|CapacitorCommunitySpeechRecognition) " ios/App/Podfile.lock
           grep -q '"SpeechRecognition"' ios/App/App/capacitor.config.json || { echo "::error::SpeechRecognition missing from packageClassList"; cat ios/App/App/capacitor.config.json; exit 1; }
+          grep -q "CapacitorVisionOcr" ios/App/Podfile.lock || { echo "::error::CapacitorVisionOcr pod (Apple Vision OCR) is not installed"; exit 1; }
+          grep -q '"VisionOcr"' ios/App/App/capacitor.config.json || { echo "::error::VisionOcr missing from packageClassList"; cat ios/App/App/capacitor.config.json; exit 1; }
+          echo "✅ VisionOcr (Apple Vision OCR plugin) pod + packageClassList present"
           if grep -q '"server"' ios/App/App/capacitor.config.json; then echo "::error::server block present; app must be self-contained"; exit 1; fi
 
       - name: Install App Store Connect API key
@@ -130,6 +140,8 @@ jobs:
           ls "$APP/Frameworks"
           test -d "$APP/Frameworks/CapacitorCommunitySpeechRecognition.framework" || { echo "::error::SpeechRecognition framework not embedded"; exit 1; }
           test -d "$APP/Frameworks/Capacitor.framework"
+          test -d "$APP/Frameworks/CapacitorVisionOcr.framework" || { echo "::error::VisionOcr (Apple Vision OCR) plugin framework not embedded"; exit 1; }
+          echo "✅ VisionOcr plugin embedded: $(ls -d "$APP"/Frameworks/CapacitorVisionOcr.framework)"
           for fw in "$APP"/Frameworks/*.framework; do
             fid=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$fw/Info.plist"); echo "$(basename "$fw") = $fid"
             if [ "$fid" = "$BUNDLE_ID" ]; then echo "::error::$(basename "$fw") has the app's bundle ID (collision)"; exit 1; fi
@@ -141,7 +153,8 @@ jobs:
           done
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$P")" = "$BUNDLE_ID"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$P")" = "$BUILD_NUMBER"
-          test -f "$APP/public/index.html" && test -f "$APP/public/parser.js" && test -f "$APP/capacitor.config.json"
+          test -f "$APP/public/index.html" && test -f "$APP/public/parser.js" && test -f "$APP/public/receipt_parser.js" && test -f "$APP/capacitor.config.json"
+          test -f "$APP/public/assets/cat_mic_btn.webp" && test -f "$APP/public/assets/cat_receipt_btn.webp"
           grep -q '"server"' "$APP/capacitor.config.json" && { echo "::error::capacitor.config.json has a server block (app must be self-contained)"; exit 1; } || true
           echo "✅ built app OK"
 

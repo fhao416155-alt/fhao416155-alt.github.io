@@ -1,0 +1,12 @@
+{
+  "name": "capacitor-vision-ocr",
+  "version": "1.0.0",
+  "description": "Offline on-device text recognition for Capacitor using Apple Vision (VNRecognizeTextRequest). Free, no cloud.",
+  "license": "MIT",
+  "author": "voiceledger",
+  "private": true,
+  "repository": { "type": "git", "url": "git+https://github.com/fhao416155-alt/fhao416155-alt.github.io.git" },
+  "files": ["ios/Sources", "Package.swift", "CapacitorVisionOcr.podspec"],
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": ">=8.0.0" }
+}

@@ -61,14 +61,28 @@
     </div><!-- /total-card -->
 
     <div class="record-panel">
-      <button id="mic-btn" aria-label="按住说话">
-        <span class="mic-glow" aria-hidden="true"></span>
-        <img class="mic-cat" src="assets/face_kitten.webp" alt="">
-        <img class="mic-ring" src="assets/avatar_frame.webp" alt="">
-        <span class="mic-badge" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V21M8.5 21h7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>
-        <span class="mic-waves" aria-hidden="true"><i></i><i></i></span>
-      </button>
-      <div class="mic-hint" id="mic-hint">按住话筒说话，松开就记账</div>
+      <div class="mic-pair">
+        <div class="mic-col">
+          <button id="mic-btn" aria-label="按住说话">
+            <span class="mic-glow" aria-hidden="true"></span>
+            <img class="mic-cat" src="assets/cat_mic_btn.webp" alt="">
+            <img class="mic-ring" src="assets/avatar_frame.webp" alt="">
+            <img class="mic-badge" src="assets/badge_mic.webp" alt="" aria-hidden="true">
+            <span class="mic-waves" aria-hidden="true"><i></i><i></i></span>
+          </button>
+          <div class="mic-hint" id="mic-hint">按住说话</div>
+        </div>
+        <div class="mic-col">
+          <button id="scan-btn" aria-label="拍小票记账">
+            <span class="mic-glow" aria-hidden="true"></span>
+            <img class="mic-cat scan-cat" id="scan-cat" src="assets/cat_receipt_btn.webp" alt="">
+            <img class="mic-ring" src="assets/avatar_frame.webp" alt="">
+            <img class="mic-badge scan-badge" src="assets/badge_camera.webp" alt="" aria-hidden="true">
+          </button>
+          <div class="mic-hint scan-hint" id="scan-hint">拍小票</div>
+        </div>
+      </div>
+      <input type="file" accept="image/*" hidden id="scan-file-input">
       <div class="mic-status" id="mic-status"></div>
       <div class="mic-live" id="mic-live"></div>
       <div class="type-row">
@@ -234,7 +248,37 @@
   </div>
 </div>
 
+<!-- 拍小票记账：确认表 -->
+<div class="modal-mask" id="scan-mask" hidden>
+  <div class="modal scan-modal" role="dialog" aria-labelledby="scan-title">
+    <div class="modal-title" id="scan-title">拍小票记账</div>
+    <form id="scan-form">
+      <div class="scan-top">
+        <div class="scan-thumb" id="scan-thumb"><img id="scan-img" alt="小票照片"></div>
+        <div class="scan-top-text">
+          <div class="scan-state" id="scan-state"></div>
+          <label class="scan-amount-label">金额（¥）<input type="number" id="s-amount" inputmode="decimal" min="0" step="1" required></label>
+        </div>
+      </div>
+      <label>类别<span class="scan-cat-row"><i class="cat-dot scan-cat-dot" id="s-cat-dot"></i><select id="s-category"></select></span></label>
+      <label>用途 / 店名<input type="text" id="s-note"></label>
+      <label>所属日期<input type="date" id="s-date"></label>
+      <div class="pay-toggle" id="s-pay">
+        <button type="button" data-pay="mobile">手机付款</button>
+        <button type="button" data-pay="cash">现金付款</button>
+      </div>
+      <div class="modal-btns">
+        <span class="spacer"></span>
+        <button type="button" class="ghost-btn" id="s-cancel">取消</button>
+        <button type="submit" class="primary-btn" id="s-save">记账</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="scan-busy" id="scan-busy" hidden role="status"><span class="scan-busy-box">正在认小票…</span></div>
+
 <script src="parser.js"></script>
+<script src="receipt_parser.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
