@@ -556,4 +556,131 @@ if SET_ATTACH:
     st = call("GET", f"/v1/appStoreVersions/{editable_ver['id']}")["data"]["attributes"]
     print("appStoreState after attach:", st.get("appStoreState"), "releaseType", st.get("releaseType"))
 
-print("\ndone. never submitted.")
+def vloc_by_locale(vid, loc):
+    return next((l for l in get_all(f"/v1/appStoreVersions/{vid}/appStoreVersionLocalizations") if l["attributes"]["locale"] == loc), None)
+
+if SET_CONTENT_RIGHTS:
+    r = call("PATCH", f"/v1/apps/{aid}", {"data": {"type": "apps", "id": aid, "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}})
+    show("contentRightsDeclaration after", r["data"]["attributes"].get("contentRightsDeclaration"))
+
+if SET_ZH:
+    if not editable_info or not editable_ver: print("nothing editable"); sys.exit(1)
+    il = next((l for l in get_all(f"/v1/appInfos/{editable_info['id']}/appInfoLocalizations") if l["attributes"]["locale"] == "zh-Hans"), None)
+    if not il: print("no zh-Hans appInfoLocalization; not creating"); sys.exit(1)
+    assert il["attributes"].get("name") == ZH["name"], ("zh name differs, not touching", il["attributes"].get("name"))
+    call("PATCH", f"/v1/appInfoLocalizations/{il['id']}", {"data": {"type": "appInfoLocalizations", "id": il["id"], "attributes": {"subtitle": ZH["subtitle"]}}})
+    print("zh-Hans subtitle set")
+    vl = vloc_by_locale(editable_ver["id"], "zh-Hans")
+    if not vl: print("no zh-Hans version localization; not creating"); sys.exit(1)
+    call("PATCH", f"/v1/appStoreVersionLocalizations/{vl['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": vl["id"],
+         "attributes": {k: ZH[k] for k in ("description", "keywords", "promotionalText")}}})
+    print("zh-Hans description/keywords/promo set")
+    dump_vloc(editable_ver)
+
+if SET_ZH_SHOTS:
+    if not editable_ver: print("no editable version"); sys.exit(1)
+    from PIL import Image
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "store", "shots_zh")
+    files = sorted(f for f in os.listdir(d) if f.endswith(".png"))
+    assert len(files) == 3, files
+    for f in files:
+        assert Image.open(os.path.join(d, f)).size == (1320, 2868), f
+    vl = vloc_by_locale(editable_ver["id"], "zh-Hans")
+    if not vl: print("no zh-Hans localization"); sys.exit(1)
+    sets = get_all(f"/v1/appStoreVersionLocalizations/{vl['id']}/appScreenshotSets")
+    st = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
+    if not st:
+        st = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
+             "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": vl["id"]}}}}})["data"]
+    for old in get_all(f"/v1/appScreenshotSets/{st['id']}/appScreenshots"):
+        call("DELETE", f"/v1/appScreenshots/{old['id']}")
+    for f in files:
+        pth = os.path.join(d, f)
+        r = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": "zh_" + f, "fileSize": os.path.getsize(pth)},
+             "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": st["id"]}}}}})["data"]
+        md5 = upload_ops(r["attributes"]["uploadOperations"], pth)
+        call("PATCH", f"/v1/appScreenshots/{r['id']}", {"data": {"type": "appScreenshots", "id": r["id"], "attributes": {"uploaded": True, "sourceFileChecksum": md5}}})
+    for _ in range(20):
+        shots = get_all(f"/v1/appScreenshotSets/{st['id']}/appScreenshots")
+        states = [(x["attributes"].get("fileName"), (x["attributes"].get("assetDeliveryState") or {}).get("state")) for x in shots]
+        if all(x[1] == "COMPLETE" for x in states) and len(states) == 3: break
+        time.sleep(3)
+    print("zh-Hans screenshots:", states)
+    dump_vloc(editable_ver)
+
+if SET_SUBMIT:
+    def die(m): print("SUBMIT ABORTED:", m); sys.exit(1)
+    if not editable_ver or editable_ver["attributes"].get("versionString") != "1.0" or editable_ver["attributes"].get("appStoreState") != "PREPARE_FOR_SUBMISSION":
+        die("version 1.0 is not PREPARE_FOR_SUBMISSION")
+    vid = editable_ver["id"]; va = call("GET", f"/v1/appStoreVersions/{vid}")["data"]["attributes"]
+    if va.get("releaseType") != "MANUAL": die("releaseType is not MANUAL")
+    if len(apps) != 1 or app["attributes"]["bundleId"] != BUNDLE_ID: die("not exactly this one app")
+    bd = call("GET", f"/v1/appStoreVersions/{vid}/build", soft=True).get("data")
+    if not bd or bd["attributes"].get("version") != "13" or bd["attributes"].get("processingState") != "VALID": die("build 13 (VALID) not attached")
+    if call("GET", f"/v1/apps/{aid}")["data"]["attributes"].get("contentRightsDeclaration") != "DOES_NOT_USE_THIRD_PARTY_CONTENT": die("contentRightsDeclaration not set")
+    for loc in ("ja", "zh-Hans"):
+        vl = vloc_by_locale(vid, loc)
+        if not vl or not all(vl["attributes"].get(k) for k in ("description", "keywords", "promotionalText")): die(f"{loc} description/keywords/promo missing")
+        ss = get_all(f"/v1/appStoreVersionLocalizations/{vl['id']}/appScreenshotSets")
+        n = 0
+        for x in ss:
+            if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67":
+                n += len([y for y in get_all(f"/v1/appScreenshotSets/{x['id']}/appScreenshots") if (y["attributes"].get("assetDeliveryState") or {}).get("state") == "COMPLETE"])
+        if n < 1: die(f"{loc} has no 6.7 screenshot")
+        if loc == "zh-Hans" and n != 3: die(f"zh-Hans has {n} screenshots, want 3")
+    il = [l for l in get_all(f"/v1/appInfos/{editable_info['id']}/appInfoLocalizations") if l["attributes"]["locale"] == "zh-Hans"]
+    if not il or il[0]["attributes"].get("subtitle") != ZH["subtitle"]: die("zh-Hans subtitle missing")
+    rd = call("GET", f"/v1/appStoreVersions/{vid}/appStoreReviewDetail", soft=True).get("data")
+    if not rd or not rd["attributes"].get("contactEmail") or not rd["attributes"].get("contactPhone"): die("review detail contact missing")
+    SUB.clear(); read_iap()
+    if not SUB.get("id"): die("subscription not found")
+    if SUB["jpn_prices"] != ["200"]: die(f"JPY price changed: {SUB['jpn_prices']}")
+    if SUB["intro"] != [("FREE_TRIAL", "THREE_DAYS", 1)]: die(f"intro offer changed: {SUB['intro']}")
+    if not SUB["has_shot"]: die("subscription review screenshot missing")
+    st_ = call("GET", f"/v1/subscriptions/{SUB['id']}")["data"]["attributes"].get("state")
+    if st_ != "READY_TO_SUBMIT": die(f"subscription state is {st_}")
+    open_rs = [x for x in get_all(f"/v1/reviewSubmissions?filter[app]={aid}&limit=50") if x["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES", "COMPLETING")]
+    if open_rs: die(f"an active review submission already exists: {[(x['id'], x['attributes']['state']) for x in open_rs]}")
+    print("\nWILL SUBMIT: app", aid, BUNDLE_ID, "| version 1.0", vid, "| build 13", bd["id"], "| MANUAL release | subscription", PRODUCT_ID, SUB["id"],
+          "| JPY 200 | 3-day free trial | zh-Hans + ja listings | 3 zh screenshots")
+    draft = [x for x in get_all(f"/v1/reviewSubmissions?filter[app]={aid}&filter[state]=READY_FOR_REVIEW&limit=50")]
+    if draft:
+        rsid = draft[0]["id"]; print("reusing existing draft review submission", rsid)
+    else:
+        rsid = call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"},
+                    "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})["data"]["id"]
+        print("created review submission", rsid)
+    items = get_all(f"/v1/reviewSubmissions/{rsid}/items")
+    if not any(((i.get("relationships") or {}).get("appStoreVersion", {}).get("data") or {}).get("id") == vid for i in items):
+        r = call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rsid}}, "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}}, soft=True)
+        if "_error" in r: die(f"could not add appStoreVersion item: {r['_error']} {r['_msg']}")
+        print("added appStoreVersion item", r["data"]["id"])
+    # the subscription: try the review-submission route first, then the (deprecated, still working) subscriptionSubmissions route
+    sub_done = False
+    for rel_name, rel_type in (("subscription", "subscriptions"),):
+        r = call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": rsid}}, rel_name: {"data": {"type": rel_type, "id": SUB["id"]}}}}}, soft=True)
+        print("reviewSubmissionItems with", rel_name, "->", r.get("_error") or "OK", (r.get("_msg") or "")[:700])
+        if "_error" not in r: sub_done = True
+    if not sub_done:
+        r = call("POST", "/v1/subscriptionSubmissions", {"data": {"type": "subscriptionSubmissions", "relationships": {
+            "subscription": {"data": {"type": "subscriptions", "id": SUB["id"]}}}}}, soft=True)
+        print("subscriptionSubmissions ->", r.get("_error") or "OK", (r.get("_msg") or "")[:900])
+        if "_error" not in r: sub_done = True
+    stt = call("GET", f"/v1/subscriptions/{SUB['id']}")["data"]["attributes"].get("state")
+    print("subscription state now:", stt)
+    if not sub_done and stt == "READY_TO_SUBMIT":
+        die(f"subscription could not be attached; NOT submitting the app without it. Draft review submission {rsid} left unsubmitted.")
+    items = get_all(f"/v1/reviewSubmissions/{rsid}/items")
+    show("review submission items before submit", [{"id": i["id"], "state": i["attributes"].get("state"), "rels": {k: ((v.get("data") or {}).get("id")) for k, v in (i.get("relationships") or {}).items() if v.get("data")}} for i in items])
+    r = call("PATCH", f"/v1/reviewSubmissions/{rsid}", {"data": {"type": "reviewSubmissions", "id": rsid, "attributes": {"submitted": True}}}, soft=True)
+    if "_error" in r: die(f"submit PATCH failed: {r['_error']} {r['_msg']}")
+    a = r["data"]["attributes"]; print("SUBMITTED review submission", rsid, "state", a.get("state"), "submittedDate", a.get("submittedDate"))
+    time.sleep(5)
+    print("version state:", call("GET", f"/v1/appStoreVersions/{vid}")["data"]["attributes"].get("appStoreState"))
+    print("subscription state:", call("GET", f"/v1/subscriptions/{SUB['id']}")["data"]["attributes"].get("state"))
+    show("reviewSubmission after", call("GET", f"/v1/reviewSubmissions/{rsid}")["data"]["attributes"])
+    show("items after", [{"id": i["id"], "state": i["attributes"].get("state")} for i in get_all(f"/v1/reviewSubmissions/{rsid}/items")])
+
+print("\ndone. Submitted only if SET_SUBMIT=1 passed every guard.")
