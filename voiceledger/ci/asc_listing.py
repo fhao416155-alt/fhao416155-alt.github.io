@@ -786,11 +786,23 @@ if SET_SUB_MATCH_APP:
             die(f"refusing: current vs app is not 'exactly the 28 extra'. extra={extra} missing={missing}")
         if len(app_on) != 147 or any(c in app_on for c in EXCLUDE_28) or any(k not in app_on for k in keep):
             die("target list is not the app's 147")
-        r = call("PATCH", f"/v1/subscriptionAvailabilities/{avid}/relationships/availableTerritories",
-                 {"data": [{"type": "territories", "id": t} for t in app_on]}, soft=True)
+        # Relationship REPLACE is 403. Apple's "Modify the territory availability of a
+        # subscription" is POST /v1/subscriptionAvailabilities (deprecated 4.4, still the
+        # documented modify for this resource). Same availableInNewTerritories True, only the app's 147.
+        r = call("POST", "/v1/subscriptionAvailabilities", {
+            "data": {
+                "type": "subscriptionAvailabilities",
+                "attributes": {"availableInNewTerritories": True},
+                "relationships": {
+                    "subscription": {"data": {"type": "subscriptions", "id": sid}},
+                    "availableTerritories": {"data": [{"type": "territories", "id": t} for t in app_on]},
+                },
+            }
+        }, soft=True)
         if "_error" in r:
-            die(f"PATCH availableTerritories failed: {r['_error']} {r['_msg']}")
-        print("PATCH availableTerritories ->", r if r else "204 empty")
+            die(f"POST subscriptionAvailabilities failed: {r['_error']} {r['_msg']}")
+        print("POST subscriptionAvailabilities ->", {"id": (r.get("data") or {}).get("id"),
+              "availableInNewTerritories": ((r.get("data") or {}).get("attributes") or {}).get("availableInNewTerritories")})
     av2 = call("GET", f"/v1/subscriptions/{sid}/subscriptionAvailability")["data"]
     now = sorted(t["id"] for t in get_all(f"/v1/subscriptionAvailabilities/{av2['id']}/availableTerritories?limit=200"))
     nt1 = av2["attributes"].get("availableInNewTerritories")
