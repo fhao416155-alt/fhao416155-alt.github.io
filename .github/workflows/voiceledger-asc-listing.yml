@@ -64,6 +64,9 @@ on:
       set_exclude_28:
         description: "1 = make only CHN + EU27 (exactly 28 codes) unavailable; keep GBR/NOR/CHE/ISL/LIE/HKG/MAC/TWN and all others (requires read_only=0)"
         default: "0"
+      set_sub_match_app:
+        description: "1 = set subscription sales territories to the same 147 as the app (remove CHN+EU27 only). Never price, trial, or submit (requires read_only=0)"
+        default: "0"
       set_submit:
         description: "1 = submit version 1.0 + its subscription to App Review in one review submission, guarded (requires read_only=0)"
         default: "0"
@@ -111,6 +114,7 @@ jobs:
           SET_AVAILABILITY: ${{ inputs.set_availability }}
           SET_EXCLUDE_CHN: ${{ inputs.set_exclude_chn }}
           SET_EXCLUDE_28: ${{ inputs.set_exclude_28 }}
+          SET_SUB_MATCH_APP: ${{ inputs.set_sub_match_app }}
           SET_SUBMIT: ${{ inputs.set_submit }}
           ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
           ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}

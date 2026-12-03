@@ -40,6 +40,7 @@ SET_APP_PRICE = os.environ.get("SET_APP_PRICE") == "1"      # app price = Free (
 SET_AVAILABILITY = os.environ.get("SET_AVAILABILITY") == "1"  # app availability = all territories, only when none exists
 SET_EXCLUDE_CHN = os.environ.get("SET_EXCLUDE_CHN") == "1"  # PATCH only the CHN territoryAvailability to available=false (unused this run)
 SET_EXCLUDE_28 = os.environ.get("SET_EXCLUDE_28") == "1"  # PATCH only CHN + EU27 territoryAvailabilities to available=false
+SET_SUB_MATCH_APP = os.environ.get("SET_SUB_MATCH_APP") == "1"  # subscription available territories = the app's current 147; never price/trial/submit
 EXCLUDE_28 = ["CHN","AUT","BEL","BGR","HRV","CYP","CZE","DNK","EST","FIN","FRA","DEU","GRC","HUN","IRL","ITA","LVA","LTU","LUX","MLT","NLD","POL","PRT","ROU","SVK","SVN","ESP","SWE"]
 KEEP_SPOT = ["GBR","NOR","CHE","ISL","LIE","HKG","MAC","TWN","JPN","USA"]
 SET_SUBMIT = os.environ.get("SET_SUBMIT") == "1"  # ONE review submission: version 1.0 + its subscription. Guarded.
@@ -311,7 +312,7 @@ _chk = KEEP_SPOT + ["CHN","DEU","FRA"]
 show("TERRITORIES", {"total": len(_tm), "available_true": sum(1 for v in _tm.values() if v[1] is True), "available_false": sorted(k for k, v in _tm.items() if v[1] is False),
                      "spot": {k: (_tm.get(k) or (None, "MISSING"))[1] for k in _chk}, "availableInNewTerritories": (_av or {}).get("availableInNewTerritories")})
 
-if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH or SET_CONTENT_RIGHTS or SET_ZH or SET_ZH_SHOTS or SET_IPAD_SHOTS or SET_APP_PRICE or SET_AVAILABILITY or SET_EXCLUDE_CHN or SET_EXCLUDE_28 or SET_SUBMIT):
+if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH or SET_CONTENT_RIGHTS or SET_ZH or SET_ZH_SHOTS or SET_IPAD_SHOTS or SET_APP_PRICE or SET_AVAILABILITY or SET_EXCLUDE_CHN or SET_EXCLUDE_28 or SET_SUB_MATCH_APP or SET_SUBMIT):
     print("\nREAD ONLY. No changes.")
     sys.exit(0)
 
@@ -751,6 +752,65 @@ if SET_EXCLUDE_28:
     if any(tm2[k][1] is not True for k in KEEP_SPOT):
         print("a keep territory was changed; stopping"); sys.exit(1)
 
+if SET_SUB_MATCH_APP:
+    def die(m):
+        print("SUB_MATCH_APP ABORTED:", m); sys.exit(1)
+    sid = SUB.get("id")
+    if not sid: die("subscription not found")
+    rs = call("GET", f"/v1/reviewSubmissions?filter[app]={aid}&limit=50", soft=True)
+    for x in ([] if "_error" in rs else rs.get("data", [])):
+        if x["attributes"].get("submitted") is not None:
+            die(f"review submission {x['id']} already submitted; not touching availability")
+    tm = read_territories()
+    app_on = sorted(k for k, v in tm.items() if v[1] is True)
+    app_off = sorted(k for k, v in tm.items() if v[1] is False)
+    if len(tm) != 175 or len(app_on) != 147 or app_off != sorted(EXCLUDE_28):
+        die(f"app territories are not the expected 147/28: total={len(tm)} on={len(app_on)} off={app_off}")
+    keep = [k for k in KEEP_SPOT if k != "LIE"]
+    if any(tm[k][1] is not True for k in keep):
+        die("a keep territory is not available on the app")
+    av = call("GET", f"/v1/subscriptions/{sid}/subscriptionAvailability", soft=True)
+    if "_error" in av or not av.get("data"):
+        die(f"cannot read subscriptionAvailability: {av}")
+    avid = av["data"]["id"]
+    nt0 = av["data"]["attributes"].get("availableInNewTerritories")
+    cur = sorted(t["id"] for t in get_all(f"/v1/subscriptionAvailabilities/{avid}/availableTerritories?limit=200"))
+    print("SUB_MATCH_APP before:", {"id": avid, "total": len(cur), "availableInNewTerritories": nt0,
+          "exclude_28_on": sorted(c for c in EXCLUDE_28 if c in cur)})
+    if cur == app_on:
+        print("subscription territories already match the app's 147; not touching")
+    else:
+        extra = sorted(set(cur) - set(app_on))
+        missing = sorted(set(app_on) - set(cur))
+        if extra != sorted(EXCLUDE_28) or missing:
+            die(f"refusing: current vs app is not 'exactly the 28 extra'. extra={extra} missing={missing}")
+        if len(app_on) != 147 or any(c in app_on for c in EXCLUDE_28) or any(k not in app_on for k in keep):
+            die("target list is not the app's 147")
+        r = call("PATCH", f"/v1/subscriptionAvailabilities/{avid}/relationships/availableTerritories",
+                 {"data": [{"type": "territories", "id": t} for t in app_on]}, soft=True)
+        if "_error" in r:
+            die(f"PATCH availableTerritories failed: {r['_error']} {r['_msg']}")
+        print("PATCH availableTerritories ->", r if r else "204 empty")
+    av2 = call("GET", f"/v1/subscriptions/{sid}/subscriptionAvailability")["data"]
+    now = sorted(t["id"] for t in get_all(f"/v1/subscriptionAvailabilities/{av2['id']}/availableTerritories?limit=200"))
+    nt1 = av2["attributes"].get("availableInNewTerritories")
+    print("SUB_MATCH_APP after:", {"total": len(now), "availableInNewTerritories": nt1,
+          "exclude_28_on": sorted(c for c in EXCLUDE_28 if c in now),
+          "spot": {k: (k in now) for k in KEEP_SPOT + ["CHN", "DEU", "FRA"]}})
+    if now != app_on or nt1 is not True:
+        die(f"result does not match the app's 147 / availableInNewTerritories true. now={len(now)} nt={nt1}")
+    SUB.clear()
+    iap = read_iap()
+    if SUB["jpn_prices"] != ["200"]:
+        die(f"JPY price changed: {SUB['jpn_prices']}")
+    if SUB["intro"] != [("FREE_TRIAL", "THREE_DAYS", 1)]:
+        die(f"intro offer changed: {SUB['intro']}")
+    print("price/trial unchanged: JPY", SUB["jpn_prices"], "intro", SUB["intro"], "price_entries", iap.get("price_entries_total"), "intro_offers", iap.get("intro_offers_total"))
+    rs2 = call("GET", f"/v1/reviewSubmissions?filter[app]={aid}&limit=50")
+    print("reviewSubmissions after", [{"id": x["id"], "state": x["attributes"].get("state"), "submitted": x["attributes"].get("submitted")} for x in rs2.get("data", [])])
+    if any(x["attributes"].get("submitted") is not None for x in rs2.get("data", [])):
+        die("a review submission is now submitted")
+    print("SUB_MATCH_APP done. Not submitted.")
 
 if SET_SUBMIT:
     def die(m): print("SUBMIT ABORTED:", m); sys.exit(1)
