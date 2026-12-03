@@ -4,7 +4,7 @@
  *  - 数字：¥ ￥ 円、千分位逗号、全角数字（先做 NFKC 归一化）
  *  - 分类：按店名和品名关键词打分，默认「购物」
  *  - 日期：小票上有就用（西暦/令和/月日），否则今天
- *  - 付款：現金 → cash；クレジット/電子マネー/PayPay/Suica 等 → mobile
+ *  - 付款：不再区分；payment 固定写空字符串（旧账里的值保留不展示）
  */
 (function (global) {
   'use strict';
@@ -207,7 +207,7 @@
       amountLine: total ? total.line : '',
       category: findCategory(squeeze(text)),
       date: findDate(text, todayISO),
-      payment: findPayment(squeeze(text)),
+      payment: '',
       store: store,
       note: store || ''
     };

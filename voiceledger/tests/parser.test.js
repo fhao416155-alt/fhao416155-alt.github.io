@@ -6,7 +6,7 @@ const cases = [
   // 任务指定的 5 句（原 16 句，必须继续通过）
   { text: '买东西500', expect: { amount: 500, category: '购物', date: '2026-12-02' } },
   { text: '11月份电费五百', expect: { amount: 500, category: '电费', date: '2026-11-30' } },
-  { text: '昨天打车去机场花了八百六十，现金付的', expect: { amount: 860, category: '交通', date: '2026-12-01', payment: 'cash', note: '打车去机场' } },
+  { text: '昨天打车去机场花了八百六十，现金付的', expect: { amount: 860, category: '交通', date: '2026-12-01', note: '打车去机场' } },
   { text: '花了五百', expect: { amount: 500, category: '其他', date: '2026-12-02' } },
   { text: '买洗衣液五百', expect: { amount: 500, category: '购物', date: '2026-12-02' } },
   { text: '午饭花了六百八', expect: { amount: 680, category: '吃饭', note: '午饭' } },
@@ -14,7 +14,7 @@ const cases = [
   { text: '上个月话费三千', expect: { amount: 3000, category: '电话费', date: '2026-11-30' } },
   { text: '11月15号电费五百', expect: { amount: 500, category: '电费', date: '2026-11-15' } },
   { text: '电费八千五', expect: { amount: 8500, category: '电费' } },
-  { text: '买纸巾三百，扫码付的', expect: { amount: 300, category: '购物', payment: 'mobile' } },
+  { text: '买纸巾三百，扫码付的', expect: { amount: 300, category: '购物' } },
   { text: '水费两千', expect: { amount: 2000, category: '水费' } },
   { text: '煤气费四千五', expect: { amount: 4500, category: '煤气费' } },
   { text: '网费五千', expect: { amount: 5000, category: '网费' } },
@@ -27,9 +27,9 @@ const cases = [
   { text: '坐车500元', expect: { amount: 500, category: '交通', note: '坐车' } },
   { text: '坐车 500円', expect: { amount: 500, category: '交通', note: '坐车' } },
   { text: '坐车500日元', expect: { amount: 500, category: '交通', note: '坐车' } },
-  { text: '坐车500现金', expect: { amount: 500, category: '交通', payment: 'cash', note: '坐车' } },
-  { text: '坐车 500 现金', expect: { amount: 500, category: '交通', payment: 'cash', note: '坐车' } },
-  { text: '坐车500打手机', expect: { amount: 500, category: '交通', payment: 'mobile', note: '坐车' } },
+  { text: '坐车500现金', expect: { amount: 500, category: '交通', note: '坐车' } },
+  { text: '坐车 500 现金', expect: { amount: 500, category: '交通', note: '坐车' } },
+  { text: '坐车500打手机', expect: { amount: 500, category: '交通', note: '坐车' } },
   { text: '坐车五百', expect: { amount: 500, category: '交通', note: '坐车' } },
 
   // —— 交通新词 ——
@@ -90,13 +90,17 @@ const cases = [
   { text: '电话费 2000', expect: { amount: 2000, category: '电话费' } },
 ];
 
+const PAY_WORDS = /现金付的|现金支付|现金付|现金|打手机|手机付的|手机支付|手机付|扫码付的|扫码支付|扫码付|扫码|微信支付|支付宝|PayPay/i;
 let fail = 0;
 for (const c of cases) {
   const r = parseExpense(c.text, TODAY);
   const bad = [];
   for (const [k, v] of Object.entries(c.expect)) {
+    if (k === 'payment') continue; // 不再区分、不再断言付款方式
     if (r[k] !== v) bad.push(`${k}: 期望 ${JSON.stringify(v)}，实际 ${JSON.stringify(r[k])}`);
   }
+  if (r.payment !== '') bad.push(`payment 应为空字符串，实际 ${JSON.stringify(r.payment)}`);
+  if (PAY_WORDS.test(r.note || '')) bad.push(`用途里还留着付款说法：${JSON.stringify(r.note)}`);
   if (bad.length) { fail++; console.log(`✗ 「${c.text}」\n    ${bad.join('\n    ')}\n    完整结果 ${JSON.stringify(r)}`); }
   else console.log(`✓ 「${c.text}」→ ${JSON.stringify(r)}`);
 }

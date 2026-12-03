@@ -31,13 +31,6 @@
     <img class="peek-cat" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
     <div class="day-meta" id="day-count"></div>
     <div class="day-total" id="day-total">¥0</div>
-    <div class="pay-split">
-      <div class="pay-split-head">
-        <span>📱 手机付款 <b id="day-mobile">¥0</b></span>
-        <span><b id="day-cash">¥0</b> 现金付款 💴</span>
-      </div>
-      <div class="pay-bar"><div class="pay-bar-mobile" id="day-bar"></div></div>
-    </div>
 
     <!-- 预算：每日进度（无预算时只显示「设置预算」） -->
     <div id="budget-day-setup" class="budget-setup-card">
@@ -86,7 +79,7 @@
       <div class="mic-status" id="mic-status"></div>
       <div class="mic-live" id="mic-live"></div>
       <div class="type-row">
-        <input type="text" id="type-input" placeholder="打字记账：电费 8500 现金">
+        <input type="text" id="type-input" placeholder="打字记账：电费 8500">
         <button id="type-btn">记账</button>
       </div>
       <button class="manual-toggle" id="manual-toggle">＋ 手动填金额记一笔</button>
@@ -95,10 +88,6 @@
         <label>用途<input type="text" id="m-note" placeholder="如：午饭"></label>
         <label>类别<select id="m-category"></select></label>
         <label>所属日期<input type="date" id="m-date"></label>
-        <div class="pay-toggle" id="m-pay">
-          <button type="button" data-pay="mobile" class="on">手机付款</button>
-          <button type="button" data-pay="cash">现金付款</button>
-        </div>
         <div id="m-photo"></div><!-- [receipt] 收据照片，内容由 app.js 生成 -->
         <button type="submit" class="primary-btn">记上</button>
       </form>
@@ -160,10 +149,6 @@
       <label>用途<input type="text" id="e-note"></label>
       <label>类别<select id="e-category"></select></label>
       <label>所属日期<input type="date" id="e-date"></label>
-      <div class="pay-toggle" id="e-pay">
-        <button type="button" data-pay="mobile">手机付款</button>
-        <button type="button" data-pay="cash">现金付款</button>
-      </div>
       <div id="e-photo"></div><!-- [receipt] 收据照片，内容由 app.js 生成 -->
       <div class="modal-raw" id="e-raw"></div>
       <div class="modal-btns">
@@ -186,10 +171,6 @@
       <label>用途<input type="text" id="f-note"></label>
       <label>类别<select id="f-category"></select></label>
       <label>所属日期<input type="date" id="f-date"></label>
-      <div class="pay-toggle" id="f-pay">
-        <button type="button" data-pay="mobile">手机付款</button>
-        <button type="button" data-pay="cash">现金付款</button>
-      </div>
       <div id="f-photo"></div><!-- [receipt] 收据照片，内容由 app.js 生成 -->
       <div class="modal-btns">
         <span class="spacer"></span>
@@ -263,10 +244,6 @@
       <label>类别<span class="scan-cat-row"><i class="cat-dot scan-cat-dot" id="s-cat-dot"></i><select id="s-category"></select></span></label>
       <label>用途 / 店名<input type="text" id="s-note"></label>
       <label>所属日期<input type="date" id="s-date"></label>
-      <div class="pay-toggle" id="s-pay">
-        <button type="button" data-pay="mobile">手机付款</button>
-        <button type="button" data-pay="cash">现金付款</button>
-      </div>
       <div class="modal-btns">
         <span class="spacer"></span>
         <button type="button" class="ghost-btn" id="s-cancel">取消</button>

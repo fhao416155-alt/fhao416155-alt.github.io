@@ -4,7 +4,7 @@
  *  - 金额：阿拉伯数字或中文数字（五百、六百八、八百六十、三千、八千五…）
  *  - 类别 11 个，按关键词归类；没说清用途/判断不了 → 「其他」，不许瞎猜
  *  - 用途：取话里说的那件事（如「午饭」「打车去机场」「买东西」）
- *  - 付款：说到「现金」记现金；说到「手机付/扫码」记手机；没说默认手机付款
+ *  - 付款：说到「现金 / 打手机 / 扫码」等会从用途里去掉，但不再区分付款方式（不写入手机/现金）
  *  - 日期：没说默认今天；「昨天」记昨天；只说月份没说日子记到该月最后一天；
  *          说了具体日子按那天记
  */
@@ -174,9 +174,8 @@
     var d = parseDate(raw, todayISO);
     var rest = d.matched ? raw.replace(d.matched, ' ') : raw;
 
-    var payment = 'mobile';
-    if (/现金/.test(rest)) payment = 'cash';
-    else if (/手机|扫码|微信|支付宝|PayPay/i.test(rest)) payment = 'mobile';
+    // 付款词仍从用途里剥掉，但不再区分手机/现金（新账写入空字符串）
+    var payment = '';
 
     var category = parseCategory(rest);
 

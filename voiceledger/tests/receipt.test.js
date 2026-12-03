@@ -313,41 +313,41 @@ S.fwTotal = `スーパーマルエツ 川口店
 
 // [name, 期望]
 const cases = [
-  ['seven', { amount: 588, category: '购物', date: '2026-12-02', payment: 'cash', store: 'セブン-イレブン 新宿三丁目店' }],
-  ['lawsonSplit', { amount: 408, category: '购物', date: '2026-12-01', payment: 'mobile' }],
-  ['familymart', { amount: 678, category: '购物', date: '2026-11-30', payment: 'cash' }],
+  ['seven', { amount: 588, category: '购物', date: '2026-12-02', store: 'セブン-イレブン 新宿三丁目店' }],
+  ['lawsonSplit', { amount: 408, category: '购物', date: '2026-12-01' }],
+  ['familymart', { amount: 678, category: '购物', date: '2026-11-30' }],
   ['aeon', { amount: 1039, category: '购物', date: '2026-12-01' }],
-  ['supermarketFull', { amount: 954, category: '购物', date: '2026-12-02', payment: 'mobile' }],
-  ['drug', { amount: 1379, category: '购物', date: '2026-12-03', payment: 'mobile' }],
-  ['drugFullWidth', { amount: 1956, category: '购物', date: '2026-11-28', payment: 'cash' }],
-  ['daiso', { amount: 363, category: '购物', payment: 'cash' }],
-  ['donki', { amount: 2486, category: '购物', payment: 'mobile' }],
-  ['ramen', { amount: 1300, category: '吃饭', date: '2026-12-02', payment: 'cash' }],
-  ['izakaya', { amount: 4708, category: '吃饭', date: '2026-11-27', payment: 'mobile' }],
-  ['lunch', { amount: 1130, category: '吃饭', payment: 'cash' }],
-  ['cafe', { amount: 350, category: '吃饭', payment: 'mobile' }],
-  ['yoshinoya', { amount: 624, category: '吃饭', payment: 'cash' }],
-  ['sushi', { amount: 3850, category: '吃饭', date: '2026-11-29', payment: 'mobile' }],
-  ['taxi', { amount: 4140, category: '交通', date: '2026-12-02', payment: 'cash' }],
+  ['supermarketFull', { amount: 954, category: '购物', date: '2026-12-02' }],
+  ['drug', { amount: 1379, category: '购物', date: '2026-12-03' }],
+  ['drugFullWidth', { amount: 1956, category: '购物', date: '2026-11-28' }],
+  ['daiso', { amount: 363, category: '购物' }],
+  ['donki', { amount: 2486, category: '购物' }],
+  ['ramen', { amount: 1300, category: '吃饭', date: '2026-12-02' }],
+  ['izakaya', { amount: 4708, category: '吃饭', date: '2026-11-27' }],
+  ['lunch', { amount: 1130, category: '吃饭' }],
+  ['cafe', { amount: 350, category: '吃饭' }],
+  ['yoshinoya', { amount: 624, category: '吃饭' }],
+  ['sushi', { amount: 3850, category: '吃饭', date: '2026-11-29' }],
+  ['taxi', { amount: 4140, category: '交通', date: '2026-12-02' }],
   ['taxiPlain', { amount: 1820, category: '交通', date: '2026-11-30' }],
-  ['jr', { amount: 210, category: '交通', date: '2026-12-01', payment: 'mobile' }],
-  ['shinkansen', { amount: 14720, category: '交通', date: '2026-11-28', payment: 'mobile' }],
-  ['parking', { amount: 1200, category: '交通', payment: 'cash' }],
-  ['gas', { amount: 4252, category: '交通', payment: 'mobile' }],
-  ['clinic', { amount: 2600, category: '医疗', date: '2026-12-02', payment: 'cash' }],
-  ['cinema', { amount: 1900, category: '娱乐', payment: 'mobile' }],
-  ['karaoke', { amount: 3000, category: '娱乐', payment: 'cash' }],
-  ['chinese', { amount: 1660, category: '吃饭', payment: 'cash' }],
+  ['jr', { amount: 210, category: '交通', date: '2026-12-01' }],
+  ['shinkansen', { amount: 14720, category: '交通', date: '2026-11-28' }],
+  ['parking', { amount: 1200, category: '交通' }],
+  ['gas', { amount: 4252, category: '交通' }],
+  ['clinic', { amount: 2600, category: '医疗', date: '2026-12-02' }],
+  ['cinema', { amount: 1900, category: '娱乐' }],
+  ['karaoke', { amount: 3000, category: '娱乐' }],
+  ['chinese', { amount: 1660, category: '吃饭' }],
   ['noKeywordYen', { amount: 1500, category: '购物', date: '2026-12-03' }],
   ['noAmount', { amount: null, category: '购物', date: '2026-12-03' }],
-  ['splitTotal', { amount: 280, category: '购物', date: '2026-12-03', payment: 'cash' }],
-  ['taxTable', { amount: 1480, category: '购物', date: '2026-12-01', payment: 'mobile' }],
-  ['lawsonOcrNoise', { amount: 140, category: '购物', date: '2026-12-03', payment: 'mobile' }],
-  ['foodcourtLunchPack', { amount: 338, category: '购物', payment: 'cash' }],
-  ['spaced', { amount: 320, category: '购物', payment: 'cash' }],
-  ['english', { amount: 280, category: '购物', payment: 'cash' }],
-  ['fwTotal', { amount: 1234, category: '购物', date: '2026-12-02', payment: 'cash' }],
-  ['bigTotalAfterPoints', { amount: 3200, category: '购物', payment: 'mobile' }]
+  ['splitTotal', { amount: 280, category: '购物', date: '2026-12-03' }],
+  ['taxTable', { amount: 1480, category: '购物', date: '2026-12-01' }],
+  ['lawsonOcrNoise', { amount: 140, category: '购物', date: '2026-12-03' }],
+  ['foodcourtLunchPack', { amount: 338, category: '购物' }],
+  ['spaced', { amount: 320, category: '购物' }],
+  ['english', { amount: 280, category: '购物' }],
+  ['fwTotal', { amount: 1234, category: '购物', date: '2026-12-02' }],
+  ['bigTotalAfterPoints', { amount: 3200, category: '购物' }]
 ];
 
 let fail = 0;
@@ -355,10 +355,12 @@ for (const [name, expect] of cases) {
   const r = parseReceipt(S[name], TODAY);
   const bad = [];
   for (const [k, v] of Object.entries(expect)) {
+    if (k === 'payment') continue;
     if (r[k] !== v) bad.push(`${k}: 期望 ${JSON.stringify(v)}，实际 ${JSON.stringify(r[k])}`);
   }
+  if (r.payment !== '') bad.push(`payment 应为空字符串，实际 ${JSON.stringify(r.payment)}`);
   if (bad.length) { fail++; console.log(`✗ ${name}\n    ${bad.join('\n    ')}\n    完整结果 ${JSON.stringify(r)}`); }
-  else console.log(`✓ ${name} → ¥${r.amount} ${r.category} ${r.date} ${r.payment} 「${r.store}」`);
+  else console.log(`✓ ${name} → ¥${r.amount} ${r.category} ${r.date} 「${r.store}」`);
 }
 console.log(fail === 0 ? `\n全部 ${cases.length} 张小票通过` : `\n${fail} 张失败（共 ${cases.length}）`);
 process.exit(fail ? 1 : 0);

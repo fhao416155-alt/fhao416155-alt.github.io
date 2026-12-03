@@ -376,7 +376,7 @@
       var d = parseISO(e.date);
       return '<div class="range-entry' + (hasPhoto(e) ? ' has-photo' : '') + '" role="button" tabindex="0" data-open-entry="' + esc(e.id) + '">' +
         '<div class="range-entry-date">' + (d.getMonth() + 1) + '/' + d.getDate() + '</div>' +
-        '<div class="entry-main"><div class="entry-note">' + esc(e.note || e.category) + '</div><div class="entry-sub"><span class="cat-tag">' + catDot(e.category) + esc(e.category) + '</span> · ' + (e.payment === 'cash' ? '现金付款' : '手机付款') + '</div></div>' +
+        '<div class="entry-main"><div class="entry-note">' + esc(e.note || e.category) + '</div><div class="entry-sub"><span class="cat-tag">' + catDot(e.category) + esc(e.category) + '</span></div></div>' +
         (hasPhoto(e) ? photoBadgeHTML(e) : '') +
         '<div class="entry-amount">' + money(e.amount) + '</div></div>';
     }).join('');
@@ -552,7 +552,7 @@
     var e = {
       id: uid(),
       amount: fields.amount, category: fields.category, note: fields.note || '',
-      payment: fields.payment, date: fields.date, raw: fields.raw || '',
+      payment: '', date: fields.date, raw: fields.raw || '',
       createdAt: Date.now()
     };
     if (fields.photos && fields.photos.length) e.photos = fields.photos.slice(); // [receipt]
@@ -577,27 +577,22 @@
     $('day-picker').value = viewDate;
     var list = byDate(viewDate).slice().sort(function (a, b) { return a.createdAt - b.createdAt; });
     var total = sum(list);
-    var mob = sum(list.filter(function (e) { return e.payment !== 'cash'; }));
-    var cash = total - mob;
     $('day-count').textContent = '共 ' + list.length + ' 笔 · 总花费';
     $('day-total').textContent = money(total);
-    $('day-mobile').textContent = money(mob);
-    $('day-cash').textContent = money(cash);
-    $('day-bar').style.width = total > 0 ? (mob / total * 100) + '%' : '0%';
     var box = $('day-list');
     box.innerHTML = '';
     if (!list.length) { box.innerHTML = '<div class="empty-tip">这一天还没有账</div>'; renderBudgetDay(); return; }
     list.forEach(function (e) {
       var div = document.createElement('div');
       div.className = 'entry' + (hasPhoto(e) ? ' has-photo' : '');
-      var sub = e.category + ' · ' + (e.payment === 'cash' ? '现金付款' : '手机付款');
+      var sub = '';
       var entryDay = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date(e.createdAt));
       var viewDay = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric' }).format(parseISO(e.date));
-      if (entryDay !== viewDay) sub += ' · ' + fullTimeLabel(e.createdAt) + ' 录入';
+      if (entryDay !== viewDay) sub = fullTimeLabel(e.createdAt) + ' 录入';
       div.innerHTML = '<div class="entry-time"></div><div class="entry-main"><div class="entry-note"></div><div class="entry-sub"></div></div>' + (hasPhoto(e) ? photoBadgeHTML(e) : '') + '<div class="entry-amount"></div>';
       div.querySelector('.entry-time').textContent = timeLabel(e.createdAt);
       div.querySelector('.entry-note').textContent = e.note || e.category;
-      div.querySelector('.entry-sub').innerHTML = '<span class="cat-tag">' + catDot(e.category) + esc(e.category) + '</span> · ' + esc(e.payment === 'cash' ? '现金付款' : '手机付款') + (sub.indexOf('录入') !== -1 ? ' · ' + esc(sub.split(' · ').slice(2).join(' · ')) : '');
+      div.querySelector('.entry-sub').innerHTML = '<span class="cat-tag">' + catDot(e.category) + esc(e.category) + '</span>' + (sub ? ' · ' + esc(sub) : '');
       div.querySelector('.entry-amount').textContent = money(e.amount);
       div.addEventListener('click', function () { openEdit(e.id); });
       box.appendChild(div);
@@ -617,14 +612,6 @@
   $('back-today').addEventListener('click', function () { viewDate = todayISO(); renderDay(); });
 
   // ---------- 统计公共 ----------
-  function paySplitHTML(list) {
-    var total = sum(list);
-    var mob = sum(list.filter(function (e) { return e.payment !== 'cash'; }));
-    var pct = total > 0 ? Math.round(mob / total * 100) : 0;
-    return '<div class="pay-split"><div class="pay-split-head"><span>📱 手机付款 <b>' + money(mob) + '</b></span>' +
-      '<span><b>' + money(total - mob) + '</b> 现金付款 💴</span></div>' +
-      '<div class="pay-bar"><div class="pay-bar-mobile" style="width:' + pct + '%"></div></div></div>';
-  }
   function categoryHTML(list) {
     var map = {};
     list.forEach(function (e) { map[e.category] = (map[e.category] || 0) + (+e.amount || 0); });
@@ -654,7 +641,6 @@
     $('week-body').innerHTML =
       '<div class="stat-card"><div class="stat-sub">本周总花费</div><div class="stat-total">' + money(total) + '</div>' +
       '<div class="bars">' + bars + '</div></div>' +
-      '<div style="margin-top:14px">' + paySplitHTML(list) + '</div>' +
       (dayRows ? '<div class="stat-card"><div class="section-title">按天</div>' + dayRows + '</div>' : '') +
       categoryHTML(list) + rangeListHTML('week', list);
   }
@@ -673,7 +659,6 @@
     $('month-body').innerHTML =
       '<div class="stat-card"><div class="stat-sub">本月总花费</div><div class="stat-total">' + money(total) + '</div>' +
       '<div class="stat-sub">日均 ' + money(avg) + ' · 共 ' + list.length + ' 笔</div></div>' +
-      '<div style="margin-top:14px">' + paySplitHTML(list) + '</div>' +
       categoryHTML(list) + rangeListHTML('month', list);
     renderBudgetMonth();
   }
@@ -702,7 +687,6 @@
       '<div class="stat-card"><div class="stat-sub">今年总花费</div><div class="stat-total">' + money(total) + '</div>' +
       '<div class="stat-sub">月均 ' + money(avg) + '（按有账的月份算） · 共 ' + list.length + ' 笔</div></div>' +
       '<div class="stat-card"><div class="section-title">按月</div>' + rows + '</div>' +
-      '<div style="margin-top:14px">' + paySplitHTML(list) + '</div>' +
       categoryHTML(list);
   }
   $('year-prev').addEventListener('click', function () { yearAnchor -= 1; renderYear(); });
@@ -780,23 +764,10 @@
       sel.appendChild(o);
     });
   }
-  function payToggleWire(boxId) {
-    var box = $(boxId);
-    box.querySelectorAll('button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
-      });
-    });
-    return {
-      get: function () { var on = box.querySelector('button.on'); return on ? on.dataset.pay : 'mobile'; },
-      set: function (v) { box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.dataset.pay === v); }); }
-    };
-  }
-  var manualPay = payToggleWire('m-pay');
   $('manual-toggle').addEventListener('click', function () {
     var f = $('manual-form');
     f.hidden = !f.hidden;
-    if (!f.hidden) { $('m-date').value = viewDate; fillCategorySelect($('m-category'), '其他'); manualPay.set('mobile'); }
+    if (!f.hidden) { $('m-date').value = viewDate; fillCategorySelect($('m-category'), '其他'); }
     manualPhoto.clear(); // [receipt]
   });
   $('manual-form').addEventListener('submit', function (ev) {
@@ -806,14 +777,13 @@
     if (!(amt > 0)) return;
     var fields = {
       amount: amt, note: $('m-note').value.trim(), category: $('m-category').value,
-      payment: manualPay.get(), date: $('m-date').value || todayISO(), raw: ''
+      date: $('m-date').value || todayISO(), raw: ''
     };
     form.reset(); form.hidden = true;
     manualPhoto.commit().then(function (ids) { fields.photos = ids; addExpense(fields); manualPhoto.clear(); });
   });
 
   // ---------- 编辑 ----------
-  var editPay = payToggleWire('e-pay');
   function openEdit(id) {
     var e = expenses.find(function (x) { return x.id === id; });
     if (!e) return;
@@ -822,7 +792,6 @@
     $('e-note').value = e.note || '';
     fillCategorySelect($('e-category'), e.category);
     $('e-date').value = e.date;
-    editPay.set(e.payment);
     $('e-raw').textContent = (e.raw ? '原话：「' + e.raw + '」 · ' : '') + fullTimeLabel(e.createdAt) + ' 录入';
     editPhoto.setIds(e.photos || []); // [receipt]
     $('edit-mask').hidden = false;
@@ -846,7 +815,7 @@
     var beforeTotal = monthSum(ym);
     var beforeCat = monthSum(ym, newCat);
     e.amount = amt; e.note = $('e-note').value.trim(); e.category = newCat;
-    e.date = newDate; e.payment = editPay.get();
+    e.date = newDate;
     editPhoto.commit().then(function (ids) { // [receipt]
       if (ids.length) e.photos = ids; else delete e.photos;
       save(); $('edit-mask').hidden = true; editPhoto.clear(); viewDate = e.date; renderAll(); toast('已改好');
@@ -855,7 +824,6 @@
   });
 
   // ---------- 没听出金额时补填 ----------
-  var fillPay = payToggleWire('f-pay');
   function openFill(r) {
     fillParsed = r;
     $('f-raw').textContent = r.raw ? '你说的是：「' + r.raw + '」' : '';
@@ -863,7 +831,6 @@
     $('f-note').value = r.note || '';
     fillCategorySelect($('f-category'), r.category);
     $('f-date').value = r.date;
-    fillPay.set(r.payment);
     fillPhoto.clear(); // [receipt]
     $('fill-mask').hidden = false;
     setTimeout(function () { $('f-amount').focus(); }, 50);
@@ -875,14 +842,13 @@
     if (!(amt > 0)) return;
     var fields = {
       amount: amt, note: $('f-note').value.trim(), category: $('f-category').value,
-      payment: fillPay.get(), date: $('f-date').value || todayISO(), raw: fillParsed ? fillParsed.raw : ''
+      date: $('f-date').value || todayISO(), raw: fillParsed ? fillParsed.raw : ''
     };
     $('fill-mask').hidden = true;
     fillPhoto.commit().then(function (ids) { fields.photos = ids; addExpense(fields); fillPhoto.clear(); });
   });
 
   // ---------- 拍小票记账：拍/选一张小票 → 本机 OCR（Apple Vision，离线免费）→ 确认表 → 记账 ----------
-  var scanPay = payToggleWire('s-pay');
   var scanDraft = null; // { data, parsed }
   function ocrNative() {
     var C = window.Capacitor;
@@ -917,7 +883,6 @@
     scanDot();
     $('s-note').value = (parsed && parsed.note) || '';
     $('s-date').value = (parsed && parsed.date) || todayISO();
-    scanPay.set((parsed && parsed.payment) || 'mobile');
     var st = $('scan-state');
     if (amt != null) { st.textContent = '认出合计 ' + money(amt) + '，请核对再记账'; st.setAttribute('data-state', 'ok'); }
     else if (ocrText === null) { st.textContent = '这台设备暂时不能认字，请手动填金额'; st.setAttribute('data-state', 'none'); }
@@ -980,7 +945,7 @@
     if (!(amt > 0) || !scanDraft) return;
     var fields = {
       amount: amt, note: $('s-note').value.trim(), category: $('s-category').value,
-      payment: scanPay.get(), date: $('s-date').value || todayISO(), raw: '拍小票'
+      date: $('s-date').value || todayISO(), raw: '拍小票'
     };
     var data = scanDraft.data, id = newPhotoId();
     $('scan-mask').hidden = true; scanDraft = null;
