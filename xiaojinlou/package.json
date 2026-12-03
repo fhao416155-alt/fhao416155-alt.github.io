@@ -1,6 +1,6 @@
 {
   "name": "xiaojinlou-ios",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "宵禁楼 / Curfew Tower · Night Shrine — native iOS shell (Capacitor 8)",
   "type": "module",
