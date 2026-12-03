@@ -10207,6 +10207,7 @@
     }
     function playerUpdate(dt) {
       const p = player;
+      refreshAimCam();
       const mv = playerInput();
       const sp = speedOf(p);
       moveCat(p, mv.x * sp, mv.y * sp, dt);
@@ -10225,10 +10226,12 @@
       const da = Math.atan2(mv.y, mv.x), R = wr * 1.15;
       const offTo = (o, a) => Math.abs(normAngle(Math.atan2(o.y - p.y, o.x - p.x) - a));
       const inRange = (o) => o && o !== p && o.alive && Math.hypot(o.x - p.x, o.y - p.y) <= R;
+      // 12/3：自动瞄准只锁画面里（内缩 14px）且在射程内的敌人；已锁住的目标出画面 24px 以外才放掉（防来回抖）
+      const aimOn = (o, keep) => aimOnScreen(o, keep);
       const seenNow = (o) => inRange(o) && canSee(p, o, R);
       // 按住开火：锁住当前目标，移动摇杆只走路；目标活着、在射程内、视线短暂中断 <0.5 秒仍保持；倒下再锁最近的
       const stillLocked = () => {
-        if (!inRange(aimTarget)) return false;
+        if (!inRange(aimTarget) || !aimOn(aimTarget, true)) return false;
         if (seenNow(aimTarget)) { lockLosBroken = 0; return true; }
         return firing && lockLosBroken < 0.5;
       };
@@ -10237,7 +10240,7 @@
         for (const o of cats) {
           if (o === p || !o.alive) continue;
           const d = Math.hypot(o.x - p.x, o.y - p.y);
-          if (d > R || !canSee(p, o, R)) continue;
+          if (d > R || !aimOn(o, false) || !canSee(p, o, R)) continue;
           const sn = d * (o.inv > 0.2 ? 2.5 : 1);
           if (sn < nd) { nd = sn; near = o; }
           if (preferAng != null) {
@@ -10413,6 +10416,7 @@
       if (!p || !p.alive || mode !== "play" || countdown > 0) return;
       if (p.cd > 0 || !canFire(p)) return;
       let sAng = null;
+      refreshAimCam();
       if (ctrlTwin() && aimStick) {
         const dx = aimStick.x - aimStick.ox, dy = aimStick.y - aimStick.oy;
         if (Math.hypot(dx, dy) >= AIM_DEAD) sAng = Math.atan2(dy, dx);
@@ -10422,7 +10426,7 @@
       for (const o of cats) {
         if (o === p || !o.alive) continue;
         const d = Math.hypot(o.x - p.x, o.y - p.y);
-        if (d > R || !canSee(p, o, R)) continue;
+        if (d > R || !aimOnScreen(o, false) || !canSee(p, o, R)) continue;
         if (d < nd) { nd = d; near = o; }
         if (sAng != null) {
           const off = Math.abs(normAngle(Math.atan2(o.y - p.y, o.x - p.x) - sAng));
@@ -11072,7 +11076,7 @@
       const hud = hudMetrics();
       const z = campZoom(), vw = GW / z, vh = GH / z;
       let px = player ? player.x : WW / 2, py = player ? player.y : WH / 2;
-      if (player && !camp) { px += Math.cos(player.aim) * 24; py += Math.sin(player.aim) * 24; }
+      // 12/3：对战镜头永远以玩家为中心（不再按瞄准方向前探、不再被开枪的敌人拉偏）；只在真正的地图边缘停住。
       if (camp && player && camp.def) {
         const def = camp.def, rms = def.rooms;
         const ri = Math.max(0, camp.room | 0);
@@ -11134,40 +11138,23 @@
         if (northScr < 8) northScr = 8;
         return { x: tx, y: y0 - northScr / z };
       }
-      let tx = px - GW / 2, ty = py - GH * 0.54;
-      if (player && !camp) {
-        // 对战镜头：刚开过火、还在射程内的敌人尽量和玩家同时留在画面里（迷宫南北走廊里原先会出画外但仍能开枪）
-        const sm = 28, pm = 64;
-        let loX = -Infinity, hiX = Infinity, loY = -Infinity, hiY = Infinity;
-        const consider = (x, y, m) => {
-          loX = Math.max(loX, x - (GW - m)); hiX = Math.min(hiX, x - m);
-          loY = Math.max(loY, y - (GH - m)); hiY = Math.min(hiY, y - m);
-        };
-        consider(player.x, player.y, pm);
-        for (const e of cats) {
-          if (e.isPlayer || !e.alive) continue;
-          if (e.shotT > 1.0) continue;
-          const d = Math.hypot(e.x - player.x, e.y - player.y);
-          if (d > Math.max(rangeOf(e), rangeOf(player)) + 48) continue;
-          consider(e.x, e.y, sm);
-        }
-        if (loX <= hiX) tx = clamp(tx, loX, hiX);
-        else tx = clamp((loX + hiX) / 2, player.x - (GW - pm), player.x - pm);
-        if (loY <= hiY) ty = clamp(ty, loY, hiY);
-        else ty = clamp((loY + hiY) / 2, player.y - (GH - pm), player.y - pm);
-      }
+      const tx = px - vw / 2, ty = py - vh / 2;
       // 镜头锁在地图内：不要露出地图外的纯色底（横屏在东/北边界时以前会露出一条 #5E8E46 绿边）
       return { x: clamp(tx, 0, Math.max(0, WW - vw)), y: clamp(ty, 0, Math.max(0, WH - vh)) };
     }
     function snapCam() { const t = camTarget(); scx = t.x; scy = t.y; }
     function updateCam(dt) {
       const t = camTarget();
-      let fast = 9;
-      if (!camp && player) {
-        for (const e of cats) { if (!e.isPlayer && e.alive && e.shotT < 0.35) { fast = 16; break; } }
-      }
-      const k = 1 - Math.exp(-(camp ? 7 : fast) * Math.max(0, dt)); // 闯关过门时再柔一点；对战有人刚开枪则更快跟上
+      const k = 1 - Math.exp(-(camp ? 7 : 60) * Math.max(0, dt)); // 对战：几乎硬跟随（稳态落后 < 4px），闯关过门时再柔一点 // 闯关过门时再柔一点；对战有人刚开枪则更快跟上
       scx += (t.x - scx) * k; scy += (t.y - scy) * k;
+    }
+    // 自动瞄准用「镜头目标位置」判断是否在画面里（镜头几乎硬跟随，差 <2px；不依赖当帧镜头插值，传送/重生后也立刻准）
+    let aimCamX = 0, aimCamY = 0, aimCamOk = false;
+    function refreshAimCam() { const t = camTarget(); aimCamX = t.x; aimCamY = t.y; aimCamOk = true; }
+    function aimOnScreen(o, keep) { // 敌人在画面里（内缩 14px）；keep=true 时放宽到出画面 24px 才算离开
+      if (!aimCamOk) refreshAimCam();
+      const m = keep ? -24 : 14, sx = o.x - aimCamX, sy = o.y - aimCamY;
+      return sx > m && sy > m && sx < viewW() - m && sy < viewH() - m;
     }
     function onScr(x, y, pad) { const sx = x - scx, sy = y - scy, vw = viewW(), vh = viewH(); return sx > -pad && sy > -pad && sx < vw + pad && sy < vh + pad; }
         function drawGun(c, id, a, sx, sy) {
@@ -13572,7 +13559,7 @@
       layerInfo: () => (layer ? { w: layer.width, h: layer.height, s: layerScale, art: layerArt } : null),
       teleport: (cat, x, y) => { cat.x = x; cat.y = y; resolveCircle(cat); },
       camTarget, onScr, inBush, hideBushSprite, segmentHitsSolid, solidCell,
-      viewSize: () => ({ w: GW, h: GH, vw: viewW(), vh: viewH() }),
+      aimOnScreen: (o, keep) => { refreshAimCam(); return aimOnScreen(o, keep); }, updateCam, viewSize: () => ({ w: GW, h: GH, vw: viewW(), vh: viewH() }),
       catDrawn: (cat, viewer) => !!(cat && cat.alive && onScr(cat.x, cat.y, (!cat.isPlayer && cat.shotT < 1.0) ? 160 : 60) && (cat.isPlayer || !hideBushSprite(cat, viewer || player))),
       startCampaign, get camp() { return camp; }, campState, campSave, campRestartCheckpoint, campAdRevive, campAdReviveFromAd, campQuit, campFinish, campStars, campMoveCrate, campRebuild, CAMP_PROP_CATALOG, campAllProps, campApplyCovers, CAMP_COINS, CAMP_DIA, CAMP_CHEST, CAMP_META, campLevelDef, campArt, CAMP_STAR_LINES, CAMP_B12, CAMP_PAINTED_INJECT, campPaintedAll, campPaintedSpec, campPaintedAt, campB12Info, campB12Spec, campView, campFitActive, campHouseRect, campZoom, campHintLayout, campHasPaintedSouthDoor, campPlayBand, campLandBand, campLandGutter, campFeedTop, campRevealAmt, campRoomSeen, campInitReveal, campTickReveal,
 
