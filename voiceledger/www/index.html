@@ -14,6 +14,7 @@
     <span class="title-wrap"><span class="app-title" data-i18n="app_title">喵喵爱记账</span></span>
     <button type="button" class="lang-btn" id="lang-btn" data-i18n-aria="lang_btn_aria" aria-label="语言"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3z"/></svg><span class="lang-btn-code" id="lang-btn-code"></span></button>
   </header>
+  <div class="trial-row" id="trial-row" hidden><button type="button" class="trial-badge" id="trial-badge"><span class="trial-paw" aria-hidden="true">🐾</span><span id="trial-badge-text"></span></button></div>
 
   <!-- 每日 -->
   <section id="view-day" class="view">
@@ -192,7 +193,35 @@
       <button type="button" class="lang-opt" data-lang="en"><span class="lang-opt-name">English</span><span class="lang-opt-check" aria-hidden="true">✓</span></button>
     </div>
     <div class="modal-raw" data-i18n="lang_note"></div>
+    <div class="ver-line" id="ver-line"></div>
     <div class="modal-btns"><span class="spacer"></span><button type="button" class="ghost-btn" id="lang-close" data-i18n="cancel">取消</button></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="paywall-mask" hidden>
+  <div class="modal paywall-modal" role="dialog" aria-labelledby="pw-title">
+    <div id="pw-main">
+      <img class="pw-cat" src="assets/face_kitten.webp" alt="">
+      <div class="modal-title" id="pw-title"></div>
+      <div class="pw-sub" id="pw-sub"></div>
+      <ul class="pw-list">
+        <li data-i18n="pw_b1"></li><li data-i18n="pw_b2"></li><li data-i18n="pw_b3"></li>
+      </ul>
+      <div class="pw-msg" id="pw-msg" role="status" aria-live="polite"></div>
+      <button type="button" class="primary-btn pw-buy" id="pw-buy"></button>
+      <div class="pw-fine" id="pw-fine"></div>
+      <button type="button" class="ghost-btn pw-manage" id="pw-manage" data-i18n="pw_manage"></button>
+      <div class="pw-links">
+        <button type="button" class="ghost-btn" id="pw-restore" data-i18n="pw_restore">恢复购买</button>
+        <button type="button" class="ghost-btn" id="pw-later" data-i18n="pw_later">以后再说</button>
+      </div>
+    </div>
+    <div id="pw-thanks" hidden>
+      <img class="pw-cat" src="assets/face_kitten.webp" alt="">
+      <div class="modal-title" data-i18n="pw_thanks_title"></div>
+      <div class="pw-sub" id="pw-thanks-body"></div>
+      <button type="button" class="primary-btn pw-buy" id="pw-thanks-btn" data-i18n="pw_thanks_btn"></button>
+    </div>
   </div>
 </div>
 
@@ -273,6 +302,7 @@
 <script src="lang_zh.js"></script>
 <script src="lang_ja.js"></script>
 <script src="lang_en.js"></script>
+<script src="access.js"></script>
 <script src="parser.js"></script>
 <script src="receipt_parser.js"></script>
 <script src="app.js"></script>

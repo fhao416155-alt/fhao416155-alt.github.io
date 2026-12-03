@@ -706,3 +706,29 @@ img.mic-badge.scan-badge { left: auto; right: 0; }
 .lang-opt .lang-opt-check { visibility: hidden; color: var(--orange); font-size: 20px; }
 .lang-opt.on { background: #FFE3A8; border-color: var(--orange); color: var(--brown-1, #4A2A10); }
 .lang-opt.on .lang-opt-check { visibility: visible; }
+
+/* ---------- 试用徽章 / 付费墙 ---------- */
+.trial-row { display: flex; justify-content: center; padding: 2px 12px 0; }
+.trial-badge { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 32px; padding: 4px 14px; border: 2px solid var(--outline); border-radius: 999px; cursor: pointer;
+  background: linear-gradient(#FFE07A, #F2B84A); color: var(--brown); font: inherit; font-size: 13px; font-weight: 900; box-shadow: 0 2px 0 var(--outline); }
+.trial-badge:active { transform: translateY(2px); box-shadow: none; }
+.trial-badge.ended { background: linear-gradient(#FF9A5A, #E0601E); color: #fff; text-shadow: 0 1px 0 var(--outline); }
+.trial-badge #trial-badge-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paywall-modal { text-align: center; padding-top: 8px; }
+.paywall-modal .pw-cat { width: 64px; height: 64px; object-fit: contain; display: block; margin: 0 auto 2px; }
+.paywall-modal .modal-title { text-align: center; }
+.pw-sub { font-size: 14px; line-height: 1.45; color: var(--brown-2); margin: 4px 6px 8px; }
+.pw-list { list-style: none; margin: 0 4px 8px; padding: 0; text-align: left; font-size: 14px; font-weight: 800; color: var(--brown); }
+.pw-list li { position: relative; padding: 3px 0 3px 26px; line-height: 1.35; }
+.pw-list li::before { content: "🐾"; position: absolute; left: 2px; top: 3px; font-size: 14px; }
+.pw-msg { min-height: 20px; margin: 2px 6px 4px; font-size: 13px; font-weight: 800; color: var(--orange); line-height: 1.35; }
+.pw-buy { width: 100%; min-height: 52px; font-size: 18px; }
+.pw-buy[disabled] { opacity: .6; }
+.pw-links { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.ver-line { text-align: center; font-size: 12px; color: var(--brown-3); padding: 2px 0 6px; user-select: none; -webkit-user-select: none; }
+
+.pw-fine { font-size: 11px; line-height: 1.4; color: var(--brown-3); margin: 8px 4px 2px; text-align: left; }
+.pw-manage { width: 100%; margin-top: 6px; }
+/* 日语应用名（にゃんこ家計簿）比中文名长，缩一点避免撞到右上角语言按钮 */
+html:lang(ja) .app-title { font-size: 21px; letter-spacing: 0; }
+html:lang(en) .app-title { font-size: 27px; }

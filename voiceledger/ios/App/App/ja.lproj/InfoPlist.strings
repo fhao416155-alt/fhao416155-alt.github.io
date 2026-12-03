@@ -1,7 +1,7 @@
-/* 喵喵爱记账 · 系统权限提示（跟随手机系统语言；App 名称在所有语言下都是 喵喵爱记账） */
-"CFBundleDisplayName" = "喵喵爱记账";
+/* 系统权限提示与桌面显示名（跟随手机系统语言）：日语显示 にゃんこ家計簿；中文/英文显示 喵喵爱记账 */
+"CFBundleDisplayName" = "にゃんこ家計簿";
 "NSMicrophoneUsageDescription" = "話した内容を文字にして記帳するために使います。マイクを長押しして支出を話すと、アプリがマイクで音声を拾います。";
 "NSSpeechRecognitionUsageDescription" = "話した内容を文字にして記帳するために使います。音声認識が支出の金額と用途を文字にして、自動で帳簿に入力します。";
 "NSCameraUsageDescription" = "支出にレシートの写真を付けるために使います。記帳のときに撮影すると、あとでその記録から写真を見られます。";
 "NSPhotoLibraryUsageDescription" = "写真アプリからレシートの写真を選び、その支出に添付するために使います。";
-"NSPhotoLibraryAddUsageDescription" = "喵喵爱记账があなたの写真アプリに保存することはありません。システムの要件としてこの項目を記載しており、あなたが写真の保存を選んだときだけ使われます。";
+"NSPhotoLibraryAddUsageDescription" = "にゃんこ家計簿があなたの写真アプリに保存することはありません。システムの要件としてこの項目を記載しており、あなたが写真の保存を選んだときだけ使われます。";

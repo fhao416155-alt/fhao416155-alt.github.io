@@ -558,12 +558,170 @@
     emitBudgetToasts(ym, category, beforeTotal, monthSum(ym), beforeCat, monthSum(ym, category));
   }
 
+  // ---------- 订阅 / 付费墙 ----------
+  var APP_VERSION = '1.0';
+  var PRODUCT_ID = LedgerAccess.PRODUCT_ID;
+  function ledgerNative() {
+    var C = window.Capacitor;
+    try {
+      if (C && C.Plugins && C.Plugins.LedgerNative && (!C.isNativePlatform || C.isNativePlatform())) return C.Plugins.LedgerNative;
+    } catch (err) {}
+    return null;
+  }
+  var LN = ledgerNative();
+  var access = LedgerAccess.create({
+    local: {
+      get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+      remove: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+    },
+    keychain: LN ? {
+      get: function (k) { return LN.keychainGet({ key: k }).then(function (r) { return r && typeof r.value === 'string' ? r.value : null; }); },
+      set: function (k, v) { return LN.keychainSet({ key: k, value: v }); }
+    } : null,
+    store: LN ? { entitlement: function (id) { return LN.storeEntitlement({ id: id }); } } : null
+  });
+  access.initSync();
+
+  var pwProduct = null, pwPriceFailed = false, pwPriceLoading = false, pwBusy = false;
+  function trialDays() { return (pwProduct && pwProduct.introEligible && pwProduct.introFreeDays) || 0; }
+  function leftText(st) {   // 向上取整到小时
+    var th = Math.ceil(st.msLeft / 3600000), d = Math.floor(th / 24), h = th % 24;
+    if (th <= 1) return T('trial_left_soon');
+    if (d > 0 && h > 0) return T('trial_left_dh', { d: d, h: h });
+    if (d > 0) return T('trial_left_d', { d: d });
+    return T('trial_left_h', { h: h });
+  }
+  function refreshTrialUI() {
+    var st = access.status(), s = st.state;
+    var row = $('trial-row');
+    var hide = s === 'active' && !st.debug;
+    row.hidden = hide;
+    var b = $('trial-badge');
+    b.classList.toggle('ended', s === 'none' || s === 'expired' || s === 'retry' || s === 'grace');
+    var n = trialDays() || 3;
+    var txt = { none: T('sub_badge_none', { n: n }), expired: T('sub_badge_expired'), retry: T('sub_badge_retry'), grace: T('sub_badge_grace'),
+      trial: T('sub_badge_trial', { left: leftText(st) }), cancelled: T('sub_badge_cancelled', { left: leftText(st) }), active: '' }[s];
+    $('trial-badge-text').textContent = txt;
+    if (!$('paywall-mask').hidden && !$('pw-main').hidden) renderPaywall();
+  }
+  function pwMsg(key) { $('pw-msg').textContent = key ? T(key) : ''; }
+  function renderPaywall() {
+    var st = access.status(), s = st.state;
+    var sub = !st.locked;                 // 订阅 / 试用 / 已取消但未到期 / 宽限期
+    var titleKey = { none: 'pw_title_none', expired: 'pw_title_expired', retry: 'pw_title_retry' }[s] || 'pw_title_sub';
+    $('pw-title').textContent = T(titleKey);
+    var subKey = { none: 'pw_sub_none', expired: 'pw_sub_expired', retry: 'pw_sub_retry', trial: 'pw_sub_trial', active: 'pw_sub_active', cancelled: 'pw_sub_cancelled', grace: 'pw_sub_grace' }[s];
+    var days = trialDays() || 3;
+    $('pw-sub').textContent = T(subKey, { n: days, left: leftText(st) });
+    var buy = $('pw-buy');
+    buy.hidden = sub;                     // 已订阅：不再显示订阅按钮，只留「管理订阅」
+    $('pw-fine').hidden = sub;
+    if (!sub) {
+      var intro = trialDays() > 0;
+      if (pwBusy) buy.textContent = T('pw_busy');
+      else if (pwProduct) buy.textContent = intro ? T('pw_cta_trial', { n: trialDays() }) : T('pw_cta_sub', { price: pwProduct.displayPrice });
+      else if (pwPriceFailed) buy.textContent = T('pw_price_retry');
+      else buy.textContent = T('pw_price_loading');
+      buy.disabled = pwBusy || (!pwProduct && !pwPriceFailed);
+      $('pw-fine').textContent = !pwProduct ? '' : (intro ? T('pw_fine_trial', { n: trialDays(), price: pwProduct.displayPrice }) : T('pw_fine_sub', { price: pwProduct.displayPrice }));
+    }
+    $('pw-restore').disabled = pwBusy;
+  }
+  function loadPrice() {
+    if (pwProduct || pwPriceLoading) return;
+    if (!LN) { pwPriceFailed = true; renderPaywall(); return; }
+    pwPriceLoading = true; pwPriceFailed = false; renderPaywall();
+    LN.storeProducts({ ids: [PRODUCT_ID] }).then(function (r) {
+      var p = r && r.products && r.products[0];
+      if (p) pwProduct = p; else pwPriceFailed = true;
+    }, function () { pwPriceFailed = true; }).then(function () { pwPriceLoading = false; refreshTrialUI(); renderPaywall(); });
+  }
+  function openPaywall() {
+    $('pw-main').hidden = false; $('pw-thanks').hidden = true;
+    pwMsg(''); pwBusy = false;
+    renderPaywall();
+    $('paywall-mask').hidden = false;
+    loadPrice();
+  }
+  function closePaywall() { $('paywall-mask').hidden = true; }
+  function onSubscribed(info) {           // 购买 / 恢复 / 外部事件之后：更新状态，显示感谢页
+    pwBusy = false;
+    return access.apply(info).then(function () {
+      refreshTrialUI();
+      var st = access.status();
+      if (st.locked) { pwMsg('pw_err'); renderPaywall(); return; }
+      $('pw-thanks-body').textContent = T(st.isTrial ? 'pw_thanks_trial' : 'pw_thanks_body');
+      $('pw-main').hidden = true; $('pw-thanks').hidden = false;
+      $('paywall-mask').hidden = false;
+    });
+  }
+  $('trial-badge').addEventListener('click', openPaywall);
+  $('pw-later').addEventListener('click', closePaywall);
+  $('pw-thanks-btn').addEventListener('click', closePaywall);
+  $('pw-manage').addEventListener('click', function () {
+    if (!LN) { pwMsg('pw_no_native'); return; }
+    LN.storeManage().then(function () {}, function () { pwMsg('pw_err'); });
+  });
+  $('pw-buy').addEventListener('click', function () {
+    if (pwBusy) return;
+    if (!LN) { pwMsg('pw_no_native'); return; }
+    if (!pwProduct) { pwPriceFailed = false; loadPrice(); return; }
+    pwBusy = true; pwMsg(''); renderPaywall();
+    LN.storePurchase({ id: PRODUCT_ID }).then(function (r) {
+      if (r && r.status === 'success' && r.entitled) { onSubscribed(r); return; }
+      pwBusy = false;
+      pwMsg(r && r.status === 'cancelled' ? 'pw_cancelled' : (r && r.status === 'pending' ? 'pw_pending' : 'pw_err'));
+      renderPaywall();
+    }, function () { pwBusy = false; pwMsg('pw_err'); renderPaywall(); });
+  });
+  $('pw-restore').addEventListener('click', function () {
+    if (pwBusy) return;
+    if (!LN) { pwMsg('pw_no_native'); return; }
+    pwBusy = true; pwMsg(''); renderPaywall();
+    LN.storeRestore({ id: PRODUCT_ID }).then(function (r) {
+      if (r && r.entitled) { onSubscribed(r); return; }
+      pwBusy = false; pwMsg('pw_restore_none'); renderPaywall();
+    }, function () { pwBusy = false; pwMsg('pw_restore_err'); renderPaywall(); });
+  });
+  if (LN && LN.addListener) {   // 在别处发生的交易：续订、退款、家长批准、其它设备
+    try {
+      LN.addListener('entitlementChanged', function (info) {
+        access.apply(info).then(refreshTrialUI);
+      });
+    } catch (e) {}
+  }
+  // 新增账目的总闸：没有有效订阅（含免费试用）→ 弹付费墙，返回 false
+  function gate() {
+    if (access.canAdd()) return true;
+    refreshTrialUI();
+    openPaywall();
+    return false;
+  }
+  // 隐藏调试开关：在「选择语言」里连点版本号 7 次，切换「模拟订阅已结束（强制上锁）」。默认关；只能锁，不能解锁。
+  var verTaps = 0, verTimer = null;
+  $('ver-line').addEventListener('click', function () {
+    verTaps++; clearTimeout(verTimer);
+    verTimer = setTimeout(function () { verTaps = 0; }, 3000);
+    if (verTaps >= 7) {
+      verTaps = 0;
+      var on = !access.status().debug;
+      access.setDebugExpire(on);
+      refreshTrialUI();
+      toast(T(on ? 'dbg_on' : 'dbg_off'));
+    }
+  });
+  function paintVersion() { $('ver-line').textContent = T('ver_line', { v: APP_VERSION }); }
+  setInterval(refreshTrialUI, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { access.sync().then(refreshTrialUI); refreshTrialUI(); } });
+
   // ---------- 记账 ----------
   function describe(e) {
     var when = e.date === todayISO() ? T('today') : dateLabel(e.date);
     return T('describe', { what: e.note || cn(e.category), amt: money(e.amount), when: when });
   }
   function addExpense(fields) {
+    if (!gate()) return null;    // 最后一道闸：任何新增路径都必须过这里
     var ym = (fields.date || todayISO()).slice(0, 7);
     var cat = fields.category;
     var beforeTotal = monthSum(ym);
@@ -767,6 +925,7 @@
 
   // ---------- 打字记账 / 手动记账 ----------
   function doType() {
+    if (!gate()) return;
     var v = $('type-input').value.trim();
     if (!v) return;
     $('type-input').value = '';
@@ -785,12 +944,14 @@
   }
   $('manual-toggle').addEventListener('click', function () {
     var f = $('manual-form');
+    if (f.hidden && !gate()) return;
     f.hidden = !f.hidden;
     if (!f.hidden) { $('m-date').value = viewDate; fillCategorySelect($('m-category'), 'other'); }
     manualPhoto.clear(); // [receipt]
   });
   $('manual-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
+    if (!gate()) return;
     var form = this;
     var amt = parseFloat($('m-amount').value);
     if (!(amt > 0)) return;
@@ -928,6 +1089,7 @@
   var scanBusyNow = false;
   function startScan() {
     if (scanBusyNow) return;
+    if (!gate()) return;
     var cam = nativeCamera();
     if (cam) {
       scanBusyNow = true;
@@ -1050,6 +1212,7 @@
   function pressStart(ev) {
     ev.preventDefault();
     if (holding) return;
+    if (!gate()) return;
     holding = true; banked = ''; sessionText = '';
     $('mic-btn').classList.add('recording');
     $('mic-hint').textContent = T('mic_listening');
@@ -1348,6 +1511,9 @@
     I.set(lang);          // 存进 localStorage + 刷新所有 data-i18n 文案
     $('mic-hint').textContent = T('mic_hold');
     setStatus('');
+    paintVersion();
+    document.title = T('app_title');
+    refreshTrialUI();
     refreshSelects();
     renderAll();
     paintLangUI();
@@ -1365,6 +1531,10 @@
   // ---------- 启动 ----------
   I.init();            // 读 localStorage 里选过的语言；第一次启动按手机系统语言（中/日/英），其它退回中文
   paintLangUI();
+  paintVersion();
+  document.title = T('app_title');
+  refreshTrialUI();
+  access.sync().then(function () { refreshTrialUI(); if (LN) loadPrice(); });   // 合并钥匙串缓存 + StoreKit 订阅状态；顺便预取价格
   load();
   loadBudgets();
   seedIfNeeded();

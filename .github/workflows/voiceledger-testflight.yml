@@ -59,6 +59,7 @@ jobs:
           node tests/receipt.test.js
           node tests/receipt_ja_en.test.js
           node tests/i18n.test.js
+          node tests/access.test.js
 
       - name: CocoaPods available
         run: |
@@ -84,6 +85,10 @@ jobs:
           grep -q "CapacitorVisionOcr" ios/App/Podfile.lock || { echo "::error::CapacitorVisionOcr pod (Apple Vision OCR) is not installed"; exit 1; }
           grep -q '"VisionOcr"' ios/App/App/capacitor.config.json || { echo "::error::VisionOcr missing from packageClassList"; cat ios/App/App/capacitor.config.json; exit 1; }
           echo "✅ VisionOcr (Apple Vision OCR plugin) pod + packageClassList present"
+          test -f ios/App/App/public/access.js || { echo "::error::access.js not copied into the iOS app"; exit 1; }
+          grep -q "CapacitorLedgerNative" ios/App/Podfile.lock || { echo "::error::CapacitorLedgerNative pod (Keychain + StoreKit 2) is not installed"; exit 1; }
+          grep -q '"LedgerNative"' ios/App/App/capacitor.config.json || { echo "::error::LedgerNative missing from packageClassList"; cat ios/App/App/capacitor.config.json; exit 1; }
+          echo "✅ LedgerNative (Keychain + StoreKit 2 plugin) pod + packageClassList present"
           if grep -q '"server"' ios/App/App/capacitor.config.json; then echo "::error::server block present; app must be self-contained"; exit 1; fi
 
       - name: Install App Store Connect API key
@@ -161,13 +166,14 @@ jobs:
           test -f "$APP/public/assets/cat_mic_btn.webp" && test -f "$APP/public/assets/cat_receipt_btn.webp"
           grep -q '"server"' "$APP/capacitor.config.json" && { echo "::error::capacitor.config.json has a server block (app must be self-contained)"; exit 1; } || true
           for f in i18n.js lang_zh.js lang_ja.js lang_en.js; do test -f "$APP/public/$f" || { echo "::error::$f missing from built app"; exit 1; }; done
-          # localized permission strings + app name stay 喵喵爱记账 in every language
+          # localized permission strings + app name: 喵喵爱记账 (zh/en), にゃんこ家計簿 (ja)
           for l in en ja zh-Hans; do
             test -f "$APP/$l.lproj/InfoPlist.strings" || { echo "::error::$l.lproj/InfoPlist.strings missing from built app"; exit 1; }
             echo "--- $l.lproj/InfoPlist.strings"
             plutil -convert xml1 -o "$RUNNER_TEMP/ip_$l.xml" "$APP/$l.lproj/InfoPlist.strings" || { echo "::error::cannot read $l InfoPlist.strings"; exit 1; }
             grep -A1 -E "CFBundleDisplayName|NSMicrophoneUsageDescription" "$RUNNER_TEMP/ip_$l.xml"
-            grep -q "喵喵爱记账" "$RUNNER_TEMP/ip_$l.xml" || { echo "::error::display name missing in $l"; exit 1; }
+            WANT="喵喵爱记账"; [ "$l" = ja ] && WANT="にゃんこ家計簿"
+            grep -A1 CFBundleDisplayName "$RUNNER_TEMP/ip_$l.xml" | grep -q "$WANT" || { echo "::error::display name in $l should be $WANT"; exit 1; }
           done
           /usr/libexec/PlistBuddy -c "Print :CFBundleLocalizations" "$P"
           echo "✅ built app OK"

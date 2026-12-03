@@ -1,0 +1,33 @@
+name: voiceledger-sub-setup
+# 在 App Store Connect 里创建 / 补全自动续期订阅 com.fhao.voiceledger.premium.monthly（月付，约 ¥200，3 天免费试用）。幂等，可重复运行。
+# 只做创建与补全元数据；绝不提交审核（脚本里没有任何 submission 调用）。
+on:
+  workflow_dispatch:
+concurrency:
+  group: voiceledger-sub-setup
+  cancel-in-progress: false
+jobs:
+  sub:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8" ]; then echo "::error::Missing ASC_KEY_ID / ASC_KEY_P8 secrets"; exit 1; fi
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+      - name: Python deps
+        run: pip install -q pyjwt cryptography
+      - name: Create / complete subscription com.fhao.voiceledger.premium.monthly (no review submission)
+        working-directory: voiceledger
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 ci/asc_sub.py

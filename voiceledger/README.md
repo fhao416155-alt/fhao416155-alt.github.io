@@ -135,3 +135,14 @@ voice_ledger_app/
 
 > 报错就把 Actions 里失败那一步的日志截图发回来，逐个修——
 > 和《宵禁楼》当时的流程一样，第一次跑不保证一遍过。
+
+## 订阅：3 天免费试用 → 月付自动续订（build 11）
+
+- 免费下载。商品：**自动续期订阅** `com.fhao.voiceledger.premium.monthly`（订阅组 Premium，月付，日本基准价 ¥200 起、其它地区 Apple 自动换算；新订阅用户 3 天免费试用 = introductory offer）。
+- 没有有效订阅（含试用）时：查看旧账 / 统计 / 预算照常；**新增账目**（语音 / 打字 / 手动 / 拍小票）上锁并弹出付费墙。用户在付费墙点一次「开始 3 天免费试用」，系统 StoreKit 弹窗确认，之后每月自动续订；随时可取消（试用期内取消不扣款）。
+- 状态机 `www/access.js`（纯 JS，`tests/access.test.js` 覆盖）：none / trial / active / cancelled / grace / retry / expired / revoked。真相来自 StoreKit 2（`Transaction.currentEntitlements` + 订阅 `status`），本地只缓存到期时间（localStorage + iOS 钥匙串），离线可用；`maxSeen` 防回拨系统时间。
+- 原生：`plugins/capacitor-ledger-native`（Keychain + StoreKit 2：商品 / 价格 / 试用资格 / 购买 / 恢复 / 当前订阅状态 / `Transaction.updates` / 订阅管理页 `AppStore.showManageSubscriptions`）。
+- 付费墙文案在 `lang_zh/ja/en.js` 的 `sub_*` / `pw_*`；价格一律用 StoreKit 返回的 `displayPrice`。
+- 隐藏调试开关：「选择语言」面板里连点版本号 7 次 = 切换「强制上锁」（默认关；只能上锁，不能解锁）。
+- 创建商品：运行 workflow `voiceledger-sub-setup`（`ci/asc_sub.py`，幂等；建订阅组 + 订阅 + 本地化 + 价格 + 销售范围 + 3 天免费试用 + 审核截图，**不提交审核**）。
+- 应用名：日语界面 / 日语系统下桌面显示 にゃんこ家計簿（`ja.lproj/InfoPlist.strings`），中文 / 英文为 喵喵爱记账；ASC 应用记录名不变。

@@ -1,0 +1,12 @@
+{
+  "name": "capacitor-ledger-native",
+  "version": "1.0.0",
+  "description": "Keychain storage + StoreKit 2 (purchase / restore / entitlement) for the voice ledger app.",
+  "license": "MIT",
+  "author": "voiceledger",
+  "private": true,
+  "repository": { "type": "git", "url": "git+https://github.com/fhao416155-alt/fhao416155-alt.github.io.git" },
+  "files": ["ios/Sources", "Package.swift", "CapacitorLedgerNative.podspec"],
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": ">=8.0.0" }
+}

@@ -16,6 +16,7 @@
     "@capacitor/camera": "^8.2.7",
     "@capacitor/core": "^8.6.3",
     "@capacitor/ios": "^8.6.3",
+    "capacitor-ledger-native": "file:plugins/capacitor-ledger-native",
     "capacitor-vision-ocr": "file:plugins/capacitor-vision-ocr"
   },
   "devDependencies": {
