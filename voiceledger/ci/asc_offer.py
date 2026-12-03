@@ -75,7 +75,7 @@ show("create result", {"created": created, "error": first_err})
 after = call("GET", f"/v1/subscriptions/{sid}/promotionalOffers?limit=200&include=prices", soft=True)
 for o in after.get("data", []):
     pr = call("GET", f"/v1/subscriptionPromotionalOffers/{o['id']}/prices?limit=200&include=territory,subscriptionPricePoint", soft=True)
-    show("offer prices " + o["id"], {"count": len(pr.get("data", [])), "err": pr.get("_error"), "msg": pr.get("_msg"), "sample": [p["attributes"] for p in pr.get("data", [])[:2]],
+    show("offer prices " + o["id"], {"count": len(pr.get("data", [])), "err": pr.get("_error"), "msg": pr.get("_msg"), "sample": [p.get("attributes", {}) for p in pr.get("data", [])[:2]],
          "territories_sample": [((p.get("relationships", {}).get("territory", {}).get("data")) or {}).get("id") for p in pr.get("data", [])[:5]]})
 show("promotional offers (after)", {"count": len(after.get("data", [])), "data": [o["attributes"] | {"id": o["id"]} for o in after.get("data", [])], "err": after.get("_error")})
 state = call("GET", f"/v1/subscriptions/{sid}")["data"]["attributes"]["state"]
