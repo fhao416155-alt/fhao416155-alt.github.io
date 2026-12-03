@@ -277,6 +277,7 @@ def read_iap():
                 "id": d["id"],
                 "availableInNewTerritories": d["attributes"].get("availableInNewTerritories"),
                 "total": len(ids),
+                "territories": ids,
                 "exclude_28_still_on": sorted(c for c in EXCLUDE_28 if c in ids),
                 "exclude_28_off": sorted(c for c in EXCLUDE_28 if c not in ids),
                 "spot": {k: (k in ids) for k in KEEP_SPOT + ["CHN", "DEU", "FRA"]},
@@ -309,7 +310,9 @@ def read_territories():
 _tm = read_territories()
 _av = call("GET", f"/v2/appAvailabilities/{aid}", soft=True).get("data", {}).get("attributes")
 _chk = KEEP_SPOT + ["CHN","DEU","FRA"]
-show("TERRITORIES", {"total": len(_tm), "available_true": sum(1 for v in _tm.values() if v[1] is True), "available_false": sorted(k for k, v in _tm.items() if v[1] is False),
+show("TERRITORIES", {"total": len(_tm), "available_true": sum(1 for v in _tm.values() if v[1] is True),
+                     "available_true_ids": sorted(k for k, v in _tm.items() if v[1] is True),
+                     "available_false": sorted(k for k, v in _tm.items() if v[1] is False),
                      "spot": {k: (_tm.get(k) or (None, "MISSING"))[1] for k in _chk}, "availableInNewTerritories": (_av or {}).get("availableInNewTerritories")})
 
 if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH or SET_CONTENT_RIGHTS or SET_ZH or SET_ZH_SHOTS or SET_IPAD_SHOTS or SET_APP_PRICE or SET_AVAILABILITY or SET_EXCLUDE_CHN or SET_EXCLUDE_28 or SET_SUB_MATCH_APP or SET_SUBMIT):
