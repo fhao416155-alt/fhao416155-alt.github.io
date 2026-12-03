@@ -86,6 +86,8 @@ jobs:
           grep -q '"VisionOcr"' ios/App/App/capacitor.config.json || { echo "::error::VisionOcr missing from packageClassList"; cat ios/App/App/capacitor.config.json; exit 1; }
           echo "✅ VisionOcr (Apple Vision OCR plugin) pod + packageClassList present"
           test -f ios/App/App/public/access.js || { echo "::error::access.js not copied into the iOS app"; exit 1; }
+          test -f ios/App/App/public/invite.js || { echo "::error::invite.js not copied into the iOS app"; exit 1; }
+          grep -q "purchaseEnabled: false" ios/App/App/public/index.html || { echo "::error::purchaseEnabled must stay false in this TestFlight build"; exit 1; }
           grep -q "CapacitorLedgerNative" ios/App/Podfile.lock || { echo "::error::CapacitorLedgerNative pod (Keychain + StoreKit 2) is not installed"; exit 1; }
           grep -q '"LedgerNative"' ios/App/App/capacitor.config.json || { echo "::error::LedgerNative missing from packageClassList"; cat ios/App/App/capacitor.config.json; exit 1; }
           echo "✅ LedgerNative (Keychain + StoreKit 2 plugin) pod + packageClassList present"

@@ -594,11 +594,10 @@
   }
   function refreshTrialUI() {
     var st = access.status(), s = st.state;
-    var row = $('trial-row');
-    var hide = s === 'active' && !st.debug;
-    row.hidden = hide;
-    var b = $('trial-badge');
-    b.classList.toggle('ended', s === 'none' || s === 'expired' || s === 'retry' || s === 'grace');
+    var badge = $('trial-badge');
+    var active = s === 'active' && !st.debug;
+    badge.hidden = active;                // 徽章在顶栏标题下面（同一行高度内）；正式订阅后隐藏，顶栏干净、不留空位
+    badge.classList.toggle('ended', s === 'none' || s === 'expired' || s === 'retry' || s === 'grace');
     var n = trialDays() || 3;
     var txt = { none: T('sub_badge_none', { n: n }), expired: T('sub_badge_expired'), retry: T('sub_badge_retry'), grace: T('sub_badge_grace'),
       trial: T('sub_badge_trial', { left: leftText(st) }), cancelled: T('sub_badge_cancelled', { left: leftText(st) }), active: '' }[s];
@@ -615,7 +614,7 @@
     var days = trialDays() || 3;
     $('pw-sub').textContent = T(subKey, { n: days, left: leftText(st) });
     var buy = $('pw-buy');
-    buy.hidden = sub;                     // 已订阅：不再显示订阅按钮，只留「管理订阅」
+    buy.hidden = sub;                     // 已订阅 / 试用中：隐藏订阅按钮，状态说明 + 齿轮（设置里才有管理和恢复）
     $('pw-fine').hidden = sub;
     if (!sub) {
       var intro = trialDays() > 0;
@@ -626,7 +625,8 @@
       buy.disabled = pwBusy || (!pwProduct && !pwPriceFailed);
       $('pw-fine').textContent = !pwProduct ? '' : (intro ? T('pw_fine_trial', { n: trialDays(), price: pwProduct.displayPrice }) : T('pw_fine_sub', { price: pwProduct.displayPrice }));
     }
-    $('pw-restore').disabled = pwBusy;
+    if ($('pw-restore')) $('pw-restore').disabled = pwBusy;
+    if ($('pw-manage')) $('pw-manage').disabled = pwBusy;
   }
   function loadPrice() {
     if (pwProduct || pwPriceLoading) return;
@@ -644,7 +644,7 @@
     $('paywall-mask').hidden = false;
     loadPrice();
   }
-  function closePaywall() { $('paywall-mask').hidden = true; }
+  function closePaywall() { $('paywall-mask').hidden = true; closeSettings(); }
   function onSubscribed(info) {           // 购买 / 恢复 / 外部事件之后：更新状态，显示感谢页
     pwBusy = false;
     return access.apply(info).then(function () {
@@ -656,12 +656,75 @@
       $('paywall-mask').hidden = false;
     });
   }
+  function psMsg(key) { $('ps-msg').textContent = key ? T(key) : ''; }
+  // ---------- 邀请好友（设置面板里）：规则在服务器；没配置服务器时只显示「准备中」，不做任何本地解锁/购买 ----------
+  var invClient = LedgerInvite.createClient(function () {
+    var c = (global_cfg() || {});
+    if (c.getSignedTransaction) return c.getSignedTransaction();
+    return LN && LN.storeEntitlement ? LN.storeEntitlement({ id: PRODUCT_ID }).then(function (r) { return r && r.signedTransaction; }) : null;
+  });
+  function global_cfg() { return window.LedgerInviteConfig; }
+  var invSrv = null, invTimer = null;
+  function invPaid() {   // 真的扣过钱：订阅有效、不是免费试用（试用 / 未订阅 / 已到期 都是灰的）
+    var st = access.status();
+    return !st.isTrial && (st.realState === 'active' || st.realState === 'cancelled' || st.realState === 'grace');
+  }
+  function renderInvite() {
+    LedgerInvite.render($('invite-box'), { paid: invPaid(), srv: invSrv, now: Date.now(), lang: I.lang }, T);
+  }
+  function invMsg(key) { var e = $('inv-msg'); if (e) e.textContent = key ? T(key) : ''; }
+  function loadInvite() {
+    if (!invPaid()) { invSrv = null; renderInvite(); return; }
+    if (!(global_cfg() && global_cfg().base)) { invSrv = null; renderInvite(); return; }
+    invSrv = 'loading'; renderInvite();
+    invClient.status().then(function (s) { invSrv = (s && s.unlocked) ? s : 'unavailable'; renderInvite(); }, function () { invSrv = 'unavailable'; renderInvite(); });
+  }
+  $('invite-box').addEventListener('click', function (ev) {
+    var id = ev.target && ev.target.id;
+    if (!invPaid() || !invSrv || invSrv === 'loading' || invSrv === 'unavailable') return;
+    if (id === 'inv-copy' || id === 'inv-share') {
+      var code = invSrv.code, txt = T('inv_share_text', { code: code });
+      if (id === 'inv-share' && navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; }
+      var done = function () { invMsg(''); var e = $('inv-msg'); if (e) { e.style.color = ''; e.textContent = T('inv_copied'); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(id === 'inv-share' ? txt : code).then(done, done); else done();
+    } else if (id === 'inv-enter') {
+      var v = ($('inv-input').value || '').trim();
+      if (!v) { invMsg('inv_err_invalid'); return; }
+      $('inv-enter').disabled = true;
+      invClient.enter(v).then(function (r) {
+        if (r && r.ok) { invClient.status().then(function (s) { invSrv = s && s.unlocked ? s : invSrv; renderInvite(); invMsg(''); var e = $('inv-msg'); if (e) { e.style.color = '#2E7D32'; e.textContent = T('inv_enter_ok'); } }); }
+        else { renderInvite(); invMsg(LedgerInvite.ERR[r && r.error] || 'inv_err_net'); }
+      }, function () { renderInvite(); invMsg('inv_err_net'); });
+    } else if (id === 'inv-claim') {
+      claimInviteMonth();
+    }
+  });
+  function claimInviteMonth() {   // 领取下个月免费：服务器签名 → 苹果确认窗口。未开通（purchaseEnabled=false）时按钮是灰的，走不到这里
+    var c = global_cfg() || {};
+    if (!c.purchaseEnabled || !LN || !LN.storePurchaseOffer) { invMsg('inv_claim_soon'); return; }
+    $('inv-claim').disabled = true;
+    invClient.claim().then(function (r) {
+      if (!r || !r.ok || !r.offer) { renderInvite(); invMsg('inv_err_net'); return; }
+      return LN.storePurchaseOffer({ id: PRODUCT_ID, offerID: r.offer.offerID, keyID: r.offer.keyID, nonce: r.offer.nonce, timestamp: r.offer.timestamp, signature: r.offer.signature }).then(function (p) {
+        loadInvite();
+        if (p && p.status === 'cancelled') invMsg('pw_cancelled');
+      });
+    }).then(null, function () { renderInvite(); invMsg('inv_err_net'); });
+  }
+  function openSettings() {
+    psMsg(''); paintLangUI(); $('pw-settings-mask').hidden = false; loadInvite();
+    clearInterval(invTimer); invTimer = setInterval(function () { if ($('pw-settings-mask').hidden) clearInterval(invTimer); else if (invSrv && invSrv.canEnterCode && $('inv-window')) { var r = LedgerInvite.remaining(invSrv.enterCodeWindowEndsAt, Date.now()); if (r.done) loadInvite(); else $('inv-window').textContent = T('inv_window_left', { h: r.h, m: r.m }); } }, 60000);
+  }
+  function closeSettings() { $('pw-settings-mask').hidden = true; clearInterval(invTimer); }
   $('trial-badge').addEventListener('click', openPaywall);
   $('pw-later').addEventListener('click', closePaywall);
   $('pw-thanks-btn').addEventListener('click', closePaywall);
+  $('tab-settings').addEventListener('click', openSettings);   // 底部页签栏的「设置」：任何订阅状态、任何页签都在
+  $('ps-close').addEventListener('click', closeSettings);
+  $('pw-settings-mask').addEventListener('click', function (ev) { if (ev.target === $('pw-settings-mask')) closeSettings(); });
   $('pw-manage').addEventListener('click', function () {
-    if (!LN) { pwMsg('pw_no_native'); return; }
-    LN.storeManage().then(function () {}, function () { pwMsg('pw_err'); });
+    if (!LN) { psMsg('pw_no_native'); return; }
+    LN.storeManage().then(function () {}, function () { psMsg('pw_err'); });
   });
   $('pw-buy').addEventListener('click', function () {
     if (pwBusy) return;
@@ -677,12 +740,12 @@
   });
   $('pw-restore').addEventListener('click', function () {
     if (pwBusy) return;
-    if (!LN) { pwMsg('pw_no_native'); return; }
-    pwBusy = true; pwMsg(''); renderPaywall();
+    if (!LN) { psMsg('pw_no_native'); return; }
+    pwBusy = true; psMsg(''); renderPaywall();
     LN.storeRestore({ id: PRODUCT_ID }).then(function (r) {
-      if (r && r.entitled) { onSubscribed(r); return; }
-      pwBusy = false; pwMsg('pw_restore_none'); renderPaywall();
-    }, function () { pwBusy = false; pwMsg('pw_restore_err'); renderPaywall(); });
+      if (r && r.entitled) { closeSettings(); onSubscribed(r); return; }
+      pwBusy = false; psMsg('pw_restore_none'); renderPaywall();
+    }, function () { pwBusy = false; psMsg('pw_restore_err'); renderPaywall(); });
   });
   if (LN && LN.addListener) {   // 在别处发生的交易：续订、退款、家长批准、其它设备
     try {
@@ -871,7 +934,7 @@
 
   // ---------- 页签 ----------
   function showTab(tab) {
-    document.querySelectorAll('.tabbar button').forEach(function (b) {
+    document.querySelectorAll('.tabbar button[data-tab]').forEach(function (b) {
       b.classList.toggle('on', b.dataset.tab === tab);
     });
     ['day', 'week', 'month', 'year'].forEach(function (t) { $('view-' + t).hidden = t !== tab; });
@@ -912,7 +975,7 @@
     container.addEventListener('touchend', clearPressed);
     container.addEventListener('touchcancel', clearPressed);
   }
-  document.querySelectorAll('.tabbar button').forEach(function (btn) {
+  document.querySelectorAll('.tabbar button[data-tab]').forEach(function (btn) {
     btn.addEventListener('click', function () { showTab(btn.dataset.tab); });
   });
   bindJump($('week-body'));
@@ -1379,13 +1442,7 @@
         rows.push({ c: c, spent: st, budget: b, pct: budgetPct(st, b) });
       });
       rows.sort(function (a, b) { return b.pct - a.pct; });
-      var hiddenN = 0;
-      if (rows.length > 3) {
-        hiddenN = rows.length - 3;
-        rows = rows.slice(0, 3);
-      }
       var html = rows.map(function (r) { return dayCatRowHTML(r.c, r.spent, r.budget); }).join('');
-      if (hiddenN) html += '<button type="button" class="budget-day-more" id="budget-day-more">' + esc(T('b_more', { n: hiddenN })) + '</button>';
       catsBox.innerHTML = html;
       onlyCat.hidden = true;
     }
@@ -1466,10 +1523,6 @@
   function closeBudgetSettings() { $('budget-mask').hidden = true; }
   $('budget-day-setup-btn').addEventListener('click', openBudgetSettings);
   $('budget-day-edit').addEventListener('click', openBudgetSettings);
-  $('budget-day-cats').addEventListener('click', function (ev) {
-    var more = ev.target.closest && ev.target.closest('#budget-day-more, .budget-day-more');
-    if (more) openBudgetSettings();
-  });
   $('budget-month-slot').addEventListener('click', function (ev) {
     var btn = ev.target.closest && ev.target.closest('#budget-month-setup-btn, #budget-month-edit');
     if (btn) openBudgetSettings();
@@ -1495,7 +1548,6 @@
 
   // ---------- 语言 ----------
   function paintLangUI() {
-    $('lang-btn-code').textContent = I.lang === 'zh' ? '中' : I.lang === 'ja' ? '日' : 'EN';
     [].forEach.call(document.querySelectorAll('#lang-list .lang-opt'), function (b) {
       var on = b.getAttribute('data-lang') === I.lang;
       b.classList.toggle('on', on);
@@ -1517,16 +1569,13 @@
     refreshSelects();
     renderAll();
     paintLangUI();
+    if (!$('pw-settings-mask').hidden) renderInvite();
   }
-  $('lang-btn').addEventListener('click', function () { paintLangUI(); $('lang-mask').hidden = false; });
-  $('lang-close').addEventListener('click', function () { $('lang-mask').hidden = true; });
-  $('lang-list').addEventListener('click', function (ev) {
+  $('lang-list').addEventListener('click', function (ev) {   // 语言选择在「设置」面板里
     var b = ev.target.closest && ev.target.closest('.lang-opt');
     if (!b) return;
     applyLanguage(b.getAttribute('data-lang'));
-    $('lang-mask').hidden = true;
   });
-  $('lang-mask').addEventListener('click', function (ev) { if (ev.target === $('lang-mask')) $('lang-mask').hidden = true; });
 
   // ---------- 启动 ----------
   I.init();            // 读 localStorage 里选过的语言；第一次启动按手机系统语言（中/日/英），其它退回中文

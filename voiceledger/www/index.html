@@ -11,10 +11,8 @@
 <div id="app">
   <header class="app-header">
     <span class="avatar" aria-hidden="true"><img class="avatar-cat" src="assets/face_kitten.webp" alt=""><img class="avatar-ring" src="assets/avatar_frame.webp" alt=""></span>
-    <span class="title-wrap"><span class="app-title" data-i18n="app_title">喵喵爱记账</span></span>
-    <button type="button" class="lang-btn" id="lang-btn" data-i18n-aria="lang_btn_aria" aria-label="语言"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3z"/></svg><span class="lang-btn-code" id="lang-btn-code"></span></button>
+    <span class="title-wrap"><span class="app-title" data-i18n="app_title">喵喵爱记账</span><button type="button" class="trial-badge" id="trial-badge" hidden><span class="trial-paw" aria-hidden="true">🐾</span><span id="trial-badge-text"></span></button></span>
   </header>
-  <div class="trial-row" id="trial-row" hidden><button type="button" class="trial-badge" id="trial-badge"><span class="trial-paw" aria-hidden="true">🐾</span><span id="trial-badge-text"></span></button></div>
 
   <!-- 每日 -->
   <section id="view-day" class="view">
@@ -139,6 +137,7 @@
     <button data-tab="week"><span><img src="assets/tab_week.webp" alt=""></span><b class="tab-label" data-i18n="tab_week">周统计</b></button>
     <button data-tab="month"><span><img src="assets/tab_month.webp" alt=""></span><b class="tab-label" data-i18n="tab_month">月统计</b></button>
     <button data-tab="year"><span><img src="assets/tab_year.webp" alt=""></span><b class="tab-label" data-i18n="tab_year">年统计</b></button>
+    <button type="button" class="tab-settings" id="tab-settings" data-i18n-aria="pw_gear_aria" aria-label="设置"><span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64L4.86 10.7c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.16a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></span><b class="tab-label" data-i18n="tab_settings">设置</b></button>
   </nav>
 </div>
 
@@ -183,21 +182,6 @@
   </div>
 </div>
 
-<!-- 语言选择 -->
-<div class="modal-mask" id="lang-mask" hidden>
-  <div class="modal lang-modal" role="dialog" aria-labelledby="lang-title">
-    <div class="modal-title" id="lang-title" data-i18n="lang_title">选择语言</div>
-    <div class="lang-list" id="lang-list">
-      <button type="button" class="lang-opt" data-lang="zh"><span class="lang-opt-name">中文</span><span class="lang-opt-check" aria-hidden="true">✓</span></button>
-      <button type="button" class="lang-opt" data-lang="ja"><span class="lang-opt-name">日本語</span><span class="lang-opt-check" aria-hidden="true">✓</span></button>
-      <button type="button" class="lang-opt" data-lang="en"><span class="lang-opt-name">English</span><span class="lang-opt-check" aria-hidden="true">✓</span></button>
-    </div>
-    <div class="modal-raw" data-i18n="lang_note"></div>
-    <div class="ver-line" id="ver-line"></div>
-    <div class="modal-btns"><span class="spacer"></span><button type="button" class="ghost-btn" id="lang-close" data-i18n="cancel">取消</button></div>
-  </div>
-</div>
-
 <div class="modal-mask" id="paywall-mask" hidden>
   <div class="modal paywall-modal" role="dialog" aria-labelledby="pw-title">
     <div id="pw-main">
@@ -210,9 +194,7 @@
       <div class="pw-msg" id="pw-msg" role="status" aria-live="polite"></div>
       <button type="button" class="primary-btn pw-buy" id="pw-buy"></button>
       <div class="pw-fine" id="pw-fine"></div>
-      <button type="button" class="ghost-btn pw-manage" id="pw-manage" data-i18n="pw_manage"></button>
       <div class="pw-links">
-        <button type="button" class="ghost-btn" id="pw-restore" data-i18n="pw_restore">恢复购买</button>
         <button type="button" class="ghost-btn" id="pw-later" data-i18n="pw_later">以后再说</button>
       </div>
     </div>
@@ -222,6 +204,28 @@
       <div class="pw-sub" id="pw-thanks-body"></div>
       <button type="button" class="primary-btn pw-buy" id="pw-thanks-btn" data-i18n="pw_thanks_btn"></button>
     </div>
+  </div>
+</div>
+
+
+<div class="modal-mask" id="pw-settings-mask" hidden>
+  <div class="modal pw-settings-modal" role="dialog" aria-labelledby="ps-title">
+    <div class="modal-title" id="ps-title" data-i18n="pw_settings_title">设置</div>
+    <div class="set-sec" data-i18n="lang_title">选择语言</div>
+    <div class="lang-list" id="lang-list">
+      <button type="button" class="lang-opt" data-lang="zh"><span class="lang-opt-name">中文</span></button>
+      <button type="button" class="lang-opt" data-lang="ja"><span class="lang-opt-name">日本語</span></button>
+      <button type="button" class="lang-opt" data-lang="en"><span class="lang-opt-name">English</span></button>
+    </div>
+    <div class="invite-box inv-gray" id="invite-box" aria-disabled="true"></div>
+    <div class="set-sec" data-i18n="pw_sub_section">订阅</div>
+    <div class="pw-settings-row">
+      <button type="button" class="ghost-btn pw-settings-btn" id="pw-manage" data-i18n="pw_manage">管理订阅 / 取消订阅</button>
+      <button type="button" class="ghost-btn pw-settings-btn" id="pw-restore" data-i18n="pw_restore">恢复购买</button>
+    </div>
+    <div class="pw-msg" id="ps-msg" role="status" aria-live="polite"></div>
+    <div class="ver-line" id="ver-line"></div>
+    <div class="modal-btns"><span class="spacer"></span><button type="button" class="ghost-btn" id="ps-close" data-i18n="cancel">取消</button></div>
   </div>
 </div>
 
@@ -303,6 +307,13 @@
 <script src="lang_ja.js"></script>
 <script src="lang_en.js"></script>
 <script src="access.js"></script>
+<script>
+window.LedgerInviteConfig = {
+  base: "https://voiceledger-invite.fhao416155.workers.dev",
+  purchaseEnabled: false
+};
+</script>
+<script src="invite.js"></script>
 <script src="parser.js"></script>
 <script src="receipt_parser.js"></script>
 <script src="app.js"></script>

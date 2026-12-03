@@ -3,7 +3,7 @@
  * 配色（大乱斗 UI 原色）：标题橘 #C45A1A · 棕 #7A4A22 / #8A5A30 · 金 #FFD54A / #FFE07A · 奶油 #FFF8EC / #FFF3C8
  *   · 橘 #F08A30 / #E8A448 · 夜紫 #2B1B3D · 深蓝卡 #1F2C54 · 浅蓝边 #8FB4E0 · 绿 #3E9A3A
  */
-:root {
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
   --orange: #C45A1A;
   --brown: #6A3E18;
   --brown-2: #8A5A30;
@@ -27,7 +27,7 @@ html { margin: 0; padding: 0; background: #1E1330; }
 body {
   margin: 0; padding: 0; font-family: var(--font); color: var(--brown);
   background: transparent; position: relative; min-height: 100vh;
-  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  padding-bottom: calc(104px + var(--sab));
   -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
 }
 body::before {      /* 大乱斗载入页夜幕：固定背景 */
@@ -44,7 +44,7 @@ button { color: inherit; }
 /* ---------- 顶栏：大乱斗主页风（金环头像 + 描边标题）---------- */
 .app-header {
   display: flex; align-items: center; justify-content: center; gap: 12px;
-  padding: calc(10px + env(safe-area-inset-top)) 16px 6px;
+  padding: calc(10px + var(--sat)) 16px 6px;
 }
 .avatar { position: relative; width: 58px; height: 58px; flex: none; }
 .avatar-cat { position: absolute; left: 6px; top: 6px; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 50%;
@@ -54,7 +54,7 @@ button { color: inherit; }
   font-size: 27px; font-weight: 900; letter-spacing: 2px; line-height: 1.1; color: var(--gold-2);
   text-shadow: var(--stroke);
 }
-.title-wrap { display: flex; flex-direction: column; }
+.title-wrap { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 
 .view { position: relative; padding: 0 max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left)); max-width: 560px; margin: 0 auto; }
 
@@ -242,7 +242,7 @@ label input, label select {
 
 /* ---------- 底部页签：大乱斗深紫圆角页签栏 ---------- */
 .tabbar {
-  position: fixed; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 20; display: flex;
+  position: fixed; left: 10px; right: 10px; bottom: calc(8px + var(--sab)); z-index: 20; display: flex;
   background: linear-gradient(#3A2852, #231436); border: 2px solid #C9964A; border-radius: 24px;
   box-shadow: 0 0 0 2px rgba(20, 8, 30, .7), 0 8px 18px rgba(0, 0, 0, .5), inset 0 2px 0 rgba(255, 255, 255, .14);
   padding: 4px 4px 3px;
@@ -260,7 +260,7 @@ label input, label select {
 /* ---------- 弹窗：羊皮纸面板 ---------- */
 .modal-mask { position: fixed; inset: 0; background: rgba(15, 8, 25, .62); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
 .modal-mask[hidden] { display: none; }
-.modal { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 2px 4px calc(2px + env(safe-area-inset-bottom)); margin-bottom: calc(6px + env(safe-area-inset-bottom)); width: calc(100% - 16px); border-width: 20px; border-image-width: 20px; }
+.modal { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 2px 4px calc(2px + var(--sab)); margin-bottom: calc(6px + var(--sab)); width: calc(100% - 16px); border-width: 20px; border-image-width: 20px; }
 .modal-title { font-size: 20px; font-weight: 900; margin: 0 0 10px; color: var(--orange); display: flex; align-items: center; gap: 8px; }
 .modal-title::before { content: ""; width: 22px; height: 22px; background: url(assets/star_on.webp) center / contain no-repeat; }
 .modal form { display: flex; flex-direction: column; gap: 10px; }
@@ -277,7 +277,7 @@ label input, label select {
 
 /* ---------- 提示条 ---------- */
 .toast {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 60;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + var(--sab)); z-index: 60;
   color: var(--cream-2); font-size: 14px; font-weight: 900; display: flex; gap: 14px; align-items: center; max-width: 92vw;
   border-style: solid; border-width: 14px 24px; border-image: url(assets/toast.webp) 30 fill / 14px 24px stretch; padding: 0 2px; line-height: 1.25;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); text-shadow: 0 2px 0 rgba(0, 0, 0, .6);
@@ -391,8 +391,8 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
 }
 .photo-viewer[hidden] { display: none; }
 .pv-top, .pv-bottom { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
-.pv-top { padding-top: calc(10px + env(safe-area-inset-top)); }
-.pv-bottom { padding-bottom: calc(14px + env(safe-area-inset-bottom)); justify-content: center; }
+.pv-top { padding-top: calc(10px + var(--sat)); }
+.pv-bottom { padding-bottom: calc(14px + var(--sab)); justify-content: center; }
 .pv-count {
   flex: 1; text-align: center; font-size: 15px; font-weight: 900; color: var(--gold-2); text-shadow: 0 2px 0 rgba(0, 0, 0, .6);
 }
@@ -489,7 +489,7 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
 
 /* —— 预算提醒 toast：放在屏幕下方、「已记一笔」提示条的上面，不盖住上方的今日总额 —— */
 .budget-toast {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(168px + env(safe-area-inset-bottom)); top: auto; z-index: 70;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(168px + var(--sab)); top: auto; z-index: 70;
   display: flex; align-items: center; gap: 8px; width: max-content; max-width: 92vw; color: var(--cream-2); font-size: 14px; font-weight: 900; line-height: 1.3; text-align: left; white-space: normal;
   border-style: solid; border-width: 14px 24px; border-image: url(assets/toast.webp) 30 fill / 14px 24px stretch; padding: 0 2px;
   filter: drop-shadow(0 0 8px rgba(245, 183, 30, .6)) drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); text-shadow: 0 2px 0 rgba(0, 0, 0, .6);
@@ -517,30 +517,9 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
  * 小屏（iPhone SE 一类，高度 ≤ 720）：压缩顶部，保证话筒按钮在第一屏、不被页签挡住（预算卡出现时也一样）
  * ===================================================================== */
 @media (max-height: 720px) {
-  .total-card { margin-top: 56px; padding: 12px 16px 10px; }
-  .day-total { font-size: 38px; margin-bottom: 6px; }
-  .total-card .budget-card { position: relative; padding: 8px 10px 8px; margin-top: 8px; }
-  .total-card .budget-bar { height: 14px; margin-top: 6px; }
-  .total-card .budget-pace { margin-top: 6px; min-height: 26px; padding-right: 66px; font-size: 12px; align-items: center; }
-  .total-card .budget-edit-btn { position: absolute; right: 8px; bottom: 7px; margin: 0; height: 26px; }
-  .total-card .budget-onlycat { padding-right: 70px; }
   .total-card .budget-setup-card { margin-top: 8px; padding: 5px 8px; }
   .total-card .budget-setup-card::before { width: 36px; height: 36px; }
   .total-card .budget-setup-hint { font-size: 11px; }
-  .record-panel { margin-top: 12px; }
-  #mic-btn, #scan-btn { zoom: 1; }
-}
-
-/* [merge] 有预算卡时，常见手机高度（≤900）也用紧凑排版，让「打字记账」那一行不被页签挡住（需要 :has，iOS 15.4+；更老的系统就保持原样） */
-@media (max-height: 900px) {
-  body:has(#budget-day-card:not([hidden])) .total-card { margin-top: 56px; padding: 12px 16px 10px; }
-  body:has(#budget-day-card:not([hidden])) .day-total { font-size: 38px; margin-bottom: 6px; }
-  body:has(#budget-day-card:not([hidden])) .total-card .budget-card { position: relative; padding: 8px 10px 8px; margin-top: 8px; }
-  body:has(#budget-day-card:not([hidden])) .total-card .budget-bar { height: 14px; margin-top: 6px; }
-  body:has(#budget-day-card:not([hidden])) .total-card .budget-pace { margin-top: 6px; min-height: 26px; padding-right: 66px; font-size: 12px; align-items: center; }
-  body:has(#budget-day-card:not([hidden])) .total-card .budget-edit-btn { position: absolute; right: 8px; bottom: 7px; margin: 0; height: 26px; }
-  body:has(#budget-day-card:not([hidden])) .record-panel { margin-top: 12px; }
-  body:has(#budget-day-card:not([hidden])) #mic-btn, body:has(#budget-day-card:not([hidden])) #scan-btn { zoom: 1; }
 }
 
 /* =====================================================================
@@ -604,10 +583,6 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
 .budget-day-cat-amt { grid-column: 1 / -1; font-size: 10px; font-weight: 700; color: #B9C8E0; font-variant-numeric: tabular-nums; }
 .budget-day-cat[data-budget-level="warn"] .budget-day-cat-amt { color: #F5D56A; }
 .budget-day-cat[data-budget-level="over"] .budget-day-cat-amt { color: #FFB0A0; }
-.budget-day-more {
-  cursor: pointer; font-family: inherit; background: none; border: none; padding: 2px 0 0;
-  font-size: 11px; font-weight: 900; color: var(--gold-2); text-align: left;
-}
 
 #b-cat-fields label { display: flex; flex-direction: row; align-items: center; gap: 4px 6px; flex-wrap: wrap; text-align: left; }
 #b-cat-fields label .cat-dot { width: 10px; height: 10px; }
@@ -616,17 +591,6 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
 #budget-month-slot .budget-cat-name { display: flex; align-items: center; gap: 6px; }
 #budget-month-slot .budget-cat-item .budget-bar[data-budget-level="warn"] { border-color: #C99620; box-shadow: 0 0 0 2px #F5B71E, inset 0 3px 3px rgba(90, 50, 10, .25); }
 #budget-month-slot .budget-cat-item .budget-bar[data-budget-level="over"] { border-color: #E8452A; box-shadow: 0 0 0 2px #E8452A, inset 0 3px 3px rgba(90, 50, 10, .25); }
-
-/* 有分类行时再压一点高度，避免打字行被页签挡住 */
-@media (max-height: 900px) {
-  body:has(#budget-day-cats:not(:empty)) .total-card { margin-top: 44px; padding: 8px 14px 8px; }
-  body:has(#budget-day-cats:not(:empty)) .day-total { font-size: 34px; margin-bottom: 4px; }
-  body:has(#budget-day-cats:not(:empty)) #mic-btn, body:has(#budget-day-cats:not(:empty)) #scan-btn { zoom: .84; }
-  body:has(#budget-day-cats:not(:empty)) .mic-hint { font-size: 13px; margin-top: 2px; }
-  body:has(#budget-day-cats:not(:empty)) .record-panel { margin-top: 10px; }
-  body:has(#budget-day-cats:not(:empty)) .budget-day-cats { margin-top: 4px; gap: 3px; padding-bottom: 28px; }
-  body:has(#budget-day-cats:not(:empty)) .total-card .budget-pace { margin-top: 4px; }
-}
 
 .budget-bar-fill:has(.budget-seg), #budget-day-bar-fill, #budget-month-bar-fill { background-color: transparent; background-image: none; box-shadow: none; }
 
@@ -665,16 +629,7 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
 
 /* [build8] 小屏（高度 ≤720）+ 预算分类行：隐藏图例、每天还能花只占一行，话筒/拍小票仍在第一屏 */
 @media (max-height: 720px) {
-  body:has(#budget-day-cats:not(:empty)) .budget-legend { display: none; }
-  body:has(#budget-day-cats:not(:empty)) .total-card .budget-pace { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0; padding-right: 66px; display: block; font-size: 11px; line-height: 20px; }
-  body:has(#budget-day-cats:not(:empty)) .total-card .budget-pace::before { display: none; }
-  body:has(#budget-day-cats:not(:empty)) .total-card .budget-text { font-size: 12px; }
-  body:has(#budget-day-cats:not(:empty)) .total-card { padding-top: 6px; padding-bottom: 6px; margin-top: 38px; }
-  body:has(#budget-day-cats:not(:empty)) .day-total { font-size: 30px; line-height: 1.1; margin-bottom: 2px; }
-  body:has(#budget-day-cats:not(:empty)) .budget-day-cat-amt { font-size: 10px; line-height: 1.2; }
-  body:has(#budget-day-cats:not(:empty)) .budget-day-cats { padding-bottom: 22px; }
-  body:has(#budget-day-cats:not(:empty)) .record-panel { margin-top: 8px; }
-  body:has(#budget-day-cats:not(:empty)) #mic-btn, body:has(#budget-day-cats:not(:empty)) #scan-btn { zoom: .84; }
+  .total-card .budget-text { font-size: 12px; }
 }
 
 
@@ -689,28 +644,17 @@ img.mic-badge.scan-badge { left: auto; right: 0; }
 /* ---------- 多语言：顶栏语言按钮 + 语言选择 ---------- */
 .app-header { position: relative; }
 .tabbar .tab-label { font: inherit; text-align: center; max-width: 100%; padding: 0 2px; line-height: 1.15; overflow-wrap: anywhere; }
-.lang-btn {
-  position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(18px + env(safe-area-inset-top));
-  display: flex; align-items: center; gap: 3px; height: 36px; min-width: 44px; padding: 0 9px; cursor: pointer;
-  color: var(--gold-2); font-size: 12px; font-weight: 900;
-  background: linear-gradient(#3A2852, #231436); border: 2px solid #C9964A; border-radius: 18px;
-  box-shadow: 0 0 0 2px rgba(20, 8, 30, .7), 0 5px 12px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .14);
-}
-.lang-btn svg { flex: none; }
-.lang-btn-code { line-height: 1; }
-.lang-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.lang-list { display: flex; flex-direction: row; gap: 8px; margin: 4px 0 8px; }
 .lang-opt {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 16px; cursor: pointer;
-  font-size: 17px; font-weight: 900; color: var(--brown-2); background: #FFF6E2; border: 2px solid #D9B778; border-radius: 14px; text-align: left;
+  display: flex; align-items: center; justify-content: center; flex: 1; gap: 8px; min-height: 44px; padding: 6px 8px; cursor: pointer;
+  font-size: 16px; font-weight: 900; color: var(--brown-2); background: #FFF6E2; border: 2px solid #D9B778; border-radius: 14px; text-align: left;
 }
-.lang-opt .lang-opt-check { visibility: hidden; color: var(--orange); font-size: 20px; }
 .lang-opt.on { background: #FFE3A8; border-color: var(--orange); color: var(--brown-1, #4A2A10); }
-.lang-opt.on .lang-opt-check { visibility: visible; }
 
 /* ---------- 试用徽章 / 付费墙 ---------- */
-.trial-row { display: flex; justify-content: center; padding: 2px 12px 0; }
-.trial-badge { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 32px; padding: 4px 14px; border: 2px solid var(--outline); border-radius: 999px; cursor: pointer;
-  background: linear-gradient(#FFE07A, #F2B84A); color: var(--brown); font: inherit; font-size: 13px; font-weight: 900; box-shadow: 0 2px 0 var(--outline); }
+.trial-badge { display: inline-flex; align-items: center; gap: 4px; max-width: min(172px, calc(100vw - 205px)); min-height: 24px; margin-top: 2px; padding: 1px 10px; align-self: center; border: 2px solid var(--outline); border-radius: 999px; cursor: pointer;
+  background: linear-gradient(#FFE07A, #F2B84A); color: var(--brown); font: inherit; font-size: 12px; font-weight: 900; line-height: 1.2; box-shadow: 0 2px 0 var(--outline); }
+.trial-badge[hidden] { display: none; }
 .trial-badge:active { transform: translateY(2px); box-shadow: none; }
 .trial-badge.ended { background: linear-gradient(#FF9A5A, #E0601E); color: #fff; text-shadow: 0 1px 0 var(--outline); }
 .trial-badge #trial-badge-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -724,11 +668,100 @@ img.mic-badge.scan-badge { left: auto; right: 0; }
 .pw-msg { min-height: 20px; margin: 2px 6px 4px; font-size: 13px; font-weight: 800; color: var(--orange); line-height: 1.35; }
 .pw-buy { width: 100%; min-height: 52px; font-size: 18px; }
 .pw-buy[disabled] { opacity: .6; }
-.pw-links { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.pw-links { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
 .ver-line { text-align: center; font-size: 12px; color: var(--brown-3); padding: 2px 0 6px; user-select: none; -webkit-user-select: none; }
 
 .pw-fine { font-size: 11px; line-height: 1.4; color: var(--brown-3); margin: 8px 4px 2px; text-align: left; }
-.pw-manage { width: 100%; margin-top: 6px; }
 /* 日语应用名（にゃんこ家計簿）比中文名长，缩一点避免撞到右上角语言按钮 */
 html:lang(ja) .app-title { font-size: 21px; letter-spacing: 0; }
 html:lang(en) .app-title { font-size: 27px; }
+
+.pw-settings-modal { text-align: center; padding-top: 10px; }
+.pw-settings-btn { display: block; width: 100%; margin: 8px 0; min-height: 48px; }
+
+
+
+/* =====================================================================
+ * [build12] 设置齿轮放进底部页签栏（第 5 格，不是页面页签）
+ * ===================================================================== */
+.tabbar button.tab-settings { position: relative; }
+.tabbar button.tab-settings::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: rgba(201, 150, 74, .35); }
+.tabbar button.tab-settings span svg { color: #E3B25A; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); transition: transform .15s; }
+.tabbar button.tab-settings:active span svg { transform: rotate(40deg) scale(.95); }
+.tabbar button.tab-settings:active { color: var(--gold-2); }
+.tabbar button { min-width: 0; }
+
+/* =====================================================================
+ * [build12] 每日页整体上提：徽章进了顶栏（没有独立徽章行），日期栏 / 总计卡 / 预算 / 话筒都往上靠
+ * 预算分类不再折叠（有几项显示几项），所以分类行 + 预算卡在所有屏高下都用紧凑排版；
+ * 有分类行时总是隐藏重复的图例（日视图）。月视图的分类列表不动。
+ * ===================================================================== */
+.date-nav { margin-top: 4px; }
+.total-card { margin-top: 46px; padding: 12px 16px 10px; }
+.peek-cat { width: 84px; right: 28px; }
+.day-total { font-size: 40px; margin-bottom: 4px; }
+.day-meta { font-size: 12px; }
+.total-card .budget-card { position: relative; padding: 7px 10px 7px; margin-top: 6px; }
+.total-card .budget-bar { height: 14px; margin-top: 5px; }
+/* 预算卡用网格：第 4 行 = 左「每天可花」 + 右「改预算」按钮，分类行整行铺满（不用绝对定位，不会盖住分类行） */
+#budget-day-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
+#budget-day-card[hidden] { display: none; }
+#budget-day-monthly { display: contents; }
+#budget-day-monthly[hidden] { display: none; }
+#budget-day-card .budget-text-row, #budget-day-card #budget-day-bar { grid-column: 1 / -1; }
+#budget-day-card #budget-day-pace { grid-column: 1; grid-row: 4; margin-top: 4px; min-height: 26px; padding: 0; font-size: 12px; line-height: 1.25; align-items: center; white-space: normal; display: flex; }
+#budget-day-card #budget-day-onlycat { grid-column: 1; grid-row: 4; margin: 4px 0 0; padding: 0; font-size: 12px; }
+#budget-day-card #budget-day-edit { position: static; grid-column: 2; grid-row: 4; margin: 4px 0 0; height: 26px; }
+#budget-day-card #budget-day-cats { grid-column: 1 / -1; grid-row: 5; }
+#budget-day-legend { display: none !important; }
+.budget-day-cats { margin-top: 5px; gap: 3px; }
+.budget-day-cat { row-gap: 0; }
+.budget-day-cat-name { font-size: 11px; line-height: 1.2; }
+.budget-day-cat-amt { font-size: 10px; line-height: 1.2; }
+.budget-day-cat .budget-bar { height: 7px; border-width: 1.5px; }
+.budget-day-cat .budget-state-tag { font-size: 10px; padding: 0 5px; line-height: 1.35; }
+.record-panel { margin-top: 8px; }
+@media (max-height: 900px) { #mic-btn, #scan-btn { zoom: .9; } .mic-hint { font-size: 13px; margin-top: 2px; } }
+@media (max-height: 760px) {
+  .app-header { padding-top: calc(6px + var(--sat)); padding-bottom: 2px; }
+  .avatar { zoom: .84; }
+  .total-card { margin-top: 40px; padding: 8px 14px 8px; }
+  .day-total { font-size: 34px; margin-bottom: 2px; }
+  .peek-cat { width: 72px; }
+  #mic-btn, #scan-btn { zoom: .8; }
+  .record-panel { margin-top: 6px; }
+}
+@media (max-height: 700px) {
+  .app-header { padding-top: calc(4px + var(--sat)); }
+  .date-nav { margin-top: 2px; }
+  .total-card { margin-top: 34px; padding: 6px 12px 6px; }
+  .peek-cat { width: 64px; right: 24px; }
+  .day-total { font-size: 30px; line-height: 1.05; margin-bottom: 0; }
+  .total-card .budget-card { margin-top: 4px; padding: 5px 9px 5px; }
+  #budget-day-card #budget-day-edit { height: 24px; margin-top: 3px; }
+  #budget-day-card #budget-day-pace { min-height: 24px; margin-top: 3px; }
+  .budget-day-cats { margin-top: 3px; gap: 2px; }
+  #mic-btn, #scan-btn { zoom: .8; }
+  .record-panel { margin-top: 4px; }
+}
+
+/* ---------- 设置面板：分区标题 / 订阅按钮并排 / 邀请好友 ---------- */
+.set-sec { text-align: left; font-size: 13px; font-weight: 900; color: var(--brown-2); margin: 4px 2px 2px; }
+.pw-settings-row { display: flex; gap: 8px; }
+.pw-settings-row .pw-settings-btn { flex: 1; margin: 4px 0; min-height: 44px; font-size: 13px; }
+.pw-settings-modal { max-height: calc(100vh - 24px - var(--sab)); }
+.invite-box { text-align: left; margin: 6px 0 8px; padding: 8px 12px; background: #FFF6E2; border: 2px solid #D9B778; border-radius: 14px; color: var(--brown-2); }
+.invite-box.inv-gray { background: #E9E4DA; border-color: #BDB5A5; color: #8A8478; filter: grayscale(1); opacity: .75; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.inv-head { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 900; }
+.inv-note, .inv-line { font-size: 12px; font-weight: 800; line-height: 1.35; margin-top: 3px; }
+.inv-label { font-size: 12px; font-weight: 900; margin-top: 6px; }
+.inv-code-row, .inv-enter-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.inv-code { flex: 1; min-width: 0; font: 900 20px/1 ui-monospace, Menlo, monospace; letter-spacing: 3px; color: var(--brown-1, #4A2A10); user-select: all; -webkit-user-select: all; }
+.inv-input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; font: 900 16px ui-monospace, Menlo, monospace; letter-spacing: 2px; text-transform: uppercase; border: 2px solid #D9B778; border-radius: 10px; background: #fff; color: var(--brown-1, #4A2A10); }
+.inv-btn { min-height: 38px; padding: 0 12px; font-size: 13px; font-weight: 900; color: var(--brown-1, #4A2A10); background: #FFE3A8; border: 2px solid var(--orange); border-radius: 10px; cursor: pointer; }
+.inv-btn:disabled { opacity: .45; cursor: default; }
+.inv-claim { display: block; width: 100%; margin-top: 8px; }
+.inv-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.inv-label-row .inv-label { margin-top: 0; }
+.inv-free { color: #C2570A; font-size: 12px; font-weight: 900; white-space: nowrap; }
+.inv-msg { min-height: 16px; font-size: 12px; font-weight: 800; margin-top: 3px; color: #B3402A; }

@@ -18,6 +18,7 @@ public class LedgerNative: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "keychainSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeProducts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storePurchase", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "storePurchaseOffer", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeRestore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeEntitlement", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeManage", returnType: CAPPluginReturnPromise)
@@ -101,17 +102,20 @@ public class LedgerNative: CAPPlugin, CAPBridgedPlugin {
         var isTrial = false
         var willRenew = true
         var grace: Date? = nil
+        var signedTx: String? = nil
 
         // 1) currentEntitlements: works offline, verified by StoreKit
         var best: Transaction? = nil
+        var bestJWS: String? = nil
         for await result in Transaction.currentEntitlements {
             if case .verified(let t) = result, t.productID == id, t.revocationDate == nil {
-                if best == nil || (t.expirationDate ?? .distantFuture) > (best!.expirationDate ?? .distantFuture) { best = t }
+                if best == nil || (t.expirationDate ?? .distantFuture) > (best!.expirationDate ?? .distantFuture) { best = t; bestJWS = result.jwsRepresentation }
             }
         }
         if let t = best {
             expires = t.expirationDate
             isTrial = (t.offerType == .introductory)
+            signedTx = bestJWS
             if (t.expirationDate ?? .distantFuture) > Date() { entitled = true; state = "subscribed" }
         }
 
@@ -140,6 +144,8 @@ public class LedgerNative: CAPPlugin, CAPBridgedPlugin {
         ]
         if let e = expires { out["expiresAt"] = e.timeIntervalSince1970 * 1000 }
         if let g = grace { out["graceUntil"] = g.timeIntervalSince1970 * 1000 }
+        // StoreKit-signed JWS of the newest entitlement transaction: the invite server verifies it (Apple cert chain) to learn who the caller is.
+        if let j = signedTx { out["signedTransaction"] = j }
         return out
     }
 
@@ -211,6 +217,46 @@ public class LedgerNative: CAPPlugin, CAPBridgedPlugin {
                 }
             } catch {
                 call.reject("purchase failed: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    /// Buys the monthly subscription with a SIGNED promotional offer (invite reward: 1 month free).
+    /// The signature comes from the invite server (needs the In-App Purchase key). JS only calls this when the server returned a signed offer;
+    /// without a signature StoreKit refuses the offer, so this can never grant anything locally.
+    @objc func storePurchaseOffer(_ call: CAPPluginCall) {
+        guard #available(iOS 15.0, *) else { call.reject("StoreKit 2 needs iOS 15"); return }
+        guard let id = call.getString("id"), !id.isEmpty,
+              let offerID = call.getString("offerID"), !offerID.isEmpty,
+              let keyID = call.getString("keyID"), !keyID.isEmpty,
+              let nonceStr = call.getString("nonce"), let nonce = UUID(uuidString: nonceStr),
+              let sigB64 = call.getString("signature"), let sig = Data(base64Encoded: sigB64),
+              let ts = call.getDouble("timestamp") else { call.reject("offerID, keyID, nonce, signature and timestamp are required"); return }
+        Task {
+            do {
+                guard let product = try await Product.products(for: [id]).first else { call.reject("product not found"); return }
+                let option = Product.PurchaseOption.promotionalOffer(offerID: offerID, keyID: keyID, nonce: nonce, signature: sig, timestamp: Int(ts))
+                let result = try await product.purchase(options: [option])
+                switch result {
+                case .success(let verification):
+                    switch verification {
+                    case .verified(let t):
+                        await t.finish()
+                        var info = await self.subscriptionInfo(id)
+                        info["status"] = "success"
+                        call.resolve(info)
+                    case .unverified:
+                        call.reject("purchase could not be verified")
+                    }
+                case .userCancelled:
+                    call.resolve(["status": "cancelled", "entitled": false])
+                case .pending:
+                    call.resolve(["status": "pending", "entitled": false])
+                @unknown default:
+                    call.reject("unknown purchase result")
+                }
+            } catch {
+                call.reject("offer purchase failed: \(error.localizedDescription)")
             }
         }
     }
