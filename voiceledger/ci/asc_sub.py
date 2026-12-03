@@ -113,6 +113,19 @@ def main():
             step(f"localization {loc}", lambda l=loc, n=name, d=desc: call("POST", "/v1/subscriptionLocalizations", {"data": {"type": "subscriptionLocalizations", "attributes": {"locale": l, "name": n, "description": d},
                  "relationships": {"subscription": rel("subscriptions", sub)}}}) and "created")
 
+    # 5. availability: all territories
+    def avail():
+        try:
+            a = call("GET", f"/v1/subscriptions/{sub}/subscriptionAvailability")
+            if a.get("data"): return "availability already set"
+        except ApiError as e:
+            if e.code != 404: raise
+        terr = get_all("/v1/territories?limit=200")
+        call("POST", "/v1/subscriptionAvailabilities", {"data": {"type": "subscriptionAvailabilities", "attributes": {"availableInNewTerritories": True},
+            "relationships": {"subscription": rel("subscriptions", sub), "availableTerritories": {"data": [{"type": "territories", "id": t["id"]} for t in terr]}}}})
+        return f"{len(terr)} territories"
+    step("availability", avail)
+
     # 4. price: lowest JPY price point >= ¥200, then Apple's equalized price in every other territory
     def price():
         existing = get_all(f"/v1/subscriptions/{sub}/prices?limit=200")
@@ -136,19 +149,6 @@ def main():
         return f"¥{jpy:.0f} JPN + {done} equalized territories ({fail} failed)"
     step("price (JPY base, equalized worldwide)", price)
 
-    # 5. availability: all territories
-    def avail():
-        try:
-            a = call("GET", f"/v1/subscriptions/{sub}/subscriptionAvailability")
-            if a.get("data"): return "availability already set"
-        except ApiError as e:
-            if e.code != 404: raise
-        terr = get_all("/v1/territories?limit=200")
-        call("POST", "/v1/subscriptionAvailabilities", {"data": {"type": "subscriptionAvailabilities", "attributes": {"availableInNewTerritories": True},
-            "relationships": {"subscription": rel("subscriptions", sub), "availableTerritories": {"data": [{"type": "territories", "id": t["id"]} for t in terr]}}}})
-        return f"{len(terr)} territories"
-    step("availability", avail)
-
     # 6. introductory offer: 3-day free trial for new subscribers
     def intro():
         cur = get_all(f"/v1/subscriptions/{sub}/introductoryOffers?limit=200")
@@ -157,12 +157,9 @@ def main():
             rels = {"subscription": rel("subscriptions", sub)}
             if terr: rels["territory"] = rel("territories", terr)
             return {"data": {"type": "subscriptionIntroductoryOffers", "attributes": {"duration": "THREE_DAYS", "offerMode": "FREE_TRIAL", "numberOfPeriods": 1, "startDate": None, "endDate": None}, "relationships": rels}}
-        try:
-            call("POST", "/v1/subscriptionIntroductoryOffers", body()); return "3-day FREE_TRIAL created for all territories"
-        except ApiError as e:
-            print("   all-territory offer refused, going per territory:", str(e)[:200])
-        terr = get_all("/v1/subscriptionPrices?filter[subscription]=" + sub + "&include=territory&limit=200") if False else get_all(f"/v1/subscriptions/{sub}/prices?include=territory&limit=200")
+        terr = get_all(f"/v1/subscriptions/{sub}/prices?include=territory&limit=200")
         ids = sorted({(p.get("relationships", {}).get("territory", {}).get("data") or {}).get("id") for p in terr} - {None})
+        print(f"   creating the free trial in {len(ids)} priced territories")
         ok = bad = 0
         for t in ids:
             try: call("POST", "/v1/subscriptionIntroductoryOffers", body(t)); ok += 1
