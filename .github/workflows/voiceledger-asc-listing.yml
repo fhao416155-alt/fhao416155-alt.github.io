@@ -1,0 +1,47 @@
+name: voiceledger-asc-listing
+# Read or fill 喵喵爱记账 Japanese listing and App Store Server Notification URLs.
+# Never submits for review. Never creates a version. Never touches price, trial, IAP, screenshots, or the 喵喵寻宝记 listing.
+on:
+  workflow_dispatch:
+    inputs:
+      read_only:
+        description: "1 = only read (default)"
+        default: "1"
+      set_ja:
+        description: "1 = fill Japanese name/subtitle/description/keywords/promo (requires read_only=0)"
+        default: "0"
+      set_primary_ja:
+        description: "1 = set app primaryLocale to ja (requires read_only=0)"
+        default: "0"
+      set_notify:
+        description: "1 = set Production+Sandbox notification URLs to worker /apple/notify V2 (requires read_only=0)"
+        default: "0"
+concurrency:
+  group: voiceledger-asc-listing
+  cancel-in-progress: false
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+      - run: pip install -q pyjwt cryptography
+      - working-directory: voiceledger
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          READ_ONLY: ${{ inputs.read_only }}
+          SET_JA: ${{ inputs.set_ja }}
+          SET_PRIMARY_JA: ${{ inputs.set_primary_ja }}
+          SET_NOTIFY: ${{ inputs.set_notify }}
+        run: python3 ci/asc_listing.py
