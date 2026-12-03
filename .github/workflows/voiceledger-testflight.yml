@@ -59,6 +59,7 @@ jobs:
           node tests/receipt.test.js
           node tests/receipt_ja_en.test.js
           node tests/i18n.test.js
+          node tests/review.test.js
           node tests/access.test.js
 
       - name: CocoaPods available
@@ -85,6 +86,7 @@ jobs:
           grep -q "CapacitorVisionOcr" ios/App/Podfile.lock || { echo "::error::CapacitorVisionOcr pod (Apple Vision OCR) is not installed"; exit 1; }
           grep -q '"VisionOcr"' ios/App/App/capacitor.config.json || { echo "::error::VisionOcr missing from packageClassList"; cat ios/App/App/capacitor.config.json; exit 1; }
           echo "✅ VisionOcr (Apple Vision OCR plugin) pod + packageClassList present"
+          test -f ios/App/App/public/review.js || { echo "::error::review.js not copied into the iOS app"; exit 1; }
           test -f ios/App/App/public/access.js || { echo "::error::access.js not copied into the iOS app"; exit 1; }
           test -f ios/App/App/public/invite.js || { echo "::error::invite.js not copied into the iOS app"; exit 1; }
           grep -q "purchaseEnabled: false" ios/App/App/public/index.html || { echo "::error::purchaseEnabled must stay false in this TestFlight build"; exit 1; }
@@ -151,6 +153,7 @@ jobs:
           ls "$APP/Frameworks"
           test -d "$APP/Frameworks/CapacitorCommunitySpeechRecognition.framework" || { echo "::error::SpeechRecognition framework not embedded"; exit 1; }
           test -d "$APP/Frameworks/Capacitor.framework"
+          test -f "$APP/public/review.js" || { echo "::error::review.js missing from built app"; exit 1; }
           test -d "$APP/Frameworks/CapacitorVisionOcr.framework" || { echo "::error::VisionOcr (Apple Vision OCR) plugin framework not embedded"; exit 1; }
           echo "✅ VisionOcr plugin embedded: $(ls -d "$APP"/Frameworks/CapacitorVisionOcr.framework)"
           for fw in "$APP"/Frameworks/*.framework; do

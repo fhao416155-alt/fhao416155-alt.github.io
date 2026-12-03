@@ -21,7 +21,8 @@ public class LedgerNative: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "storePurchaseOffer", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeRestore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeEntitlement", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "storeManage", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "storeManage", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
     ]
 
     private static let service = "com.fhao.voiceledger.trial"
@@ -300,6 +301,27 @@ public class LedgerNative: CAPPlugin, CAPBridgedPlugin {
             } else {
                 call.reject("cannot open subscription management")
             }
+        }
+    }
+
+    /// Native in-app rating dialog (JS decides WHEN: calendar day 2/4/6, after a saved expense).
+    /// Apple may silently no-op (about 3 times a year) and never shows this UI in TestFlight.
+    @objc func requestReview(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let scene = self.bridge?.viewController?.view.window?.windowScene
+                ?? UIApplication.shared.connectedScenes
+                    .compactMap({ $0 as? UIWindowScene })
+                    .first(where: { $0.activationState == .foregroundActive })
+            guard let scene else {
+                call.resolve(["requested": false, "reason": "no-scene"])
+                return
+            }
+            if #available(iOS 16.0, *) {
+                AppStore.requestReview(in: scene)
+            } else {
+                SKStoreReviewController.requestReview(in: scene)
+            }
+            call.resolve(["requested": true])
         }
     }
 }

@@ -558,6 +558,24 @@
     emitBudgetToasts(ym, category, beforeTotal, monthSum(ym), beforeCat, monthSum(ym, category));
   }
 
+  // ---------- 好评弹窗（第 2/4/6 天；原生才有，网页永远没有） ----------
+  function reviewBlockedReason() {
+    var ids = ['paywall-mask', 'pw-settings-mask', 'edit-mask', 'fill-mask', 'budget-mask', 'scan-mask', 'photo-viewer', 'budget-toast'];
+    for (var i = 0; i < ids.length; i++) { var el = $(ids[i]); if (el && !el.hidden) return ids[i]; }
+    if (holding || srActive) return 'recording';
+    if (document.hidden) return 'hidden';
+    return '';
+  }
+  var review = (window.LedgerReview) ? window.LedgerReview.create({
+    storage: {
+      get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    },
+    native: function () { return ledgerNative(); },
+    isBlocked: reviewBlockedReason
+  }) : null;
+  if (review) review.recordFirstLaunch();   // 第一次打开 = 第 1 天；这里只记日期，不弹
+
   // ---------- 订阅 / 付费墙 ----------
   var APP_VERSION = '1.0';
   var PRODUCT_ID = LedgerAccess.PRODUCT_ID;
@@ -801,6 +819,7 @@
     renderAll();
     toast(describe(e), e.id, hasPhoto(e) ? null : e.id); // [receipt]
     checkBudgetAfterChange(ym, cat, beforeTotal, beforeCat);
+    if (review) review.afterAdd();   // 好评弹窗：只在新记成功后、界面稳定后、第 2/4/6 天（见 review.js）
     return e;
   }
   function submitText(text) {
