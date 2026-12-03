@@ -35,6 +35,9 @@ ATTACH_BUILD_ID = os.environ.get("ATTACH_BUILD_ID", "").strip()  # optional exac
 SET_CONTENT_RIGHTS = os.environ.get("SET_CONTENT_RIGHTS") == "1"  # app contentRightsDeclaration = DOES_NOT_USE_THIRD_PARTY_CONTENT
 SET_ZH = os.environ.get("SET_ZH") == "1"          # zh-Hans subtitle + description/keywords/promo
 SET_ZH_SHOTS = os.environ.get("SET_ZH_SHOTS") == "1"  # upload store/shots_zh/*.png to zh-Hans APP_IPHONE_67
+SET_IPAD_SHOTS = os.environ.get("SET_IPAD_SHOTS") == "1"    # iPad 13" (2048x2732) screenshots for ja + zh-Hans; Apple requires them (app is universal)
+SET_APP_PRICE = os.environ.get("SET_APP_PRICE") == "1"      # app price = Free (JPN base) only when no schedule exists
+SET_AVAILABILITY = os.environ.get("SET_AVAILABILITY") == "1"  # app availability = all territories, only when none exists
 SET_SUBMIT = os.environ.get("SET_SUBMIT") == "1"  # ONE review submission: version 1.0 + its subscription. Guarded.
 PAGES = "https://fhao416155-alt.github.io/voiceledger/"
 
@@ -262,7 +265,7 @@ SUBS_STATES = "READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES,C
 _rs = call("GET", f"/v1/reviewSubmissions?filter[app]={aid}&limit=50", soft=True)
 show("reviewSubmissions (all)", _rs if "_error" in _rs else [{"id": x["id"], "state": x["attributes"].get("state"), "platform": x["attributes"].get("platform"), "submitted": x["attributes"].get("submitted"), "submittedDate": x["attributes"].get("submittedDate")} for x in _rs.get("data", [])])
 
-if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH or SET_CONTENT_RIGHTS or SET_ZH or SET_ZH_SHOTS or SET_SUBMIT):
+if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH or SET_CONTENT_RIGHTS or SET_ZH or SET_ZH_SHOTS or SET_IPAD_SHOTS or SET_APP_PRICE or SET_AVAILABILITY or SET_SUBMIT):
     print("\nREAD ONLY. No changes.")
     sys.exit(0)
 
@@ -607,6 +610,65 @@ if SET_ZH_SHOTS:
         time.sleep(3)
     print("zh-Hans screenshots:", states)
     dump_vloc(editable_ver)
+
+if SET_IPAD_SHOTS:
+    if not editable_ver: print("no editable version"); sys.exit(1)
+    from PIL import Image
+    for loc, folder in (("ja", "shots_ipad_ja"), ("zh-Hans", "shots_ipad_zh")):
+        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "store", folder)
+        files = sorted(f for f in os.listdir(d) if f.endswith(".png")); assert len(files) == 3, files
+        for f in files: assert Image.open(os.path.join(d, f)).size == (2048, 2732), f
+        vl = vloc_by_locale(editable_ver["id"], loc)
+        sets = get_all(f"/v1/appStoreVersionLocalizations/{vl['id']}/appScreenshotSets")
+        st = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPAD_PRO_3GEN_129"), None)
+        if not st:
+            st = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPAD_PRO_3GEN_129"},
+                 "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": vl["id"]}}}}})["data"]
+        if get_all(f"/v1/appScreenshotSets/{st['id']}/appScreenshots"): print(loc, "iPad set already has screenshots; leaving"); continue
+        for f in files:
+            pth = os.path.join(d, f)
+            r = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": "ipad_" + loc + "_" + f, "fileSize": os.path.getsize(pth)},
+                 "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": st["id"]}}}}})["data"]
+            md5 = upload_ops(r["attributes"]["uploadOperations"], pth)
+            call("PATCH", f"/v1/appScreenshots/{r['id']}", {"data": {"type": "appScreenshots", "id": r["id"], "attributes": {"uploaded": True, "sourceFileChecksum": md5}}})
+        for _ in range(20):
+            states = [(x["attributes"].get("fileName"), (x["attributes"].get("assetDeliveryState") or {}).get("state")) for x in get_all(f"/v1/appScreenshotSets/{st['id']}/appScreenshots")]
+            if len(states) == 3 and all(x[1] == "COMPLETE" for x in states): break
+            time.sleep(3)
+        print(loc, "iPad screenshots:", states)
+
+if SET_APP_PRICE:
+    cur = call("GET", f"/v1/apps/{aid}/appPriceSchedule", soft=True)
+    mp = call("GET", f"/v1/apps/{aid}/appPriceSchedule/manualPrices", soft=True)
+    if "_error" not in mp and mp.get("data"):
+        print("app price schedule already has manual prices; not touching:", len(mp["data"]))
+    else:
+        pts = get_all(f"/v1/apps/{aid}/appPricePoints?filter[territory]=JPN&limit=200")
+        free = [p_ for p_ in pts if float(p_["attributes"].get("customerPrice") or 0) == 0.0]
+        assert len(free) == 1, [p_["attributes"] for p_ in pts[:3]]
+        body = {"data": {"type": "appPriceSchedules", "relationships": {"app": {"data": {"type": "apps", "id": aid}},
+                "baseTerritory": {"data": {"type": "territories", "id": "JPN"}}, "manualPrices": {"data": [{"type": "appPrices", "id": "${p1}"}]}}},
+                "included": [{"type": "appPrices", "id": "${p1}", "attributes": {"startDate": None},
+                              "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free[0]["id"]}}}}]}
+        call("POST", "/v1/appPriceSchedules", body)
+        print("app price schedule created: Free, base JPN")
+    show("manualPrices after", call("GET", f"/v1/apps/{aid}/appPriceSchedule/manualPrices?include=appPricePoint", soft=True).get("data"))
+
+if SET_AVAILABILITY:
+    cur = call("GET", f"/v2/appAvailabilities/{aid}", soft=True)
+    if "_error" not in cur and cur.get("data"):
+        print("app availability already set; not touching")
+    else:
+        terr = get_all("/v1/territories?limit=200")
+        body = {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True},
+                "relationships": {"app": {"data": {"type": "apps", "id": aid}},
+                                  "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": "${t%d}" % i} for i in range(len(terr))]}}},
+                "included": [{"type": "territoryAvailabilities", "id": "${t%d}" % i, "attributes": {"available": True},
+                              "relationships": {"territory": {"data": {"type": "territories", "id": t["id"]}}}} for i, t in enumerate(terr)]}
+        call("POST", "/v2/appAvailabilities", body)
+        print("app availability created for", len(terr), "territories")
+    r = call("GET", f"/v2/appAvailabilities/{aid}", soft=True)
+    show("appAvailability after", r if "_error" in r else r.get("data"))
 
 if SET_SUBMIT:
     def die(m): print("SUBMIT ABORTED:", m); sys.exit(1)

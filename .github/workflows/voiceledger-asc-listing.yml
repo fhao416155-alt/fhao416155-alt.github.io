@@ -49,6 +49,15 @@ on:
       set_zh_shots:
         description: "1 = upload voiceledger/store/shots_zh/*.png to zh-Hans APP_IPHONE_67 (requires read_only=0)"
         default: "0"
+      set_ipad_shots:
+        description: "1 = upload iPad 13in screenshots (ja + zh-Hans), required because the app is universal (requires read_only=0)"
+        default: "0"
+      set_app_price:
+        description: "1 = app price Free (JPN base) if no schedule exists (requires read_only=0)"
+        default: "0"
+      set_availability:
+        description: "1 = app availability all territories if none exists (requires read_only=0)"
+        default: "0"
       set_submit:
         description: "1 = submit version 1.0 + its subscription to App Review in one review submission, guarded (requires read_only=0)"
         default: "0"
@@ -91,6 +100,9 @@ jobs:
           SET_CONTENT_RIGHTS: ${{ inputs.set_content_rights }}
           SET_ZH: ${{ inputs.set_zh }}
           SET_ZH_SHOTS: ${{ inputs.set_zh_shots }}
+          SET_IPAD_SHOTS: ${{ inputs.set_ipad_shots }}
+          SET_APP_PRICE: ${{ inputs.set_app_price }}
+          SET_AVAILABILITY: ${{ inputs.set_availability }}
           SET_SUBMIT: ${{ inputs.set_submit }}
           ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
           ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}
