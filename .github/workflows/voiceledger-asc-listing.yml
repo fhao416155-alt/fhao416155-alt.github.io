@@ -1,6 +1,6 @@
 name: voiceledger-asc-listing
 # Read or fill 喵喵爱记账 Japanese listing and App Store Server Notification URLs.
-# Never submits for review. Never creates a version. Never touches price, trial, IAP, screenshots, or the 喵喵寻宝记 listing.
+# Submits for review ONLY with set_submit=1 and read_only=0 (guarded). Never creates a version. Never touches price, trial, IAP, screenshots, or the 喵喵寻宝记 listing.
 on:
   workflow_dispatch:
     inputs:
@@ -40,6 +40,18 @@ on:
       attach_build_id:
         description: "Optional exact ASC build id that must match"
         default: ""
+      set_content_rights:
+        description: "1 = contentRightsDeclaration DOES_NOT_USE_THIRD_PARTY_CONTENT (requires read_only=0)"
+        default: "0"
+      set_zh:
+        description: "1 = fill zh-Hans subtitle, description, keywords, promo (requires read_only=0)"
+        default: "0"
+      set_zh_shots:
+        description: "1 = upload voiceledger/store/shots_zh/*.png to zh-Hans APP_IPHONE_67 (requires read_only=0)"
+        default: "0"
+      set_submit:
+        description: "1 = submit version 1.0 + its subscription to App Review in one review submission, guarded (requires read_only=0)"
+        default: "0"
 concurrency:
   group: voiceledger-asc-listing
   cancel-in-progress: false
@@ -76,6 +88,10 @@ jobs:
           SET_ATTACH: ${{ inputs.set_attach }}
           ATTACH_BUILD: ${{ inputs.attach_build }}
           ATTACH_BUILD_ID: ${{ inputs.attach_build_id }}
+          SET_CONTENT_RIGHTS: ${{ inputs.set_content_rights }}
+          SET_ZH: ${{ inputs.set_zh }}
+          SET_ZH_SHOTS: ${{ inputs.set_zh_shots }}
+          SET_SUBMIT: ${{ inputs.set_submit }}
           ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
           ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}
         run: python3 ci/asc_listing.py

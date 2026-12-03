@@ -32,6 +32,10 @@ SET_AGE = os.environ.get("SET_AGE") == "1"          # age rating answers only; n
 SET_ATTACH = os.environ.get("SET_ATTACH") == "1"    # attach one VALID TestFlight build to version 1.0; NEVER submits
 ATTACH_BUILD = os.environ.get("ATTACH_BUILD", "").strip()  # CFBundleVersion to attach, e.g. 13
 ATTACH_BUILD_ID = os.environ.get("ATTACH_BUILD_ID", "").strip()  # optional exact build id
+SET_CONTENT_RIGHTS = os.environ.get("SET_CONTENT_RIGHTS") == "1"  # app contentRightsDeclaration = DOES_NOT_USE_THIRD_PARTY_CONTENT
+SET_ZH = os.environ.get("SET_ZH") == "1"          # zh-Hans subtitle + description/keywords/promo
+SET_ZH_SHOTS = os.environ.get("SET_ZH_SHOTS") == "1"  # upload store/shots_zh/*.png to zh-Hans APP_IPHONE_67
+SET_SUBMIT = os.environ.get("SET_SUBMIT") == "1"  # ONE review submission: version 1.0 + its subscription. Guarded.
 PAGES = "https://fhao416155-alt.github.io/voiceledger/"
 
 # Store text from the app's own Japanese UI (www/lang_ja.js). Invite is not advertised: it is not on yet.
@@ -53,6 +57,27 @@ JA = {
         "\n【プレミアム】\n"
         "過去の記録、集計、予算は無料のまま見られます。新しく記録するにはプレミアムが必要です。まず3日間無料。その後は月額の自動更新で、いつでも解約できます。無料期間中に解約すれば料金はかかりません。価格はApp内に表示されます。\n"
         "\nお支払いはApple IDに請求されます。自動更新は、更新の24時間前までに解約すれば次回から課金されません。"
+    ),
+}
+
+ZH = {
+    "name": "喵喵爱记账",
+    "subtitle": "按住说话，就能记下支出",
+    "promotionalText": "按住上面的小猫，说一句花了多少钱，金额和内容就会自动记下来。还能拍小票、设预算，按日、按月查看汇总。账本记录只保存在这台 iPhone 里。先免费试用 3 天。",
+    "keywords": "记账,支出,账本,语音记账,小票,预算,猫,猫咪,省钱,理财,花销",
+    "description": (
+        "「喵喵爱记账」是一款开口说话就能记支出的记账 App。按住上面的小猫，像说“午饭 1200 日元”这样说一句，App 会读出金额和内容并记下来。\n"
+        "\n【功能】\n"
+        "・按住小猫说话就能记账\n"
+        "・也可以打字或手动输入金额来记账\n"
+        "・拍下小票，读出合计金额，确认后再记录\n"
+        "・按日、按周、按月、按年汇总，并按类别查看明细\n"
+        "・每月总预算和分类预算，快超支时会提醒\n"
+        "・账本记录只保存在这台 iPhone 里，不需要注册账号或登录\n"
+        "・日语 / 中文 / English，首次使用时跟随 iPhone 的语言\n"
+        "\n【高级会员】\n"
+        "过去的记录、汇总和预算可以一直免费查看。新增记录需要开通高级会员。先免费试用 3 天，之后按月自动续订，可随时取消。试用期内取消不会收费。价格会在 App 内显示。\n"
+        "\n付款将从你的 Apple ID 扣除。自动续订的订阅，需在续订前至少 24 小时取消，否则会按月自动续订并扣费。"
     ),
 }
 
@@ -90,7 +115,12 @@ def check_limits():
     assert len(JA["description"]) <= 4000
     print("JA limits ok", {k: len(v) for k, v in JA.items()})
 
-check_limits()
+def check_zh():
+    assert len(ZH["name"]) <= 30 and len(ZH["subtitle"]) <= 30 and len(ZH["promotionalText"]) <= 170
+    assert len(ZH["keywords"]) <= 100 and len(ZH["description"]) <= 4000 and " " not in ZH["keywords"]
+    print("ZH limits ok", {k: len(v) for k, v in ZH.items()})
+
+check_limits(); check_zh()
 
 apps = [a for a in call("GET", f"/v1/apps?filter[bundleId]={BUNDLE_ID}")["data"] if a["attributes"]["bundleId"] == BUNDLE_ID]
 if not apps: print("no app"); sys.exit(1)
@@ -186,7 +216,53 @@ soft_get("availability", f"/v1/apps/{aid}/appAvailabilityV2")
 soft_get("subscriptionGroups", f"/v1/apps/{aid}/subscriptionGroups")
 soft_get("appPriceSchedule", f"/v1/apps/{aid}/appPriceSchedule")
 
-if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH):
+# ---- IAP + review submissions (read only, always) ----
+PRODUCT_ID = "com.fhao.voiceledger.premium.monthly"
+SUB = {}
+def read_iap():
+    out = {}
+    groups = get_all(f"/v1/apps/{aid}/subscriptionGroups?limit=50")
+    out["groups"] = [{"id": g["id"], "ref": g["attributes"].get("referenceName")} for g in groups]
+    sub = None
+    for g in groups:
+        for x in get_all(f"/v1/subscriptionGroups/{g['id']}/subscriptions?limit=50"):
+            if x["attributes"].get("productId") == PRODUCT_ID: sub = x; SUB["group"] = g["id"]
+    if not sub:
+        out["subscription"] = None; return out
+    sid = sub["id"]; SUB["id"] = sid
+    out["subscription"] = {"id": sid, **{k: sub["attributes"].get(k) for k in ("productId", "name", "state", "subscriptionPeriod", "groupLevel", "reviewNote")}}
+    prs = get_all(f"/v1/subscriptions/{sid}/prices?include=subscriptionPricePoint,territory&limit=200")
+    jp = []
+    for p in prs:
+        t = (p.get("relationships", {}).get("territory", {}).get("data") or {}).get("id")
+        if t == "JPN":
+            pp = (p["relationships"]["subscriptionPricePoint"]["data"] or {}).get("id")
+            r = call("GET", f"/v1/subscriptionPricePoints/{pp}", soft=True)
+            jp.append({"startDate": p["attributes"].get("startDate"), "customerPrice": (r.get("data") or {}).get("attributes", {}).get("customerPrice")})
+    out["price_entries_total"] = len(prs); out["price_JPN"] = jp
+    SUB["jpn_prices"] = [x["customerPrice"] for x in jp]
+    offs = get_all(f"/v1/subscriptions/{sid}/introductoryOffers?limit=200")
+    out["intro_offers_total"] = len(offs)
+    out["intro_distinct"] = sorted({(o["attributes"].get("offerMode"), o["attributes"].get("duration"), o["attributes"].get("numberOfPeriods")) for o in offs})
+    SUB["intro"] = out["intro_distinct"]
+    promos = call("GET", f"/v1/subscriptions/{sid}/promotionalOffers?limit=50", soft=True)
+    out["promo_offers"] = [{"id": o["id"], "name": o["attributes"].get("name"), "code": o["attributes"].get("offerCode"), "mode": o["attributes"].get("offerMode"), "duration": o["attributes"].get("duration")} for o in promos.get("data", [])] if "_error" not in promos else promos
+    shot = call("GET", f"/v1/subscriptions/{sid}/appStoreReviewScreenshot", soft=True)
+    d = shot.get("data")
+    out["review_screenshot"] = {"state": (d["attributes"].get("assetDeliveryState") or {}).get("state"), "file": d["attributes"].get("fileName")} if d else shot.get("_error")
+    SUB["has_shot"] = bool(d)
+    locs = get_all(f"/v1/subscriptions/{sid}/subscriptionLocalizations?limit=50")
+    out["localizations"] = [{"locale": l["attributes"].get("locale"), "name": l["attributes"].get("name"), "state": l["attributes"].get("state")} for l in locs]
+    for nm, path in (("subscriptionVersions", f"/v1/subscriptions/{sid}/subscriptionVersions"), ("subscriptionSubmission", f"/v1/subscriptions/{sid}/subscriptionSubmission")):
+        r = call("GET", path, soft=True)
+        out[nm] = r if "_error" in r else r.get("data")
+    return out
+show("IAP subscription", read_iap())
+SUBS_STATES = "READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES,CANCELING,COMPLETING,COMPLETE"
+_rs = call("GET", f"/v1/reviewSubmissions?filter[app]={aid}&limit=50", soft=True)
+show("reviewSubmissions (all)", _rs if "_error" in _rs else [{"id": x["id"], "state": x["attributes"].get("state"), "platform": x["attributes"].get("platform"), "submitted": x["attributes"].get("submitted"), "submittedDate": x["attributes"].get("submittedDate")} for x in _rs.get("data", [])])
+
+if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH or SET_CONTENT_RIGHTS or SET_ZH or SET_ZH_SHOTS or SET_SUBMIT):
     print("\nREAD ONLY. No changes.")
     sys.exit(0)
 
