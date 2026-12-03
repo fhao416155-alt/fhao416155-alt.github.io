@@ -58,6 +58,9 @@ on:
       set_availability:
         description: "1 = app availability all territories if none exists (requires read_only=0)"
         default: "0"
+      set_exclude_chn:
+        description: "1 = make only China mainland (CHN) unavailable; all other territories untouched (requires read_only=0)"
+        default: "0"
       set_submit:
         description: "1 = submit version 1.0 + its subscription to App Review in one review submission, guarded (requires read_only=0)"
         default: "0"
@@ -103,6 +106,7 @@ jobs:
           SET_IPAD_SHOTS: ${{ inputs.set_ipad_shots }}
           SET_APP_PRICE: ${{ inputs.set_app_price }}
           SET_AVAILABILITY: ${{ inputs.set_availability }}
+          SET_EXCLUDE_CHN: ${{ inputs.set_exclude_chn }}
           SET_SUBMIT: ${{ inputs.set_submit }}
           ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
           ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}

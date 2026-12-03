@@ -38,6 +38,7 @@ SET_ZH_SHOTS = os.environ.get("SET_ZH_SHOTS") == "1"  # upload store/shots_zh/*.
 SET_IPAD_SHOTS = os.environ.get("SET_IPAD_SHOTS") == "1"    # iPad 13" (2048x2732) screenshots for ja + zh-Hans; Apple requires them (app is universal)
 SET_APP_PRICE = os.environ.get("SET_APP_PRICE") == "1"      # app price = Free (JPN base) only when no schedule exists
 SET_AVAILABILITY = os.environ.get("SET_AVAILABILITY") == "1"  # app availability = all territories, only when none exists
+SET_EXCLUDE_CHN = os.environ.get("SET_EXCLUDE_CHN") == "1"  # PATCH only the CHN territoryAvailability to available=false
 SET_SUBMIT = os.environ.get("SET_SUBMIT") == "1"  # ONE review submission: version 1.0 + its subscription. Guarded.
 PAGES = "https://fhao416155-alt.github.io/voiceledger/"
 
@@ -265,7 +266,20 @@ SUBS_STATES = "READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES,C
 _rs = call("GET", f"/v1/reviewSubmissions?filter[app]={aid}&limit=50", soft=True)
 show("reviewSubmissions (all)", _rs if "_error" in _rs else [{"id": x["id"], "state": x["attributes"].get("state"), "platform": x["attributes"].get("platform"), "submitted": x["attributes"].get("submitted"), "submittedDate": x["attributes"].get("submittedDate")} for x in _rs.get("data", [])])
 
-if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH or SET_CONTENT_RIGHTS or SET_ZH or SET_ZH_SHOTS or SET_IPAD_SHOTS or SET_APP_PRICE or SET_AVAILABILITY or SET_SUBMIT):
+def read_territories():
+    ta = get_all(f"/v2/appAvailabilities/{aid}/territoryAvailabilities?limit=200&include=territory")
+    m = {}
+    for x in ta:
+        t = ((x.get("relationships") or {}).get("territory") or {}).get("data") or {}
+        m[t.get("id")] = (x["id"], x["attributes"].get("available"))
+    return m
+_tm = read_territories()
+_av = call("GET", f"/v2/appAvailabilities/{aid}", soft=True).get("data", {}).get("attributes")
+_chk = ["CHN", "JPN", "USA", "DEU", "FRA", "GBR", "HKG", "TWN", "MAC"]
+show("TERRITORIES", {"total": len(_tm), "available_true": sum(1 for v in _tm.values() if v[1] is True), "available_false": sorted(k for k, v in _tm.items() if v[1] is False),
+                     "spot": {k: (_tm.get(k) or (None, "MISSING"))[1] for k in _chk}, "availableInNewTerritories": (_av or {}).get("availableInNewTerritories")})
+
+if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH or SET_CONTENT_RIGHTS or SET_ZH or SET_ZH_SHOTS or SET_IPAD_SHOTS or SET_APP_PRICE or SET_AVAILABILITY or SET_EXCLUDE_CHN or SET_SUBMIT):
     print("\nREAD ONLY. No changes.")
     sys.exit(0)
 
@@ -669,6 +683,15 @@ if SET_AVAILABILITY:
         print("app availability created for", len(terr), "territories")
     r = call("GET", f"/v2/appAvailabilities/{aid}", soft=True)
     show("appAvailability after", r if "_error" in r else r.get("data"))
+
+if SET_EXCLUDE_CHN:
+    tm = read_territories()
+    assert len(tm) == 175 and tm.get("CHN") and tm["CHN"][1] is True, ("unexpected state", len(tm), tm.get("CHN"))
+    call("PATCH", f"/v1/territoryAvailabilities/{tm['CHN'][0]}", {"data": {"type": "territoryAvailabilities", "id": tm["CHN"][0], "attributes": {"available": False}}})
+    tm2 = read_territories()
+    nt = sum(1 for v in tm2.values() if v[1] is True)
+    print("after: total", len(tm2), "available_true", nt, "CHN", tm2["CHN"][1], "unavailable:", sorted(k for k, v in tm2.items() if v[1] is False))
+    assert len(tm2) == 175 and nt == 174 and tm2["CHN"][1] is False
 
 if SET_SUBMIT:
     def die(m): print("SUBMIT ABORTED:", m); sys.exit(1)
