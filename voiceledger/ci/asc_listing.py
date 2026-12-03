@@ -29,6 +29,9 @@ SET_SHOTS = os.environ.get("SET_SHOTS") == "1"    # upload store/shots_ja/*.png 
 SET_META = os.environ.get("SET_META") == "1"      # copyright, category FINANCE, age rating, review detail, ja data-claim fix
 SET_RELEASE = os.environ.get("SET_RELEASE") == "1"  # only PATCH releaseType=MANUAL
 SET_AGE = os.environ.get("SET_AGE") == "1"          # age rating answers only; never guess extra fields
+SET_ATTACH = os.environ.get("SET_ATTACH") == "1"    # attach one VALID TestFlight build to version 1.0; NEVER submits
+ATTACH_BUILD = os.environ.get("ATTACH_BUILD", "").strip()  # CFBundleVersion to attach, e.g. 13
+ATTACH_BUILD_ID = os.environ.get("ATTACH_BUILD_ID", "").strip()  # optional exact build id
 PAGES = "https://fhao416155-alt.github.io/voiceledger/"
 
 # Store text from the app's own Japanese UI (www/lang_ja.js). Invite is not advertised: it is not on yet.
@@ -183,7 +186,7 @@ soft_get("availability", f"/v1/apps/{aid}/appAvailabilityV2")
 soft_get("subscriptionGroups", f"/v1/apps/{aid}/subscriptionGroups")
 soft_get("appPriceSchedule", f"/v1/apps/{aid}/appPriceSchedule")
 
-if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE):
+if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH):
     print("\nREAD ONLY. No changes.")
     sys.exit(0)
 
@@ -433,5 +436,48 @@ if SET_SHOTS:
         time.sleep(4)
     show("screenshot states", states)
     dump_vloc(editable_ver)
+
+if SET_ATTACH:
+    # Attach exactly one VALID build to the editable 1.0 version. Does NOT create
+    # appStoreVersionSubmissions or subscriptionSubmissions. Does not change IAP/price/trial.
+    if not editable_ver:
+        print("no editable appStoreVersion; not attaching"); sys.exit(1)
+    vs_ = editable_ver["attributes"].get("versionString")
+    if vs_ != "1.0":
+        print("editable version is", vs_, "not 1.0; refusing to attach"); sys.exit(1)
+    if not ATTACH_BUILD:
+        print("ATTACH_BUILD empty; not attaching"); sys.exit(1)
+    found = call("GET", f"/v1/builds?filter[app]={aid}&filter[version]={ATTACH_BUILD}&limit=20")["data"]
+    if ATTACH_BUILD_ID:
+        found = [b for b in found if b["id"] == ATTACH_BUILD_ID]
+    if not found:
+        print("build", ATTACH_BUILD, "not found; not attaching"); sys.exit(1)
+    if len(found) != 1:
+        print("more than one build matches", ATTACH_BUILD, [b["id"] for b in found], "; not attaching"); sys.exit(1)
+    b = found[0]
+    ba = b["attributes"]
+    print("candidate", b["id"], "version", ba.get("version"), "processingState", ba.get("processingState"), "expired", ba.get("expired"))
+    if ba.get("version") != ATTACH_BUILD:
+        print("version mismatch; not attaching"); sys.exit(1)
+    if ba.get("processingState") != "VALID":
+        print("build not VALID; not attaching"); sys.exit(1)
+    if ba.get("expired"):
+        print("build expired; not attaching"); sys.exit(1)
+    cur = call("GET", f"/v1/appStoreVersions/{editable_ver['id']}/build", soft=True).get("data")
+    if cur and cur.get("id") == b["id"]:
+        print("already attached", b["id"], "version", ba.get("version"))
+    else:
+        call("PATCH", f"/v1/appStoreVersions/{editable_ver['id']}/relationships/build",
+             {"data": {"type": "builds", "id": b["id"]}})
+        print("attached", ba.get("version"), b["id"], "to version", vs_, editable_ver["id"])
+    got = call("GET", f"/v1/appStoreVersions/{editable_ver['id']}/build", soft=True).get("data") or {}
+    ga = got.get("attributes") or {}
+    print("version build now:", got.get("id"), "version", ga.get("version"), "processingState", ga.get("processingState"))
+    if got.get("id") != b["id"]:
+        print("attach did not stick"); sys.exit(1)
+    sub = call("GET", f"/v1/appStoreVersions/{editable_ver['id']}/appStoreVersionSubmission", soft=True)
+    print("submission still absent (404 expected):", sub.get("_error") or sub)
+    st = call("GET", f"/v1/appStoreVersions/{editable_ver['id']}")["data"]["attributes"]
+    print("appStoreState after attach:", st.get("appStoreState"), "releaseType", st.get("releaseType"))
 
 print("\ndone. never submitted.")

@@ -31,6 +31,15 @@ on:
       set_age:
         description: "1 = set age rating answers only; never guess extra fields (requires read_only=0)"
         default: "0"
+      set_attach:
+        description: "1 = attach ATTACH_BUILD to version 1.0 only; never submits (requires read_only=0)"
+        default: "0"
+      attach_build:
+        description: "CFBundleVersion to attach when set_attach=1, e.g. 13"
+        default: ""
+      attach_build_id:
+        description: "Optional exact ASC build id that must match"
+        default: ""
 concurrency:
   group: voiceledger-asc-listing
   cancel-in-progress: false
@@ -64,6 +73,9 @@ jobs:
           SET_META: ${{ inputs.set_meta }}
           SET_RELEASE: ${{ inputs.set_release }}
           SET_AGE: ${{ inputs.set_age }}
+          SET_ATTACH: ${{ inputs.set_attach }}
+          ATTACH_BUILD: ${{ inputs.attach_build }}
+          ATTACH_BUILD_ID: ${{ inputs.attach_build_id }}
           ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
           ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}
         run: python3 ci/asc_listing.py
