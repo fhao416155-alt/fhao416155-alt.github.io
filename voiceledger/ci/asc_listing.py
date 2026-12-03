@@ -171,14 +171,27 @@ def dump_vloc(v):
         at = l["attributes"]
         shots = get_all(f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets")
         nshot = 0
-        for s in shots:
-            nshot += len(get_all(f"/v1/appScreenshotSets/{s['id']}/appScreenshots"))
+        set_detail = []
+        for sset in shots:
+            items = get_all(f"/v1/appScreenshotSets/{sset['id']}/appScreenshots")
+            nshot += len(items)
+            set_detail.append({
+                "id": sset["id"],
+                "displayType": sset["attributes"].get("screenshotDisplayType"),
+                "screenshots": [{
+                    "id": x["id"],
+                    "fileName": x["attributes"].get("fileName"),
+                    "position": x["attributes"].get("position"),
+                    "state": (x["attributes"].get("assetDeliveryState") or {}).get("state"),
+                    "errors": (x["attributes"].get("assetDeliveryState") or {}).get("errors"),
+                } for x in items],
+            })
         out.append({
             "id": l["id"], "locale": at.get("locale"),
             "description": at.get("description"), "keywords": at.get("keywords"),
             "promotionalText": at.get("promotionalText"), "whatsNew": at.get("whatsNew"),
             "supportUrl": at.get("supportUrl"), "marketingUrl": at.get("marketingUrl"),
-            "screenshotSets": [{"id": s["id"], "displayType": s["attributes"].get("screenshotDisplayType")} for s in shots],
+            "screenshotSets": set_detail,
             "screenshotCount": nshot,
         })
     show(f"versionLocalizations {v['attributes'].get('versionString')} {v['id']}", out)
