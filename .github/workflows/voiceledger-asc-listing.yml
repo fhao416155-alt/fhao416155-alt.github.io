@@ -16,6 +16,12 @@ on:
       set_notify:
         description: "1 = set Production+Sandbox notification URLs to worker /apple/notify V2 (requires read_only=0)"
         default: "0"
+      set_urls:
+        description: "1 = set privacy/support/marketing URLs to /voiceledger/ pages (requires read_only=0)"
+        default: "0"
+      set_shots:
+        description: "1 = upload voiceledger/store/shots_ja/*.png to ja iPhone 6.9 set (requires read_only=0)"
+        default: "0"
 concurrency:
   group: voiceledger-asc-listing
   cancel-in-progress: false
@@ -35,7 +41,7 @@ jobs:
           printf '%s\n' "$ASC_KEY_P8" > "$KEY"
           if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
           echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
-      - run: pip install -q pyjwt cryptography
+      - run: pip install -q pyjwt cryptography pillow
       - working-directory: voiceledger
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -44,4 +50,6 @@ jobs:
           SET_JA: ${{ inputs.set_ja }}
           SET_PRIMARY_JA: ${{ inputs.set_primary_ja }}
           SET_NOTIFY: ${{ inputs.set_notify }}
+          SET_URLS: ${{ inputs.set_urls }}
+          SET_SHOTS: ${{ inputs.set_shots }}
         run: python3 ci/asc_listing.py

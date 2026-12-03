@@ -3,7 +3,7 @@
 
 Default READ ONLY. Never submits for review. Never creates a version. Never touches
 price, introductory offer, IAP, screenshots, category, age rating, or review contact.
-Does not change zh-Hans / en-US listing text. Does not set privacy/support/marketing URLs
+Does not change zh-Hans / en-US listing text. Sets privacy/support/marketing URLs only with SET_URLS=1
 (the public pages on this repo are still the 喵喵寻宝记 ones).
 
 Env:
@@ -13,7 +13,7 @@ Env:
   SET_PRIMARY_JA=1     set app primaryLocale to ja
   SET_NOTIFY=1         set Production+Sandbox notification URLs to V2 worker /apple/notify
 """
-import json, os, sys, time, urllib.request, urllib.error
+import json, os, sys, time, hashlib, urllib.request, urllib.error
 import jwt
 
 KEY_ID = os.environ["ASC_KEY_ID"]; ISSUER = os.environ["ASC_ISSUER_ID"]; KEY = open(os.environ["ASC_KEY_PATH"]).read()
@@ -24,6 +24,9 @@ READ_ONLY = os.environ.get("READ_ONLY", "1") == "1"
 SET_JA = os.environ.get("SET_JA") == "1"
 SET_PRIMARY_JA = os.environ.get("SET_PRIMARY_JA") == "1"
 SET_NOTIFY = os.environ.get("SET_NOTIFY") == "1"
+SET_URLS = os.environ.get("SET_URLS") == "1"      # privacy / support / marketing URLs (voiceledger pages only)
+SET_SHOTS = os.environ.get("SET_SHOTS") == "1"    # upload store/shots_ja/*.png to ja iPhone 6.9" set
+PAGES = "https://fhao416155-alt.github.io/voiceledger/"
 
 # Store text from the app's own Japanese UI (www/lang_ja.js). Invite is not advertised: it is not on yet.
 JA = {
@@ -161,7 +164,7 @@ soft_get("availability", f"/v1/apps/{aid}/appAvailabilityV2")
 soft_get("subscriptionGroups", f"/v1/apps/{aid}/subscriptionGroups")
 soft_get("appPriceSchedule", f"/v1/apps/{aid}/appPriceSchedule")
 
-if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY):
+if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS):
     print("\nREAD ONLY. No changes.")
     sys.exit(0)
 
@@ -210,5 +213,58 @@ if SET_NOTIFY:
     show("notify after", {k: aa.get(k) for k in (
         "subscriptionStatusUrl", "subscriptionStatusUrlVersion",
         "subscriptionStatusUrlForSandbox", "subscriptionStatusUrlVersionForSandbox")})
+
+
+if SET_URLS:
+    assert PAGES.endswith("/voiceledger/")
+    if not editable_info or not editable_ver: print("nothing editable"); sys.exit(1)
+    for l in get_all(f"/v1/appInfos/{editable_info['id']}/appInfoLocalizations"):
+        if l["attributes"]["locale"] in ("ja", "zh-Hans"):
+            call("PATCH", f"/v1/appInfoLocalizations/{l['id']}", {"data": {"type": "appInfoLocalizations", "id": l["id"], "attributes": {"privacyPolicyUrl": PAGES + "privacy.html"}}})
+            print("privacyPolicyUrl set", l["attributes"]["locale"])
+    for l in get_all(f"/v1/appStoreVersions/{editable_ver['id']}/appStoreVersionLocalizations"):
+        if l["attributes"]["locale"] in ("ja", "zh-Hans"):
+            call("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": l["id"], "attributes": {"supportUrl": PAGES + "support.html", "marketingUrl": PAGES}}})
+            print("support/marketing set", l["attributes"]["locale"])
+    dump_info(editable_info); dump_vloc(editable_ver)
+
+def upload_ops(ops, path):
+    blob = open(path, "rb").read()
+    for op in ops:
+        chunk = blob[op["offset"]:op["offset"] + op["length"]]
+        rq = urllib.request.Request(op["url"], method=op["method"], data=chunk, headers={h["name"]: h["value"] for h in op.get("requestHeaders", [])})
+        with urllib.request.urlopen(rq, timeout=300) as r: r.read()
+    return hashlib.md5(blob).hexdigest()
+
+if SET_SHOTS:
+    if not editable_ver: print("no editable version"); sys.exit(1)
+    from PIL import Image
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "store", "shots_ja")
+    files = sorted(f for f in os.listdir(d) if f.endswith(".png"))
+    for f in files:
+        assert Image.open(os.path.join(d, f)).size == (1320, 2868), f
+    vl = next(l for l in get_all(f"/v1/appStoreVersions/{editable_ver['id']}/appStoreVersionLocalizations") if l["attributes"]["locale"] == "ja")
+    sets = get_all(f"/v1/appStoreVersionLocalizations/{vl['id']}/appScreenshotSets")
+    st = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
+    if not st:
+        st = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
+             "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": vl["id"]}}}}})["data"]
+    for old in get_all(f"/v1/appScreenshotSets/{st['id']}/appScreenshots"):
+        call("DELETE", f"/v1/appScreenshots/{old['id']}")
+    ids = []
+    for f in files:
+        pth = os.path.join(d, f)
+        r = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": "ja_" + f, "fileSize": os.path.getsize(pth)},
+             "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": st["id"]}}}}})["data"]
+        md5 = upload_ops(r["attributes"]["uploadOperations"], pth)
+        call("PATCH", f"/v1/appScreenshots/{r['id']}", {"data": {"type": "appScreenshots", "id": r["id"], "attributes": {"uploaded": True, "sourceFileChecksum": md5}}})
+        ids.append(r["id"]); print("uploaded", f)
+    call("PATCH", f"/v1/appScreenshotSets/{st['id']}/relationships/appScreenshots", {"data": [{"type": "appScreenshots", "id": i} for i in ids]})
+    for _ in range(40):
+        states = {i: (call("GET", f"/v1/appScreenshots/{i}")["data"]["attributes"].get("assetDeliveryState") or {}).get("state") for i in ids}
+        if all(v in ("COMPLETE", "FAILED") for v in states.values()): break
+        time.sleep(4)
+    show("screenshot states", states)
+    dump_vloc(editable_ver)
 
 print("\ndone. never submitted.")
