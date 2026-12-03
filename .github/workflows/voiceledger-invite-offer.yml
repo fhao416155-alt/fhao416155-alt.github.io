@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       read_only:
-        description: "1 = only read, create nothing"
-        default: "0"
+        description: "1 = only read (default); this workflow no longer creates"
+        default: "1"
 concurrency:
   group: voiceledger-invite-offer
   cancel-in-progress: false
