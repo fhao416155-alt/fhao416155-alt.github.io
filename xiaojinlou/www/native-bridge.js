@@ -229,16 +229,22 @@
   }
 
   /* ------------------------------------------------------------------ App Store rating prompt (native only)
-   * Store the first-launch calendar date locally. On a later calendar day (day 2+), once a
-   * night has finished (result screen) or the player returns to the menu from a result screen,
-   * request Apple's in-app review once per marketing version. Never during a night, never on
-   * the cold-launch menu, never while an ad or another overlay is up. Apple also rate-limits
-   * the dialog (about 3 a year) and does not show it in TestFlight. Wrapper layer only: the
-   * game's own functions are called unchanged.
+   * 1.0.2: the first-launch calendar date is stored locally. The prompt is attempted on calendar
+   * day 2, day 4 and day 6 counted from first launch (day 1 = first launch day; never day 3, 5, 7+).
+   * An attempt only happens once a night has finished (result screen) or the player returns to the
+   * menu from a result screen. Never during a night, never on the cold-launch menu, never while an
+   * ad is up (the interstitial wins; the attempt is retried later the SAME day, never carried to
+   * the next day). Each day is recorded when it is actually asked (REVIEW_DAYS_KEY, e.g. "2,4").
+   * The 1.0.1 once-per-version key (xj_review_asked_version) is no longer read, so it cannot block
+   * day 4 / day 6. Apple cannot tell us whether the player already rated, so all three days are
+   * attempted; Apple itself limits/suppresses the dialog (about 3 a year, never in TestFlight).
+   * Wrapper layer only: the game's own functions are called unchanged.
    */
   var REVIEW_FIRST_KEY = 'xj_review_first_ymd';
-  var REVIEW_ASKED_KEY = 'xj_review_asked_version';
-  var REVIEW_VERSION_FALLBACK = '1.0.1';
+  var REVIEW_ASKED_KEY = 'xj_review_asked_version';   // legacy 1.0.1 marker: kept only for reference, ignored
+  var REVIEW_DAYS_KEY = 'xj_review_asked_days_v102';  // 1.0.2: comma list of day numbers already asked
+  var REVIEW_DAYS = [2, 4, 6];
+  var REVIEW_VERSION_FALLBACK = '1.0.2';
   var reviewVersion = REVIEW_VERSION_FALLBACK;
   var reviewBusy = false;
 
@@ -250,6 +256,16 @@
   function reviewYesterday() { var d = new Date(); d.setDate(d.getDate() - 1); return reviewYmd(d); }
   function reviewGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function reviewSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  // calendar day number since first launch: first-launch day = 1, next calendar day = 2, ...
+  function reviewDayNumber(first, today) {
+    var f = /^(\d{4})-(\d{2})-(\d{2})$/.exec(first || ''), t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(today || '');
+    if (!f || !t) return 0;
+    var df = Date.UTC(+f[1], +f[2] - 1, +f[3]), dt = Date.UTC(+t[1], +t[2] - 1, +t[3]);
+    return Math.round((dt - df) / 86400000) + 1;
+  }
+  function reviewAskedDays() {
+    return (reviewGet(REVIEW_DAYS_KEY) || '').split(',').map(function (x) { return parseInt(x, 10); }).filter(function (x) { return x > 0; });
+  }
 
   function recordFirstLaunch() {
     var have = reviewGet(REVIEW_FIRST_KEY);
@@ -282,12 +298,13 @@
     if (reviewBusy) return Promise.resolve({ asked: false, reason: 'busy' });
     var first = reviewGet(REVIEW_FIRST_KEY) || recordFirstLaunch();
     var today = reviewToday();
-    if (!first || today <= first) {
-      return Promise.resolve({ asked: false, reason: 'too-soon', first: first, today: today });
+    var dayNo = reviewDayNumber(first, today);
+    if (REVIEW_DAYS.indexOf(dayNo) < 0) {
+      return Promise.resolve({ asked: false, reason: dayNo < 2 ? 'too-soon' : 'not-a-review-day', first: first, today: today, day: dayNo });
     }
     var ver = reviewVersion || REVIEW_VERSION_FALLBACK;
-    if (reviewGet(REVIEW_ASKED_KEY) === ver) {
-      return Promise.resolve({ asked: false, reason: 'already', version: ver });
+    if (reviewAskedDays().indexOf(dayNo) >= 0) {
+      return Promise.resolve({ asked: false, reason: 'already', day: dayNo, version: ver });
     }
     if (overlayUp()) return Promise.resolve({ asked: false, reason: 'ad-showing' });
     reviewBusy = true;
@@ -299,16 +316,17 @@
       log('requestReview failed', errText(e));
       return Promise.resolve({ asked: false, reason: 'error', error: errText(e) });
     }
-    // Apple does not say whether the dialog actually appeared, so "once per version"
-    // is counted at the moment we ask.
-    reviewSet(REVIEW_ASKED_KEY, ver);
+    // Apple does not say whether the dialog actually appeared, so the day is counted at the
+    // moment we ask.
+    var done = reviewAskedDays(); done.push(dayNo);
+    reviewSet(REVIEW_DAYS_KEY, done.join(','));
     reviewBusy = false;
-    log('requestReview', reason, ver);
+    log('requestReview', reason, ver, 'day', dayNo);
     return Promise.resolve(pending).then(function (res) {
-      return { asked: true, reason: reason || 'result', version: ver, result: res };
+      return { asked: true, reason: reason || 'result', version: ver, day: dayNo, result: res };
     }).catch(function (e) {
       log('requestReview failed', errText(e));
-      return { asked: true, reason: reason || 'result', version: ver, error: errText(e) };
+      return { asked: true, reason: reason || 'result', version: ver, day: dayNo, error: errText(e) };
     });
   }
 
@@ -385,5 +403,5 @@
 
   W.__nativeBridge = { CFG: CFG, ads: ads, prices: prices, refreshPrices: refreshPrices, syncEntitlements: syncEntitlements,
     maybeAskReview: maybeAskReview, recordFirstLaunch: recordFirstLaunch, reviewToday: reviewToday, reviewYesterday: reviewYesterday,
-    REVIEW_FIRST_KEY: REVIEW_FIRST_KEY, REVIEW_ASKED_KEY: REVIEW_ASKED_KEY, get reviewVersion() { return reviewVersion; } };
+    REVIEW_FIRST_KEY: REVIEW_FIRST_KEY, REVIEW_ASKED_KEY: REVIEW_ASKED_KEY, REVIEW_DAYS_KEY: REVIEW_DAYS_KEY, reviewDayNumber: reviewDayNumber, get reviewVersion() { return reviewVersion; } };
 })();
