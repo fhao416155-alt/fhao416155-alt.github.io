@@ -34,7 +34,7 @@ show("subscription (before)", sub["attributes"] | {"id": sid})
 intro_before = call("GET", f"/v1/subscriptions/{sid}/introductoryOffers?limit=200")["data"]
 show("introductory offers (before): count + sample", {"count": len(intro_before), "sample": [o["attributes"] for o in intro_before[:2]]})
 prices_before = call("GET", f"/v1/subscriptions/{sid}/prices?limit=200")
-promo = call("GET", f"/v1/subscriptions/{sid}/promotionalOffers?limit=200&include=territory,prices")
+promo = call("GET", f"/v1/subscriptions/{sid}/promotionalOffers?limit=200")
 show("promotional offers (existing)", {"count": len(promo.get("data", [])), "data": [o["attributes"] | {"id": o["id"]} for o in promo.get("data", [])]})
 codes = call("GET", f"/v1/subscriptions/{sid}/offerCodes?limit=200", soft=True)
 show("offer codes (existing)", {"count": len(codes.get("data", [])), "err": codes.get("_error")})
