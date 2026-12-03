@@ -25,6 +25,12 @@ on:
       set_meta:
         description: "1 = copyright, FINANCE category, age rating, review detail, ja data-claim fix (requires read_only=0)"
         default: "0"
+      set_release:
+        description: "1 = set version releaseType to MANUAL only (requires read_only=0)"
+        default: "0"
+      set_age:
+        description: "1 = set age rating answers only; never guess extra fields (requires read_only=0)"
+        default: "0"
 concurrency:
   group: voiceledger-asc-listing
   cancel-in-progress: false
@@ -56,6 +62,8 @@ jobs:
           SET_URLS: ${{ inputs.set_urls }}
           SET_SHOTS: ${{ inputs.set_shots }}
           SET_META: ${{ inputs.set_meta }}
+          SET_RELEASE: ${{ inputs.set_release }}
+          SET_AGE: ${{ inputs.set_age }}
           ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
           ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}
         run: python3 ci/asc_listing.py

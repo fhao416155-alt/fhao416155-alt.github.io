@@ -27,6 +27,8 @@ SET_NOTIFY = os.environ.get("SET_NOTIFY") == "1"
 SET_URLS = os.environ.get("SET_URLS") == "1"      # privacy / support / marketing URLs (voiceledger pages only)
 SET_SHOTS = os.environ.get("SET_SHOTS") == "1"    # upload store/shots_ja/*.png to ja iPhone 6.9" set
 SET_META = os.environ.get("SET_META") == "1"      # copyright, category FINANCE, age rating, review detail, ja data-claim fix
+SET_RELEASE = os.environ.get("SET_RELEASE") == "1"  # only PATCH releaseType=MANUAL
+SET_AGE = os.environ.get("SET_AGE") == "1"          # age rating answers only; never guess extra fields
 PAGES = "https://fhao416155-alt.github.io/voiceledger/"
 
 # Store text from the app's own Japanese UI (www/lang_ja.js). Invite is not advertised: it is not on yet.
@@ -181,7 +183,7 @@ soft_get("availability", f"/v1/apps/{aid}/appAvailabilityV2")
 soft_get("subscriptionGroups", f"/v1/apps/{aid}/subscriptionGroups")
 soft_get("appPriceSchedule", f"/v1/apps/{aid}/appPriceSchedule")
 
-if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META):
+if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE):
     print("\nREAD ONLY. No changes.")
     sys.exit(0)
 
@@ -293,6 +295,105 @@ if SET_META:
     assert pt2 != pt and ds2 != ds and len(pt2) <= 170, (pt2 != pt, ds2 != ds, len(pt2))
     call("PATCH", f"/v1/appStoreVersionLocalizations/{vl['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": vl["id"], "attributes": {"promotionalText": pt2, "description": ds2}}})
     print("ja promo/description fixed; promo len", len(pt2))
+
+
+if SET_RELEASE:
+    if not editable_ver:
+        print("no editable version"); sys.exit(1)
+    vid = editable_ver["id"]
+    before = editable_ver["attributes"].get("releaseType")
+    copy = editable_ver["attributes"].get("copyright")
+    r = call("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": {"releaseType": "MANUAL"}}})
+    after = r["data"]["attributes"]
+    show("releaseType after (copyright must be unchanged)", {
+        "releaseType_before": before,
+        "releaseType": after.get("releaseType"),
+        "copyright": after.get("copyright"),
+        "copyright_before": copy,
+    })
+
+# Allowed age answers. kidsAgeBand and socialMediaAgeRestricted are omitted unless Apple requires them.
+AGE_ALLOWED = {
+    "advertising": False, "gambling": False, "lootBox": False, "unrestrictedWebAccess": False,
+    "userGeneratedContent": False, "messagingAndChat": False, "parentalControls": False,
+    "ageAssurance": False, "healthOrWellnessTopics": False, "socialMedia": False,
+    "datingAndRelationships": False, "sharedLocation": False, "locationSharing": False, "sharesLocation": False,
+    "socialMediaAgeRestricted": False,
+    "violenceCartoonOrFantasy": "NONE", "violenceRealistic": "NONE",
+    "violenceRealisticProlongedGraphicOrSadistic": "NONE", "gunsOrOtherWeapons": "NONE",
+    "profanityOrCrudeHumor": "NONE", "horrorOrFearThemes": "NONE",
+    "alcoholTobaccoOrDrugUseOrReferences": "NONE", "sexualContentOrNudity": "NONE",
+    "sexualContentGraphicAndNudity": "NONE", "matureOrSuggestiveThemes": "NONE",
+    "medicalOrTreatmentInformation": "NONE", "gamblingSimulated": "NONE", "contests": "NONE",
+}
+# These exist on the declaration but must not be sent unless Apple requires them.
+AGE_OMIT_UNLESS_REQUIRED = {"socialMediaAgeRestricted", "kidsAgeBand"}
+
+if SET_AGE:
+    if not editable_info:
+        print("no editable appInfo"); sys.exit(1)
+    iid = editable_info["id"]
+    decl = call("GET", f"/v1/appInfos/{iid}/ageRatingDeclaration")["data"]
+    known = set(decl["attributes"].keys())
+    print("declaration keys:", sorted(known))
+    loc_keys = [k for k in ("sharedLocation", "locationSharing", "sharesLocation") if k in known]
+    print("location keys present:", loc_keys)
+    want = {}
+    for k, v in AGE_ALLOWED.items():
+        if k in AGE_OMIT_UNLESS_REQUIRED:
+            continue
+        if k in known:
+            want[k] = v
+    print("age PATCH first payload keys:", sorted(want))
+    skipped_not_on_decl = sorted(set(AGE_ALLOWED) - AGE_OMIT_UNLESS_REQUIRED - known)
+    print("allowed keys not on declaration (not sent):", skipped_not_on_decl)
+    while True:
+        r = call("PATCH", f"/v1/ageRatingDeclarations/{decl['id']}",
+                 {"data": {"type": "ageRatingDeclarations", "id": decl["id"], "attributes": want}}, soft=True)
+        if "_error" not in r:
+            print("age rating answers set:", sorted(want))
+            break
+        msg = r["_msg"]
+        print("AGE RATING PATCH REJECTED:", r["_error"], msg[:2000])
+        try:
+            errs = json.loads(msg).get("errors", [])
+        except Exception:
+            print("could not parse error; stopping"); sys.exit(1)
+        progressed = False
+        for er in errs:
+            attr = (er.get("source") or {}).get("pointer", "").split("/")[-1]
+            code = er.get("code", "")
+            print("required-or-error field:", attr, code, er.get("detail"))
+            if "REQUIRED" not in code or not attr:
+                print("not a required-attribute error I can handle; stopping")
+                sys.exit(1)
+            if attr == "kidsAgeBand":
+                # not a kids app; try explicit null, never a 5+/9+/13+ band
+                if attr not in want:
+                    want[attr] = None
+                    print("Apple required kidsAgeBand; setting null (not a kids app)")
+                    progressed = True
+                else:
+                    print("kidsAgeBand null was rejected; will not set an age band; stopping")
+                    sys.exit(1)
+            elif attr in AGE_ALLOWED and attr in known:
+                if attr not in want:
+                    want[attr] = AGE_ALLOWED[attr]
+                    print("Apple required allowed field, now including:", attr, AGE_ALLOWED[attr])
+                    progressed = True
+                else:
+                    print("already sent allowed field", attr, "and it was still rejected; stopping")
+                    sys.exit(1)
+            else:
+                print("Apple required UNKNOWN extra field; not guessing:", attr)
+                sys.exit(1)
+        if not progressed:
+            print("no progress on required fields; stopping")
+            sys.exit(1)
+    got = call("GET", f"/v1/appInfos/{iid}/ageRatingDeclaration")["data"]["attributes"]
+    rating = call("GET", f"/v1/appInfos/{iid}")["data"]["attributes"].get("appStoreAgeRating")
+    show("ageRatingDeclaration after", got)
+    show("appStoreAgeRating after", rating)
 
 def upload_ops(ops, path):
     blob = open(path, "rb").read()
