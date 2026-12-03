@@ -54,11 +54,13 @@ terr = call("GET", f"/v1/subscriptions/{sid}/prices?include=territory&limit=200"
 ids = sorted({(p.get("relationships", {}).get("territory", {}).get("data") or {}).get("id") for p in terr["data"]} - {None})
 print("priced territories:", len(ids), "JPN in list:", "JPN" in ids)
 
-if os.environ.get("READ_ONLY") == "1": sys.exit(0)
+READ_ONLY = os.environ.get("READ_ONLY") == "1"
 
 existing = [o for o in promo.get("data", []) if o["attributes"].get("offerCode") == OFFER_CODE]
 created = []; first_err = None
-if existing:
+if READ_ONLY:
+    print("READ_ONLY=1 -> no POST")
+elif existing:
     print("invite_1m_free already exists -> not creating another")
 else:
     # ONE POST (no loop, no retry): prices -> inline subscriptionPromotionalOfferPrices, one per priced territory, territory only (FREE_TRIAL: no price point)
