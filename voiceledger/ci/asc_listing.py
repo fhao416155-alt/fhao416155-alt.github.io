@@ -151,19 +151,6 @@ if READ_ONLY:
 editable_info = next((i for i in infos if (i["attributes"].get("appStoreState") or i["attributes"].get("state")) in EDITABLE), None)
 editable_ver = next((v for v in vs if (v["attributes"].get("appStoreState") in EDITABLE or v["attributes"].get("appVersionState") in EDITABLE)), None)
 
-if SET_NOTIFY:
-    r = call("PATCH", f"/v1/apps/{aid}", {"data": {"type": "apps", "id": aid, "attributes": {
-        "subscriptionStatusUrl": NOTIFY, "subscriptionStatusUrlVersion": "V2",
-        "subscriptionStatusUrlForSandbox": NOTIFY, "subscriptionStatusUrlVersionForSandbox": "V2"}}})
-    aa = r["data"]["attributes"]
-    show("notify after", {k: aa.get(k) for k in (
-        "subscriptionStatusUrl", "subscriptionStatusUrlVersion",
-        "subscriptionStatusUrlForSandbox", "subscriptionStatusUrlVersionForSandbox")})
-
-if SET_PRIMARY_JA:
-    r = call("PATCH", f"/v1/apps/{aid}", {"data": {"type": "apps", "id": aid, "attributes": {"primaryLocale": "ja"}}})
-    show("primaryLocale after", r["data"]["attributes"].get("primaryLocale"))
-
 if SET_JA:
     if not editable_info: print("no editable appInfo; not creating anything"); sys.exit(1)
     if not editable_ver: print("no editable appStoreVersion; not creating anything"); sys.exit(1)
@@ -189,5 +176,18 @@ if SET_JA:
         print("created versionLocalization ja")
     dump_info(editable_info)
     dump_vloc(editable_ver)
+
+if SET_PRIMARY_JA:
+    r = call("PATCH", f"/v1/apps/{aid}", {"data": {"type": "apps", "id": aid, "attributes": {"primaryLocale": "ja"}}})
+    show("primaryLocale after", r["data"]["attributes"].get("primaryLocale"))
+
+if SET_NOTIFY:
+    r = call("PATCH", f"/v1/apps/{aid}", {"data": {"type": "apps", "id": aid, "attributes": {
+        "subscriptionStatusUrl": NOTIFY, "subscriptionStatusUrlVersion": "V2",
+        "subscriptionStatusUrlForSandbox": NOTIFY, "subscriptionStatusUrlVersionForSandbox": "V2"}}})
+    aa = r["data"]["attributes"]
+    show("notify after", {k: aa.get(k) for k in (
+        "subscriptionStatusUrl", "subscriptionStatusUrlVersion",
+        "subscriptionStatusUrlForSandbox", "subscriptionStatusUrlVersionForSandbox")})
 
 print("\ndone. never submitted.")
