@@ -38,7 +38,10 @@ SET_ZH_SHOTS = os.environ.get("SET_ZH_SHOTS") == "1"  # upload store/shots_zh/*.
 SET_IPAD_SHOTS = os.environ.get("SET_IPAD_SHOTS") == "1"    # iPad 13" (2048x2732) screenshots for ja + zh-Hans; Apple requires them (app is universal)
 SET_APP_PRICE = os.environ.get("SET_APP_PRICE") == "1"      # app price = Free (JPN base) only when no schedule exists
 SET_AVAILABILITY = os.environ.get("SET_AVAILABILITY") == "1"  # app availability = all territories, only when none exists
-SET_EXCLUDE_CHN = os.environ.get("SET_EXCLUDE_CHN") == "1"  # PATCH only the CHN territoryAvailability to available=false
+SET_EXCLUDE_CHN = os.environ.get("SET_EXCLUDE_CHN") == "1"  # PATCH only the CHN territoryAvailability to available=false (unused this run)
+SET_EXCLUDE_28 = os.environ.get("SET_EXCLUDE_28") == "1"  # PATCH only CHN + EU27 territoryAvailabilities to available=false
+EXCLUDE_28 = ["CHN","AUT","BEL","BGR","HRV","CYP","CZE","DNK","EST","FIN","FRA","DEU","GRC","HUN","IRL","ITA","LVA","LTU","LUX","MLT","NLD","POL","PRT","ROU","SVK","SVN","ESP","SWE"]
+KEEP_SPOT = ["GBR","NOR","CHE","ISL","LIE","HKG","MAC","TWN","JPN","USA"]
 SET_SUBMIT = os.environ.get("SET_SUBMIT") == "1"  # ONE review submission: version 1.0 + its subscription. Guarded.
 PAGES = "https://fhao416155-alt.github.io/voiceledger/"
 
@@ -275,11 +278,11 @@ def read_territories():
     return m
 _tm = read_territories()
 _av = call("GET", f"/v2/appAvailabilities/{aid}", soft=True).get("data", {}).get("attributes")
-_chk = ["CHN", "JPN", "USA", "DEU", "FRA", "GBR", "HKG", "TWN", "MAC"]
+_chk = KEEP_SPOT + ["CHN","DEU","FRA"]
 show("TERRITORIES", {"total": len(_tm), "available_true": sum(1 for v in _tm.values() if v[1] is True), "available_false": sorted(k for k, v in _tm.items() if v[1] is False),
                      "spot": {k: (_tm.get(k) or (None, "MISSING"))[1] for k in _chk}, "availableInNewTerritories": (_av or {}).get("availableInNewTerritories")})
 
-if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH or SET_CONTENT_RIGHTS or SET_ZH or SET_ZH_SHOTS or SET_IPAD_SHOTS or SET_APP_PRICE or SET_AVAILABILITY or SET_EXCLUDE_CHN or SET_SUBMIT):
+if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY or SET_URLS or SET_SHOTS or SET_META or SET_RELEASE or SET_AGE or SET_ATTACH or SET_CONTENT_RIGHTS or SET_ZH or SET_ZH_SHOTS or SET_IPAD_SHOTS or SET_APP_PRICE or SET_AVAILABILITY or SET_EXCLUDE_CHN or SET_EXCLUDE_28 or SET_SUBMIT):
     print("\nREAD ONLY. No changes.")
     sys.exit(0)
 
@@ -692,6 +695,33 @@ if SET_EXCLUDE_CHN:
     nt = sum(1 for v in tm2.values() if v[1] is True)
     print("after: total", len(tm2), "available_true", nt, "CHN", tm2["CHN"][1], "unavailable:", sorted(k for k, v in tm2.items() if v[1] is False))
     assert len(tm2) == 175 and nt == 174 and tm2["CHN"][1] is False
+
+if SET_EXCLUDE_28:
+    assert len(set(EXCLUDE_28)) == 28, len(set(EXCLUDE_28))
+    overlap = set(EXCLUDE_28) & set(KEEP_SPOT)
+    assert not overlap, overlap
+    tm = read_territories()
+    missing = [c for c in EXCLUDE_28 if c not in tm]
+    if missing: print("EXCLUDE_28 missing from Apple list:", missing); sys.exit(1)
+    already = [c for c in EXCLUDE_28 if tm[c][1] is False]
+    if already: print("already false (will skip):", already)
+    for c in EXCLUDE_28:
+        if tm[c][1] is True:
+            call("PATCH", f"/v1/territoryAvailabilities/{tm[c][0]}", {"data": {"type": "territoryAvailabilities", "id": tm[c][0], "attributes": {"available": False}}})
+            print("set false", c)
+        else:
+            print("already false", c)
+    tm2 = read_territories()
+    avt = sorted(k for k, v in tm2.items() if v[1] is True)
+    avf = sorted(k for k, v in tm2.items() if v[1] is False)
+    nt = call("GET", f"/v2/appAvailabilities/{aid}")["data"]["attributes"].get("availableInNewTerritories")
+    print("after SET_EXCLUDE_28: total", len(tm2), "available_true", len(avt), "available_false", avf, "availableInNewTerritories", nt)
+    print("keep_spot", {k: tm2[k][1] for k in KEEP_SPOT})
+    if len(tm2) != 175 or len(avt) != 147 or avf != sorted(EXCLUDE_28) or nt is not True:
+        print("SET_EXCLUDE_28 result unexpected; stopping"); sys.exit(1)
+    if any(tm2[k][1] is not True for k in KEEP_SPOT):
+        print("a keep territory was changed; stopping"); sys.exit(1)
+
 
 if SET_SUBMIT:
     def die(m): print("SUBMIT ABORTED:", m); sys.exit(1)
