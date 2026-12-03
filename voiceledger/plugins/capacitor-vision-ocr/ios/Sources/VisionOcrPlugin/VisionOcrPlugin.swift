@@ -5,7 +5,8 @@ import UIKit
 import ImageIO
 
 /// Offline text recognition with Apple Vision (VNRecognizeTextRequest). No network, no paid API.
-/// JS: Capacitor.Plugins.VisionOcr.recognize({ image: "<base64 or data URL>" }) -> { text, lines, languages }
+/// JS: Capacitor.Plugins.VisionOcr.recognize({ image: "<base64 or data URL>", languages?: ["ja-JP","zh-Hans","en-US"] }) -> { text, lines, languages }
+/// `languages` is the Vision recognition-language priority (the app puts the UI language first); default ja, zh, en.
 @objc(VisionOcr)
 public class VisionOcr: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "VisionOcr"
@@ -39,6 +40,9 @@ public class VisionOcr: CAPPlugin, CAPBridgedPlugin {
             return
         }
         let orientation = VisionOcr.cgOrientation(image.imageOrientation)
+        let allowed = ["ja-JP", "zh-Hans", "en-US"]
+        var wanted = (call.getArray("languages", String.self) ?? []).filter { allowed.contains($0) }
+        for l in allowed where !wanted.contains(l) { wanted.append(l) }
 
         DispatchQueue.global(qos: .userInitiated).async {
             let request = VNRecognizeTextRequest()
@@ -49,13 +53,13 @@ public class VisionOcr: CAPPlugin, CAPBridgedPlugin {
             if #available(iOS 16.0, *) {
                 request.revision = VNRecognizeTextRequestRevision3
                 if let supported = try? request.supportedRecognitionLanguages() {
-                    for want in ["ja-JP", "zh-Hans", "en-US"] where supported.contains(want) {
+                    for want in wanted where supported.contains(want) {
                         used.append(want)
                     }
                 }
             }
             if used.isEmpty {
-                used = ["ja-JP", "zh-Hans", "en-US"]
+                used = wanted
             }
             request.recognitionLanguages = used
 

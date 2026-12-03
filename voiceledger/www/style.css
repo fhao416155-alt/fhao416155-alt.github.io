@@ -213,7 +213,7 @@ label input, label select {
   background: url(assets/kitten_empty.webp) center / contain no-repeat;
 }
 #day-list .empty-tip::after {
-  content: "按住上面的猫猫说话，喵一声就记上～"; display: block; margin: 2px 0 6px; font-size: 13px; font-weight: 800; color: var(--brown-2);
+  content: var(--empty-hint, "按住上面的猫猫说话，喵一声就记上～"); display: block; margin: 2px 0 6px; font-size: 13px; font-weight: 800; color: var(--brown-2);
 }
 
 /* ---------- 统计页 ---------- */
@@ -609,7 +609,7 @@ button.month-row.tappable:active, button.month-row.tappable.is-pressed { backgro
   font-size: 11px; font-weight: 900; color: var(--gold-2); text-align: left;
 }
 
-#b-cat-fields label { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; text-align: left; }
+#b-cat-fields label { display: flex; flex-direction: row; align-items: center; gap: 4px 6px; flex-wrap: wrap; text-align: left; }
 #b-cat-fields label .cat-dot { width: 10px; height: 10px; }
 #b-cat-fields label input { flex: 1 0 100%; width: 100%; }
 
@@ -684,3 +684,25 @@ img.mic-badge {
 }
 img.mic-badge.scan-badge { left: auto; right: 0; }
 #mic-btn.recording img.mic-badge { background: none; filter: drop-shadow(0 0 6px rgba(255, 213, 74, .9)) saturate(1.3) brightness(1.1); }
+
+
+/* ---------- 多语言：顶栏语言按钮 + 语言选择 ---------- */
+.app-header { position: relative; }
+.tabbar .tab-label { font: inherit; text-align: center; max-width: 100%; padding: 0 2px; line-height: 1.15; overflow-wrap: anywhere; }
+.lang-btn {
+  position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(18px + env(safe-area-inset-top));
+  display: flex; align-items: center; gap: 3px; height: 36px; min-width: 44px; padding: 0 9px; cursor: pointer;
+  color: var(--gold-2); font-size: 12px; font-weight: 900;
+  background: linear-gradient(#3A2852, #231436); border: 2px solid #C9964A; border-radius: 18px;
+  box-shadow: 0 0 0 2px rgba(20, 8, 30, .7), 0 5px 12px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .14);
+}
+.lang-btn svg { flex: none; }
+.lang-btn-code { line-height: 1; }
+.lang-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.lang-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 16px; cursor: pointer;
+  font-size: 17px; font-weight: 900; color: var(--brown-2); background: #FFF6E2; border: 2px solid #D9B778; border-radius: 14px; text-align: left;
+}
+.lang-opt .lang-opt-check { visibility: hidden; color: var(--orange); font-size: 20px; }
+.lang-opt.on { background: #FFE3A8; border-color: var(--orange); color: var(--brown-1, #4A2A10); }
+.lang-opt.on .lang-opt-check { visibility: visible; }

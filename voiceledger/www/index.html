@@ -11,21 +11,22 @@
 <div id="app">
   <header class="app-header">
     <span class="avatar" aria-hidden="true"><img class="avatar-cat" src="assets/face_kitten.webp" alt=""><img class="avatar-ring" src="assets/avatar_frame.webp" alt=""></span>
-    <span class="title-wrap"><span class="app-title">喵喵爱记账</span></span>
+    <span class="title-wrap"><span class="app-title" data-i18n="app_title">喵喵爱记账</span></span>
+    <button type="button" class="lang-btn" id="lang-btn" data-i18n-aria="lang_btn_aria" aria-label="语言"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c2.5 2.4 3.8 5.4 3.8 9s-1.3 6.6-3.8 9c-2.5-2.4-3.8-5.4-3.8-9S9.5 5.4 12 3z"/></svg><span class="lang-btn-code" id="lang-btn-code"></span></button>
   </header>
 
   <!-- 每日 -->
   <section id="view-day" class="view">
     <div class="date-nav">
-      <button class="nav-arrow" id="day-prev" aria-label="前一天">‹</button>
+      <button class="nav-arrow" id="day-prev" data-i18n-aria="prev_day" aria-label="前一天">‹</button>
       <button class="date-title" id="day-title"></button>
-      <button class="nav-arrow" id="day-next" aria-label="后一天">›</button>
+      <button class="nav-arrow" id="day-next" data-i18n-aria="next_day" aria-label="后一天">›</button>
     </div>
     <div class="date-picker-row" id="day-picker-row" hidden>
       <input type="date" id="day-picker">
     </div>
     <div class="back-today-row" id="back-today-row" hidden>
-      <button class="back-today" id="back-today">回到今天</button>
+      <button class="back-today" id="back-today" data-i18n="back_today">回到今天</button>
     </div>
     <div class="total-card">
     <img class="peek-cat" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
@@ -34,8 +35,8 @@
 
     <!-- 预算：每日进度（无预算时只显示「设置预算」） -->
     <div id="budget-day-setup" class="budget-setup-card">
-      <button type="button" id="budget-day-setup-btn" class="budget-setup-btn">设置预算</button>
-      <div class="budget-setup-hint">设好后可以看到这个月还剩多少，快超了会提醒你</div>
+      <button type="button" id="budget-day-setup-btn" class="budget-setup-btn" data-i18n="b_set">设置预算</button>
+      <div class="budget-setup-hint" data-i18n="b_set_hint">设好后可以看到这个月还剩多少，快超了会提醒你</div>
     </div>
     <div id="budget-day-card" class="budget-card" hidden>
       <div id="budget-day-monthly">
@@ -47,53 +48,53 @@
         <div id="budget-day-legend" class="budget-legend" hidden></div>
         <div id="budget-day-pace" class="budget-pace"></div>
       </div>
-      <div id="budget-day-onlycat" class="budget-onlycat" hidden>已设置分类预算，可在月统计里看进度</div>
+      <div id="budget-day-onlycat" class="budget-onlycat" data-i18n="b_onlycat" hidden>已设置分类预算，可在月统计里看进度</div>
       <div id="budget-day-cats" class="budget-day-cats"></div>
-      <button type="button" id="budget-day-edit" class="budget-edit-btn">改预算</button>
+      <button type="button" id="budget-day-edit" class="budget-edit-btn" data-i18n="b_edit">改预算</button>
     </div>
     </div><!-- /total-card -->
 
     <div class="record-panel">
       <div class="mic-pair">
         <div class="mic-col">
-          <button id="mic-btn" aria-label="按住说话">
+          <button id="mic-btn" data-i18n-aria="mic_aria" aria-label="按住说话">
             <span class="mic-glow" aria-hidden="true"></span>
             <img class="mic-cat" src="assets/cat_mic_btn.webp" alt="">
             <img class="mic-ring" src="assets/avatar_frame.webp" alt="">
             <img class="mic-badge" src="assets/badge_mic.webp" alt="" aria-hidden="true">
             <span class="mic-waves" aria-hidden="true"><i></i><i></i></span>
           </button>
-          <div class="mic-hint" id="mic-hint">按住说话</div>
+          <div class="mic-hint" id="mic-hint" data-i18n="mic_hold">按住说话</div>
         </div>
         <div class="mic-col">
-          <button id="scan-btn" aria-label="拍小票记账">
+          <button id="scan-btn" data-i18n-aria="scan_aria" aria-label="拍小票记账">
             <span class="mic-glow" aria-hidden="true"></span>
             <img class="mic-cat scan-cat" id="scan-cat" src="assets/cat_receipt_btn.webp" alt="">
             <img class="mic-ring" src="assets/avatar_frame.webp" alt="">
             <img class="mic-badge scan-badge" src="assets/badge_camera.webp" alt="" aria-hidden="true">
           </button>
-          <div class="mic-hint scan-hint" id="scan-hint">拍小票</div>
+          <div class="mic-hint scan-hint" id="scan-hint" data-i18n="scan_hint">拍小票</div>
         </div>
       </div>
       <input type="file" accept="image/*" hidden id="scan-file-input">
       <div class="mic-status" id="mic-status"></div>
       <div class="mic-live" id="mic-live"></div>
       <div class="type-row">
-        <input type="text" id="type-input" placeholder="打字记账：电费 8500">
-        <button id="type-btn">记账</button>
+        <input type="text" id="type-input" data-i18n-ph="type_ph" placeholder="打字记账：电费 8500">
+        <button id="type-btn" data-i18n="type_btn">记账</button>
       </div>
-      <button class="manual-toggle" id="manual-toggle">＋ 手动填金额记一笔</button>
+      <button class="manual-toggle" id="manual-toggle" data-i18n="manual_toggle">＋ 手动填金额记一笔</button>
       <form class="manual-form" id="manual-form" hidden>
-        <label>金额（¥）<input type="number" id="m-amount" inputmode="decimal" min="0" step="1" required></label>
-        <label>用途<input type="text" id="m-note" placeholder="如：午饭"></label>
-        <label>类别<select id="m-category"></select></label>
-        <label>所属日期<input type="date" id="m-date"></label>
+        <label><span data-i18n="label_amount">金额（¥）</span><input type="number" id="m-amount" inputmode="decimal" min="0" step="1" required></label>
+        <label><span data-i18n="label_note">用途</span><input type="text" id="m-note" data-i18n-ph="note_ph" placeholder="如：午饭"></label>
+        <label><span data-i18n="label_category">类别</span><select id="m-category"></select></label>
+        <label><span data-i18n="label_date">所属日期</span><input type="date" id="m-date"></label>
         <div id="m-photo"></div><!-- [receipt] 收据照片，内容由 app.js 生成 -->
-        <button type="submit" class="primary-btn">记上</button>
+        <button type="submit" class="primary-btn" data-i18n="add_btn">记上</button>
       </form>
     </div>
 
-    <div class="list-title">这一天的账 · 按记录时间排列</div>
+    <div class="list-title" data-i18n="list_title">这一天的账 · 按记录时间排列</div>
     <div id="day-list"></div>
   </section>
 
@@ -101,9 +102,9 @@
   <section id="view-week" class="view" hidden>
     <img class="view-peek" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
     <div class="date-nav">
-      <button class="nav-arrow" id="week-prev">‹</button>
+      <button class="nav-arrow" id="week-prev" data-i18n-aria="prev" aria-label="">‹</button>
       <div class="range-title" id="week-title"></div>
-      <button class="nav-arrow" id="week-next">›</button>
+      <button class="nav-arrow" id="week-next" data-i18n-aria="next" aria-label="">›</button>
     </div>
     <div id="week-body"></div>
   </section>
@@ -112,9 +113,9 @@
   <section id="view-month" class="view" hidden>
     <img class="view-peek" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
     <div class="date-nav">
-      <button class="nav-arrow" id="month-prev">‹</button>
+      <button class="nav-arrow" id="month-prev" data-i18n-aria="prev" aria-label="">‹</button>
       <div class="range-title" id="month-title"></div>
-      <button class="nav-arrow" id="month-next">›</button>
+      <button class="nav-arrow" id="month-next" data-i18n-aria="next" aria-label="">›</button>
     </div>
     <!-- 预算：月统计进度与入口（放在 month-body 外，避免 renderMonth 覆盖，也不影响 bindJump） -->
     <div id="budget-month-slot"></div>
@@ -125,37 +126,37 @@
   <section id="view-year" class="view" hidden>
     <img class="view-peek" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
     <div class="date-nav">
-      <button class="nav-arrow" id="year-prev">‹</button>
+      <button class="nav-arrow" id="year-prev" data-i18n-aria="prev" aria-label="">‹</button>
       <div class="range-title" id="year-title"></div>
-      <button class="nav-arrow" id="year-next">›</button>
+      <button class="nav-arrow" id="year-next" data-i18n-aria="next" aria-label="">›</button>
     </div>
     <div id="year-body"></div>
   </section>
 
   <nav class="tabbar">
-    <button data-tab="day" class="on"><span><img src="assets/tab_day.webp" alt=""></span>每日</button>
-    <button data-tab="week"><span><img src="assets/tab_week.webp" alt=""></span>周统计</button>
-    <button data-tab="month"><span><img src="assets/tab_month.webp" alt=""></span>月统计</button>
-    <button data-tab="year"><span><img src="assets/tab_year.webp" alt=""></span>年统计</button>
+    <button data-tab="day" class="on"><span><img src="assets/tab_day.webp" alt=""></span><b class="tab-label" data-i18n="tab_day">每日</b></button>
+    <button data-tab="week"><span><img src="assets/tab_week.webp" alt=""></span><b class="tab-label" data-i18n="tab_week">周统计</b></button>
+    <button data-tab="month"><span><img src="assets/tab_month.webp" alt=""></span><b class="tab-label" data-i18n="tab_month">月统计</b></button>
+    <button data-tab="year"><span><img src="assets/tab_year.webp" alt=""></span><b class="tab-label" data-i18n="tab_year">年统计</b></button>
   </nav>
 </div>
 
 <!-- 编辑账目 -->
 <div class="modal-mask" id="edit-mask" hidden>
   <div class="modal">
-    <div class="modal-title">这笔账</div>
+    <div class="modal-title" data-i18n="edit_title">这笔账</div>
     <form id="edit-form">
-      <label>金额（¥）<input type="number" id="e-amount" inputmode="decimal" min="0" step="1" required></label>
-      <label>用途<input type="text" id="e-note"></label>
-      <label>类别<select id="e-category"></select></label>
-      <label>所属日期<input type="date" id="e-date"></label>
+      <label><span data-i18n="label_amount">金额（¥）</span><input type="number" id="e-amount" inputmode="decimal" min="0" step="1" required></label>
+      <label><span data-i18n="label_note">用途</span><input type="text" id="e-note"></label>
+      <label><span data-i18n="label_category">类别</span><select id="e-category"></select></label>
+      <label><span data-i18n="label_date">所属日期</span><input type="date" id="e-date"></label>
       <div id="e-photo"></div><!-- [receipt] 收据照片，内容由 app.js 生成 -->
       <div class="modal-raw" id="e-raw"></div>
       <div class="modal-btns">
-        <button type="button" class="danger-btn" id="e-delete">删除</button>
+        <button type="button" class="danger-btn" id="e-delete" data-i18n="delete">删除</button>
         <span class="spacer"></span>
-        <button type="button" class="ghost-btn" id="e-cancel">取消</button>
-        <button type="submit" class="primary-btn">保存</button>
+        <button type="button" class="ghost-btn" id="e-cancel" data-i18n="cancel">取消</button>
+        <button type="submit" class="primary-btn" data-i18n="save">保存</button>
       </div>
     </form>
   </div>
@@ -164,42 +165,56 @@
 <!-- 没听出金额时补填 -->
 <div class="modal-mask" id="fill-mask" hidden>
   <div class="modal">
-    <div class="modal-title">没听出金额，补一下</div>
+    <div class="modal-title" data-i18n="fill_title">没听出金额，补一下</div>
     <div class="modal-raw" id="f-raw"></div>
     <form id="fill-form">
-      <label>金额（¥）<input type="number" id="f-amount" inputmode="decimal" min="0" step="1" required></label>
-      <label>用途<input type="text" id="f-note"></label>
-      <label>类别<select id="f-category"></select></label>
-      <label>所属日期<input type="date" id="f-date"></label>
+      <label><span data-i18n="label_amount">金额（¥）</span><input type="number" id="f-amount" inputmode="decimal" min="0" step="1" required></label>
+      <label><span data-i18n="label_note">用途</span><input type="text" id="f-note"></label>
+      <label><span data-i18n="label_category">类别</span><select id="f-category"></select></label>
+      <label><span data-i18n="label_date">所属日期</span><input type="date" id="f-date"></label>
       <div id="f-photo"></div><!-- [receipt] 收据照片，内容由 app.js 生成 -->
       <div class="modal-btns">
         <span class="spacer"></span>
-        <button type="button" class="ghost-btn" id="f-cancel">算了</button>
-        <button type="submit" class="primary-btn">记上</button>
+        <button type="button" class="ghost-btn" id="f-cancel" data-i18n="skip">算了</button>
+        <button type="submit" class="primary-btn" data-i18n="add_btn">记上</button>
       </div>
     </form>
   </div>
 </div>
 
-<div class="toast" id="toast" hidden><span id="toast-text"></span><button id="toast-photo" hidden aria-label="给这笔加收据照片"><svg class="icon-camera" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H5a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3h-2.2L15 3H9zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg> 加照片</button><button id="toast-undo" hidden>撤销</button></div>
+<!-- 语言选择 -->
+<div class="modal-mask" id="lang-mask" hidden>
+  <div class="modal lang-modal" role="dialog" aria-labelledby="lang-title">
+    <div class="modal-title" id="lang-title" data-i18n="lang_title">选择语言</div>
+    <div class="lang-list" id="lang-list">
+      <button type="button" class="lang-opt" data-lang="zh"><span class="lang-opt-name">中文</span><span class="lang-opt-check" aria-hidden="true">✓</span></button>
+      <button type="button" class="lang-opt" data-lang="ja"><span class="lang-opt-name">日本語</span><span class="lang-opt-check" aria-hidden="true">✓</span></button>
+      <button type="button" class="lang-opt" data-lang="en"><span class="lang-opt-name">English</span><span class="lang-opt-check" aria-hidden="true">✓</span></button>
+    </div>
+    <div class="modal-raw" data-i18n="lang_note"></div>
+    <div class="modal-btns"><span class="spacer"></span><button type="button" class="ghost-btn" id="lang-close" data-i18n="cancel">取消</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden><span id="toast-text"></span><button id="toast-photo" hidden data-i18n-aria="toast_add_photo_aria" aria-label="给这笔加收据照片"><svg class="icon-camera" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H5a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3h-2.2L15 3H9zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg> <span data-i18n="toast_add_photo">加照片</span></button><button id="toast-undo" data-i18n="undo" hidden>撤销</button></div>
 
 <!-- [receipt] 全屏看收据照片 -->
-<div class="photo-viewer" id="photo-viewer" hidden role="dialog" aria-label="收据照片">
+<div class="photo-viewer" id="photo-viewer" hidden role="dialog" data-i18n-aria="photo_label" aria-label="收据照片">
   <div class="pv-top">
-    <button type="button" class="pv-btn" id="pv-close">关闭</button>
+    <button type="button" class="pv-btn" id="pv-close" data-i18n="pv_close">关闭</button>
     <span class="pv-count" id="pv-count"></span>
     <span class="pv-top-spacer"></span>
   </div>
   <div class="pv-stage" id="pv-stage">
-    <button type="button" class="pv-nav pv-prev" id="pv-prev" aria-label="上一张" hidden>‹</button>
-    <img id="pv-img" alt="收据照片" draggable="false">
-    <button type="button" class="pv-nav pv-next" id="pv-next" aria-label="下一张" hidden>›</button>
+    <button type="button" class="pv-nav pv-prev" id="pv-prev" data-i18n-aria="pv_prev" aria-label="上一张" hidden>‹</button>
+    <img id="pv-img" data-i18n-alt="photo_label" alt="收据照片" draggable="false">
+    <button type="button" class="pv-nav pv-next" id="pv-next" data-i18n-aria="pv_next" aria-label="下一张" hidden>›</button>
   </div>
-  <div class="pv-hint">双指捏合或双击可放大</div>
+  <div class="pv-hint" data-i18n="pv_hint">双指捏合或双击可放大</div>
   <div class="pv-bottom">
-    <button type="button" class="pv-btn" id="pv-cam">拍照换</button>
-    <button type="button" class="pv-btn" id="pv-lib">相册换</button>
-    <button type="button" class="pv-btn pv-danger" id="pv-del">删除这张</button>
+    <button type="button" class="pv-btn" id="pv-cam" data-i18n="pv_cam">拍照换</button>
+    <button type="button" class="pv-btn" id="pv-lib" data-i18n="pv_lib">相册换</button>
+    <button type="button" class="pv-btn pv-danger" id="pv-del" data-i18n="pv_del">删除这张</button>
   </div>
 </div>
 
@@ -209,21 +224,21 @@
 <!-- 设置预算 -->
 <div class="modal-mask" id="budget-mask" hidden>
   <div class="modal budget-modal" role="dialog" aria-labelledby="budget-modal-title">
-    <div class="modal-title" id="budget-modal-title">设置预算</div>
+    <div class="modal-title" id="budget-modal-title" data-i18n="b_modal_title">设置预算</div>
     <form id="budget-form" class="budget-form">
       <div class="budget-form-scroll">
-        <label>每月总预算（¥）
-          <input type="number" id="b-monthly" inputmode="decimal" min="0" step="1" placeholder="例如：150000">
+        <label><span data-i18n="b_monthly_label">每月总预算（¥）</span>
+          <input type="number" id="b-monthly" inputmode="decimal" min="0" step="1" data-i18n-ph="b_monthly_ph" placeholder="例如：150000">
         </label>
-        <div class="budget-modal-hint">不填就先不启用总预算。比如填 150000，就是一个月十五万。</div>
-        <div class="section-title">分类预算（可不填）</div>
+        <div class="budget-modal-hint" data-i18n="b_hint1">不填就先不启用总预算。比如填 150000，就是一个月十五万。</div>
+        <div class="section-title" data-i18n="b_cat_title">分类预算（可不填）</div>
         <div id="b-cat-fields" class="budget-cat-fields"></div>
-        <div class="budget-modal-hint">只给想管的类别填金额，比如吃饭 20000。不填的类别不提醒。</div>
+        <div class="budget-modal-hint" data-i18n="b_hint2">只给想管的类别填金额，比如吃饭 20000。不填的类别不提醒。</div>
       </div>
       <div class="modal-btns budget-form-actions">
-        <button type="button" class="ghost-btn" id="b-cancel">取消</button>
+        <button type="button" class="ghost-btn" id="b-cancel" data-i18n="cancel">取消</button>
         <span class="spacer"></span>
-        <button type="submit" class="primary-btn">保存</button>
+        <button type="submit" class="primary-btn" data-i18n="save">保存</button>
       </div>
     </form>
   </div>
@@ -232,28 +247,32 @@
 <!-- 拍小票记账：确认表 -->
 <div class="modal-mask" id="scan-mask" hidden>
   <div class="modal scan-modal" role="dialog" aria-labelledby="scan-title">
-    <div class="modal-title" id="scan-title">拍小票记账</div>
+    <div class="modal-title" id="scan-title" data-i18n="scan_title">拍小票记账</div>
     <form id="scan-form">
       <div class="scan-top">
-        <div class="scan-thumb" id="scan-thumb"><img id="scan-img" alt="小票照片"></div>
+        <div class="scan-thumb" id="scan-thumb"><img id="scan-img" data-i18n-alt="scan_photo_alt" alt="小票照片"></div>
         <div class="scan-top-text">
           <div class="scan-state" id="scan-state"></div>
-          <label class="scan-amount-label">金额（¥）<input type="number" id="s-amount" inputmode="decimal" min="0" step="1" required></label>
+          <label class="scan-amount-label"><span data-i18n="label_amount">金额（¥）</span><input type="number" id="s-amount" inputmode="decimal" min="0" step="1" required></label>
         </div>
       </div>
-      <label>类别<span class="scan-cat-row"><i class="cat-dot scan-cat-dot" id="s-cat-dot"></i><select id="s-category"></select></span></label>
-      <label>用途 / 店名<input type="text" id="s-note"></label>
-      <label>所属日期<input type="date" id="s-date"></label>
+      <label><span data-i18n="label_category">类别</span><span class="scan-cat-row"><i class="cat-dot scan-cat-dot" id="s-cat-dot"></i><select id="s-category"></select></span></label>
+      <label><span data-i18n="scan_note_label">用途 / 店名</span><input type="text" id="s-note"></label>
+      <label><span data-i18n="label_date">所属日期</span><input type="date" id="s-date"></label>
       <div class="modal-btns">
         <span class="spacer"></span>
-        <button type="button" class="ghost-btn" id="s-cancel">取消</button>
-        <button type="submit" class="primary-btn" id="s-save">记账</button>
+        <button type="button" class="ghost-btn" id="s-cancel" data-i18n="cancel">取消</button>
+        <button type="submit" class="primary-btn" id="s-save" data-i18n="scan_save">记账</button>
       </div>
     </form>
   </div>
 </div>
-<div class="scan-busy" id="scan-busy" hidden role="status"><span class="scan-busy-box">正在认小票…</span></div>
+<div class="scan-busy" id="scan-busy" hidden role="status"><span class="scan-busy-box" data-i18n="scan_busy">正在认小票…</span></div>
 
+<script src="i18n.js"></script>
+<script src="lang_zh.js"></script>
+<script src="lang_ja.js"></script>
+<script src="lang_en.js"></script>
 <script src="parser.js"></script>
 <script src="receipt_parser.js"></script>
 <script src="app.js"></script>

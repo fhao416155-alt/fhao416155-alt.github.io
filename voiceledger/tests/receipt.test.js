@@ -1,5 +1,6 @@
 'use strict';
 const { parseReceipt } = require('../www/receipt_parser.js');
+const { ZH_TO_KEY } = require('../www/parser.js');
 const TODAY = '2026-12-03';
 
 // 真实风格的日本小票 OCR 文本（含 お預り/お釣り/小計/税額/ポイント 等陷阱）
@@ -356,7 +357,8 @@ for (const [name, expect] of cases) {
   const bad = [];
   for (const [k, v] of Object.entries(expect)) {
     if (k === 'payment') continue;
-    if (r[k] !== v) bad.push(`${k}: 期望 ${JSON.stringify(v)}，实际 ${JSON.stringify(r[k])}`);
+    const want = k === 'category' ? (ZH_TO_KEY[v] || v) : v; // 旧用例写中文名，映射成语言无关 key
+    if (r[k] !== want) bad.push(`${k}: 期望 ${JSON.stringify(want)}，实际 ${JSON.stringify(r[k])}`);
   }
   if (r.payment !== '') bad.push(`payment 应为空字符串，实际 ${JSON.stringify(r.payment)}`);
   if (bad.length) { fail++; console.log(`✗ ${name}\n    ${bad.join('\n    ')}\n    完整结果 ${JSON.stringify(r)}`); }

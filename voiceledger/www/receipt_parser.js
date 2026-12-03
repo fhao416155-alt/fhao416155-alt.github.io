@@ -13,6 +13,7 @@
     var s = String(text || '');
     try { s = s.normalize('NFKC'); } catch (e) {}
     s = s.replace(/[\u00A5\uFFE5]/g, '¥').replace(/[‐‑‒–—―ー－]/g, function (c) { return c === 'ー' ? 'ー' : '-'; });
+    s = s.replace(/\$\s*(?=\d)/g, '¥');                       // 英文小票的 $ 当作金额标记
     s = s.replace(/\r/g, '\n').replace(/[ \t\u00A0\u3000]+/g, ' ');
     return s;
   }
@@ -26,7 +27,9 @@
 
   // ---------------------------------------------------------------- 金额
   // 命中这些词的行不当「合计」用
-  var NEG = /小計|小计|サブ\s*トータル|sub\s*total|預り|預かり|お預|あずかり|お釣|おつり|釣銭|釣り銭|釣り|つり銭|change|ポイント|point|pt\b|税額|消費税|内税|内消費|外税|税率|対象|割引|値引|クーポン|coupon|discount|おつり|残高|チャージ残|バランス|電話|TEL|登録番号|レジ|No\.|伝票|会員|カード番号|有効|点数|個数|数量|^\s*\d+\s*点/i;
+  var NEG = /小計|小计|サブ\s*トータル|sub\s*total|預り|預かり|お預|あずかり|お釣|おつり|釣銭|釣り銭|釣り|つり銭|change|ポイント|point|pt\b|税額|消費税|内税|内消費|外税|税率|対象|割引|値引|クーポン|coupon|discount|おつり|残高|チャージ残|バランス|電話|TEL|登録番号|レジ|No\.|伝票|会員|カード番号|有効|点数|個数|数量|^\s*\d+\s*点|\bitems?\b|\bqty\b|quantity|\btendered\b|cash\s+(?:given|received)|\btips?\b|gratuity|\bsavings?\b|you\s+saved|\bauth\b|approval|\border\s*#|\bserver\b|\bcashier\b|\bphone\b|\bref\s*#/i;
+  // 英文税额行（TOTAL TAX / SALES TAX 0.80）要排除；但 TOTAL (INCL. TAX) 是合计，不排除
+  var NEG_TAX = /\b(?:sales\s+)?tax\b|\bvat\b|\bgst\b/i;
   // 合計词，权重越高越优先
   var KEY = [
     [100, /税込\s*(合計|総計|計|金額|お買上|お会計|請求)|(合計|総計|お会計|お買上[げ]?|請求)\s*[（(]?税込/],
@@ -37,23 +40,26 @@
   ];
 
   // 找一行里的金额。返回 [{value, marked, idx}]
-  var NUM_RE = /(¥)?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*(円|¥)?/g;
+  var NUM_RE = /(¥)?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\s*(円|¥|yen\b|jpy\b)?/gi;
   function amountsIn(line) {
     var out = [], m;
     NUM_RE.lastIndex = 0;
     while ((m = NUM_RE.exec(line)) !== null) {
       var raw = m[2];
+      var frac = m[3] || '';
       var after = line.charAt(m.index + m[0].length);
-      var before = m.index > 0 ? line.charAt(m.index - 1) : '';
+      var st = m.index + Math.max(0, m[0].search(/\S/));
+      var before = st > 0 ? line.charAt(st - 1) : '';
+      if (before === ' ' && !m[1] && st > 1 && /[A-Za-z]/.test(line.charAt(st - 2)) && /^[A-Za-z]{1,3}$/.test((line.slice(0, st - 1).match(/[A-Za-z#]+$/) || [''])[0]) && /(?:no|id|t|tel|r)$/i.test((line.slice(0, st - 1).match(/[A-Za-z#]+$/) || [''])[0])) continue; // No 12 / T 1234 样的编号
       var digits = raw.replace(/,/g, '');
       if (digits.length > 7) continue;                                  // 电话/登録番号
-      if (/[点個枚本%％kg:：/×xX]/.test(after) && !m[3] && !m[1]) continue; // 3点、20%、12:30、2026/12/03
+      if (/[点個枚本%％kg:：/×xX]/.test(after) && !m[4] && !m[1]) continue; // 3点、20%、12:30、2026/12/03
       if (/[%％]/.test(after)) continue;
       if (/[:：/-]/.test(before) && !m[1]) continue;
       if (/[A-Za-z#]/.test(before) && !m[1]) continue;                 // T1234…、No12
-      var v = parseInt(digits, 10);
+      var v = Math.round(parseFloat(digits + frac));
       if (!(v > 0)) continue;
-      out.push({ value: v, marked: !!(m[1] || m[3]) || /,/.test(raw), idx: m.index });
+      out.push({ value: v, marked: !!(m[1] || m[4]) || /,/.test(raw), idx: m.index });
     }
     return out;
   }
@@ -65,6 +71,7 @@
       var raw = lines[i];
       var l = squeeze(stripParens(raw));
       if (NEG.test(l)) continue;
+      if (NEG_TAX.test(l) && !/incl|inc\.|included/i.test(l)) continue;
       var weight = 0, kidx = -1;
       for (var k = 0; k < KEY.length; k++) {
         var km = KEY[k][1].exec(l);
@@ -132,6 +139,15 @@
     while ((m = re.exec(text)) !== null) push(2018 + (+m[1]), +m[2], +m[3]);
     re = /(?:^|[^0-9\/.\-])(2\d|3\d)\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?![0-9\/])/g;
     while ((m = re.exec(text)) !== null) push(2000 + (+m[1]), +m[2], +m[3]);
+    // English: Dec 2, 2026 / December 02 2026 / 2 Dec 2026 / 12/02/2026
+    var MN = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    var MRE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+    re = new RegExp(MRE + '\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d{2})', 'gi');
+    while ((m = re.exec(text)) !== null) push(+m[3], MN[m[1].toLowerCase().slice(0, 3)], +m[2]);
+    re = new RegExp('(\\d{1,2})(?:st|nd|rd|th)?\\s+' + MRE + '\\.?,?\\s+(20\\d{2})', 'gi');
+    while ((m = re.exec(text)) !== null) push(+m[3], MN[m[2].toLowerCase().slice(0, 3)], +m[1]);
+    re = /(?:^|[^0-9\/.\-])(\d{1,2})\/(\d{1,2})\/(20\d{2})(?![0-9])/g;
+    while ((m = re.exec(text)) !== null) { var a1 = +m[1], b1 = +m[2]; if (a1 > 12) push(+m[3], b1, a1); else push(+m[3], a1, b1); }
     if (!found.length) {
       re = /(\d{1,2})\s*月\s*(\d{1,2})\s*日/g;
       while ((m = re.exec(text)) !== null) {
@@ -155,13 +171,13 @@
 
   // ---------------------------------------------------------------- 分类
   var CAT_RULES = [
-    ['交通', 3, /タクシー|taxi|乗車券|乗車|切符|運賃|新幹線|特急券|急行券|指定席|自由席|地下鉄|メトロ|JR|ＪＲ|私鉄|ＥＴＣ|etc利用|高速道路|通行料|ガソリン|レギュラー|ハイオク|軽油|給油|セルフ給油|コインパーキング|パーキング|駐車|タイムズ|バス\b|バス運賃|出租|地铁|火车|电车|机票|航空|空港|フェリー|乗船/i],
-    ['交通', 1, /駅|電鉄|鉄道|交通/],
-    ['吃饭', 3, /居酒屋|レストラン|ランチ(?!パック)|ディナー|食堂|ラーメン|らーめん|拉麺|寿司|鮨|焼肉|焼鳥|焼き鳥|串|天ぷら|うどん|そば|蕎麦|カレー|牛丼|丼|定食|カフェ|cafe|喫茶|飲食|ご飲食|お通し|飲み放題|生ビール|ハイボール|テーブル|卓番|席料|チャージ料|ファミレス|ガスト|サイゼリヤ|マクドナルド|モスバーガー|ケンタッキー|すき家|吉野家|松屋|なか卯|スターバックス|スタバ|ドトール|タリーズ|コメダ|餐厅|餐廳|餐馆|餐館|中餐|饭店|火锅|咖啡|奶茶|麻婆|炒饭|饺子|ベーカリー|パン屋|ステーキ|イタリアン|中華|ピザ|バーガー|ダイニング|バル\b|酒場|ビストロ/i],
-    ['吃饭', 1, /珈琲|コーヒー|ドリンク|ビール|ワイン|日本酒|サワー|ごはん|ライス/],
-    ['医疗', 3, /病院|クリニック|診療|診察|医院|歯科|調剤|処方|眼科|皮膚科|内科|整形外科|医療|保険点数|診断/],
-    ['娱乐', 3, /映画|シネマ|cinema|カラオケ|ボウリング|ボーリング|ゲームセンター|ゲーセン|入場料|入館料|遊園地|美術館|博物館|ライブ|コンサート|チケット|ネットカフェ|漫画喫茶|温泉|スパ\b/i],
-    ['购物', 2, /セブン[-ー ]?イレブン|セブンイレブン|ローソン|ファミリーマート|ファミマ|ミニストップ|デイリーヤマザキ|ニューデイズ|newdays|コンビニ|スーパー|マーケット|マート|ストア|ドラッグ|薬局|マツモトキヨシ|マツキヨ|ツルハ|サンドラッグ|ウエルシア|スギ薬局|ココカラ|コスモス|ダイソー|セリア|キャンドゥ|ドン・?キホーテ|ドンキ|イオン|ライフ|西友|サミット|まいばすけっと|業務スーパー|OK\s*ストア|オーケー|イトーヨーカドー|トップバリュ|ユニクロ|無印|ヨドバシ|ビックカメラ|ヤマダ電機|ニトリ|ホームセンター|百貨店|デパート|商店|量販|アマゾン|amazon|楽天|超市|便利店|商场|百货/i]
+    ['transport', 3, /\buber\b|\btrain\b|\bsubway\b|\bbus fare\b|\bparking\b|\bfuel\b|gasoline|petrol|\btoll\b|airline|\bflight\b|タクシー|taxi|乗車券|乗車|切符|運賃|新幹線|特急券|急行券|指定席|自由席|地下鉄|メトロ|JR|ＪＲ|私鉄|ＥＴＣ|etc利用|高速道路|通行料|ガソリン|レギュラー|ハイオク|軽油|給油|セルフ給油|コインパーキング|パーキング|駐車|タイムズ|バス\b|バス運賃|出租|地铁|火车|电车|机票|航空|空港|フェリー|乗船/i],
+    ['transport', 1, /駅|電鉄|鉄道|交通/],
+    ['food', 3, /restaurant|\bcoffee\b|\bbar\s*&\s*grill\b|pizza|burger|sushi|ramen|\bkitchen\b|\bdiner\b|bistro|bakery|\bnoodles?\b|steak|\bgrill\b|\bbbq\b|dine[- ]in|take[- ]?out|starbucks|mcdonald|\bbrunch\b|\blunch\b|\bdinner\b|居酒屋|レストラン|ランチ(?!パック)|ディナー|食堂|ラーメン|らーめん|拉麺|寿司|鮨|焼肉|焼鳥|焼き鳥|串|天ぷら|うどん|そば|蕎麦|カレー|牛丼|丼|定食|カフェ|cafe|喫茶|飲食|ご飲食|お通し|飲み放題|生ビール|ハイボール|テーブル|卓番|席料|チャージ料|ファミレス|ガスト|サイゼリヤ|マクドナルド|モスバーガー|ケンタッキー|すき家|吉野家|松屋|なか卯|スターバックス|スタバ|ドトール|タリーズ|コメダ|餐厅|餐廳|餐馆|餐館|中餐|饭店|火锅|咖啡|奶茶|麻婆|炒饭|饺子|ベーカリー|パン屋|ステーキ|イタリアン|中華|ピザ|バーガー|ダイニング|バル\b|酒場|ビストロ/i],
+    ['food', 1, /珈琲|コーヒー|ドリンク|ビール|ワイン|日本酒|サワー|ごはん|ライス/],
+    ['medical', 3, /hospital|\bclinic\b|pharmacy|\bdental\b|dentist|medical|prescription|病院|クリニック|診療|診察|医院|歯科|調剤|処方|眼科|皮膚科|内科|整形外科|医療|保険点数|診断/i],
+    ['entertainment', 3, /\bmovie|theat(?:er|re)|karaoke|bowling|museum|admission|arcade|concert|映画|シネマ|cinema|カラオケ|ボウリング|ボーリング|ゲームセンター|ゲーセン|入場料|入館料|遊園地|美術館|博物館|ライブ|コンサート|チケット|ネットカフェ|漫画喫茶|温泉|スパ\b/i],
+    ['shopping', 2, /supermarket|\bmarket\b|\bmart\b|\bmall\b|convenience|7-eleven|lawson|family\s*mart|drugstore|uniqlo|daiso|grocer(?:y|ies)|\bstore\b|セブン[-ー ]?イレブン|セブンイレブン|ローソン|ファミリーマート|ファミマ|ミニストップ|デイリーヤマザキ|ニューデイズ|newdays|コンビニ|スーパー|マーケット|マート|ストア|ドラッグ|薬局|マツモトキヨシ|マツキヨ|ツルハ|サンドラッグ|ウエルシア|スギ薬局|ココカラ|コスモス|ダイソー|セリア|キャンドゥ|ドン・?キホーテ|ドンキ|イオン|ライフ|西友|サミット|まいばすけっと|業務スーパー|OK\s*ストア|オーケー|イトーヨーカドー|トップバリュ|ユニクロ|無印|ヨドバシ|ビックカメラ|ヤマダ電機|ニトリ|ホームセンター|百貨店|デパート|商店|量販|アマゾン|amazon|楽天|超市|便利店|商场|百货/i]
   ];
   function findCategory(text) {
     var score = {};
@@ -171,8 +187,8 @@
       while ((m = re.exec(text)) !== null) { n++; if (m[0].length === 0) re.lastIndex++; if (n >= 3) break; }
       if (n) score[r[0]] = (score[r[0]] || 0) + n * r[1];
     });
-    var best = '购物', bestScore = 0;
-    ['交通', '医疗', '娱乐', '购物', '吃饭'].forEach(function (c) {
+    var best = 'shopping', bestScore = 0;
+    ['transport', 'medical', 'entertainment', 'shopping', 'food'].forEach(function (c) {
       if ((score[c] || 0) > bestScore) { best = c; bestScore = score[c]; }
     });
     return best;
@@ -180,7 +196,7 @@
 
   // ---------------------------------------------------------------- 店名
   var STORE_HINT = /店|ストア|マート|スーパー|ドラッグ|薬局|屋|亭|軒|カフェ|食堂|タクシー|交通|株式会社|有限会社|イレブン|ローソン|ファミリーマート|ファミマ|ミニストップ|マツモトキヨシ|ダイソー|イオン|ライフ|西友|ユニクロ|ヨドバシ|クリニック|病院|マクドナルド|スターバックス|ドトール|吉野家|すき家|松屋|ガスト|サイゼリヤ|(?:^|\s)[A-Za-z][A-Za-z0-9&' .-]{2,}$/;
-  var STORE_SKIP = /領収|レシート|receipt|TEL|電話|〒|https?:|www\.|登録番号|T\d{10,}|\d{4}\s*[\/.年-]\s*\d{1,2}|^\d|お買上|ありがとう|いらっしゃいませ|毎度|またのお越し|合計|小計|¥|円|担当|レジ|伝票|No\.|クレジット|カード|様$|税込|税抜|軽減税率|対象/i;
+  var STORE_SKIP = /thank\s*you|welcome|invoice|cashier|\bserver\b|\border\b|\btable\b|\btotal\b|\bsubtotal\b|\bdate\b|領収|レシート|receipt|TEL|電話|〒|https?:|www\.|登録番号|T\d{10,}|\d{4}\s*[\/.年-]\s*\d{1,2}|^\d|お買上|ありがとう|いらっしゃいませ|毎度|またのお越し|合計|小計|¥|円|担当|レジ|伝票|No\.|クレジット|カード|様$|税込|税抜|軽減税率|対象/i;
   function findStore(lines) {
     var cands = [];
     for (var i = 0; i < Math.min(lines.length, 8); i++) {

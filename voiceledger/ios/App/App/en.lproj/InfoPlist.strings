@@ -1,0 +1,7 @@
+/* 喵喵爱记账 · 系统权限提示（跟随手机系统语言；App 名称在所有语言下都是 喵喵爱记账） */
+"CFBundleDisplayName" = "喵喵爱记账";
+"NSMicrophoneUsageDescription" = "Used to turn what you say into a ledger entry: hold the mic button and say your expense; the app needs the microphone to hear you.";
+"NSSpeechRecognitionUsageDescription" = "Used to turn your speech into text: speech recognition converts the amount and purpose you say into text and fills in your ledger automatically.";
+"NSCameraUsageDescription" = "Used to take a photo of a receipt for an entry, so you can open that entry later and see it.";
+"NSPhotoLibraryUsageDescription" = "Used to pick a receipt photo from your library and attach it to the matching entry.";
+"NSPhotoLibraryAddUsageDescription" = "喵喵爱记账 never saves anything to your photo library. The system requires this entry to be declared; it is only used if you choose to save a photo.";

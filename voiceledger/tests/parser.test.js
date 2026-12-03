@@ -1,5 +1,5 @@
 'use strict';
-const { parseExpense } = require('../www/parser.js');
+const { parseExpense, ZH_TO_KEY } = require('../www/parser.js');
 const TODAY = '2026-12-02'; // 周三
 
 const cases = [
@@ -97,7 +97,8 @@ for (const c of cases) {
   const bad = [];
   for (const [k, v] of Object.entries(c.expect)) {
     if (k === 'payment') continue; // 不再区分、不再断言付款方式
-    if (r[k] !== v) bad.push(`${k}: 期望 ${JSON.stringify(v)}，实际 ${JSON.stringify(r[k])}`);
+    const want = k === 'category' ? (ZH_TO_KEY[v] || v) : v; // 旧用例写的是中文名，这里映射成语言无关的 key
+    if (r[k] !== want) bad.push(`${k}: 期望 ${JSON.stringify(want)}，实际 ${JSON.stringify(r[k])}`);
   }
   if (r.payment !== '') bad.push(`payment 应为空字符串，实际 ${JSON.stringify(r.payment)}`);
   if (PAY_WORDS.test(r.note || '')) bad.push(`用途里还留着付款说法：${JSON.stringify(r.note)}`);

@@ -1,0 +1,7 @@
+/* 喵喵爱记账 · 系统权限提示（跟随手机系统语言；App 名称在所有语言下都是 喵喵爱记账） */
+"CFBundleDisplayName" = "喵喵爱记账";
+"NSMicrophoneUsageDescription" = "用来把你说的话转成文字记账：按住话筒说出花销，App 需要麦克风收音。";
+"NSSpeechRecognitionUsageDescription" = "用来把你说的话转成文字记账：语音识别会把你说的花销金额和用途识别成文字，自动填进账本。";
+"NSCameraUsageDescription" = "用来给账目拍收据小票：记账时拍一张照片，以后点开这笔账就能看到。";
+"NSPhotoLibraryUsageDescription" = "用来从相册里挑一张收据或小票照片，附在对应的这笔账上。";
+"NSPhotoLibraryAddUsageDescription" = "喵喵爱记账不会往你的相册里存东西；系统要求声明此项，只在你主动保存照片时才会用到。";

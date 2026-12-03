@@ -55,7 +55,10 @@ jobs:
       - name: Parser tests
         run: |
           node tests/parser.test.js
+          node tests/parser_ja_en.test.js
           node tests/receipt.test.js
+          node tests/receipt_ja_en.test.js
+          node tests/i18n.test.js
 
       - name: CocoaPods available
         run: |
@@ -67,6 +70,7 @@ jobs:
           npx cap sync ios
           test -f ios/App/App/public/index.html
           test -f ios/App/App/public/parser.js
+          for f in i18n.js lang_zh.js lang_ja.js lang_en.js; do test -f ios/App/App/public/$f || { echo "::error::$f not copied into the iOS app"; exit 1; }; done
           test -f ios/App/App/public/receipt_parser.js || { echo "::error::receipt_parser.js not copied into the iOS app"; exit 1; }
           test -f ios/App/App/public/assets/cat_mic_btn.webp
           test -f ios/App/App/public/assets/cat_receipt_btn.webp
@@ -156,6 +160,16 @@ jobs:
           test -f "$APP/public/index.html" && test -f "$APP/public/parser.js" && test -f "$APP/public/receipt_parser.js" && test -f "$APP/capacitor.config.json"
           test -f "$APP/public/assets/cat_mic_btn.webp" && test -f "$APP/public/assets/cat_receipt_btn.webp"
           grep -q '"server"' "$APP/capacitor.config.json" && { echo "::error::capacitor.config.json has a server block (app must be self-contained)"; exit 1; } || true
+          for f in i18n.js lang_zh.js lang_ja.js lang_en.js; do test -f "$APP/public/$f" || { echo "::error::$f missing from built app"; exit 1; }; done
+          # localized permission strings + app name stay 喵喵爱记账 in every language
+          for l in en ja zh-Hans; do
+            test -f "$APP/$l.lproj/InfoPlist.strings" || { echo "::error::$l.lproj/InfoPlist.strings missing from built app"; exit 1; }
+            echo "--- $l.lproj/InfoPlist.strings"
+            plutil -convert xml1 -o "$RUNNER_TEMP/ip_$l.xml" "$APP/$l.lproj/InfoPlist.strings" || { echo "::error::cannot read $l InfoPlist.strings"; exit 1; }
+            grep -A1 -E "CFBundleDisplayName|NSMicrophoneUsageDescription" "$RUNNER_TEMP/ip_$l.xml"
+            grep -q "喵喵爱记账" "$RUNNER_TEMP/ip_$l.xml" || { echo "::error::display name missing in $l"; exit 1; }
+          done
+          /usr/libexec/PlistBuddy -c "Print :CFBundleLocalizations" "$P"
           echo "✅ built app OK"
 
       - name: Ad-hoc sign (export re-signs with the distribution identity)

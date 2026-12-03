@@ -48,6 +48,17 @@
 
 ---
 
+## 多语言（中文 / 日本語 / English）
+
+- 顶栏右上角的 🌐 按钮打开语言选择；选择存在 `localStorage['voiceLedger.lang.v1']`。第一次启动按手机系统语言（zh / ja / en），其它语言退回中文。
+- 词条放在 `www/lang_zh.js`、`lang_ja.js`、`lang_en.js`（`I18N.add('zh', {...})`）。**新功能只要往三个文件里加 key**；缺词条时自动退回中文，再退回 key 本身。
+  - 占位符 `{name}`；数量单数形式可加 `key_1`（仅英文用到）；HTML 用 `data-i18n` / `data-i18n-ph` / `-aria` / `-alt` / `-title`，代码里用 `T('key', {…})`。
+  - `node tests/i18n.test.js` 检查三种语言 key 一致、占位符一致、分类名齐全。想加第四种语言：新增 `lang_xx.js`、在 `i18n.js` 里登记 locale / OCR 语言即可。
+- 账目里的分类存**语言无关的 key**（`food / transport / shopping / water / electricity / internet / gas / phone / entertainment / medical / other`），显示名随语言变。旧版本存的中文分类名在读取时自动迁移（账目和预算都是）。
+- 语音识别语言 = 界面语言（`zh-CN / ja-JP / en-US`）；拍小票的 Vision 识别语言把界面语言排第一，其余两种也一起识别。
+- 解析器同时认中日英三种说法（`parser.js` / `receipt_parser.js`），不用先选语言；测试：`tests/parser.test.js`（中文 76）、`parser_ja_en.test.js`（日 34 + 英 34）、`receipt.test.js`（35）、`receipt_ja_en.test.js`（10）。
+- 货币固定 ¥（JPY）；App 名称在所有语言下都是「喵喵爱记账」。系统权限弹窗（麦克风/语音/相机/相册）由 `ios/App/App/{en,ja,zh-Hans}.lproj/InfoPlist.strings` 提供，**跟随手机系统语言，不跟 App 内选的语言**（iOS 的限制）。
+
 ## 工程结构
 
 ```
