@@ -140,6 +140,27 @@ def dump_vloc(v):
 for v in vs:
     dump_vloc(v)
 
+
+def soft_get(title, path):
+    r = call("GET", path, soft=True)
+    show(title, r if "_error" in r else r.get("data"))
+    return r
+
+# ---- extra read-only dump: category, age rating, review detail, encryption, content rights, etc.
+for i in infos:
+    soft_get(f"appInfo full {i['id']}", f"/v1/appInfos/{i['id']}?include=primaryCategory,secondaryCategory,ageRatingDeclaration")
+    soft_get(f"ageRatingDeclaration {i['id']}", f"/v1/appInfos/{i['id']}/ageRatingDeclaration")
+soft_get("app attrs", f"/v1/apps/{aid}")
+for v in vs:
+    soft_get(f"version attrs {v['id']}", f"/v1/appStoreVersions/{v['id']}")
+    soft_get(f"appStoreReviewDetail {v['id']}", f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail")
+    soft_get(f"build {v['id']}", f"/v1/appStoreVersions/{v['id']}/build")
+    soft_get(f"submission {v['id']}", f"/v1/appStoreVersions/{v['id']}/appStoreVersionSubmission")
+soft_get("appEncryptionDeclarations", f"/v1/apps/{aid}/appEncryptionDeclarations")
+soft_get("availability", f"/v1/apps/{aid}/appAvailabilityV2")
+soft_get("subscriptionGroups", f"/v1/apps/{aid}/subscriptionGroups")
+soft_get("appPriceSchedule", f"/v1/apps/{aid}/appPriceSchedule")
+
 if READ_ONLY and not (SET_JA or SET_PRIMARY_JA or SET_NOTIFY):
     print("\nREAD ONLY. No changes.")
     sys.exit(0)
