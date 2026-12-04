@@ -138,13 +138,64 @@ def loc_snapshot(loc_id):
         "all_attributes": a,
     }
 
-def item_brief(i):
+ITEM_INCLUDE = ",".join([
+    "appStoreVersion", "subscriptionVersion", "subscriptionGroupVersion", "inAppPurchaseVersion",
+    "appCustomProductPageVersion", "appEvent", "appStoreVersionExperiment", "appStoreVersionExperimentV2",
+    "backgroundAssetVersion",
+])
+
+def get_items():
+    r = call("GET", f"/v1/reviewSubmissions/{RSID}/items?include={ITEM_INCLUDE}&limit=50")
+    if "_error" in r:
+        die(f"GET items failed: {r}")
+    included = r.get("included") or []
+    inc_map = {(x["type"], x["id"]): x for x in included}
+    out = []
+    url = (r.get("links") or {}).get("next")
+    items = r.get("data") or []
+    while True:
+        out += items
+        if not url:
+            break
+        more = call("GET", url)
+        if "_error" in more:
+            die(f"GET items next failed: {more}")
+        items = more.get("data") or []
+        for x in more.get("included") or []:
+            inc_map[(x["type"], x["id"])] = x
+        url = (more.get("links") or {}).get("next")
+    return out, inc_map
+
+def item_brief(i, inc_map=None):
     rels = {}
     for k, v in (i.get("relationships") or {}).items():
         data = (v or {}).get("data")
         if data:
-            rels[k] = {"type": data.get("type"), "id": data.get("id")}
-    return {"id": i["id"], "state": (i.get("attributes") or {}).get("state"), "resolved": (i.get("attributes") or {}).get("resolved"), "rels": rels}
+            extra = {}
+            if inc_map and (data.get("type"), data.get("id")) in inc_map:
+                a = inc_map[(data["type"], data["id"])].get("attributes") or {}
+                extra = {kk: a.get(kk) for kk in ("versionString", "productId", "name", "state", "platform", "storeState") if kk in a or True}
+                extra = {kk: vv for kk, vv in extra.items() if vv is not None}
+            rels[k] = {"type": data.get("type"), "id": data.get("id"), **extra}
+    decoded = None
+    try:
+        import base64
+        pad = i["id"] + "=" * ((-len(i["id"])) % 4)
+        decoded = base64.b64decode(pad).decode("utf-8", "replace")
+    except Exception:
+        pass
+    return {
+        "id": i["id"],
+        "decoded_id": decoded,
+        "state": (i.get("attributes") or {}).get("state"),
+        "resolved": (i.get("attributes") or {}).get("resolved"),
+        "rels": rels,
+        "raw_rel_keys": sorted((i.get("relationships") or {}).keys()),
+    }
+
+def related_id(i, name):
+    data = (((i.get("relationships") or {}).get(name) or {}).get("data")) or {}
+    return data.get("id")
 
 def read_state():
     apps = [a for a in call("GET", f"/v1/apps?filter[bundleId]={BUNDLE_ID}")["data"] if a["attributes"]["bundleId"] == BUNDLE_ID]
@@ -158,7 +209,31 @@ def read_state():
     locs = get_all(f"/v1/appStoreVersions/{VERSION_ID}/appStoreVersionLocalizations")
     ja, zh = loc_snapshot(JA_LOC_ID), loc_snapshot(ZH_LOC_ID)
     rss = get_all(f"/v1/reviewSubmissions?filter[app]={APP_ID}&limit=50")
-    items = get_all(f"/v1/reviewSubmissions/{RSID}/items")
+    items, inc_map = get_items()
+    if any(not item_brief(i, inc_map)["rels"] for i in items):
+        print("list items omitted relationships; GET each item with include", flush=True)
+        filled = []
+        for i in items:
+            one = call("GET", f"/v1/reviewSubmissionItems/{i['id']}?include={ITEM_INCLUDE}", soft=True)
+            if "_error" in one:
+                print("GET item failed", i["id"], one.get("_error"), str(one.get("_msg"))[:500], flush=True)
+                filled.append(i)
+                continue
+            for x in one.get("included") or []:
+                inc_map[(x["type"], x["id"])] = x
+            filled.append(one.get("data") or i)
+        items = filled
+    # Identify subscription/group version ids so we can recognize those items.
+    sub_ver_ids = []
+    gv = call("GET", f"/v1/subscriptions/{SUB_ID}/subscriptionVersions?limit=50", soft=True)
+    print("subscriptionVersions", gv.get("_error") or [{"id": x["id"], "attrs": x.get("attributes")} for x in gv.get("data") or []], flush=True)
+    if "_error" not in gv:
+        sub_ver_ids = [x["id"] for x in gv.get("data") or []]
+    gvers = call("GET", f"/v1/subscriptionGroups/22656370/subscriptionGroupVersions?limit=50", soft=True)
+    print("subscriptionGroupVersions", gvers.get("_error") or [{"id": x["id"], "attrs": x.get("attributes")} for x in gvers.get("data") or []], flush=True)
+    grp_ver_ids = [] if "_error" in gvers else [x["id"] for x in gvers.get("data") or []]
+    inc_map[("_meta", "sub_ver_ids")] = {"ids": sub_ver_ids}
+    inc_map[("_meta", "grp_ver_ids")] = {"ids": grp_ver_ids}
     sub = call("GET", f"/v1/subscriptions/{SUB_ID}")["data"]
     sa = sub["attributes"]
     prices = get_all(f"/v1/subscriptions/{SUB_ID}/prices?include=subscriptionPricePoint&limit=200")
@@ -178,12 +253,12 @@ def read_state():
         "ja": ja,
         "zh": zh,
         "reviewSubmissions": [{"id": x["id"], "state": x["attributes"].get("state"), "submittedDate": x["attributes"].get("submittedDate"), "platform": x["attributes"].get("platform")} for x in rss],
-        "items": [item_brief(i) for i in items],
+        "items": [item_brief(i, inc_map) for i in items],
         "subscription": {"id": sub["id"], "productId": sa.get("productId"), "name": sa.get("name"), "state": sa.get("state"), "period": sa.get("subscriptionPeriod"), "groupLevel": sa.get("groupLevel")},
         "intro_all_count": len(intro),
         "intro_sample": intro_brief[:8],
         "intro_distinct": sorted({(x["attributes"].get("offerMode"), x["attributes"].get("duration"), x["attributes"].get("numberOfPeriods")) for x in intro}),
-    }, items, intro, build, va, locs
+    }, items, inc_map, intro, build, va, locs
 
 def read_territories():
     # Same path as voiceledger/ci/asc_listing.py
@@ -281,7 +356,7 @@ def do_eula(st, build, va, locs):
             die(f"{key} description after PATCH is not the intended text")
         assert_other_fields_unchanged(before, after)
         print(f"PATCHED {key} description only. len {len(old)} -> {len(after['description'])}. EULA line present.", flush=True)
-    st2, _, _, build2, va2, locs2 = read_state()
+    st2, _, _, _, build2, va2, locs2 = read_state()
     dump(st2, read_territories())
     for key, new in (("ja", JA_NEW), ("zh", ZH_NEW)):
         if st2[key]["description"] != new:
@@ -292,7 +367,7 @@ def do_eula(st, build, va, locs):
         die("releaseType is no longer MANUAL")
     print("\nEULA_OK both descriptions now end with the standard EULA line. Other listing fields unchanged. Still MANUAL. NOT submitted.", flush=True)
 
-def do_resubmit(st, items, build, va, locs):
+def do_resubmit(st, items, inc_map, build, va, locs):
     if CONFIRM != "RESUBMIT":
         die("MODE=resubmit requires CONFIRM=RESUBMIT")
     if va.get("releaseType") != "MANUAL":
@@ -325,26 +400,49 @@ def do_resubmit(st, items, build, va, locs):
     if not shot:
         die("subscription review screenshot missing. Not submitting.")
 
-    show("items before resolve", [item_brief(i) for i in items])
-    v_items = [i for i in items if (((i.get("relationships") or {}).get("appStoreVersion") or {}).get("data") or {}).get("id") == VERSION_ID]
-    s_items = [i for i in items if (((i.get("relationships") or {}).get("subscription") or {}).get("data") or {}).get("id") == SUB_ID]
-    unexpected = []
-    for i in items:
-        rels = item_brief(i)["rels"]
-        keys = set(rels)
+    show("items before resolve", [item_brief(i, inc_map) for i in items])
+    sub_ver_ids = (inc_map.get(("_meta", "sub_ver_ids")) or {}).get("ids") or []
+    grp_ver_ids = (inc_map.get(("_meta", "grp_ver_ids")) or {}).get("ids") or []
+
+    def classify(i):
+        rels = item_brief(i, inc_map)["rels"]
         if "appStoreVersion" in rels and rels["appStoreVersion"]["id"] == VERSION_ID:
-            continue
+            return "version"
         if "subscription" in rels and rels["subscription"]["id"] == SUB_ID:
-            continue
-        unexpected.append(item_brief(i))
+            return "subscription"
+        if "subscriptionVersion" in rels:
+            if sub_ver_ids and rels["subscriptionVersion"]["id"] in sub_ver_ids:
+                return "subscriptionVersion"
+            if not sub_ver_ids:
+                return "subscriptionVersion_unverified"
+        if "subscriptionGroupVersion" in rels:
+            if grp_ver_ids and rels["subscriptionGroupVersion"]["id"] in grp_ver_ids:
+                return "subscriptionGroupVersion"
+            if not grp_ver_ids:
+                return "subscriptionGroupVersion_unverified"
+        return "other"
+
+    classes = {i["id"]: classify(i) for i in items}
+    show("item classification", {i["id"]: {"class": classes[i["id"]], **item_brief(i, inc_map)} for i in items})
+    v_items = [i for i in items if classes[i["id"]] == "version"]
+    unverified = [item_brief(i, inc_map) for i in items if classes[i["id"]].endswith("_unverified")]
+    if unverified:
+        die(f"subscription/group version items present but could not match them to Premium Monthly / group Premium. Not resolving, not submitting: {unverified}")
+    s_items = [i for i in items if classes[i["id"]] in ("subscription", "subscriptionVersion", "subscriptionGroupVersion")]
+    if not s_items:
+        die("subscription is not on the existing submission. Not adding it, not creating a new submission, NOT submitting.")
+    unexpected = [item_brief(i, inc_map) for i in items if classes[i["id"]] == "other"]
     if not v_items:
-        die("existing submission does not contain version 1.0. Not creating a new submission.")
+        die("could not identify the version 1.0 item on the existing submission. Not creating a new submission. Not resolving blindly.")
+    if len(v_items) != 1:
+        die(f"expected exactly one version item, got {len(v_items)}")
     if unexpected:
-        print("NOTE other items on the submission (will not remove, will not resolve unless REJECTED and listed here):", flush=True)
         show("unexpected items", unexpected)
         for u in unexpected:
             if u["state"] == "REJECTED":
                 die(f"an item other than the version/subscription is REJECTED. Stopping so we do not blindly resolve it: {u}")
+    if v_items[0]["attributes"].get("state") != "REJECTED":
+        die(f"version item is not REJECTED (state={v_items[0]['attributes'].get('state')}). Not resolving other items. Not submitting.")
 
     def resolve(item):
         if item["attributes"].get("state") != "REJECTED":
@@ -362,26 +460,37 @@ def do_resubmit(st, items, build, va, locs):
     for i in s_items:
         resolve(i)
 
-    items2 = get_all(f"/v1/reviewSubmissions/{RSID}/items")
-    s_items2 = [i for i in items2 if (((i.get("relationships") or {}).get("subscription") or {}).get("data") or {}).get("id") == SUB_ID]
+    items2, inc2 = get_items()
+    if any(not item_brief(i, inc2)["rels"] for i in items2):
+        filled = []
+        for i in items2:
+            one = call("GET", f"/v1/reviewSubmissionItems/{i['id']}?include={ITEM_INCLUDE}", soft=True)
+            if "_error" not in one:
+                for x in one.get("included") or []:
+                    inc2[(x["type"], x["id"])] = x
+                filled.append(one.get("data") or i)
+            else:
+                filled.append(i)
+        items2 = filled
+    def on_sub(i):
+        rels = item_brief(i, inc2)["rels"]
+        if "subscription" in rels and rels["subscription"]["id"] == SUB_ID:
+            return True
+        if "subscriptionVersion" in rels:
+            return True
+        if "subscriptionGroupVersion" in rels:
+            return True
+        return False
+    s_items2 = [i for i in items2 if on_sub(i)]
+    v_items2 = [i for i in items2 if related_id(i, "appStoreVersion") == VERSION_ID]
     sub_state = call("GET", f"/v1/subscriptions/{SUB_ID}")["data"]["attributes"].get("state")
     if not s_items2:
-        if sub_state != "READY_TO_SUBMIT":
-            die(f"subscription is not on the submission and state is {sub_state}. Not submitting the app without it, not creating a new submission.")
-        r = call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
-            "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": RSID}},
-            "subscription": {"data": {"type": "subscriptions", "id": SUB_ID}},
-        }}}, soft=True)
-        if "_error" in r:
-            die(f"could not add subscription to existing submission. NOT submitting. {r['_error']} {r['_msg'][:2000]}")
-        print("added subscription item to existing submission", r["data"]["id"], flush=True)
-        items2 = get_all(f"/v1/reviewSubmissions/{RSID}/items")
-        s_items2 = [i for i in items2 if (((i.get("relationships") or {}).get("subscription") or {}).get("data") or {}).get("id") == SUB_ID]
-    if not s_items2:
-        die("subscription still not on the submission. NOT submitting.")
+        die(f"subscription/group is not on the existing submission (sub state {sub_state}). Not adding, not creating a new submission, NOT submitting. Re-inspect first.")
+    if not v_items2:
+        die("version 1.0 is no longer on the existing submission. NOT submitting.")
 
-    show("items before submit", [item_brief(i) for i in items2])
-    still_rej = [item_brief(i) for i in items2 if i["attributes"].get("state") == "REJECTED"]
+    show("items before submit", [item_brief(i, inc2) for i in items2])
+    still_rej = [item_brief(i, inc2) for i in items2 if i["attributes"].get("state") == "REJECTED"]
     if still_rej:
         die(f"items still REJECTED, not submitting: {still_rej}")
 
@@ -404,7 +513,7 @@ def do_resubmit(st, items, build, va, locs):
     a = r["data"]["attributes"]
     print("SUBMITTED", RSID, "state", a.get("state"), "submittedDate", a.get("submittedDate"), flush=True)
     time.sleep(5)
-    st4, items4, _, build4, va4, _ = read_state()
+    st4, items4, inc4, _, build4, va4, _ = read_state()
     dump(st4, read_territories())
     if va4.get("releaseType") != "MANUAL":
         die("releaseType is no longer MANUAL after submit — investigate, do not change it here")
@@ -414,7 +523,7 @@ def main():
     print("MODE", MODE, "CONFIRM", repr(CONFIRM), flush=True)
     if MODE not in ("inspect", "eula", "resubmit"):
         die(f"unknown MODE {MODE}")
-    st, items, intro, build, va, locs = read_state()
+    st, items, inc_map, intro, build, va, locs = read_state()
     tm = None
     try:
         tm = read_territories()
@@ -430,7 +539,7 @@ def main():
         do_eula(st, build, va, locs)
         return
     if MODE == "resubmit":
-        do_resubmit(st, items, build, va, locs)
+        do_resubmit(st, items, inc_map, build, va, locs)
 
 if __name__ == "__main__":
     main()
