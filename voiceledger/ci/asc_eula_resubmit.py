@@ -248,15 +248,89 @@ def read_state():
                 d["relationships"] = rels
             filled.append(d)
         items = filled
-    # Identify subscription/group version ids so we can recognize those items.
-    sub_ver_ids = []
-    gv = call("GET", f"/v1/subscriptions/{SUB_ID}/subscriptionVersions?limit=50", soft=True)
-    print("subscriptionVersions", gv.get("_error") or [{"id": x["id"], "attrs": x.get("attributes")} for x in gv.get("data") or []], flush=True)
-    if "_error" not in gv:
-        sub_ver_ids = [x["id"] for x in gv.get("data") or []]
-    gvers = call("GET", f"/v1/subscriptionGroups/22656370/subscriptionGroupVersions?limit=50", soft=True)
-    print("subscriptionGroupVersions", gvers.get("_error") or [{"id": x["id"], "attrs": x.get("attributes")} for x in gvers.get("data") or []], flush=True)
-    grp_ver_ids = [] if "_error" in gvers else [x["id"] for x in gvers.get("data") or []]
+    # Collection endpoints 404'd. Verify each related id belongs to Premium Monthly / group Premium.
+    sub_ver_ids, grp_ver_ids = [], []
+    seen = set()
+    for i in items:
+        b = item_brief(i, inc_map)
+        for name, rel in b["rels"].items():
+            rid, rtype = rel.get("id"), rel.get("type")
+            if not rid or (name, rid) in seen:
+                continue
+            seen.add((name, rid))
+            if name == "subscriptionVersion":
+                for q in (
+                    f"/v1/subscriptionVersions/{rid}?include=subscription",
+                    f"/v1/subscriptionVersions/{rid}",
+                    f"/v1/subscriptions/{SUB_ID}/relationships/subscriptionVersions",
+                ):
+                    r = call("GET", q, soft=True)
+                    print("verify", q, r.get("_error") or {
+                        "id": (r.get("data") or {}).get("id") if isinstance(r.get("data"), dict) else r.get("data"),
+                        "type": (r.get("data") or {}).get("type") if isinstance(r.get("data"), dict) else None,
+                        "attrs": (r.get("data") or {}).get("attributes") if isinstance(r.get("data"), dict) else None,
+                        "rels": {k: (v or {}).get("data") for k, v in (((r.get("data") or {}).get("relationships") or {}).items())} if isinstance(r.get("data"), dict) else None,
+                        "included": [{"type": x["type"], "id": x["id"], "attrs": x.get("attributes")} for x in r.get("included") or []],
+                    }, flush=True)
+                    if "_error" in r:
+                        continue
+                    d = r.get("data")
+                    if isinstance(d, dict) and d.get("id") == rid:
+                        inc_map[(d["type"], d["id"])] = d
+                        sid = (((d.get("relationships") or {}).get("subscription") or {}).get("data") or {}).get("id")
+                        inc_ids = [x["id"] for x in r.get("included") or [] if x.get("type") == "subscriptions"]
+                        product_ok = any((x.get("attributes") or {}).get("productId") == "com.fhao.voiceledger.premium.monthly" for x in r.get("included") or [])
+                        if sid == SUB_ID or SUB_ID in inc_ids or product_ok:
+                            sub_ver_ids.append(rid)
+                            print("VERIFIED subscriptionVersion", rid, "belongs to", SUB_ID, flush=True)
+                    elif isinstance(d, list) and any(x.get("id") == rid for x in d if isinstance(x, dict)):
+                        sub_ver_ids.append(rid)
+                        print("VERIFIED subscriptionVersion", rid, "listed under subscription", SUB_ID, flush=True)
+            if name == "subscriptionGroupVersion":
+                for q in (
+                    f"/v1/subscriptionGroupVersions/{rid}?include=subscriptionGroup",
+                    f"/v1/subscriptionGroupVersions/{rid}",
+                    f"/v1/subscriptionGroups/22656370/relationships/subscriptionGroupVersions",
+                ):
+                    r = call("GET", q, soft=True)
+                    print("verify", q, r.get("_error") or {
+                        "id": (r.get("data") or {}).get("id") if isinstance(r.get("data"), dict) else r.get("data"),
+                        "type": (r.get("data") or {}).get("type") if isinstance(r.get("data"), dict) else None,
+                        "attrs": (r.get("data") or {}).get("attributes") if isinstance(r.get("data"), dict) else None,
+                        "rels": {k: (v or {}).get("data") for k, v in (((r.get("data") or {}).get("relationships") or {}).items())} if isinstance(r.get("data"), dict) else None,
+                        "included": [{"type": x["type"], "id": x["id"], "attrs": x.get("attributes")} for x in r.get("included") or []],
+                    }, flush=True)
+                    if "_error" in r:
+                        continue
+                    d = r.get("data")
+                    if isinstance(d, dict) and d.get("id") == rid:
+                        inc_map[(d["type"], d["id"])] = d
+                        gid = (((d.get("relationships") or {}).get("subscriptionGroup") or {}).get("data") or {}).get("id")
+                        inc_g = [x["id"] for x in r.get("included") or [] if x.get("type") == "subscriptionGroups"]
+                        if gid == "22656370" or "22656370" in inc_g:
+                            grp_ver_ids.append(rid)
+                            print("VERIFIED subscriptionGroupVersion", rid, "belongs to group 22656370", flush=True)
+                    elif isinstance(d, list) and any(x.get("id") == rid for x in d if isinstance(x, dict)):
+                        grp_ver_ids.append(rid)
+                        print("VERIFIED subscriptionGroupVersion", rid, "listed under group 22656370", flush=True)
+            if name == "subscription" and rid == SUB_ID:
+                pass
+    # Also try listing versions from the subscription resource relationships
+    for q, bucket in (
+        (f"/v1/subscriptions/{SUB_ID}/relationships/subscriptionVersions", "sv"),
+        (f"/v1/subscriptionGroups/22656370/relationships/subscriptionGroupVersions", "gv"),
+    ):
+        r = call("GET", q, soft=True)
+        print("rel-list", q, r.get("_error") or r.get("data"), flush=True)
+        if "_error" not in r:
+            ids = [x["id"] for x in (r.get("data") or []) if isinstance(x, dict)]
+            if bucket == "sv":
+                sub_ver_ids += ids
+            else:
+                grp_ver_ids += ids
+    sub_ver_ids = sorted(set(sub_ver_ids))
+    grp_ver_ids = sorted(set(grp_ver_ids))
+    print("verified_sub_ver_ids", sub_ver_ids, "verified_grp_ver_ids", grp_ver_ids, flush=True)
     inc_map[("_meta", "sub_ver_ids")] = {"ids": sub_ver_ids}
     inc_map[("_meta", "grp_ver_ids")] = {"ids": grp_ver_ids}
     sub = call("GET", f"/v1/subscriptions/{SUB_ID}")["data"]
