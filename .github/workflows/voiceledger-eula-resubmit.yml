@@ -1,0 +1,42 @@
+# One-shot for 喵喵爱记账 1.0 (build 14) after EULA rejection.
+# Default is inspect (read only). Writes only when confirm matches the mode exactly.
+# Does not use SET_SUBMIT. Does not create or cancel a review submission. Does not release. Keeps MANUAL.
+name: 喵喵爱记账 EULA + 重提 1.0 build 14
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect (read only) | eula | resubmit'
+        required: true
+        default: 'inspect'
+      confirm:
+        description: 'For eula type EULA. For resubmit type RESUBMIT. Anything else writes nothing.'
+        required: true
+        default: ''
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+      - run: pip install -q pyjwt cryptography
+      - name: Run
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          MODE: ${{ inputs.mode }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: python3 voiceledger/ci/asc_eula_resubmit.py
+      - name: Remove API key
+        if: always()
+        run: rm -f "$HOME/.appstoreconnect/private_keys/AuthKey_${{ secrets.ASC_KEY_ID }}.p8"

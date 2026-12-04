@@ -35,7 +35,7 @@ on:
         description: "1 = attach ATTACH_BUILD to version 1.0 only; never submits (requires read_only=0)"
         default: "0"
       attach_build:
-        description: "CFBundleVersion to attach when set_attach=1, e.g. 13"
+        description: "CFBundleVersion to attach when set_attach=1, e.g. 14"
         default: ""
       attach_build_id:
         description: "Optional exact ASC build id that must match"

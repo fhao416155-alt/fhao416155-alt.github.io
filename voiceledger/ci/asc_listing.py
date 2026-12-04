@@ -30,7 +30,7 @@ SET_META = os.environ.get("SET_META") == "1"      # copyright, category FINANCE,
 SET_RELEASE = os.environ.get("SET_RELEASE") == "1"  # only PATCH releaseType=MANUAL
 SET_AGE = os.environ.get("SET_AGE") == "1"          # age rating answers only; never guess extra fields
 SET_ATTACH = os.environ.get("SET_ATTACH") == "1"    # attach one VALID TestFlight build to version 1.0; NEVER submits
-ATTACH_BUILD = os.environ.get("ATTACH_BUILD", "").strip()  # CFBundleVersion to attach, e.g. 13
+ATTACH_BUILD = os.environ.get("ATTACH_BUILD", "").strip()  # CFBundleVersion to attach, e.g. 14
 ATTACH_BUILD_ID = os.environ.get("ATTACH_BUILD_ID", "").strip()  # optional exact build id
 SET_CONTENT_RIGHTS = os.environ.get("SET_CONTENT_RIGHTS") == "1"  # app contentRightsDeclaration = DOES_NOT_USE_THIRD_PARTY_CONTENT
 SET_ZH = os.environ.get("SET_ZH") == "1"          # zh-Hans subtitle + description/keywords/promo
@@ -848,7 +848,7 @@ if SET_SUBMIT:
     if va.get("releaseType") != "MANUAL": die("releaseType is not MANUAL")
     if len(apps) != 1 or app["attributes"]["bundleId"] != BUNDLE_ID: die("not exactly this one app")
     bd = call("GET", f"/v1/appStoreVersions/{vid}/build", soft=True).get("data")
-    if not bd or bd["attributes"].get("version") != "13" or bd["attributes"].get("processingState") != "VALID": die("build 13 (VALID) not attached")
+    if not bd or bd["attributes"].get("version") != "14" or bd["attributes"].get("processingState") != "VALID": die("build 14 (VALID) not attached")
     if call("GET", f"/v1/apps/{aid}")["data"]["attributes"].get("contentRightsDeclaration") != "DOES_NOT_USE_THIRD_PARTY_CONTENT": die("contentRightsDeclaration not set")
     for loc in ("ja", "zh-Hans"):
         vl = vloc_by_locale(vid, loc)
@@ -873,7 +873,7 @@ if SET_SUBMIT:
     if st_ != "READY_TO_SUBMIT": die(f"subscription state is {st_}")
     open_rs = [x for x in get_all(f"/v1/reviewSubmissions?filter[app]={aid}&limit=50") if x["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES", "COMPLETING")]
     if open_rs: die(f"an active review submission already exists: {[(x['id'], x['attributes']['state']) for x in open_rs]}")
-    print("\nWILL SUBMIT: app", aid, BUNDLE_ID, "| version 1.0", vid, "| build 13", bd["id"], "| MANUAL release | subscription", PRODUCT_ID, SUB["id"],
+    print("\nWILL SUBMIT: app", aid, BUNDLE_ID, "| version 1.0", vid, "| build 14", bd["id"], "| MANUAL release | subscription", PRODUCT_ID, SUB["id"],
           "| JPY 200 | 3-day free trial | zh-Hans + ja listings | 3 zh screenshots")
     draft = [x for x in get_all(f"/v1/reviewSubmissions?filter[app]={aid}&filter[state]=READY_FOR_REVIEW&limit=50")]
     if draft:
