@@ -138,16 +138,22 @@ def loc_snapshot(loc_id):
         "all_attributes": a,
     }
 
-ITEM_INCLUDE = ",".join([
+ITEM_INCLUDES = [
     "appStoreVersion", "subscriptionVersion", "subscriptionGroupVersion", "inAppPurchaseVersion",
-    "appCustomProductPageVersion", "appEvent", "appStoreVersionExperiment", "appStoreVersionExperimentV2",
+    "appCustomProductPageVersion", "appEvent", "appStoreVersionExperiment",
     "backgroundAssetVersion",
-])
+]
+ITEM_INCLUDE = ",".join(ITEM_INCLUDES)
+# Apple rejects including both experiment v1 and v2.
+ITEM_INCLUDE_V2 = ",".join(["appStoreVersionExperimentV2" if x == "appStoreVersionExperiment" else x for x in ITEM_INCLUDES])
 
 def get_items():
-    r = call("GET", f"/v1/reviewSubmissions/{RSID}/items?include={ITEM_INCLUDE}&limit=50")
+    r = call("GET", f"/v1/reviewSubmissions/{RSID}/items?include={ITEM_INCLUDE}&limit=50", soft=True)
     if "_error" in r:
-        die(f"GET items failed: {r}")
+        print("GET items with include failed, retry without include", r.get("_error"), str(r.get("_msg"))[:500], flush=True)
+        r = call("GET", f"/v1/reviewSubmissions/{RSID}/items?limit=50", soft=True)
+    if "_error" in r:
+        die(f"GET items failed: {r.get('_error')} {str(r.get('_msg'))[:2000]}")
     included = r.get("included") or []
     inc_map = {(x["type"], x["id"]): x for x in included}
     out = []
@@ -211,17 +217,36 @@ def read_state():
     rss = get_all(f"/v1/reviewSubmissions?filter[app]={APP_ID}&limit=50")
     items, inc_map = get_items()
     if any(not item_brief(i, inc_map)["rels"] for i in items):
-        print("list items omitted relationships; GET each item with include", flush=True)
+        print("list items omitted relationships; GET each item with include, then related endpoints", flush=True)
         filled = []
         for i in items:
-            one = call("GET", f"/v1/reviewSubmissionItems/{i['id']}?include={ITEM_INCLUDE}", soft=True)
-            if "_error" in one:
-                print("GET item failed", i["id"], one.get("_error"), str(one.get("_msg"))[:500], flush=True)
+            one = None
+            for inc in (ITEM_INCLUDE, ITEM_INCLUDE_V2, None):
+                q = f"?include={inc}" if inc else ""
+                one = call("GET", f"/v1/reviewSubmissionItems/{i['id']}{q}", soft=True)
+                if "_error" not in one:
+                    break
+                print("GET item failed", i["id"], inc, one.get("_error"), str(one.get("_msg"))[:300], flush=True)
+            if not one or "_error" in one:
                 filled.append(i)
                 continue
             for x in one.get("included") or []:
                 inc_map[(x["type"], x["id"])] = x
-            filled.append(one.get("data") or i)
+            d = one.get("data") or i
+            if not item_brief(d, inc_map)["rels"]:
+                rels = dict(d.get("relationships") or {})
+                for name in ITEM_INCLUDES + ["appStoreVersionExperimentV2", "subscription"]:
+                    rr = call("GET", f"/v1/reviewSubmissionItems/{i['id']}/{name}", soft=True)
+                    if "_error" in rr:
+                        continue
+                    data = rr.get("data")
+                    if data:
+                        rels[name] = {"data": {"type": data["type"], "id": data["id"]} if isinstance(data, dict) else data}
+                        inc_map[(data["type"], data["id"])] = data
+                        print("related", i["id"], name, data.get("type"), data.get("id"), flush=True)
+                d = dict(d)
+                d["relationships"] = rels
+            filled.append(d)
         items = filled
     # Identify subscription/group version ids so we can recognize those items.
     sub_ver_ids = []
