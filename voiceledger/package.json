@@ -17,7 +17,8 @@
     "@capacitor/core": "^8.6.3",
     "@capacitor/ios": "^8.6.3",
     "capacitor-ledger-native": "file:plugins/capacitor-ledger-native",
-    "capacitor-vision-ocr": "file:plugins/capacitor-vision-ocr"
+    "capacitor-vision-ocr": "file:plugins/capacitor-vision-ocr",
+    "@capacitor/local-notifications": "^8.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
