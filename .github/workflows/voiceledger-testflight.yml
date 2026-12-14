@@ -69,7 +69,7 @@ jobs:
 
       - name: Sync web assets + native plugins (Capacitor 8, CocoaPods)
         run: |
-          if [ -f www/assets/voice.zip ]; then unzip -q -o www/assets/voice.zip -d www/assets && rm www/assets/voice.zip; fi
+          for z in www/assets/voice.zip www/assets/voice_zh.zip www/assets/voice_ja.zip; do if [ -f "$z" ]; then unzip -q -o "$z" -d www/assets && rm "$z"; fi; done
           npx cap sync ios
           test -f ios/App/App/public/index.html
           test -f ios/App/App/public/parser.js
