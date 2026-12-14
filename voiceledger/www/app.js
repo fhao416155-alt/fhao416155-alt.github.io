@@ -504,6 +504,7 @@
       expenses = expenses.filter(function (e) { return e.id !== lastAddedId; });
       gone.forEach(dropEntryPhotos);
       save(); renderAll();
+      if (window.VoicePack) VoicePack.play('undo');
     }
     $('toast').hidden = true;
   });
@@ -828,8 +829,33 @@
     renderAll();
     toast(describe(e), e.id, hasPhoto(e) ? null : e.id); // [receipt]
     checkBudgetAfterChange(ym, cat, beforeTotal, beforeCat);
+    voiceAfterAdd(e, ym, beforeTotal);   // 搞怪互动语音（一次只播一句）
     if (review) review.afterAdd();   // 好评弹窗：只在新记成功后、界面稳定后、第 2/4/6 天（见 review.js）
     return e;
+  }
+  // 记账后搞怪语音，优先级：超额度 > 快到额度 > 大额 > 深夜/连续夸奖/省钱夸奖 > 普通成功
+  function voiceAfterAdd(e, ym, beforeTotal) {
+    if (!window.VoicePack) return;
+    var scene = 'ledger_ok';
+    var quota = budgets.monthly;
+    var afterTotal = monthSum(ym);
+    if (quota > 0 && afterTotal > quota) scene = 'budget_over';
+    else if (quota > 0 && beforeTotal < quota * 0.8 && afterTotal >= quota * 0.8) scene = 'budget_warn';
+    else if (e.amount >= 10000) scene = 'ledger_big';
+    else if (new Date().getHours() >= 23) scene = 'late_night';
+    else {
+      var todayCount = expenses.filter(function (x) { return x.date === todayISO(); }).length;
+      var now = new Date();
+      if (todayCount >= 5 && todayCount % 5 === 0) scene = 'streak';
+      else if (quota > 0 && ym === todayISO().slice(0, 7) && now.getDate() >= 20 && afterTotal < quota * 0.5) {
+        // 月底还剩一半以上额度：一天只夸一次
+        var key = 'voiceLedger.frugal.' + todayISO();
+        try {
+          if (!localStorage.getItem(key)) { localStorage.setItem(key, '1'); scene = 'budget_frugal'; }
+        } catch (err) {}
+      }
+    }
+    VoicePack.play(scene);
   }
   function submitText(text) {
     var r = P.parseExpense(text, todayISO());
@@ -965,7 +991,7 @@
     document.querySelectorAll('.tabbar button[data-tab]').forEach(function (b) {
       b.classList.toggle('on', b.dataset.tab === tab);
     });
-    ['day', 'week', 'month', 'year'].forEach(function (t) { $('view-' + t).hidden = t !== tab; });
+    ['day', 'memo', 'week', 'month', 'year'].forEach(function (t) { $('view-' + t).hidden = t !== tab; });
     renderAll();
   }
   function openDay(iso) {
@@ -1012,7 +1038,7 @@
   bindRangeList($('week-body'));
   bindRangeList($('month-body'));
 
-  function renderAll() { renderDay(); renderWeek(); renderMonth(); renderYear(); }
+  function renderAll() { renderDay(); if (window.LedgerMemo) window.LedgerMemo.render(); renderWeek(); renderMonth(); renderYear(); }
 
   // ---------- 打字记账 / 手动记账 ----------
   function doType() {
@@ -1073,6 +1099,7 @@
     expenses = expenses.filter(function (x) { return x.id !== editingId; });
     gone.forEach(dropEntryPhotos); // [receipt] 删账就删照片
     save(); $('edit-mask').hidden = true; editPhoto.clear(); renderAll(); toast(T('deleted'));
+    if (window.VoicePack) VoicePack.play('delete');
   });
   $('edit-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -1569,6 +1596,7 @@
     });
     budgets.categories = cats;
     saveBudgets();
+    var qi = $('quota-input'); if (qi) qi.value = budgets.monthly || '';
     closeBudgetSettings();
     renderAll();
     toast(T(hasAnyBudget() ? 'b_saved' : 'b_off'));
@@ -1614,6 +1642,16 @@
   access.sync().then(function () { refreshTrialUI(); if (LN) loadPrice(); });   // 合并钥匙串缓存 + StoreKit 订阅状态；顺便预取价格
   load();
   loadBudgets();
+  // 设置页「每月消费额度」：与每月总预算同一份数据（budgets.monthly），留空=不设
+  var quotaInput = $('quota-input');
+  if (quotaInput) {
+    if (budgets.monthly) quotaInput.value = budgets.monthly;
+    quotaInput.addEventListener('change', function () {
+      var v = parseFloat(quotaInput.value);
+      budgets.monthly = (v > 0) ? v : null;
+      saveBudgets(); renderAll();
+    });
+  }
   seedIfNeeded();
   renderAll();
   sweepOrphanPhotos(); // [receipt]

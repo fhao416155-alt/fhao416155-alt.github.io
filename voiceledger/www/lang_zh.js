@@ -6,7 +6,7 @@
     // 语言选择
     lang_btn_aria: '语言', lang_title: '选择语言', lang_note: '相机、麦克风等系统权限提示的语言跟随手机的系统语言。',
     // 页签与导航
-    tab_day: '每日', tab_week: '周统计', tab_month: '月统计', tab_year: '年统计', tab_settings: '设置',
+    tab_day: '每日', tab_memo: '备忘', tab_week: '周统计', tab_month: '月统计', tab_year: '年统计', tab_settings: '设置',
     prev_day: '前一天', next_day: '后一天', prev: '上一个', next: '下一个', back_today: '回到今天',
     today: '今天', today_suffix: ' · 今天',
     // 日期
@@ -74,6 +74,22 @@
     pw_price_main: '{price}/月', pw_trial_note: '前 {n} 天免费', pw_autorenew_note: '自动续订',
     pw_terms: '使用条款', pw_privacy: '隐私政策',
     pw_manage: '管理订阅 / 取消订阅', pw_restore: '恢复购买', pw_later: '以后再说', pw_busy: '处理中…',
+    // メモ（备忘）
+    memo_example: '试试说：下班买鸡蛋牛奶', memo_ph: '打字记备忘：明天15点去银行', memo_add: '记下',
+    memo_listening: '正在听…松开记下',
+    memo_group_overdue: '过期还没做', memo_group_today: '今天', memo_group_tomorrow: '明天',
+    memo_group_future: '今后', memo_group_past: '已完成（过去）',
+    memo_empty: '还没有备忘', memo_empty_hint: '按住猫猫说一句，比如「下班买鸡蛋牛奶」～',
+    memo_check_aria: '标记完成', memo_edit_aria: '编辑备忘', memo_edit_title: '这条备忘',
+    memo_label_text: '内容', memo_label_date: '日期', memo_label_time: '时间（可不填）',
+    memo_label_items: '清单（一行一项，可不填）',
+    memo_settings_sec: '备忘', memo_offwork: '下班时间',
+    memo_offwork_hint: '说「下班买菜」时按这个时间提醒（提前1小时和到点各一次）',
+    voice_settings_sec: '互动语音', voice_switch: '搞怪语音包', voice_switch_hint: '记账、备忘、提醒时随机播一句搞怪语音',
+    quota_label: '每月消费额度（¥）', quota_hint: '和每月总预算是同一个；快到额度或超了会语音提醒，留空不设',
+    memo_notif_early: '还有1小时（{time}）：{text}', memo_remind_at: '{time} 提醒',
+    memo_voice_title: '你说的是', memo_voice_label: '不对可以直接改文字', memo_voice_retry: '按住重说', memo_voice_confirm: '确认',
+    memo_preview_label: '解析结果', memo_preview_offwork: '下班提醒', memo_preview_items: '清单：{items}', memo_preview_time_hint: '点时间可以改',
     pw_gear_aria: '设置', pw_settings_title: '设置',
     pw_cancelled: '已取消，没有扣款', pw_pending: '正在等待批准，通过后会自动解锁', pw_err: '没有成功，请稍后再试',
     pw_restore_ok: '已恢复订阅，谢谢支持喵～', pw_restore_none: '没有找到可恢复的订阅', pw_restore_err: '恢复失败，请检查网络后再试',

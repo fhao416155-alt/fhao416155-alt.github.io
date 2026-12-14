@@ -783,3 +783,112 @@ html:lang(en) .app-title { font-size: 27px; }
 .inv-label-row .inv-label { margin-top: 0; }
 .inv-free { color: #C2570A; font-size: 12px; font-weight: 900; white-space: nowrap; }
 .inv-msg { min-height: 16px; font-size: 12px; font-weight: 800; margin-top: 3px; color: #B3402A; }
+
+/* ---------- メモ（备忘）：与记账页同一套羊皮纸卡片 / 棕色系 ---------- */
+.memo-panel {
+  position: relative; margin-top: 14px; padding: 0 2px 0; text-align: center;
+  border-style: solid; border-width: 15px; border-image: url(assets/card.webp) 48 fill / 15px stretch;
+  filter: drop-shadow(0 6px 10px rgba(10, 5, 25, .45));
+}
+.memo-mic-row { display: flex; align-items: center; gap: 6px; }
+#memo-mic-btn {
+  position: relative; width: 104px; height: 104px; flex: none; padding: 0; border: none; background: none; cursor: pointer; color: inherit;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: visible;
+}
+#memo-mic-btn img, #memo-mic-btn span { pointer-events: none; }
+#memo-mic-btn .mic-cat { width: 82px; height: 82px; margin: -41px 0 0 -41px; }
+#memo-mic-btn .mic-ring { width: 97px; height: 97px; margin: -48.5px 0 0 -48.5px; }
+#memo-mic-btn .mic-badge { width: 38px; height: 38px; right: 2px; bottom: 2px; }
+#memo-mic-btn .mic-glow { width: 145px; height: 145px; margin: -72.5px 0 0 -72.5px; }
+#memo-mic-btn:active .mic-cat { transform: scale(.95); }
+#memo-mic-btn.recording .mic-glow { opacity: 1; animation: glowpulse .8s ease-in-out infinite alternate; }
+#memo-mic-btn.recording .mic-cat { transform: scale(1.06); animation: bob .42s ease-in-out infinite alternate; }
+#memo-mic-btn.recording .mic-ring { filter: drop-shadow(0 0 10px rgba(255, 213, 74, .95)) brightness(1.12) saturate(1.2); }
+#memo-mic-btn.recording .mic-badge { background: radial-gradient(circle at 35% 28%, #FF8A7A, #E5392A 55%, #A81C10); animation: badgepulse .6s ease-in-out infinite alternate; }
+.memo-mic-text { flex: 1; min-width: 0; text-align: left; }
+.memo-mic-text .mic-hint { margin-top: 0; }
+.memo-mic-example { margin-top: 4px; font-size: 13px; font-weight: 800; color: var(--brown-2); }
+.memo-type-row { margin-top: 6px; }
+.memo-group-title.is-overdue { color: #FF9A7A; }
+.memo-card {
+  display: flex; align-items: flex-start; gap: 10px; padding: 0 2px; margin-bottom: 6px;
+  border-style: solid; border-width: 14px 16px; border-image: url(assets/card.webp) 48 fill / 14px 16px stretch;
+  min-height: 64px; filter: drop-shadow(0 4px 6px rgba(10, 5, 25, .4));
+}
+.memo-card.is-overdue { filter: drop-shadow(0 4px 6px rgba(10, 5, 25, .4)) saturate(1.15); }
+.memo-card.is-done { opacity: .62; }
+.memo-check {
+  flex: none; width: 30px; height: 30px; margin-top: 2px; padding: 0; cursor: pointer;
+  border-radius: 10px; border: 3px solid #C9964A; background: #FFFDF4; color: #fff;
+  font-size: 17px; font-weight: 900; line-height: 1; box-shadow: inset 0 3px 0 rgba(150, 100, 40, .18);
+}
+.memo-check.on { background: linear-gradient(#FFC24A, #F08A30 60%, #D96A18); border-color: #7A3A0E; text-shadow: var(--stroke); }
+.memo-check:active { transform: translateY(1px); }
+.memo-main { flex: 1; min-width: 0; padding: 2px 0 4px; }
+.memo-text { font-size: 16px; font-weight: 900; color: var(--brown); word-break: break-word; }
+.memo-card.is-done .memo-text { text-decoration: line-through; color: var(--brown-3); }
+.memo-card.is-overdue .memo-text { color: #C0381A; }
+.memo-when { font-size: 12px; color: var(--brown-2); margin-top: 3px; font-weight: 800; }
+.memo-card.is-overdue .memo-when { color: #C0381A; }
+.memo-items { list-style: none; margin: 8px 0 2px; padding: 8px 0 0; border-top: 3px dotted var(--tan); }
+.memo-items li { display: flex; align-items: center; gap: 9px; padding: 4px 0; }
+.memo-items .memo-check { width: 26px; height: 26px; margin-top: 0; border-radius: 8px; font-size: 15px; }
+.memo-item-text { font-size: 15px; font-weight: 800; color: var(--brown); }
+.memo-item-text.done { text-decoration: line-through; color: var(--brown-3); }
+.memo-edit-btn {
+  flex: none; width: 38px; height: 38px; padding: 0; cursor: pointer; border: 0; background: none;
+  font-size: 19px; font-weight: 900; color: var(--brown-2);
+}
+.memo-edit-btn:active { transform: translateY(1px); color: var(--orange); }
+.memo-empty {
+  text-align: center; padding: 4px 6px 8px; margin-top: 16px;
+  border-style: solid; border-width: 15px; border-image: url(assets/card.webp) 48 fill / 15px stretch;
+  filter: drop-shadow(0 4px 6px rgba(10, 5, 25, .4));
+}
+.memo-empty::before {
+  content: ""; display: block; height: 168px; margin: -2px auto 4px;
+  background: url(assets/kitten_empty.webp) center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(40, 20, 0, .3));
+}
+.memo-empty-title { color: var(--orange); font-size: 17px; font-weight: 900; }
+.memo-empty-hint { margin: 2px 0 6px; font-size: 13px; font-weight: 800; color: var(--brown-2); }
+.tabbar button span svg.tab-memo-icon { width: 34px; height: 34px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)) saturate(.85) brightness(.9); transition: transform .15s; }
+.tabbar button.on span svg.tab-memo-icon { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); transform: translateY(-2px) scale(1.1); }
+.offwork-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 2px; }
+.offwork-label { font-size: 15px; font-weight: 900; color: var(--brown); }
+.offwork-row input[type="time"] {
+  font-size: 16px; padding: 0 12px; height: 44px; background: #FFFDF4; color: var(--brown); font-weight: 800; outline: none;
+  border: 3px solid #C9964A; border-radius: 14px; box-shadow: inset 0 3px 0 rgba(150, 100, 40, .18); font-family: inherit;
+}
+.offwork-hint { font-size: 12px; font-weight: 700; color: var(--brown-2); margin: 2px 0 8px; }
+label textarea {
+  font-size: 16px; padding: 10px 12px; background: #FFFDF4; color: var(--brown); font-weight: 700; outline: none; resize: vertical;
+  border: 3px solid #C9964A; border-radius: 14px; box-shadow: inset 0 3px 0 rgba(150, 100, 40, .18); font-family: inherit;
+}
+label textarea:focus { border-color: var(--orange); background: #fff; }
+
+/* 互动语音开关 + 每月消费额度（设置页，配色对齐下班时间行） */
+.voice-switch { width: 52px; height: 32px; accent-color: #C9964A; cursor: pointer; }
+.offwork-row input[type="number"] {
+  font-size: 16px; padding: 0 12px; height: 44px; width: 150px; text-align: right;
+  background: #FFFDF4; color: var(--brown); font-weight: 800; outline: none;
+  border: 3px solid #C9964A; border-radius: 14px; box-shadow: inset 0 3px 0 rgba(150, 100, 40, .18); font-family: inherit;
+}
+
+/* 语音确认框解析预览（日期/时间/清单，点时间可改） */
+.mv-preview {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  font-size: 14px; font-weight: 800; color: var(--brown);
+  background: #FFF3C8; border: 3px dotted var(--tan); border-radius: 14px; padding: 8px 12px;
+}
+.mv-preview-label { color: var(--brown-2); font-size: 12px; }
+.mv-preview-time {
+  font: inherit; font-weight: 900; color: var(--orange); cursor: pointer;
+  background: #FFFDF4; border: 3px solid #C9964A; border-radius: 999px; padding: 2px 12px;
+  box-shadow: inset 0 3px 0 rgba(150, 100, 40, .18);
+}
+.mv-preview-time:active { transform: translateY(1px); }
+.mv-preview input[type="time"] {
+  font-size: 16px; padding: 0 10px; height: 40px; background: #FFFDF4; color: var(--brown);
+  font-weight: 800; outline: none; border: 3px solid #C9964A; border-radius: 14px; font-family: inherit;
+}

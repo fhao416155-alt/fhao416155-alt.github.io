@@ -98,6 +98,31 @@
     <div id="day-list"></div>
   </section>
 
+  <!-- メモ（备忘） -->
+  <section id="view-memo" class="view" hidden>
+    <img class="view-peek" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
+    <div class="memo-panel">
+      <div class="memo-mic-row">
+        <button id="memo-mic-btn" data-i18n-aria="mic_aria" aria-label="按住说话">
+          <span class="mic-glow" aria-hidden="true"></span>
+          <img class="mic-cat" src="assets/cat_mic_btn.webp" alt="">
+          <img class="mic-ring" src="assets/avatar_frame.webp" alt="">
+          <img class="mic-badge" src="assets/badge_mic.webp" alt="" aria-hidden="true">
+        </button>
+        <div class="memo-mic-text">
+          <div class="mic-hint" id="memo-mic-hint" data-i18n="mic_hold">按住说话</div>
+          <div class="memo-mic-example" data-i18n="memo_example">试试说：下班买鸡蛋牛奶</div>
+        </div>
+      </div>
+      <div class="mic-live" id="memo-live"></div>
+      <div class="type-row memo-type-row">
+        <input type="text" id="memo-input" data-i18n-ph="memo_ph" placeholder="打字记备忘：明天15点去银行">
+        <button id="memo-add-btn" data-i18n="memo_add">记下</button>
+      </div>
+    </div>
+    <div id="memo-list"></div>
+  </section>
+
   <!-- 周统计 -->
   <section id="view-week" class="view" hidden>
     <img class="view-peek" src="assets/peek_kitten.webp" alt="" aria-hidden="true">
@@ -136,11 +161,54 @@
 
   <nav class="tabbar">
     <button data-tab="day" class="on"><span><img src="assets/tab_day.webp" alt=""></span><b class="tab-label" data-i18n="tab_day">每日</b></button>
+    <button data-tab="memo"><span><svg class="tab-memo-icon" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><rect x="10" y="7" width="28" height="34" rx="5" fill="#FFF3C8" stroke="#8A5A30" stroke-width="3"/><rect x="10" y="7" width="28" height="9" rx="4.5" fill="#F08A30" stroke="#8A5A30" stroke-width="3"/><circle cx="17" cy="11.5" r="2.2" fill="#FFF8EC" stroke="#8A5A30" stroke-width="1.6"/><circle cx="24" cy="11.5" r="2.2" fill="#FFF8EC" stroke="#8A5A30" stroke-width="1.6"/><circle cx="31" cy="11.5" r="2.2" fill="#FFF8EC" stroke="#8A5A30" stroke-width="1.6"/><path d="M16 24h16M16 30h16M16 36h10" stroke="#B98F62" stroke-width="3.2" stroke-linecap="round"/></svg></span><b class="tab-label" data-i18n="tab_memo">备忘</b></button>
     <button data-tab="week"><span><img src="assets/tab_week.webp" alt=""></span><b class="tab-label" data-i18n="tab_week">周统计</b></button>
     <button data-tab="month"><span><img src="assets/tab_month.webp" alt=""></span><b class="tab-label" data-i18n="tab_month">月统计</b></button>
     <button data-tab="year"><span><img src="assets/tab_year.webp" alt=""></span><b class="tab-label" data-i18n="tab_year">年统计</b></button>
     <button type="button" class="tab-settings" id="tab-settings" data-i18n-aria="pw_gear_aria" aria-label="设置"><span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.07 7.07 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64L4.86 10.7c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.16a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></span><b class="tab-label" data-i18n="tab_settings">设置</b></button>
   </nav>
+</div>
+
+<!-- 编辑备忘 -->
+<div class="modal-mask" id="memo-edit-mask" hidden>
+  <div class="modal">
+    <div class="modal-title" data-i18n="memo_edit_title">这条备忘</div>
+    <form id="memo-edit-form">
+      <label><span data-i18n="memo_label_text">内容</span><input type="text" id="me-text"></label>
+      <label><span data-i18n="memo_label_date">日期</span><input type="date" id="me-date"></label>
+      <label><span data-i18n="memo_label_time">时间（可不填）</span><input type="time" id="me-time"></label>
+      <label><span data-i18n="memo_label_items">清单（一行一项，可不填）</span><textarea id="me-items" rows="4"></textarea></label>
+      <div class="modal-btns">
+        <button type="button" class="danger-btn" id="me-delete" data-i18n="delete">删除</button>
+        <span class="spacer"></span>
+        <button type="button" class="ghost-btn" id="me-cancel" data-i18n="cancel">取消</button>
+        <button type="submit" class="primary-btn" data-i18n="save">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 语音备忘确认：识别文本可改，确认才保存 -->
+<div class="modal-mask" id="memo-voice-mask" hidden>
+  <div class="modal">
+    <div class="modal-title" data-i18n="memo_voice_title">你说的是</div>
+    <form id="memo-voice-form">
+      <label><span data-i18n="memo_voice_label">不对可以直接改文字</span><textarea id="mv-text" rows="3"></textarea></label>
+      <div class="mv-preview" id="mv-preview" aria-live="polite">
+        <span class="mv-preview-label" data-i18n="memo_preview_label">解析结果</span>
+        <span id="mv-preview-date"></span>
+        <button type="button" class="mv-preview-time" id="mv-preview-time" data-i18n-aria="memo_preview_time_hint" aria-label="点时间可以改"></button>
+        <span id="mv-preview-rest"></span>
+        <input type="time" id="mv-time-input" hidden>
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="ghost-btn" id="mv-retry" data-i18n="memo_voice_retry">按住重说</button>
+        <span class="spacer"></span>
+        <button type="button" class="ghost-btn" id="mv-cancel" data-i18n="cancel">取消</button>
+        <button type="submit" class="primary-btn" data-i18n="memo_voice_confirm">确认</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <!-- 编辑账目 -->
@@ -229,6 +297,23 @@
       <button type="button" class="lang-opt" data-lang="en"><span class="lang-opt-name">English</span></button>
     </div>
     <div class="invite-box inv-gray" id="invite-box" aria-disabled="true"></div>
+    <div class="set-sec" data-i18n="memo_settings_sec">备忘</div>
+    <div class="offwork-row">
+      <label class="offwork-label" for="offwork-input" data-i18n="memo_offwork">下班时间</label>
+      <input type="time" id="offwork-input" value="17:00">
+    </div>
+    <div class="offwork-hint" data-i18n="memo_offwork_hint">说「下班买菜」时按这个时间提醒（提前1小时和到点各一次）</div>
+    <div class="set-sec" data-i18n="voice_settings_sec">互动语音</div>
+    <div class="offwork-row">
+      <label class="offwork-label" for="voice-switch" data-i18n="voice_switch">搞怪语音包</label>
+      <input type="checkbox" id="voice-switch" class="voice-switch" checked>
+    </div>
+    <div class="offwork-hint" data-i18n="voice_switch_hint">记账、备忘、提醒时随机播一句搞怪语音</div>
+    <div class="offwork-row">
+      <label class="offwork-label" for="quota-input" data-i18n="quota_label">每月消费额度（¥）</label>
+      <input type="number" id="quota-input" inputmode="decimal" min="0" step="1" placeholder="150000">
+    </div>
+    <div class="offwork-hint" data-i18n="quota_hint">和每月总预算是同一个；快到额度或超了会语音提醒，留空不设</div>
     <div class="set-sec" data-i18n="pw_sub_section">订阅</div>
     <div class="pw-settings-row">
       <button type="button" class="ghost-btn pw-settings-btn" id="pw-manage" data-i18n="pw_manage">管理订阅 / 取消订阅</button>
@@ -328,6 +413,8 @@ window.LedgerInviteConfig = {
 <script src="parser.js"></script>
 <script src="receipt_parser.js"></script>
 <script src="review.js"></script>
+<script src="voice.js"></script>
+<script src="memo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
