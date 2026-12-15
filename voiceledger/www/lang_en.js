@@ -2,7 +2,7 @@
 (function (g) {
   var I = g.I18N || (typeof require !== 'undefined' ? require('./i18n.js') : null);
   I.add('en', {
-    app_title: '喵喵爱记账',
+    app_title: 'Nyanko Kakeibo',
     lang_btn_aria: 'Language', lang_title: 'Choose language', lang_note: 'Camera, microphone and other system permission prompts follow your iPhone’s system language.',
     tab_day: 'Daily', tab_memo: 'Memo', tab_week: 'Weekly', tab_month: 'Monthly', tab_year: 'Yearly', tab_settings: 'Settings',
     prev_day: 'Previous day', next_day: 'Next day', prev: 'Previous', next: 'Next', back_today: 'Back to today',
@@ -26,7 +26,7 @@
     photo_field_title: 'Receipt photo (optional)', photo_cam: 'Camera', photo_lib: 'Library', photo_busy: 'Working…',
     photo_del_aria: 'Delete this photo', photo_alt: 'Receipt photo {n}', photo_missing: 'Photo missing', photo_label: 'Receipt photo',
     photo_badge_title: 'Has receipt photo', photo_badge_aria: 'Has receipt photo ({n})',
-    photo_unsaved: 'This device can’t store photos — they’ll only be kept temporarily', photo_perm: 'No camera/photo access — please allow 喵喵爱记账 in Settings',
+    photo_unsaved: 'This device can’t store photos — they’ll only be kept temporarily', photo_perm: 'No camera/photo access — please allow Nyanko Kakeibo in Settings',
     photo_read_fail: 'Couldn’t read that photo — try another', photo_max: 'Up to {n} photos', photo_save_fail: '{n} photo(s) couldn’t be saved (storage full?) — the entry was saved',
     cam_prompt_header: 'Receipt photo', cam_prompt_photo: 'Photos', cam_prompt_picture: 'Take photo',
     pv_close: 'Close', pv_prev: 'Previous photo', pv_next: 'Next photo', pv_hint: 'Pinch or double-tap to zoom', pv_cam: 'Retake', pv_lib: 'Pick another', pv_del: 'Delete photo',

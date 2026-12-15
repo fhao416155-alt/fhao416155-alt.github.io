@@ -75,6 +75,7 @@
     q('[data-i18n-alt]', function (el) { el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });
     q('[data-i18n-title]', function (el) { el.setAttribute('title', t(el.getAttribute('data-i18n-title'))); });
     if (typeof document !== 'undefined') {
+      document.title = t('app_title');
       document.documentElement.setAttribute('lang', cur === 'zh' ? 'zh-CN' : cur === 'ja' ? 'ja' : 'en');
       document.documentElement.setAttribute('data-lang', cur);
       // CSS 里的猫猫文案（空列表提示）走自定义属性

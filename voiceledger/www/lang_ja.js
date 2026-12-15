@@ -76,7 +76,7 @@
     memo_label_text: '内容', memo_label_date: '日付', memo_label_time: '時間（任意）',
     memo_label_items: 'リスト（1行に1つ、任意）',
     memo_settings_sec: 'メモ', memo_offwork: '退勤時間',
-    memo_offwork_hint: '「退勤に買い物」と言うと、この時間に知らせます（1時間前と当時）',
+    memo_offwork_hint: '「退勤に買い物」と言うと、この時間に知らせます（1時間前とその時刻）',
     voice_settings_sec: 'おしゃべりボイス', voice_switch: 'ずんだもんボイス', voice_switch_hint: '記録・メモ・お知らせの時にランダムでしゃべります',
     memo_notif_early: 'あと1時間（{time}）：{text}', memo_remind_at: '{time}に通知',
     memo_voice_title: '聞き取りました', memo_voice_label: '違うところは直接直せます', memo_voice_retry: '長押しで言い直す', memo_voice_confirm: '確定',

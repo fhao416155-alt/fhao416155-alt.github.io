@@ -459,7 +459,7 @@
     timeBtn.textContent = '⏰ ' + shownTime;
     var rest = [];
     if (!mvTimeOverride && !p.time) rest.push(T('memo_preview_offwork'));
-    if (p.items && p.items.length) rest.push(T('memo_preview_items', { items: p.items.map(function (it) { return it.text; }).join('、') }));
+    if (p.items && p.items.length) rest.push(T('memo_preview_items', { items: p.items.map(function (it) { return it.text; }).join(I.lang === 'en' ? ', ' : '、') }));
     restEl.textContent = rest.length ? '· ' + rest.join(' · ') : '';
   }
   function openVoiceConfirm(text) {
