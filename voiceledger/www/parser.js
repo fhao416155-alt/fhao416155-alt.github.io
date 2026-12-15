@@ -177,7 +177,35 @@
     return any ? total + cur : null;
   }
 
-  function parseAmount(text) {
+  /* 时间/日期表达式里的数字不是金额：「明天15:00去银行」不能记成 ¥15，
+   * 「15号电费500」金额是 500 不是 15。提取金额前把这些表达式遮成等长空格
+   * （保持下标不变，matched 仍是原文子串）。遮蔽类别一次枚举全：
+   *  - 钟点：15:00 / 15点 / 15点半 / 15点30分 / 15時 / 十五点 / 三点半 / 3pm
+   *  - 日期：15号 / 15日 / 十五号 / 11月15号（日期已先被 parseDate 剥掉，这里兜底）
+   *  - 相对/时长：15分後 / 15分钟后 / 1時間後 / 2小时（停车2小时500，金额500）
+   * 不遮：金额本身带单位的（15块/15元/15円）、「15:00买了15块的面包」后一个 15。 */
+  var TIME_MASK_RES = [
+    /\d{1,2}\s*[:：]\s*\d{2}(?!\d)/g,
+    /(?:午前|午後|上午|下午|中午|晚上|早上|夜里|夜|朝|夕方|晩)?\s*\d{1,2}\s*(?:点|時|时)(?:\s*(?:半|\d{1,2}\s*分))?/g,
+    new RegExp('[' + CN_NUM + '〇]{1,3}\\s*(?:点|時|时)(?:半|[' + CN_NUM + ']{1,3}分)?', 'g'),
+    /\d{1,2}\s*(?:am|pm)\b/gi,
+    /\d{1,2}\s*月(?:\s*\d{1,2}\s*[号日])?/g,
+    /\d{1,2}\s*(?:号|日)(?!元)/g,
+    new RegExp('[' + CN_NUM + '〇]{1,3}\\s*(?:号|日)(?!元)', 'g'),
+    /\d+\s*(?:分後|分钟后|分后|時間後|小时后|時間|小时)/g,
+    new RegExp('[' + CN_NUM + '〇]{1,3}\\s*(?:小时|時間)', 'g'),
+    /\d+\s*(?:個|个|本|枚|つ|人|回|杯|瓶|盒|袋|斤|公里|km)/gi // 数量不是金额：「3時に3個買う」不能记 ¥3
+  ];
+  function maskTimeExpressions(text) {
+    var out = text;
+    for (var i = 0; i < TIME_MASK_RES.length; i++) {
+      out = out.replace(TIME_MASK_RES[i], function (s) { return s.replace(/./g, ' '); });
+    }
+    return out;
+  }
+
+  function parseAmount(rawText) {
+    var text = maskTimeExpressions(rawText);
     // 1) 阿拉伯数字：1,200 / 800 / 12.5 / 5千円 / 1.5万円 / 3万5千円 / 2k
     var re = /(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(?:\s*(万|千|k(?![a-z])))?/gi, m = re.exec(text);
     if (m) {
@@ -241,7 +269,7 @@
       '吃饭', '午饭', '晚饭', '早饭', '早餐', '午餐', '晚餐', '夜宵', '宵夜',
       '外卖', '拉面', '寿司', '饭团', '便当', '弁当', '盒饭', '定食',
       '食堂', '餐厅', '餐馆', '饭店', '咖啡', '奶茶', '汉堡', '火锅', '烧烤',
-      '日料', '面条', '饺子', '炒饭', '米线', '小吃', '餐费', '食费',
+      '日料', '面条', '饺子', '炒饭', '米线', '小吃', '餐费', '食费', '面包', '蛋糕',
       '食費', '昼ご飯', '昼食', 'ランチ', '夕食', '晩ご飯', '晩御飯', '夕飯', '朝食', '朝ご飯', 'ご飯', '外食', '飲み会', 'ラーメン', '寿司', 'うどん', 'そば', '焼肉', 'カフェ', 'コーヒー', '珈琲', 'お弁当', 'パン', '牛丼', 'カレー',
       'マクドナルド', 'マック', 'スタバ', 'スターバックス', '吉野家', 'すき家', 'ファミレス', 'ケーキ', 'お菓子', '飲み物', 'ジュース', 'ビール', 'レストラン', '喫茶', 'おにぎり', '食事', '出前', 'ウーバーイーツ', 'ディナー', 'おやつ', 'デザート',
       'breakfast', 'lunch', 'dinner', 'brunch', 'supper', 'meal', 'meals', 'eat out', 'eating out', 'restaurant', 'cafe', 'café', 'coffee', 'latte', 'tea', 'boba', 'bubble tea', 'milk tea', 'snack', 'snacks',
@@ -327,6 +355,7 @@
     note = note.replace(/打手机|手机付的|手机支付|手机付|扫码付的|扫码支付|扫码付|扫码|微信支付|支付宝/g, ' ');
     note = note.replace(/現金払い|現金で|現金|クレジットカード|クレカ|カード払い|PayPay|ペイペイ|電子マネー|スマホ決済|QR決済|キャッシュレス/g, ' ');
     note = note.replace(/\b(?:paid\s+)?(?:in|by|with|using)\s+(?:cash|card|credit card|paypay|apple pay|google pay)\b|\b(?:cash|credit card|paypay|apple pay|google pay)\b/gi, ' ');
+    note = maskTimeExpressions(note); // 先遮时间，免得删金额时误删「15:00」里的 15；用途里也不留时间残渣
     if (a.matched) note = note.replace(a.matched, ' ');
     if (!hasKana) note = note.replace(/花了|花费|是|一共|总共|付了|付的|付|了/g, ' ');
     note = note.replace(/元|块钱|块|日元|円|¥|￥/g, ' ');
@@ -346,7 +375,25 @@
     };
   }
 
-  var api = { parseExpense: parseExpense, chineseToNumber: chineseToNumber, CATEGORIES: CATEGORIES, ZH_TO_KEY: ZH_TO_KEY };
+  /* 每日页语音入口意图分流（纯函数，app.js 与 tests/intent.test.js 共用同一份逻辑）：
+   *  - ledger：有明确金额（时间/日期数字已被遮蔽，不算金额）→ 直接记账
+   *    例「明天交房租50000」「15:00买了15块的面包」不拦
+   *  - memo：无金额 + 未来/待办意图 → 弹补填弹窗并高亮「记成备忘」
+   *    例「明天15:00去银行」「下班买鸡蛋牛奶」「买鸡蛋牛奶」
+   *  - ask：无金额也无意图 → 弹补填弹窗让用户补金额或改记备忘
+   *    例「交电费」「明天」「嗯」
+   * 返回 { type, expense }，expense 为 parseExpense 结果。 */
+  var MEMO_INTENT = /(明天|后天|今晚|晚上|早上|下班|提醒|别忘了|记得|要去|去|预约|买|开会|周[一二三四五六日天]|星期|礼拜|\d{1,2}\s*(?:号|日)|\d+\s*(?:分後|分钟后|分后|時間後|小时后)|明日|明後日|あした|あさって|今晩|朝イチ|昼休み|退勤|仕事終わ|帰り|行く|行かな|買わな|買ってきて|買い物|買う|忘れず|忘れないで|予約|月末|来週|今週|tomorrow|remind|don't forget|after work)/i;
+  var LIST_LIKE = /[と、・].+[と、・]/; // 纯列举清单：「卵と牛乳とネギ」
+  function classifyVoiceIntent(text, todayISO) {
+    var r = parseExpense(text, todayISO);
+    if (r.amount !== null && r.amount > 0) return { type: 'ledger', expense: r };
+    // 明确说过去的事（昨天买了咖啡没说金额）是补金额记账，不是备忘
+    if (r.raw && !/昨天|前天|昨日|一昨日|yesterday/i.test(r.raw) && (MEMO_INTENT.test(r.raw) || LIST_LIKE.test(r.raw))) return { type: 'memo', expense: r };
+    return { type: 'ask', expense: r };
+  }
+
+  var api = { parseExpense: parseExpense, chineseToNumber: chineseToNumber, maskTimeExpressions: maskTimeExpressions, classifyVoiceIntent: classifyVoiceIntent, MEMO_INTENT: MEMO_INTENT, CATEGORIES: CATEGORIES, ZH_TO_KEY: ZH_TO_KEY };
   global.LedgerParser = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

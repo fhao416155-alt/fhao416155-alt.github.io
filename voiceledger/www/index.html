@@ -237,6 +237,7 @@
   <div class="modal">
     <div class="modal-title" data-i18n="fill_title">没听出金额，补一下</div>
     <div class="modal-raw" id="f-raw"></div>
+    <div class="fill-memo-hint" id="f-memo-hint" hidden></div>
     <form id="fill-form">
       <label><span data-i18n="label_amount">金额（¥）</span><input type="number" id="f-amount" inputmode="decimal" min="0" step="1" required></label>
       <label><span data-i18n="label_note">用途</span><input type="text" id="f-note"></label>
@@ -244,6 +245,7 @@
       <label><span data-i18n="label_date">所属日期</span><input type="date" id="f-date"></label>
       <div id="f-photo"></div><!-- [receipt] 收据照片，内容由 app.js 生成 -->
       <div class="modal-btns">
+        <button type="button" class="ghost-btn" id="f-as-memo" data-i18n="fill_as_memo">记成备忘</button>
         <span class="spacer"></span>
         <button type="button" class="ghost-btn" id="f-cancel" data-i18n="skip">算了</button>
         <button type="submit" class="primary-btn" data-i18n="add_btn">记上</button>

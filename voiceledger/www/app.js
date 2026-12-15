@@ -858,9 +858,12 @@
     VoicePack.play(scene);
   }
   function submitText(text) {
-    var r = P.parseExpense(text, todayISO());
-    if (r.amount === null || !(r.amount > 0)) { openFill(r); return; }
-    addExpense(r);
+    /* 意图分流（纯函数在 parser.js，测试共用）：ledger 直接记账；
+     * memo/ask 弹补填弹窗，memo 高亮「记成备忘」。时间数字不算金额，
+     * 「明天15:00去银行」不会再记成 ¥15；「明天交房租50000」有金额不拦。 */
+    var c = P.classifyVoiceIntent(text, todayISO());
+    if (c.type !== 'ledger') { openFill(c.expense); return; }
+    addExpense(c.expense);
   }
 
   // ---------- 每日视图 ----------
@@ -1125,6 +1128,10 @@
   function openFill(r) {
     fillParsed = r;
     $('f-raw').textContent = r.raw ? T('fill_said', { raw: r.raw }) : '';
+    var memoLike = P.classifyVoiceIntent(r.raw || '', todayISO()).type === 'memo';
+    $('f-memo-hint').hidden = !memoLike;
+    $('f-memo-hint').textContent = memoLike ? T('fill_memo_hint') : '';
+    $('f-as-memo').classList.toggle('hot', memoLike);
     $('f-amount').value = '';
     $('f-note').value = r.note || '';
     fillCategorySelect($('f-category'), r.category);
@@ -1134,6 +1141,14 @@
     setTimeout(function () { $('f-amount').focus(); }, 50);
   }
   $('f-cancel').addEventListener('click', function () { $('fill-mask').hidden = true; fillPhoto.clear(); });
+  $('f-as-memo').addEventListener('click', function () {
+    var raw = fillParsed && fillParsed.raw ? fillParsed.raw : $('f-note').value.trim();
+    if (!raw || !window.LedgerMemo || !LedgerMemo.addFromText) return;
+    LedgerMemo.addFromText(raw);   // 解析日期/时间/清单、排提醒、播添加备忘语音
+    $('fill-mask').hidden = true; fillPhoto.clear();
+    showTab('memo');
+    toast(T('fill_memo_saved'));
+  });
   $('fill-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var amt = parseFloat($('f-amount').value);

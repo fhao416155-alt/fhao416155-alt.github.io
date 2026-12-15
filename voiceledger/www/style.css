@@ -287,6 +287,8 @@ label input, label select {
   background: linear-gradient(#FF8A6A, #E8452A 55%, #C12A12); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 3px 0 #7A2208;
 }
 .ghost-btn:active, .danger-btn:active { transform: translateY(2px); }
+.fill-memo-hint { font-size: 14px; font-weight: 900; color: var(--orange); margin: 6px 0 2px; }
+#f-as-memo.hot { color: #fff; text-shadow: var(--stroke); border-image-source: url(assets/btn_primary.webp); filter: drop-shadow(0 0 6px rgba(255, 150, 40, .8)); }
 
 /* ---------- 提示条 ---------- */
 .toast {

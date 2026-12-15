@@ -21,6 +21,7 @@
     describe: '記録しました：{what} {amt}（{when}）',
     edit_title: '記録を編集', delete: '削除', cancel: 'キャンセル', save: '保存', skip: 'やめる',
     edit_raw_with: '入力：「{raw}」 · {time} に記録', fill_title: '金額が聞き取れませんでした', fill_said: '入力：「{raw}」',
+    fill_as_memo: 'メモにする', fill_memo_hint: 'メモのつもり？「メモにする」を押してね', fill_memo_saved: 'メモにしました',
     deleted: '削除しました', edited: '変更しました', undo: '元に戻す', toast_add_photo: '写真を追加', toast_add_photo_aria: 'この記録にレシート写真を追加',
     photo_field_title: 'レシート写真（任意）', photo_cam: '撮影', photo_lib: 'アルバム', photo_busy: '処理中…',
     photo_del_aria: 'この写真を削除', photo_alt: 'レシート写真 {n}', photo_missing: '写真が見つかりません', photo_label: 'レシート写真',

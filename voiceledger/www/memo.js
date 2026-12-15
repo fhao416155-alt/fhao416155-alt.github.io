@@ -344,6 +344,7 @@
     if (global.VoicePack) global.VoicePack.play('memo_add');
     return memo;
   }
+  api.addFromText = addMemoFromText;   // 记账弹窗「记成备忘」入口
   function findMemo(id) { for (var i = 0; i < memos.length; i++) if (memos[i].id === id) return memos[i]; return null; }
 
   var editingId = null;

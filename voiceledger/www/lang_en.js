@@ -21,6 +21,7 @@
     describe: 'Added: {what} {amt} ({when})',
     edit_title: 'Edit entry', delete: 'Delete', cancel: 'Cancel', save: 'Save', skip: 'Skip',
     edit_raw_with: 'You said: “{raw}” · added {time}', fill_title: 'Couldn’t catch the amount', fill_said: 'You said: “{raw}”',
+    fill_as_memo: 'Save as memo', fill_memo_hint: 'Sounds like a memo? Tap “Save as memo”', fill_memo_saved: 'Saved as memo',
     deleted: 'Deleted', edited: 'Saved', undo: 'Undo', toast_add_photo: 'Add photo', toast_add_photo_aria: 'Add a receipt photo to this entry',
     photo_field_title: 'Receipt photo (optional)', photo_cam: 'Camera', photo_lib: 'Library', photo_busy: 'Working…',
     photo_del_aria: 'Delete this photo', photo_alt: 'Receipt photo {n}', photo_missing: 'Photo missing', photo_label: 'Receipt photo',

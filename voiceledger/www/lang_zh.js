@@ -26,6 +26,7 @@
     // 编辑 / 补填
     edit_title: '这笔账', delete: '删除', cancel: '取消', save: '保存', skip: '算了',
     edit_raw_with: '原话：「{raw}」 · {time} 录入', fill_title: '没听出金额，补一下', fill_said: '你说的是：「{raw}」',
+    fill_as_memo: '记成备忘', fill_memo_hint: '像是要记备忘？点「记成备忘」就行', fill_memo_saved: '已记成备忘',
     deleted: '已删除', edited: '已改好', undo: '撤销', toast_add_photo: '加照片', toast_add_photo_aria: '给这笔加收据照片',
     // 照片
     photo_field_title: '收据照片（可选）', photo_cam: '拍照', photo_lib: '相册', photo_busy: '处理中…',
