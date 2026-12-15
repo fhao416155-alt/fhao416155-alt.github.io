@@ -86,7 +86,6 @@
     memo_settings_sec: '备忘', memo_offwork: '下班时间',
     memo_offwork_hint: '说「下班买菜」时按这个时间提醒（提前1小时和到点各一次）',
     voice_settings_sec: '互动语音', voice_switch: '搞怪语音包', voice_switch_hint: '记账、备忘、提醒时随机播一句搞怪语音',
-    quota_label: '每月消费额度（¥）', quota_hint: '和每月总预算是同一个；快到额度或超了会语音提醒，留空不设',
     memo_notif_early: '还有1小时（{time}）：{text}', memo_remind_at: '{time} 提醒',
     memo_voice_title: '你说的是', memo_voice_label: '不对可以直接改文字', memo_voice_retry: '按住重说', memo_voice_confirm: '确认',
     memo_preview_label: '解析结果', memo_preview_offwork: '下班提醒', memo_preview_items: '清单：{items}', memo_preview_time_hint: '点时间可以改',

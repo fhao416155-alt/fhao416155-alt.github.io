@@ -77,7 +77,6 @@
     memo_settings_sec: 'Memo', memo_offwork: 'Off-work time',
     memo_offwork_hint: 'Say “after work” and you’ll be reminded at this time (1 hour before + on time)',
     voice_settings_sec: 'Funny voice', voice_switch: 'Funny voice pack', voice_switch_hint: 'Plays a random funny line when you log, memo or get reminded',
-    quota_label: 'Monthly spending limit (¥)', quota_hint: 'Same as the monthly budget. Voice warns near/over the limit. Leave blank for none',
     memo_notif_early: 'In 1 hour ({time}): {text}', memo_remind_at: 'Remind {time}',
     memo_voice_title: 'You said', memo_voice_label: 'Edit the text if it’s wrong', memo_voice_retry: 'Hold to re-say', memo_voice_confirm: 'Confirm',
     memo_preview_label: 'Parsed as', memo_preview_offwork: 'Off-work reminder', memo_preview_items: 'List: {items}', memo_preview_time_hint: 'Tap the time to change it',

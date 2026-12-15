@@ -1596,7 +1596,6 @@
     });
     budgets.categories = cats;
     saveBudgets();
-    var qi = $('quota-input'); if (qi) qi.value = budgets.monthly || '';
     closeBudgetSettings();
     renderAll();
     toast(T(hasAnyBudget() ? 'b_saved' : 'b_off'));
@@ -1642,16 +1641,6 @@
   access.sync().then(function () { refreshTrialUI(); if (LN) loadPrice(); });   // 合并钥匙串缓存 + StoreKit 订阅状态；顺便预取价格
   load();
   loadBudgets();
-  // 设置页「每月消费额度」：与每月总预算同一份数据（budgets.monthly），留空=不设
-  var quotaInput = $('quota-input');
-  if (quotaInput) {
-    if (budgets.monthly) quotaInput.value = budgets.monthly;
-    quotaInput.addEventListener('change', function () {
-      var v = parseFloat(quotaInput.value);
-      budgets.monthly = (v > 0) ? v : null;
-      saveBudgets(); renderAll();
-    });
-  }
   seedIfNeeded();
   renderAll();
   sweepOrphanPhotos(); // [receipt]

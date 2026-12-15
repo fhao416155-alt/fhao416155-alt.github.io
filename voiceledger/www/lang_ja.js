@@ -77,7 +77,6 @@
     memo_settings_sec: 'メモ', memo_offwork: '退勤時間',
     memo_offwork_hint: '「退勤に買い物」と言うと、この時間に知らせます（1時間前と当時）',
     voice_settings_sec: 'おしゃべりボイス', voice_switch: 'ずんだもんボイス', voice_switch_hint: '記録・メモ・お知らせの時にランダムでしゃべります',
-    quota_label: '毎月の支出上限（¥）', quota_hint: '毎月の総予算と同じです。上限が近い・超えた時に声で知らせます。空欄でオフ',
     memo_notif_early: 'あと1時間（{time}）：{text}', memo_remind_at: '{time}に通知',
     memo_voice_title: '聞き取りました', memo_voice_label: '違うところは直接直せます', memo_voice_retry: '長押しで言い直す', memo_voice_confirm: '確定',
     memo_preview_label: 'こう記録します', memo_preview_offwork: '退勤時に通知', memo_preview_items: 'リスト：{items}', memo_preview_time_hint: '時間をタップで変更',
