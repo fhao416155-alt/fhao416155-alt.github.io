@@ -792,25 +792,26 @@ html:lang(en) .app-title { font-size: 27px; }
   border-style: solid; border-width: 15px; border-image: url(assets/card.webp) 48 fill / 15px stretch;
   filter: drop-shadow(0 6px 10px rgba(10, 5, 25, .45));
 }
-.memo-mic-row { display: flex; align-items: center; gap: 6px; }
+.memo-mic-row { display: flex; flex-direction: column; align-items: center; text-align: center; }
 #memo-mic-btn {
-  position: relative; width: 104px; height: 104px; flex: none; padding: 0; border: none; background: none; cursor: pointer; color: inherit;
+  position: relative; width: 150px; height: 150px; flex: none; padding: 0; border: none; background: none; cursor: pointer; color: inherit;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: visible;
+  display: block; margin: 2px auto 0;
 }
 #memo-mic-btn img, #memo-mic-btn span { pointer-events: none; }
-#memo-mic-btn .mic-cat { width: 82px; height: 82px; margin: -41px 0 0 -41px; }
-#memo-mic-btn .mic-ring { width: 97px; height: 97px; margin: -48.5px 0 0 -48.5px; }
-#memo-mic-btn .mic-badge { width: 38px; height: 38px; right: 2px; bottom: 2px; }
-#memo-mic-btn .mic-glow { width: 145px; height: 145px; margin: -72.5px 0 0 -72.5px; }
+#memo-mic-btn .mic-cat { width: 118px; height: 118px; margin: -59px 0 0 -59px; }
+#memo-mic-btn .mic-ring { width: 140px; height: 140px; margin: -70px 0 0 -70px; }
+#memo-mic-btn .mic-badge { width: 54px; height: 54px; left: 0; right: auto; bottom: -4px; }
+#memo-mic-btn .mic-glow { width: 205px; height: 205px; margin: -102.5px 0 0 -102.5px; }
 #memo-mic-btn:active .mic-cat { transform: scale(.95); }
 #memo-mic-btn.recording .mic-glow { opacity: 1; animation: glowpulse .8s ease-in-out infinite alternate; }
 #memo-mic-btn.recording .mic-cat { transform: scale(1.06); animation: bob .42s ease-in-out infinite alternate; }
 #memo-mic-btn.recording .mic-ring { filter: drop-shadow(0 0 10px rgba(255, 213, 74, .95)) brightness(1.12) saturate(1.2); }
 #memo-mic-btn.recording .mic-badge { background: radial-gradient(circle at 35% 28%, #FF8A7A, #E5392A 55%, #A81C10); animation: badgepulse .6s ease-in-out infinite alternate; }
-.memo-mic-text { flex: 1; min-width: 0; text-align: left; }
-.memo-mic-text .mic-hint { margin-top: 0; }
+.memo-mic-text { min-width: 0; text-align: center; margin-top: 6px; }
+.memo-mic-text .mic-hint { margin-top: 0; font-size: 17px; }
 .memo-mic-example { margin-top: 4px; font-size: 13px; font-weight: 800; color: var(--brown-2); }
-.memo-type-row { margin-top: 6px; }
+.memo-type-row { margin-top: 10px; }
 .memo-group-title.is-overdue { color: #FF9A7A; }
 .memo-card {
   display: flex; align-items: flex-start; gap: 10px; padding: 0 2px; margin-bottom: 6px;
