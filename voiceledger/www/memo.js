@@ -372,6 +372,7 @@
     var sr = SR(), WebSR = global.SpeechRecognition || global.webkitSpeechRecognition || null;
     if (!sr && !WebSR) { var el = $('memo-live'); if (el) el.textContent = T('mic_unavailable'); return; }
     memoHolding = true; memoBanked = ''; memoSession = '';
+    if (global.VoicePack) global.VoicePack.setRecording(true);
     var mb1 = $('memo-mic-btn'); if (mb1) mb1.classList.add('recording');
     $('memo-mic-hint').textContent = T('memo_listening');
     if (sr) {
@@ -412,6 +413,7 @@
     var mb2 = $('memo-mic-btn'); if (mb2) mb2.classList.remove('recording');
     $('memo-mic-hint').textContent = T('mic_hold');
     var finish = function () {
+      if (global.VoicePack) global.VoicePack.setRecording(false);
       var t = (memoBanked + ' ' + memoSession).trim();
       memoBanked = ''; memoSession = ''; $('memo-live').textContent = '';
       if (memoRetryMode) {           // 重说：只更新确认层里的文字，不保存
@@ -438,7 +440,7 @@
         if (memoSession) { memoBanked = (memoBanked + ' ' + memoSession).trim(); memoSession = ''; memoLive(); }
         setTimeout(function () {
           if (memoHolding) sr.start({ language: I.speechLocale, partialResults: true, maxResults: 2, popup: false }).catch(function () {});
-        }, 60);
+        }, 300);   // 等音频会话释放再续听，防重复 start 闪退
       }
     });
   })();

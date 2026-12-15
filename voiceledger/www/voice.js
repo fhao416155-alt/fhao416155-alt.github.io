@@ -17,6 +17,14 @@
   };
   var lastPick = {};   // scene -> 上次序号，避免连播同一句
   var current = null;  // 正在播的 Audio，新一句打断旧的
+  var recording = false;  // 录音中禁止播放：播放与 SR 录音抢 AVAudioSession 会原生闪退
+  var pending = null;     // 录音中被拦下的台词，录音结束后再播
+  function stop() { try { if (current) { current.pause(); current = null; } } catch (e) {} }
+  function setRecording(on) {
+    recording = !!on;
+    if (recording) stop();
+    else if (pending) { var sc = pending; pending = null; setTimeout(function () { play(sc); }, 350); }
+  }
 
   function enabled() {
     try { return localStorage.getItem(LS_VOICE) !== '0'; } catch (e) { return true; }
@@ -44,6 +52,7 @@
   function play(scene, force) {
     if (!SCENES[scene]) return;
     if (!force && !enabled()) return;
+    if (recording && !force) { pending = scene; return; }   // 录音中不播，等松手后再播
     try {
       if (current) { current.pause(); current = null; }
       var a = new Audio(fileFor(scene, pick(scene)));
@@ -66,8 +75,11 @@
     play(h >= 5 && h < 11 ? 'greet_morning' : (h >= 18 || h < 5) ? 'greet_evening' : 'greet_day');
   }
   function init() {
-    var once = function () {
+    var once = function (ev) {
       document.removeEventListener('pointerdown', once, true);
+      // 首次触摸就是按住说话键时不打招呼，避免播放与录音同时抢音频会话
+      var t = ev && ev.target;
+      if (t && t.closest && t.closest('#mic-btn,#memo-mic-btn,#mv-retry')) return;
       greetOnFirstTouch();
     };
     document.addEventListener('pointerdown', once, true);
@@ -81,7 +93,7 @@
       });
     }
   }
-  global.VoicePack = { play: play, notifSound: notifSound, enabled: enabled, setEnabled: setEnabled, SCENES: SCENES, LS_VOICE: LS_VOICE };
+  global.VoicePack = { play: play, stop: stop, setRecording: setRecording, notifSound: notifSound, enabled: enabled, setEnabled: setEnabled, SCENES: SCENES, LS_VOICE: LS_VOICE };
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

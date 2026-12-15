@@ -1269,7 +1269,7 @@
   // ---------- 按住说话 ----------
   var SR = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition) || null;
   var WebSR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  var holding = false, banked = '', sessionText = '', srActive = false, webRec = null, permAsked = false;
+  var holding = false, banked = '', sessionText = '', srActive = false, srStarting = false, webRec = null, permAsked = false;
 
   function liveText() {
     var t = (banked + (banked && sessionText ? ' ' : '') + sessionText).trim();
@@ -1280,10 +1280,11 @@
 
   // 原生插件路径
   function nativeStart() {
-    if (!SR || !holding) return;
+    if (!SR || !holding || srStarting || srActive) return;   // 防重复 start（原生插件重复启动会闪退）
+    srStarting = true;
     SR.start({ language: I.speechLocale, partialResults: true, maxResults: 2, popup: false })
-      .then(function () { srActive = true; })
-      .catch(function () { srActive = false; if (holding) webStart(); });
+      .then(function () { srStarting = false; srActive = true; })
+      .catch(function () { srStarting = false; srActive = false; });   // 有原生插件时绝不回退 WebSR 双开识别器
   }
   function nativeBegin() {
     function go() { nativeStart(); }
@@ -1310,7 +1311,7 @@
         srActive = false;
         if (holding) { // 引擎自己断了：存好已听到的，立刻续听
           if (sessionText) { banked = (banked + ' ' + sessionText).trim(); sessionText = ''; liveText(); }
-          setTimeout(nativeStart, 60);
+          setTimeout(nativeStart, 300);   // 引擎自断后等音频会话释放再续听
         }
       } else srActive = true;
     });
@@ -1347,6 +1348,7 @@
     if (holding) return;
     if (!gate()) return;
     holding = true; banked = ''; sessionText = '';
+    if (window.VoicePack) VoicePack.setRecording(true);   // 停播互动语音，避免与录音抢音频会话
     $('mic-btn').classList.add('recording');
     $('mic-hint').textContent = T('mic_listening');
     setStatus(''); $('mic-live').textContent = '';
@@ -1360,6 +1362,7 @@
     $('mic-btn').classList.remove('recording');
     $('mic-hint').textContent = T('mic_hold');
     var finish = function () {
+      if (window.VoicePack) VoicePack.setRecording(false);
       var t = (banked + ' ' + sessionText).trim();
       banked = ''; sessionText = ''; $('mic-live').textContent = '';
       if (t) submitText(t); else setStatus(T('mic_nothing'));
