@@ -322,6 +322,8 @@
       return { id: ids[n.slot], title: T('app_title'),
                body: n.early ? T('memo_notif_early', { text: memo.text, time: memo.time || offWorkTime() }) : memo.text,
                schedule: { at: n.at },
+               // 时效性通知：突破专注模式/勿扰，亮屏+响声+震动（需 time-sensitive entitlement）
+               interruptionLevel: 'timeSensitive',
                sound: sound || 'default',
                extra: { memoId: memo.id, scene: scene, early: !!n.early } };
     });
@@ -368,6 +370,7 @@
         ln.schedule({ notifications: [{
           id: TEST_NOTIF_ID, title: T('app_title'), body: T('notif_test_body'),
           schedule: { at: new Date(Date.now() + 60000) },
+          interruptionLevel: 'timeSensitive',
           sound: sound || 'default',
           extra: { scene: scene, early: false, test: true }
         }] }).then(function () { showToast(T('notif_test_scheduled')); })
