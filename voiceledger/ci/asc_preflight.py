@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """App Store Connect helper for 语音记账 (runs in CI with the API key from GitHub secrets).
 
-  python3 ci/asc_preflight.py register   # App ID com.fhao.voiceledger (no extra capabilities). No fallback ID.
+  python3 ci/asc_preflight.py register   # App ID com.fhao.voiceledger + Time Sensitive Notifications capability. No fallback ID.
   python3 ci/asc_preflight.py record     # checks the App Store Connect app record exists (Apple's API can't create it)
   python3 ci/asc_preflight.py testflight # waits for the build, sets export compliance, ensures internal group 「自己」
                                          # and adds ASC_TESTER_EMAIL (workflow input; never committed) as internal tester
@@ -76,7 +76,8 @@ def register():
     data = call("GET", f"/bundleIds?filter[identifier]={BUNDLE_ID}&limit=200")["data"]
     got = [b for b in data if b["attributes"]["identifier"] == BUNDLE_ID and b["attributes"].get("platform") in ("IOS", "UNIVERSAL")]
     if got:
-        log(f"App ID {BUNDLE_ID} exists ({got[0]['id']})")
+        bid = got[0]["id"]
+        log(f"App ID {BUNDLE_ID} exists ({bid})")
     else:
         try:
             bid = call("POST", "/bundleIds", {"data": {"type": "bundleIds", "attributes": {
@@ -87,7 +88,27 @@ def register():
             summary([f"### ⛔ 无法注册 Bundle ID {BUNDLE_ID}", "", f"`{e.msg[:300]}`",
                      "", "这个 ID 可能已被别的开发者团队占用。本工作流不使用备用 ID，请人工确认后再跑。"])
             sys.exit(1)
-    log("No extra capabilities needed (speech recognition / microphone need only Info.plist usage strings).")
+    # Time Sensitive Notifications：备忘提醒突破专注模式/勿扰。
+    # entitlement 在 ios/App/App/App.entitlements；App ID 上也要开 capability，
+    # 否则 distribution profile 里没有该 entitlement，export 签名会失败。
+    # API 开失败不中断构建（Xcode automatic signing + allowProvisioningUpdates
+    # 也可能自动开），但明确打 warning，方便定位。
+    try:
+        caps = call("GET", f"/bundleIds/{bid}/bundleIdCapabilities?limit=200")["data"]
+        have = [c["attributes"].get("capabilityType") for c in caps]
+        if "USERNOTIFICATIONS_TIMESENSITIVE" in have:
+            log("Time Sensitive Notifications capability already enabled on App ID")
+        else:
+            call("POST", "/bundleIdCapabilities", {"data": {"type": "bundleIdCapabilities",
+                "attributes": {"capabilityType": "USERNOTIFICATIONS_TIMESENSITIVE"},
+                "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bid}}}}})
+            log("Enabled Time Sensitive Notifications capability on App ID")
+    except ApiError as e:
+        print(f"::warning::Could not enable Time Sensitive Notifications capability via ASC API: {e}")
+        summary(["### ⚠️ Time Sensitive capability 未能通过 API 开启",
+                 "", f"`{e.msg[:300]}`", "",
+                 "若 export 签名因此失败，去 developer.apple.com → Identifiers → "
+                 f"{BUNDLE_ID} 手动勾选 Time Sensitive Notifications 后重跑。"])
 
 # ---------------------------------------------------------------- record
 def find_app():
