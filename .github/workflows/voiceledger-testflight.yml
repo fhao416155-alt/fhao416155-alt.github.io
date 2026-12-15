@@ -96,6 +96,33 @@ jobs:
           echo "✅ LedgerNative (Keychain + StoreKit 2 plugin) pod + packageClassList present"
           if grep -q '"server"' ios/App/App/capacitor.config.json; then echo "::error::server block present; app must be self-contained"; exit 1; fi
 
+      # Time Sensitive Notifications（备忘提醒突破专注模式/勿扰）：entitlement 文件 +
+      # CODE_SIGN_ENTITLEMENTS 幂等注入，cap sync 重新生成 ios 工程时也不会丢。
+      - name: Ensure time-sensitive notification entitlement
+        run: |
+          python3 - <<'PY'
+          import os
+          ent = 'ios/App/App/App.entitlements'
+          if not os.path.exists(ent) or 'usernotifications.time-sensitive' not in open(ent).read():
+              os.makedirs(os.path.dirname(ent), exist_ok=True)
+              open(ent, 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n'
+                  '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+                  '<plist version="1.0">\n<dict>\n'
+                  '\t<key>com.apple.developer.usernotifications.time-sensitive</key>\n\t<true/>\n'
+                  '</dict>\n</plist>\n')
+              print('wrote', ent)
+          pbx = 'ios/App/App.xcodeproj/project.pbxproj'
+          s = open(pbx).read()
+          if 'CODE_SIGN_ENTITLEMENTS' not in s:
+              s = s.replace('CODE_SIGN_STYLE = Automatic;',
+                            'CODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n\t			CODE_SIGN_STYLE = Automatic;')
+              open(pbx, 'w').write(s)
+              print('injected CODE_SIGN_ENTITLEMENTS into pbxproj')
+          assert 'CODE_SIGN_ENTITLEMENTS = App/App.entitlements;' in open(pbx).read()
+          print('time-sensitive entitlement OK')
+          PY
+          cat ios/App/App/App.entitlements
+
       - name: Install App Store Connect API key
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -192,11 +219,14 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :application-identifier string $TEAM_ID.$BUNDLE_ID" "$ENT"
           /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $TEAM_ID" "$ENT"
           /usr/libexec/PlistBuddy -c "Add :get-task-allow bool false" "$ENT"
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.usernotifications.time-sensitive bool true" "$ENT"
           if [ -d "$APP/Frameworks" ]; then
             find "$APP/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) -exec codesign --force --sign - --timestamp=none {} \;
           fi
           codesign --force --sign - --timestamp=none --entitlements "$ENT" "$APP"
-          codesign -d --entitlements - "$APP"
+          codesign -d --entitlements - "$APP" | tee "$RUNNER_TEMP/entitlements.txt"
+          grep -q "com.apple.developer.usernotifications.time-sensitive" "$RUNNER_TEMP/entitlements.txt" || { echo "::error::time-sensitive entitlement missing from signed app"; exit 1; }
+          echo "✅ time-sensitive entitlement present in signed app"
 
       - name: Export + upload to App Store Connect / TestFlight
         env:
