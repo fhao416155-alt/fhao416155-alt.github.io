@@ -245,7 +245,35 @@
   function LN() {
     return (global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.LocalNotifications) || null;
   }
-  function notifIds(memo) {   // 由 memo id 派生两个稳定的 31 位整数 id
+  function isNative() {
+    return !!(global.Capacitor && global.Capacitor.isNativePlatform && global.Capacitor.isNativePlatform());
+  }
+  function showToast(text) {
+    if (global.LedgerToast) { global.LedgerToast(text); return; }
+    var box = $('toast'), txt = $('toast-text');   // app.js 未就绪时的兜底
+    if (!box || !txt) return;
+    txt.textContent = text;
+    var u = $('toast-undo'), p = $('toast-photo');
+    if (u) u.hidden = true;
+    if (p) p.hidden = true;
+    box.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { box.hidden = true; }, 6000);
+  }
+  // 由 memo id 派生两个稳定的通知 id（不同种子哈希，空间 20 亿，多条备忘不易撞）。
+  // 旧版 id 空间只有 1 亿，取消时新旧两套一起取消，避免升级后旧通知残留重复响。
+  function hashId(s, seed) {
+    var h = seed;
+    for (var i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+    return (h % 2000000000) + 1;
+  }
+  function notifIds(memo) {
+    var s = String(memo.id);
+    var a = hashId(s, 7), b = hashId(s, 131);
+    if (b === a) b += 1;
+    return [a, b];
+  }
+  function legacyNotifIds(memo) {
     var h = 0, s = String(memo.id);
     for (var i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
     var base = (h % 100000000) * 10;
@@ -253,31 +281,99 @@
   }
   function cancelNotifs(memo) {
     var ln = LN(); if (!ln) return;
-    try { ln.cancel({ notifications: notifIds(memo).map(function (id) { return { id: id }; }) }).catch(function () {}); } catch (e) {}
+    var ids = notifIds(memo).concat(legacyNotifIds(memo));
+    try { ln.cancel({ notifications: ids.map(function (id) { return { id: id }; }) }).catch(function () {}); } catch (e) {}
   }
-  function scheduleNotifs(memo) {
-    var ln = LN(); if (!ln || memo.done) return;
+  // 权限闸门：granted 才排；prompt 先请求；denied 明确 toast 引导去系统设置，不再静默失败。
+  // 注意插件 schedule() 的 promise 在原生 center.add 完成前就 resolve，权限被拒时
+  // add 的错误到不了 JS，所以必须在这里自己查权限，不能只靠 schedule 的 catch。
+  function withNotifPermission(ln, announce, go) {
+    function denied() { if (announce) showToast(T('memo_notif_denied')); }
+    function failed() { if (announce) showToast(T('memo_notif_fail')); }
+    try {
+      ln.checkPermissions().then(function (st) {
+        if (st && st.display === 'granted') { go(); return; }
+        if (st && st.display === 'denied') { denied(); return; }
+        ln.requestPermissions().then(function (r) {
+          if (r && r.display === 'granted') go(); else denied();
+        }).catch(failed);
+      }).catch(function () {
+        // 查权限本身失败时直接试排，schedule 的 catch 再兜底报错
+        go();
+      });
+    } catch (e) { failed(); }
+  }
+  function scheduleNotifs(memo, announce) {
+    if (memo.done) return;
+    var ln = LN();
+    if (!ln) {   // 网页环境没插件是正常的，静默；原生 App 里没插件说明构建有问题，要可见
+      if (announce && isNative()) showToast(T('memo_notif_unavailable'));
+      return;
+    }
     var ids = notifIds(memo);
     var list = planNotifs(memo, offWorkTime(), Date.now()).map(function (n) {
       // 搞怪语音通知声：带时间的备忘用 remind_*，无时间（下班提醒）用 offwork_*。
-      // iOS 自定义通知声需把 mp3 同步进原生工程 bundle 并在 CI cap sync 后生效；文件已备好在 www/assets/voice/。
+      // sound 给 bundle 内路径（cap sync 后 www 在 public/ 下）；文件找不到或格式
+      // 不被 iOS 通知声支持时系统自动用默认声，通知本身不会被丢弃。
+      // 语音开关关时也要有默认声——不写 sound 字段的话通知是完全静音的。
       var scene = memo.time ? (n.early ? 'remind_early' : 'remind_now')
                             : (n.early ? 'offwork_early' : 'offwork_now');
       var sound = global.VoicePack ? global.VoicePack.notifSound(scene) : null;
-      var notif = { id: ids[n.slot], title: T('app_title'),
+      return { id: ids[n.slot], title: T('app_title'),
                body: n.early ? T('memo_notif_early', { text: memo.text, time: memo.time || offWorkTime() }) : memo.text,
-               schedule: { at: n.at } };
-      if (sound) notif.sound = sound;
-      return notif;
+               schedule: { at: n.at },
+               sound: sound || 'default',
+               extra: { memoId: memo.id, scene: scene, early: !!n.early } };
     });
-    if (!list.length) return;
-    function go() { try { ln.schedule({ notifications: list }).catch(function () {}); } catch (e) {} }
-    try {
-      ln.checkPermissions().then(function (st) {
-        if (st && st.display === 'granted') go();
-        else ln.requestPermissions().then(function (r) { if (r && r.display === 'granted') go(); }).catch(function () {});
-      }).catch(go);
-    } catch (e) {}
+    if (!list.length) {
+      // 今天的时间已经过了还设提醒：明确告诉用户不会响，别让人干等
+      if (announce && memo.time && memo.date === todayISO()) showToast(T('memo_notif_past'));
+      return;
+    }
+    withNotifPermission(ln, announce, function () {
+      try {
+        ln.schedule({ notifications: list }).catch(function () {
+          if (announce) showToast(T('memo_notif_fail'));
+        });
+      } catch (e) { if (announce) showToast(T('memo_notif_fail')); }
+    });
+  }
+  // 前台到点：iOS 横幅可能被专注模式压掉，App 内再播一句互动语音 + toast 兜底。
+  // 点通知进 App 时切到备忘页。
+  var notifListenersBound = false;
+  function bindNotifListeners() {
+    var ln = LN();
+    if (!ln || !ln.addListener || notifListenersBound) return;
+    notifListenersBound = true;
+    ln.addListener('localNotificationReceived', function (n) {
+      var scene = (n && n.extra && n.extra.scene) || 'remind_now';
+      if (n && n.body) showToast(n.body);
+      if (global.VoicePack) setTimeout(function () { global.VoicePack.play(scene); }, 600);
+    });
+    ln.addListener('localNotificationActionPerformed', function (ev) {
+      if (ev && ev.actionId && ev.actionId !== 'tap') return;
+      var btn = document.querySelector('.tabbar button[data-tab="memo"]');
+      if (btn) btn.click();
+    });
+  }
+  // 设置页「测试提醒」：1 分钟后一条，方便真机验证权限/专注模式/声音
+  var TEST_NOTIF_ID = 2000000005;   // 备忘 id 上限 20 亿，不会撞
+  function scheduleTestNotif() {
+    var ln = LN();
+    if (!ln) { showToast(T(isNative() ? 'memo_notif_unavailable' : 'memo_notif_fail')); return; }
+    withNotifPermission(ln, true, function () {
+      var scene = 'remind_now';
+      var sound = global.VoicePack ? global.VoicePack.notifSound(scene) : null;
+      try {
+        ln.schedule({ notifications: [{
+          id: TEST_NOTIF_ID, title: T('app_title'), body: T('notif_test_body'),
+          schedule: { at: new Date(Date.now() + 60000) },
+          sound: sound || 'default',
+          extra: { scene: scene, early: false, test: true }
+        }] }).then(function () { showToast(T('notif_test_scheduled')); })
+          .catch(function () { showToast(T('memo_notif_fail')); });
+      } catch (e) { showToast(T('memo_notif_fail')); }
+    });
   }
 
   // ---------- 渲染 ----------
@@ -343,7 +439,7 @@
     var p = parseMemo(raw, { now: new Date(), offWork: offWorkTime() });
     if (timeOverride) p.time = timeOverride;   // 确认框里手动改的时间优先于解析结果
     var memo = { id: uid(), text: p.text, date: p.date, time: p.time, items: p.items, done: false, createdAt: Date.now() };
-    memos.push(memo); saveMemos(); render(); scheduleNotifs(memo);
+    memos.push(memo); saveMemos(); render(); scheduleNotifs(memo, true);
     if (global.VoicePack) global.VoicePack.play('memo_add');
     return memo;
   }
@@ -480,6 +576,9 @@
 
   function init() {
     loadMemos();
+    bindNotifListeners();
+    var testBtn = $('notif-test-btn');
+    if (testBtn) testBtn.addEventListener('click', scheduleTestNotif);
     var addBtn = $('memo-add-btn'); if (!addBtn) return;
     addBtn.addEventListener('click', doAdd);
     $('memo-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') doAdd(); });
@@ -535,7 +634,7 @@
       if (doneBtn) {
         var m1 = findMemo(doneBtn.getAttribute('data-memo-done')); if (!m1) return;
         m1.done = !m1.done;
-        if (m1.done) cancelNotifs(m1); else scheduleNotifs(m1);
+        if (m1.done) cancelNotifs(m1); else scheduleNotifs(m1, true);
         saveMemos(); render();
         if (m1.done && global.VoicePack) global.VoicePack.play('memo_done');
         return;
@@ -577,7 +676,7 @@
         return { text: x, done: !!(old && old.text === x && old.done) };
       }) : null;
       saveMemos(); closeEdit(); render();
-      if (!m.done) scheduleNotifs(m);
+      if (!m.done) scheduleNotifs(m, true);
     });
 
     // 设置页「下班时间」

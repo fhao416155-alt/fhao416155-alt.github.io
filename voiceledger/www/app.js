@@ -497,6 +497,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { $('toast').hidden = true; }, photoId ? 8000 : 4500);
   }
+  window.LedgerToast = function (text) { toast(text); };   // 备忘提醒等外部模块共用
   var lastPhotoId = null;
   $('toast-undo').addEventListener('click', function () {
     if (lastAddedId) {

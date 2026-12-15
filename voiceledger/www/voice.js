@@ -61,10 +61,11 @@
       if (p && p.catch) p.catch(function () {});   // 自动播放被拦等情况静默
     } catch (e) {}
   }
-  // 通知自定义声音文件名（iOS 需把音频同步进原生工程，见 memo.js 注释）；随机一句
+  // 通知自定义声音：给 bundle 内路径（cap sync 后 www 在 public/ 下），随机一句。
+  // 找不到文件或 mp3 不被 iOS 通知声支持时系统用默认声，通知不会被丢弃（见 memo.js）。
   function notifSound(scene) {
     if (!SCENES[scene] || !enabled()) return null;
-    return scene + '_' + pick(scene) + '.mp3';
+    return 'public/assets/voice/' + langDir() + '/' + scene + '_' + pick(scene) + '.mp3';
   }
   // 打开 App 打招呼：等首次触摸/点击后再播，避免自动播放被拦；每会话一次
   var greeted = false;
