@@ -72,7 +72,7 @@ def ensure_bundle(identifier, name):
         bid_id = res["data"]["id"]
         print(f"Registered Bundle ID: {identifier} (id={bid_id}, name={name})")
 
-    caps = call("GET", f"/bundleIds/{bid_id}/bundleIdCapabilities?limit=50").get("data", [])
+    caps = call("GET", f"/bundleIds/{bid_id}/bundleIdCapabilities").get("data", [])
     cap_types = [c["attributes"]["capabilityType"] for c in caps]
     print(f"  Current capabilities for {identifier}: {cap_types}")
     if "APP_GROUPS" not in cap_types:
