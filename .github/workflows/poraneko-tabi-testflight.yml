@@ -1,4 +1,4 @@
-# Build 喵拍旅账 (poraneko-tabi-ios/ subfolder) on a cloud Mac and upload it to TestFlight.
+# Register PoranekoTabi Bundle IDs + APP_GROUPS, check ASC App record, and upload to TestFlight.
 # Manual trigger ONLY (workflow_dispatch). Never submits for App Store review, never adds external testers.
 name: 喵拍旅账 iOS → TestFlight
 
@@ -20,7 +20,48 @@ env:
   WIDGET_BUNDLE_ID: com.fhao.poranekotabi.widget
 
 jobs:
+  register_and_check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: poraneko-tabi-ios
+    outputs:
+      app_exists: ${{ steps.asc.outputs.app_exists }}
+      app_id: ${{ steps.asc.outputs.app_id }}
+      build_number: ${{ steps.asc.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8" ]; then echo "::error::Missing ASC_KEY_ID / ASC_KEY_P8 secrets"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/asc"
+          KEY="$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+
+      - name: Register Bundle IDs + APP_GROUPS and check ASC App record
+        id: asc
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
+          "$RUNNER_TEMP/venv/bin/python" ci/asc_register_and_check.py
+
+      - name: Remove API key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
+
   testflight:
+    needs: register_and_check
+    if: needs.register_and_check.outputs.app_exists == 'true'
     runs-on: macos-15
     timeout-minutes: 60
     defaults:
@@ -54,21 +95,17 @@ jobs:
           if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
           echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
 
-      - name: Read-only App Store Connect preflight check
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      - name: Resolve build number
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
-          "$RUNNER_TEMP/venv/bin/python" ci/asc_check_readonly.py pre
-          if [ -n "${{ github.event.inputs.build_number_override }}" ]; then
-            echo "BUILD_NUMBER=${{ github.event.inputs.build_number_override }}" >> "$GITHUB_ENV"
-          fi
+          BN="${{ github.event.inputs.build_number_override }}"
+          if [ -z "$BN" ]; then BN="${{ needs.register_and_check.outputs.build_number }}"; fi
+          if [ -z "$BN" ]; then BN="1"; fi
+          echo "BUILD_NUMBER=$BN" >> "$GITHUB_ENV"
+          echo "ASC_APP_ID=${{ needs.register_and_check.outputs.app_id }}" >> "$GITHUB_ENV"
+          echo "Using BUILD_NUMBER=$BN"
 
       - name: Archive (unsigned; signed for distribution at export)
         run: |
-          echo "Using BUILD_NUMBER=$BUILD_NUMBER, ASC_APP_EXISTS=$ASC_APP_EXISTS"
           set -o pipefail
           xcodebuild archive \
             -project PoranekoTabi.xcodeproj -scheme PoranekoTabi -configuration Release \
@@ -80,7 +117,7 @@ jobs:
             | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*(sign|provision)|\*\* ARCHIVE" || true
           test -d "$RUNNER_TEMP/PoranekoTabi.xcarchive" || { tail -200 "$RUNNER_TEMP/archive.log"; exit 1; }
           APP="$RUNNER_TEMP/PoranekoTabi.xcarchive/Products/Applications/PoranekoTabi.app"
-          test -d "$APP" || { echo "::error::PoranekoTabi.app missing from archive"; ls -R "$RUNNER_TEMP/PoranekoTabi.xcarchive/Products" | head -50; exit 1; }
+          test -d "$APP" || { echo "::error::PoranekoTabi.app missing from archive"; exit 1; }
           echo "APP_PATH=$APP" >> "$GITHUB_ENV"
 
       - name: Verify built app + widget and ad-hoc sign with entitlements
@@ -88,10 +125,6 @@ jobs:
           APP="$APP_PATH"
           WIDGET="$APP/PlugIns/PoranekoWidgetExtension.appex"
           test -d "$WIDGET" || { echo "::error::PoranekoWidgetExtension.appex missing"; exit 1; }
-          echo "App Bundle ID: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
-          echo "App Version: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist"))"
-          echo "Widget Bundle ID: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$WIDGET/Info.plist")"
-          echo "Widget Version: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$WIDGET/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$WIDGET/Info.plist"))"
 
           WENT="$RUNNER_TEMP/widget.entitlements"
           cp PoranekoWidget/PoranekoWidget.entitlements "$WENT"
@@ -109,8 +142,6 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $TEAM_ID" "$ENT"
           /usr/libexec/PlistBuddy -c "Add :get-task-allow bool false" "$ENT"
           codesign --force --sign - --timestamp=none --entitlements "$ENT" "$APP"
-          codesign -d --entitlements - "$APP"
-          codesign -d --entitlements - "$WIDGET"
 
       - name: Export + upload to App Store Connect / TestFlight
         env:
@@ -133,6 +164,8 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
           "$RUNNER_TEMP/venv/bin/python" ci/asc_check_readonly.py post
 
       - name: Keep build logs (no keys or ipa)
