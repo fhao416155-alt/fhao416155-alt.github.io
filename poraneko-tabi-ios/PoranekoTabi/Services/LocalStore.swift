@@ -1,0 +1,289 @@
+import Combine
+import UIKit
+import WidgetKit
+
+@MainActor
+final class LocalStore: ObservableObject {
+    @Published private(set) var snapshot: StoreSnapshot
+    @Published var demoMode: Bool {
+        didSet {
+            defaults.set(demoMode, forKey: demoKey)
+            applyDemoMode()
+        }
+    }
+
+    let directory: URL
+    private let defaults: UserDefaults
+    private let demoKey = "poraneko.demoMode"
+    private var isApplyingDemo = false
+
+    init(directory: URL? = nil, defaults: UserDefaults = .standard, loadDemo: Bool = false) {
+        let folder = directory ?? AppGroup.storeDirectory()
+        self.directory = folder
+        self.defaults = defaults
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: folder.appendingPathComponent("photos"), withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: folder.appendingPathComponent("tickets"), withIntermediateDirectories: true)
+        if let loaded = try? StorePersistence.load(from: folder) {
+            snapshot = loaded
+        } else if loadDemo {
+            snapshot = DemoData.snapshot()
+        } else {
+            snapshot = .empty
+        }
+        demoMode = defaults.bool(forKey: demoKey)
+        if UITestLaunch.requestsDemoData {
+            defaults.set(true, forKey: demoKey)
+            demoMode = true
+        }
+        if demoMode {
+            isApplyingDemo = true
+            ensureDemoContent()
+            try? StorePersistence.save(snapshot, to: folder)
+            isApplyingDemo = false
+        }
+        refreshWidgetSnapshot()
+    }
+
+    static func preview() -> LocalStore {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("poraneko-preview-\(UUID().uuidString)", isDirectory: true)
+        let defaults = UserDefaults(suiteName: "preview.\(UUID().uuidString)") ?? .standard
+        return LocalStore(directory: directory, defaults: defaults, loadDemo: true)
+    }
+
+    var entries: [JournalEntry] {
+        snapshot.entries.sorted { $0.captureDate > $1.captureDate }
+    }
+
+    var tickets: [TicketStub] {
+        snapshot.tickets.sorted { $0.date > $1.date }
+    }
+
+    var wishlist: [WishlistItem] {
+        snapshot.wishlist.sorted { $0.createdAt > $1.createdAt }
+    }
+
+    var visitedPrefectureCodes: Set<String> {
+        Set(snapshot.entries.compactMap(\.prefectureCode))
+    }
+
+    var featuredEntry: JournalEntry? {
+        entries.first(where: \.isFavorite) ?? entries.first
+    }
+
+    func entry(id: UUID) -> JournalEntry? {
+        snapshot.entries.first { $0.id == id }
+    }
+
+    func image(for entry: JournalEntry, composited: Bool = true) -> UIImage? {
+        let path = composited ? (entry.compositedRelativePath ?? entry.photoRelativePath) : entry.photoRelativePath
+        return image(relativePath: path)
+    }
+
+    func image(relativePath: String?) -> UIImage? {
+        guard let relativePath, !relativePath.isEmpty else { return nil }
+        let url = directory.appendingPathComponent(relativePath)
+        return UIImage(contentsOfFile: url.path)
+    }
+
+    func addEntry(_ entry: JournalEntry, original: UIImage, composited: UIImage) throws {
+        var stored = entry
+        stored.photoRelativePath = "photos/\(entry.id.uuidString).jpg"
+        stored.compositedRelativePath = "photos/\(entry.id.uuidString)-flat.jpg"
+        stored.updatedAt = Date()
+        try writeJPEG(original, relativePath: stored.photoRelativePath)
+        try writeJPEG(composited, relativePath: stored.compositedRelativePath ?? stored.photoRelativePath)
+        snapshot.entries.removeAll { $0.id == stored.id }
+        snapshot.entries.append(stored)
+        commit()
+    }
+
+    func updateEntry(_ entry: JournalEntry, original: UIImage? = nil, composited: UIImage? = nil) throws {
+        guard let index = snapshot.entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        var stored = entry
+        stored.updatedAt = Date()
+        if let original {
+            if stored.photoRelativePath.isEmpty {
+                stored.photoRelativePath = "photos/\(entry.id.uuidString).jpg"
+            }
+            try writeJPEG(original, relativePath: stored.photoRelativePath)
+        }
+        if let composited {
+            let path = stored.compositedRelativePath ?? "photos/\(entry.id.uuidString)-flat.jpg"
+            stored.compositedRelativePath = path
+            try writeJPEG(composited, relativePath: path)
+        }
+        snapshot.entries[index] = stored
+        commit()
+    }
+
+    func deleteEntry(id: UUID) {
+        guard let entry = entry(id: id) else { return }
+        removeFile(entry.photoRelativePath)
+        if let flat = entry.compositedRelativePath {
+            removeFile(flat)
+        }
+        snapshot.entries.removeAll { $0.id == id }
+        commit()
+    }
+
+    func addTicket(_ ticket: TicketStub, photo: UIImage?) throws {
+        var stored = ticket
+        if let photo {
+            let path = "tickets/\(ticket.id.uuidString).jpg"
+            try writeJPEG(photo, relativePath: path)
+            stored.photoRelativePath = path
+        }
+        snapshot.tickets.removeAll { $0.id == stored.id }
+        snapshot.tickets.append(stored)
+        commit()
+    }
+
+    func updateTicket(_ ticket: TicketStub, photo: UIImage? = nil) throws {
+        var stored = ticket
+        if let photo {
+            let path = stored.photoRelativePath ?? "tickets/\(ticket.id.uuidString).jpg"
+            try writeJPEG(photo, relativePath: path)
+            stored.photoRelativePath = path
+        }
+        if let index = snapshot.tickets.firstIndex(where: { $0.id == ticket.id }) {
+            snapshot.tickets[index] = stored
+        } else {
+            snapshot.tickets.append(stored)
+        }
+        commit()
+    }
+
+    func deleteTicket(id: UUID) {
+        if let ticket = snapshot.tickets.first(where: { $0.id == id }), let path = ticket.photoRelativePath {
+            removeFile(path)
+        }
+        snapshot.tickets.removeAll { $0.id == id }
+        commit()
+    }
+
+    func addWishlist(_ item: WishlistItem) {
+        snapshot.wishlist.removeAll { $0.id == item.id }
+        snapshot.wishlist.append(item)
+        commit()
+    }
+
+    func deleteWishlist(id: UUID) {
+        snapshot.wishlist.removeAll { $0.id == id }
+        commit()
+    }
+
+    func equipAccessory(_ accessoryID: String?) {
+        snapshot.companion.equippedAccessoryID = accessoryID
+        commit(sync: false)
+    }
+
+    private func applyDemoMode() {
+        guard !isApplyingDemo else { return }
+        isApplyingDemo = true
+        defer { isApplyingDemo = false }
+        if demoMode {
+            ensureDemoContent()
+        } else {
+            snapshot.entries.removeAll { $0.isDemo }
+            snapshot.tickets.removeAll { $0.isDemo }
+            snapshot.wishlist.removeAll { $0.isDemo }
+        }
+        commit()
+    }
+
+    private func ensureDemoContent() {
+        guard !snapshot.entries.contains(where: \.isDemo) else { return }
+        let demo = DemoData.snapshot()
+        var demoEntries = demo.entries
+        for index in demoEntries.indices {
+            attachDemoPhoto(&demoEntries[index])
+        }
+        snapshot.entries.append(contentsOf: demoEntries)
+        snapshot.tickets.append(contentsOf: demo.tickets)
+        snapshot.wishlist.append(contentsOf: demo.wishlist)
+        if snapshot.companion.equippedAccessoryID == nil {
+            snapshot.companion.equippedAccessoryID = demo.companion.equippedAccessoryID
+        }
+        StorePersistence.syncDerived(&snapshot)
+    }
+
+    /// Writes the bundled artist demo photo for a demo entry into the photos folder.
+    private func attachDemoPhoto(_ entry: inout JournalEntry) {
+        guard entry.isDemo, entry.photoRelativePath.isEmpty,
+              let photo = DemoData.bundledPhoto(for: entry) else { return }
+        let path = "photos/\(entry.id.uuidString).jpg"
+        do {
+            try writeJPEG(photo, relativePath: path)
+            entry.photoRelativePath = path
+            if !entry.stickers.isEmpty {
+                let flat = "photos/\(entry.id.uuidString)-flat.jpg"
+                try writeJPEG(StickerCompositor.composite(image: photo, stickers: entry.stickers), relativePath: flat)
+                entry.compositedRelativePath = flat
+            }
+        } catch {
+            // Leave the path empty; EntryPhoto falls back to the bundled image directly.
+        }
+    }
+
+    private func commit(sync: Bool = true) {
+        if sync {
+            StorePersistence.syncDerived(&snapshot)
+        }
+        try? StorePersistence.save(snapshot, to: directory)
+        refreshWidgetSnapshot()
+    }
+
+    private func refreshWidgetSnapshot() {
+        let visited = visitedPrefectureCodes.count
+        let chosen = snapshot.entries.filter(\.isFavorite)
+        let pool = chosen.isEmpty ? entries : chosen.sorted { $0.captureDate > $1.captureDate }
+        let snapshotModel: WidgetSnapshot
+        if pool.isEmpty {
+            snapshotModel = WidgetSnapshot(
+                hasMemory: false,
+                location: "ぽらねこ旅",
+                dateText: "",
+                progressText: "\(visited)/47",
+                subtitle: "きょうの思い出",
+                hasPhoto: false
+            )
+        } else {
+            let day = Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 0
+            let entry = pool[day % pool.count]
+            let image = image(for: entry, composited: true)
+            var hasPhoto = false
+            if let image {
+                let small = PhotoImportService.downscaled(image, maxDimension: 900)
+                if let data = small.jpegData(compressionQuality: 0.85) {
+                    let url = SnapshotStore.widgetPhotoURL(directory: directory)
+                    try? data.write(to: url, options: .atomic)
+                    hasPhoto = true
+                }
+            }
+            snapshotModel = WidgetSnapshot(
+                hasMemory: true,
+                location: entry.placeLine,
+                dateText: EXIFDate.dayString(entry.captureDate),
+                progressText: "\(visited)/47",
+                subtitle: entry.spotNotes.isEmpty ? entry.foodNotes : entry.spotNotes,
+                hasPhoto: hasPhoto
+            )
+        }
+        try? SnapshotStore.write(snapshotModel, directory: directory)
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    private func writeJPEG(_ image: UIImage, relativePath: String) throws {
+        let url = directory.appendingPathComponent(relativePath)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        guard let data = image.jpegData(compressionQuality: 0.9) else { return }
+        try data.write(to: url, options: .atomic)
+    }
+
+    private func removeFile(_ relativePath: String) {
+        guard !relativePath.isEmpty else { return }
+        try? FileManager.default.removeItem(at: directory.appendingPathComponent(relativePath))
+    }
+}

@@ -1,0 +1,123 @@
+{
+  "canvasSize": {
+    "width": 1024,
+    "height": 1024
+  },
+  "base": "mascot/cat_base.png",
+  "baseBounds": {
+    "x": 249,
+    "y": 205,
+    "w": 526,
+    "h": 740
+  },
+  "accessories": [
+    {
+      "id": "acc_kyoto_foxmask",
+      "file": "mascot/acc_kyoto_foxmask.png",
+      "souvenirSticker": "stickers/souvenir_kyoto_foxmask.png",
+      "slot": "hat",
+      "prefectureId": "JP-26",
+      "nameJa": "京都きつねベレー",
+      "anchorCenter": {
+        "x": 465,
+        "y": 235
+      },
+      "bbox": {
+        "x": 262,
+        "y": 77,
+        "w": 406,
+        "h": 315
+      }
+    },
+    {
+      "id": "acc_tokyo_tower",
+      "file": "mascot/acc_tokyo_tower.png",
+      "souvenirSticker": "stickers/souvenir_tokyo_tower.png",
+      "slot": "clip",
+      "prefectureId": "JP-13",
+      "nameJa": "東京いちごタワー",
+      "anchorCenter": {
+        "x": 640,
+        "y": 285
+      },
+      "bbox": {
+        "x": 526,
+        "y": 160,
+        "w": 227,
+        "h": 249
+      }
+    },
+    {
+      "id": "acc_osaka_takoyaki",
+      "file": "mascot/acc_osaka_takoyaki.png",
+      "souvenirSticker": "stickers/souvenir_osaka_takoyaki.png",
+      "slot": "hat",
+      "prefectureId": "JP-27",
+      "nameJa": "大阪たこやき帽",
+      "anchorCenter": {
+        "x": 512,
+        "y": 215
+      },
+      "bbox": {
+        "x": 346,
+        "y": 40,
+        "w": 332,
+        "h": 350
+      }
+    },
+    {
+      "id": "acc_hokkaido_snow",
+      "file": "mascot/acc_hokkaido_snow.png",
+      "souvenirSticker": "stickers/souvenir_hokkaido_snow.png",
+      "slot": "ears",
+      "prefectureId": "JP-01",
+      "nameJa": "北海道ゆき耳あて",
+      "anchorCenter": {
+        "x": 512,
+        "y": 203
+      },
+      "bbox": {
+        "x": 262,
+        "y": 56,
+        "w": 500,
+        "h": 295
+      }
+    },
+    {
+      "id": "acc_okinawa_hibiscus",
+      "file": "mascot/acc_okinawa_hibiscus.png",
+      "souvenirSticker": "stickers/souvenir_okinawa_hibiscus.png",
+      "slot": "hat",
+      "prefectureId": "JP-47",
+      "nameJa": "沖縄ハイビスカス帽",
+      "anchorCenter": {
+        "x": 512,
+        "y": 210
+      },
+      "bbox": {
+        "x": 286,
+        "y": 33,
+        "w": 452,
+        "h": 354
+      }
+    },
+    {
+      "id": "acc_fuji_bandana",
+      "file": "mascot/acc_fuji_bandana.png",
+      "souvenirSticker": "stickers/souvenir_fuji_bandana.png",
+      "slot": "neck",
+      "prefectureId": "JP-19",
+      "nameJa": "富士山バンダナ",
+      "anchorCenter": {
+        "x": 512,
+        "y": 668
+      },
+      "bbox": {
+        "x": 390,
+        "y": 571,
+        "w": 244,
+        "h": 193
+      }
+    }
+  ]
+}

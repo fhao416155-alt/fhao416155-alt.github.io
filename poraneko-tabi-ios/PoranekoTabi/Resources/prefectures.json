@@ -1,0 +1,476 @@
+{
+  "version": 1,
+  "count": 47,
+  "prefectures": [
+    {
+      "id": "jp01",
+      "prefectureJa": "北海道",
+      "prefectureZh": "北海道",
+      "regionZh": "北海道",
+      "titleJa": "北海道・小樽の雪あかり",
+      "titleZh": "北海道・小樽雪灯与雪人",
+      "sceneDescZh": "两个穿着毛绒冬装斗篷的小女孩在雪灯点缀的小樽运河边一起给可爱雪人围上红围巾，一只蓬松小红狐狸在雪堆旁好奇张望。",
+      "file": "jp01.png"
+    },
+    {
+      "id": "jp02",
+      "prefectureJa": "青森県",
+      "prefectureZh": "青森县",
+      "regionZh": "东北",
+      "titleJa": "青森・りんごと桜の丘",
+      "titleZh": "青森・红苹果与弘前春樱",
+      "sceneDescZh": "穿着粉色针织开衫和贝雷帽的小女孩在阳光洒满的果园里踮脚摘下红彤彤的大苹果，远处是樱花环绕的弘前城。",
+      "file": "jp02.png"
+    },
+    {
+      "id": "jp03",
+      "prefectureJa": "岩手県",
+      "prefectureZh": "岩手县",
+      "regionZh": "东北",
+      "titleJa": "岩手・紅葉とわんこそば",
+      "titleZh": "岩手・红叶古寺与碗子荞麦面",
+      "sceneDescZh": "两个穿着秋日和风羽织的小女孩坐在木质回廊上，开心地捧着叠高高的红色漆器碗子荞麦面，金红枫叶随风飘落。",
+      "file": "jp03.png"
+    },
+    {
+      "id": "jp04",
+      "prefectureJa": "宮城県",
+      "prefectureZh": "宫城县",
+      "regionZh": "东北",
+      "titleJa": "宮城・松島めぐりの小舟",
+      "titleZh": "宫城・松岛湾海风游船",
+      "sceneDescZh": "穿着水手领连衣裙和小草帽的小女孩趴在木质游船栏杆上，开心指着金色夕阳下松林点缀的松岛小岛和飞翔的海鸥。",
+      "file": "jp04.png"
+    },
+    {
+      "id": "jp05",
+      "prefectureJa": "秋田県",
+      "prefectureZh": "秋田县",
+      "regionZh": "东北",
+      "titleJa": "秋田・枝垂れ桜と秋田犬",
+      "titleZh": "秋田・角馆垂樱与毛绒秋田犬",
+      "sceneDescZh": "在角馆垂枝樱花下的黑木武家屋敷小道上，一个小女孩蹲着温柔抚摸笑眯眯的毛绒小秋田犬，另一个举着复古拍立得拍照。",
+      "file": "jp05.png"
+    },
+    {
+      "id": "jp06",
+      "prefectureJa": "山形県",
+      "prefectureZh": "山形县",
+      "regionZh": "东北",
+      "titleJa": "山形・銀山温泉の雪夜",
+      "titleZh": "山形・银山温泉雪夜灯火",
+      "sceneDescZh": "穿着毛领冬日和风外套的小女孩站在银山温泉雪桥边，双手捧着暖呼呼的红樱桃热饮杯回眸微笑，两岸木造旅馆灯火闪烁。",
+      "file": "jp06.png"
+    },
+    {
+      "id": "jp07",
+      "prefectureJa": "福島県",
+      "prefectureZh": "福岛县",
+      "regionZh": "东北",
+      "titleJa": "福島・大内宿とあかべこ",
+      "titleZh": "福岛・大内宿茅草屋与红牛",
+      "sceneDescZh": "两个穿着秋日针织毛衣的小女孩手挽手漫步在大内宿茅草屋老街上，一人怀里抱着可爱的传统小红牛玩偶。",
+      "file": "jp07.png"
+    },
+    {
+      "id": "jp08",
+      "prefectureJa": "茨城県",
+      "prefectureZh": "茨城县",
+      "regionZh": "关东",
+      "titleJa": "茨城・ネモフィラの青い丘",
+      "titleZh": "茨城・常陆粉蝶花海蓝丘",
+      "sceneDescZh": "穿着白色连衣裙和蓝丝带草帽的小女孩张开双臂，在无边无际的天蓝色粉蝶花山丘上开心转圈。",
+      "file": "jp08.png"
+    },
+    {
+      "id": "jp09",
+      "prefectureJa": "栃木県",
+      "prefectureZh": "栃木县",
+      "regionZh": "关东",
+      "titleJa": "栃木・ふじの花トンネル",
+      "titleZh": "栃木・梦幻紫藤花瀑隧道",
+      "sceneDescZh": "两个穿着淡紫与奶油色春装和服的小女孩站在如梦似幻的紫藤花瀑下，一人伸手接飘落的花瓣，一人仰头赞叹。",
+      "file": "jp09.png"
+    },
+    {
+      "id": "jp10",
+      "prefectureJa": "群馬県",
+      "prefectureZh": "群马县",
+      "regionZh": "关东",
+      "titleJa": "群馬・草津のゆけむり",
+      "titleZh": "群马・草津温泉热气汤畑",
+      "sceneDescZh": "两个穿着温泉浴衣、头顶折叠小毛巾的小女孩坐在木凳上，手提木澡盆笑得甜甜的，身后是热气腾腾的翠绿草津汤畑。",
+      "file": "jp10.png"
+    },
+    {
+      "id": "jp11",
+      "prefectureJa": "埼玉県",
+      "prefectureZh": "埼玉县",
+      "regionZh": "关东",
+      "titleJa": "埼玉・川越の時の鐘さんぽ",
+      "titleZh": "埼玉・川越时之钟与烤红薯",
+      "sceneDescZh": "穿着大正浪漫风和服的小女孩捧着热乎乎的烤红薯甜点，开心地漫步在川越标志性木造时之钟前的石板花道上。",
+      "file": "jp11.png"
+    },
+    {
+      "id": "jp12",
+      "prefectureJa": "千葉県",
+      "prefectureZh": "千叶县",
+      "regionZh": "关东",
+      "titleJa": "千葉・菜の花とレトロ列車",
+      "titleZh": "千叶・油菜花田复古小火车",
+      "sceneDescZh": "两个戴着草帽的小女孩站在金黄灿烂的油菜花田旁，兴奋地朝驶过的黄色复古小火车挥手打招呼。",
+      "file": "jp12.png"
+    },
+    {
+      "id": "jp13",
+      "prefectureJa": "東京都",
+      "prefectureZh": "东京都",
+      "regionZh": "关东",
+      "titleJa": "東京・タワーと桜ピクニック",
+      "titleZh": "东京・东京塔下的樱花野餐",
+      "sceneDescZh": "两个穿着东京时尚春装的小女孩坐在草坪格子野餐垫上分享草莓可丽饼，身后红白相间的东京塔耸立在粉红樱花海中。",
+      "file": "jp13.png"
+    },
+    {
+      "id": "jp14",
+      "prefectureJa": "神奈川県",
+      "prefectureZh": "神奈川县",
+      "regionZh": "关东",
+      "titleJa": "神奈川・湘南の海辺電車",
+      "titleZh": "神奈川・湘南海岸复古江之电",
+      "sceneDescZh": "穿着夏日奶油白连衣裙戴草帽的小女孩站在海边铁道旁，欢快地朝驶过蔚蓝海面的绿色复古江之电挥手。",
+      "file": "jp14.png"
+    },
+    {
+      "id": "jp15",
+      "prefectureJa": "新潟県",
+      "prefectureZh": "新潟县",
+      "regionZh": "中部",
+      "titleJa": "新潟・夏の夜空の大花火",
+      "titleZh": "新潟・长冈夏夜绚烂花火",
+      "sceneDescZh": "两个穿着夏日碎花浴衣的小女孩肩并肩坐在河畔草坡上，摇着团扇仰望倒映在江面上的漫天金色与粉色大烟花。",
+      "file": "jp15.png"
+    },
+    {
+      "id": "jp16",
+      "prefectureJa": "富山県",
+      "prefectureZh": "富山县",
+      "regionZh": "中部",
+      "titleJa": "富山・チューリップと雪山",
+      "titleZh": "富山・郁金香花海与立山雪峰",
+      "sceneDescZh": "穿着鹅黄色春装连衣裙的小女孩轻蹲在五彩缤纷的郁金香花田间闻花香，远处巍峨的立山雪峰在蓝天下闪耀。",
+      "file": "jp16.png"
+    },
+    {
+      "id": "jp17",
+      "prefectureJa": "石川県",
+      "prefectureZh": "石川县",
+      "regionZh": "中部",
+      "titleJa": "石川・兼六園と金箔ソフト",
+      "titleZh": "石川・兼六园灯笼与金箔甜筒",
+      "sceneDescZh": "两个穿着优雅和服的小女孩站在金泽兼六园标志性的二脚琴柱石灯笼和木桥前，开心地举着闪闪发光的金箔冰淇淋。",
+      "file": "jp17.png"
+    },
+    {
+      "id": "jp18",
+      "prefectureJa": "福井県",
+      "prefectureZh": "福井县",
+      "regionZh": "中部",
+      "titleJa": "福井・ちいさな恐竜たんけん",
+      "titleZh": "福井・小小恐龙探险家",
+      "sceneDescZh": "穿着可爱米色小探险家背心和圆帽的小女孩在绿意盎然的山谷里，开心地和一只圆滚滚的毛绒Q版绿恐龙击掌。",
+      "file": "jp18.png"
+    },
+    {
+      "id": "jp19",
+      "prefectureJa": "山梨県",
+      "prefectureZh": "山梨县",
+      "regionZh": "中部",
+      "titleJa": "山梨・富士山ともも日和",
+      "titleZh": "山梨・河口湖富士山与水蜜桃",
+      "sceneDescZh": "两个穿着春日淡彩连衣裙的小女孩坐在河口湖木栈道上，手里捧着粉嫩水蜜桃开心比耶，身后富士山与樱花倒映在湖面。",
+      "file": "jp19.png"
+    },
+    {
+      "id": "jp20",
+      "prefectureJa": "長野県",
+      "prefectureZh": "长野县",
+      "regionZh": "中部",
+      "titleJa": "長野・雪ざる温泉ぽかぽか",
+      "titleZh": "长野・地狱谷温泉雪猴",
+      "sceneDescZh": "穿着毛绒奶油色冬日连帽斗篷的小女孩轻蹲在雪地边捂嘴偷笑，看着一只毛茸茸的小雪猴舒舒服服地泡在冒热气的岩石温泉里。",
+      "file": "jp20.png"
+    },
+    {
+      "id": "jp21",
+      "prefectureJa": "岐阜県",
+      "prefectureZh": "岐阜县",
+      "regionZh": "中部",
+      "titleJa": "岐阜・白川郷の雪あかり",
+      "titleZh": "岐阜・白川乡冬夜合掌雪屋",
+      "sceneDescZh": "两个穿着毛绒大衣、戴耳罩的小女孩提着暖光小灯笼漫步雪径，俯瞰暮色中屋顶覆盖厚雪、灯光温暖的白川乡合掌造童话村落。",
+      "file": "jp21.png"
+    },
+    {
+      "id": "jp22",
+      "prefectureJa": "静岡県",
+      "prefectureZh": "静冈县",
+      "regionZh": "中部",
+      "titleJa": "静岡・茶畑と富士山",
+      "titleZh": "静冈・翠绿茶园与富士山",
+      "sceneDescZh": "戴着传统小头巾和嫩绿围裙的小女孩手提竹编采茶篮，站在阳光明媚的静冈阶梯茶园里灿烂微笑，远处富士山巍峨耸立。",
+      "file": "jp22.png"
+    },
+    {
+      "id": "jp23",
+      "prefectureJa": "愛知県",
+      "prefectureZh": "爱知县",
+      "regionZh": "中部",
+      "titleJa": "愛知・金のしゃちほこと桜",
+      "titleZh": "爱知・名古屋城金鯱与春樱",
+      "sceneDescZh": "两个穿着粉嫩春装和服的小女孩站在樱花盛开的城下石桥旁，一人兴奋指着屋顶闪闪发光的名古屋城金鯱，一人捧着抹茶甜点。",
+      "file": "jp23.png"
+    },
+    {
+      "id": "jp24",
+      "prefectureJa": "三重県",
+      "prefectureZh": "三重县",
+      "regionZh": "关西",
+      "titleJa": "三重・夫婦岩の朝焼け",
+      "titleZh": "三重・伊势志摩夫妇岩日出",
+      "sceneDescZh": "两个穿着柔和米白与蜜桃色防风外套的小女孩手牵手站在海岸步道上，共同远眺金色朝阳下被注连绳相连的夫妇岩与波光粼粼的大海。",
+      "file": "jp24.png"
+    },
+    {
+      "id": "jp25",
+      "prefectureJa": "滋賀県",
+      "prefectureZh": "滋贺县",
+      "regionZh": "关西",
+      "titleJa": "滋賀・びわ湖の湖中鳥居",
+      "titleZh": "滋贺・琵琶湖白须水中鸟居",
+      "sceneDescZh": "穿着天蓝色夏装和服的小女孩坐在木质小划船里漂浮在如镜般的琵琶湖面，夕阳金光照亮远处的朱红色水中大鸟居。",
+      "file": "jp25.png"
+    },
+    {
+      "id": "jp26",
+      "prefectureJa": "京都府",
+      "prefectureZh": "京都府",
+      "regionZh": "关西",
+      "titleJa": "京都・古都の抹茶茶屋",
+      "titleZh": "京都・八坂古街与抹茶甜点",
+      "sceneDescZh": "两个穿着粉嫩与杏色樱花和服的小女孩坐在京都古街茶屋长凳上，一人捧着抹茶甜筒、一人举着三色花见团子，身后是八坂五重塔与温暖灯笼。",
+      "file": "jp26.png"
+    },
+    {
+      "id": "jp27",
+      "prefectureJa": "大阪府",
+      "prefectureZh": "大阪府",
+      "regionZh": "关西",
+      "titleJa": "大阪・にぎやかたこ焼き旅",
+      "titleZh": "大阪・暖灯河畔与热乎章鱼烧",
+      "sceneDescZh": "两个戴着贝雷帽、穿糖果色外套的小女孩在挂满彩色圆灯笼的河畔步栈道上，开心地用竹签分享一木船热腾腾的圆滚滚章鱼烧。",
+      "file": "jp27.png"
+    },
+    {
+      "id": "jp28",
+      "prefectureJa": "兵庫県",
+      "prefectureZh": "兵库县",
+      "regionZh": "关西",
+      "titleJa": "兵庫・白鷺城の桜さんぽ",
+      "titleZh": "兵库・姬路白鹭城春樱油纸伞",
+      "sceneDescZh": "穿着淡粉樱花和服的小女孩撑着精致的粉色油纸伞，优雅地走过落满花瓣的石桥，身后洁白壮丽的姬路城在蓝天与春樱间闪耀。",
+      "file": "jp28.png"
+    },
+    {
+      "id": "jp29",
+      "prefectureJa": "奈良県",
+      "prefectureZh": "奈良县",
+      "regionZh": "关西",
+      "titleJa": "奈良・もみじと小鹿のなかよし",
+      "titleZh": "奈良・红叶公园喂小鹿",
+      "sceneDescZh": "两个穿着秋日和服的小女孩在红叶纷飞的奈良公园石灯笼旁，一起笑眯眯地把鹿仙贝递给两只撒娇的斑点小鹿。",
+      "file": "jp29.png"
+    },
+    {
+      "id": "jp30",
+      "prefectureJa": "和歌山県",
+      "prefectureZh": "和歌山县",
+      "regionZh": "关西",
+      "titleJa": "和歌山・那智の滝と三重塔",
+      "titleZh": "和歌山・那智大瀑布与朱红三重塔",
+      "sceneDescZh": "穿着暖橘秋装羽织的小女孩伏在木质观景栏杆上回眸灿笑，远处朱红色三重塔与银练般飞泻而下的那智大瀑布相映成画。",
+      "file": "jp30.png"
+    },
+    {
+      "id": "jp31",
+      "prefectureJa": "鳥取県",
+      "prefectureZh": "鸟取县",
+      "regionZh": "中国",
+      "titleJa": "鳥取・砂丘と小さなラクダ",
+      "titleZh": "鸟取・金沙丘与毛绒小骆驼",
+      "sceneDescZh": "两个穿着米白亚麻旅行装、戴宽檐草帽的小女孩在绵延起伏的金色鸟取沙丘上，一人轻拍可爱毛绒小骆驼，一人远眺湛蓝大海。",
+      "file": "jp31.png"
+    },
+    {
+      "id": "jp32",
+      "prefectureJa": "島根県",
+      "prefectureZh": "岛根县",
+      "regionZh": "中国",
+      "titleJa": "島根・出雲大社のご縁祈願",
+      "titleZh": "岛根・出云大社巨型注连绳结缘",
+      "sceneDescZh": "两个穿着典雅奶油白与樱花粉袴装的小女孩站在出云大社宏伟的巨型稻草注连绳下，闭眼微笑双手合十许下美好心愿。",
+      "file": "jp32.png"
+    },
+    {
+      "id": "jp33",
+      "prefectureJa": "岡山県",
+      "prefectureZh": "冈山县",
+      "regionZh": "中国",
+      "titleJa": "岡山・倉敷川舟と白桃",
+      "titleZh": "冈山・仓敷小舟与白桃",
+      "sceneDescZh": "穿着蜜桃粉连衣裙戴丝带草帽的小女孩坐在仓敷运河木舟里，手捧一颗粉嫩大白桃微笑，两岸垂柳与白墙黑瓦古宅倒映水中。",
+      "file": "jp33.png"
+    },
+    {
+      "id": "jp34",
+      "prefectureJa": "広島県",
+      "prefectureZh": "广岛县",
+      "regionZh": "中国",
+      "titleJa": "広島・宮島の夕焼け大鳥居",
+      "titleZh": "广岛・宫岛夕阳海上大鸟居",
+      "sceneDescZh": "两个穿着暖暮色系浴衣的小女孩站在金色晚霞映照的宫岛浅滩上开心比耶，身后朱红严岛大鸟居矗立在波光粼粼的海面中。",
+      "file": "jp34.png"
+    },
+    {
+      "id": "jp35",
+      "prefectureJa": "山口県",
+      "prefectureZh": "山口县",
+      "regionZh": "中国",
+      "titleJa": "山口・錦帯橋の春らんまん",
+      "titleZh": "山口・锦带桥五连木拱桥春樱",
+      "sceneDescZh": "穿着淡紫色樱花和服的小女孩轻快地小跑在优雅起伏的锦带桥木拱阶梯上，满树粉红春樱与澄澈江水在阳光下闪耀。",
+      "file": "jp35.png"
+    },
+    {
+      "id": "jp36",
+      "prefectureJa": "徳島県",
+      "prefectureZh": "德岛县",
+      "regionZh": "四国",
+      "titleJa": "徳島・阿波おどり提灯まつり",
+      "titleZh": "德岛・阿波舞暖灯夏夜祭",
+      "sceneDescZh": "两个穿着夏日祭典浴衣、头戴编织草斗笠的小女孩在满街暖黄圆灯笼下高举双手，欢快地跳起可爱的阿波舞步。",
+      "file": "jp36.png"
+    },
+    {
+      "id": "jp37",
+      "prefectureJa": "香川県",
+      "prefectureZh": "香川县",
+      "regionZh": "四国",
+      "titleJa": "香川・小豆島のオリーブ風車",
+      "titleZh": "香川・小豆岛白风车与橄榄坡",
+      "sceneDescZh": "穿着清新奶白与橄榄绿连衣裙的小女孩在俯瞰濑户内海的小豆岛绿草坡上欢快跃起伸展双臂，身后是洁白的希腊风车、橄榄树与蔚蓝大海。",
+      "file": "jp37.png"
+    },
+    {
+      "id": "jp38",
+      "prefectureJa": "愛媛県",
+      "prefectureZh": "爱媛县",
+      "regionZh": "四国",
+      "titleJa": "愛媛・道後温泉と甘みかん",
+      "titleZh": "爱媛・道后温泉与甜蜜橘子",
+      "sceneDescZh": "两个穿着暖橘与奶油色浴衣的小女孩提着装满圆润橘子的小竹篮，笑盈盈站在暮色中灯火温暖的童话木造道后温泉本馆前。",
+      "file": "jp38.png"
+    },
+    {
+      "id": "jp39",
+      "prefectureJa": "高知県",
+      "prefectureZh": "高知县",
+      "regionZh": "四国",
+      "titleJa": "高知・桂浜の貝がらあつめ",
+      "titleZh": "高知・桂滨海岸夕阳拾贝",
+      "sceneDescZh": "穿着珊瑚粉夏日连衣裙的小女孩轻蹲在桂滨弯月形海滩的五彩鹅卵石上，惊喜地捧起一枚闪闪发光的漂亮贝壳，身后松林与太平洋浪花闪烁金光。",
+      "file": "jp39.png"
+    },
+    {
+      "id": "jp40",
+      "prefectureJa": "福岡県",
+      "prefectureZh": "福冈县",
+      "regionZh": "九州",
+      "titleJa": "福岡・紅梅とあまおういちご",
+      "titleZh": "福冈・太宰府红梅与甜王草莓",
+      "sceneDescZh": "两个穿着草莓粉与奶白色春装外套的小女孩坐在太宰府红桥旁的木凳上，开心地分享又大又红的甜王草莓大福，枝头红梅白梅竞相绽放。",
+      "file": "jp40.png"
+    },
+    {
+      "id": "jp41",
+      "prefectureJa": "佐賀県",
+      "prefectureZh": "佐贺县",
+      "regionZh": "九州",
+      "titleJa": "佐賀・空いっぱいの熱気球",
+      "titleZh": "佐贺・清晨缤纷热气球节",
+      "sceneDescZh": "两个穿着秋日针织毛衣和贝雷帽的小女孩坐在河畔草地毯子上，惊喜地指着金色晨光中缓缓升起的漫天缤纷热气球。",
+      "file": "jp41.png"
+    },
+    {
+      "id": "jp42",
+      "prefectureJa": "長崎県",
+      "prefectureZh": "长崎县",
+      "regionZh": "九州",
+      "titleJa": "長崎・港の夜景とカステラ",
+      "titleZh": "长崎・海港暮色与蜂蜜蛋糕",
+      "sceneDescZh": "穿着复古蕾丝领连衣裙和贝雷帽的小女孩坐在山坡露天咖啡座，开心品尝金黄松软的长崎蜂蜜蛋糕，身后是灯火璀璨的港湾暮景。",
+      "file": "jp42.png"
+    },
+    {
+      "id": "jp43",
+      "prefectureJa": "熊本県",
+      "prefectureZh": "熊本县",
+      "regionZh": "九州",
+      "titleJa": "熊本・阿蘇草原と小さなポニー",
+      "titleZh": "熊本・阿苏大草原与可爱小马",
+      "sceneDescZh": "两个穿着田园格纹背带裙戴草帽的小女孩在绿草如茵的阿苏火山大草原上，开心地给一只毛茸茸的棕色小矮马喂青草。",
+      "file": "jp43.png"
+    },
+    {
+      "id": "jp44",
+      "prefectureJa": "大分県",
+      "prefectureZh": "大分县",
+      "regionZh": "九州",
+      "titleJa": "大分・別府のゆけむりプリン",
+      "titleZh": "大分・别府温泉雾气与焦糖布丁",
+      "sceneDescZh": "两个穿着薄荷绿与樱花粉浴衣的小女孩坐在暖木露台上，开心地用小勺挖着香甜温泉焦糖布丁，身后是碧蓝温泉与袅袅升腾的白色汤烟。",
+      "file": "jp44.png"
+    },
+    {
+      "id": "jp45",
+      "prefectureJa": "宮崎県",
+      "prefectureZh": "宮崎县",
+      "regionZh": "九州",
+      "titleJa": "宮崎・高千穂峡の滝とボート",
+      "titleZh": "宫崎・高千穗峡翡翠瀑布划船",
+      "sceneDescZh": "两个穿着清新夏日亚麻裙戴草帽的小女孩一起划着可爱木质小舟，穿梭在高千穗峡翠绿河谷中，身旁是飞流直下的银色瀑布与彩虹水雾。",
+      "file": "jp45.png"
+    },
+    {
+      "id": "jp46",
+      "prefectureJa": "鹿児島県",
+      "prefectureZh": "鹿儿岛县",
+      "regionZh": "九州",
+      "titleJa": "鹿児島・桜島としろくま氷",
+      "titleZh": "鹿儿岛・樱岛火山与白熊刨冰",
+      "sceneDescZh": "穿着明媚鹅黄色夏日裙的小女孩坐在海边木桌前，笑盈盈捧着一碗铺满水果的呆萌白熊刨冰，远处绿褐色的樱岛火山在蔚蓝锦江湾对岸轻吐白烟。",
+      "file": "jp46.png"
+    },
+    {
+      "id": "jp47",
+      "prefectureJa": "沖縄県",
+      "prefectureZh": "冲绳县",
+      "regionZh": "冲绳",
+      "titleJa": "沖縄・エメラルドの海とシーサー",
+      "titleZh": "冲绳・翡翠海滩与可爱风狮爷",
+      "sceneDescZh": "两个穿着热带碎花吊带裙、别着朱槿花发饰的小女孩站在冲绳翡翠色沙滩上，开心地搂着一只呆萌笑脸陶土小风狮爷挥手，身后是珊瑚礁碧海与热带椰影。",
+      "file": "jp47.png"
+    }
+  ]
+}

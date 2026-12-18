@@ -1,0 +1,254 @@
+import PhotosUI
+import SwiftUI
+import UIKit
+
+struct ThemePickerSheet: View {
+    @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var store: LocalStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var pickerItem: PhotosPickerItem?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(L10n.themeTitle)
+                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                        .foregroundStyle(theme.palette.textTitle)
+                    themeSection(theme.groupTitle(.girl), theme.palettes(in: .girl))
+                    themeSection(theme.groupTitle(.boy), theme.palettes(in: .boy))
+                    sectionLabel(L10n.themeCustom)
+                    customRow
+                    if theme.isCustomPhoto {
+                        customControls
+                    }
+                }
+                .padding(18)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("theme.picker")
+            .background(theme.palette.bgTop.ignoresSafeArea())
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.commonClose) { dismiss() }
+                        .accessibilityIdentifier("theme.close")
+                }
+            }
+        }
+        .onChange(of: pickerItem) { item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self),
+                   let image = UIImage(data: data) {
+                    theme.setCustomBackground(image)
+                }
+            }
+        }
+    }
+
+    /// Cute Japanese/Chinese subtitle shown instead of the raw internal theme id.
+    static func cuteSubtitle(for id: String) -> String {
+        let zh = Locale.preferredLanguages.first?.hasPrefix("zh") == true
+        switch id {
+        case "sakura_sweet": return zh ? "樱花纷飞＆和服猫" : "桜ふぶき＆着物ねこ"
+        case "dreamy_lavender": return zh ? "星落云海＆皇冠猫" : "星降る雲海＆おうかんねこ"
+        case "strawberry_milk": return zh ? "草莓蕾丝＆围裙猫" : "いちごレース＆エプロンねこ"
+        case "warm_jp": return zh ? "和纸灯笼＆旅行猫" : "和紙ちょうちん＆たびねこ"
+        case "matcha_forest": return zh ? "森林露营＆散步猫" : "森キャンプ＆おさんぽねこ"
+        case "midnight_sky": return zh ? "满天星空＆宇航员猫" : "満天の星＆うちゅうねこ"
+        case "custom_photo": return zh ? "用喜欢的照片做背景" : "お気に入りの1枚を背景に"
+        default: return ""
+        }
+    }
+
+    private func themeRow(_ palette: ThemePalette, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            ZStack(alignment: .bottomLeading) {
+                previewBackdrop(palette)
+                LinearGradient(
+                    colors: [palette.cardBg.opacity(0.05), palette.cardBg.opacity(0.92)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                HStack(alignment: .bottom, spacing: 10) {
+                    if let mascot = palette.mascotAsset, UIImage(named: mascot) != nil {
+                        Image(mascot)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 78, height: 78)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(palette.localizedName)
+                            .font(.system(size: 16, weight: .heavy, design: .rounded))
+                            .foregroundStyle(palette.textPrimary)
+                        Text(Self.cuteSubtitle(for: palette.id))
+                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                            .foregroundStyle(palette.textSecondary)
+                    }
+                    Spacer()
+                    if selected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 22))
+                            .foregroundStyle(palette.accentGreen)
+                            .padding(.bottom, 8)
+                    }
+                }
+                .padding(12)
+            }
+            .frame(height: 148)
+            .frame(maxWidth: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(selected ? palette.accentGold : palette.cardBorder, lineWidth: selected ? 2.5 : 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("theme.\(palette.id)")
+    }
+
+    @ViewBuilder
+    private func previewBackdrop(_ palette: ThemePalette) -> some View {
+        if let name = palette.backgroundAsset, UIImage(named: name) != nil {
+            Image(name)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity)
+                .frame(height: 148)
+                .clipped()
+        } else {
+            LinearGradient(colors: [palette.bgTop, palette.bgBottom], startPoint: .top, endPoint: .bottom)
+        }
+    }
+
+    private func themeSection(_ title: String, _ palettes: [ThemePalette]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionLabel(title)
+            ForEach(palettes, id: \.id) { palette in
+                themeRow(palette, selected: theme.themeID == palette.id) {
+                    theme.selectTheme(palette.id)
+                }
+            }
+        }
+    }
+
+    private func sectionLabel(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: 13, weight: .heavy, design: .rounded))
+            .foregroundStyle(theme.palette.textSecondary)
+            .padding(.top, 4)
+    }
+
+    private var customRow: some View {
+        themeRow(theme.customPalette, selected: theme.isCustomPhoto) {
+            theme.selectTheme(ThemeFile.customPhotoID)
+        }
+    }
+
+    private var customControls: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.themeHint)
+                .font(.system(size: 13, weight: .medium, design: .rounded))
+                .foregroundStyle(theme.palette.textSecondary)
+            if let image = theme.customBackgroundImage {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(height: 120)
+                    .frame(maxWidth: .infinity)
+                    .blur(radius: theme.blurRadius / 2)
+                    .overlay(theme.palette.frostVeil.opacity(theme.overlayOpacity))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            PhotosPicker(selection: $pickerItem, matching: .images) {
+                Label(L10n.themeLibrary, systemImage: "photo")
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+            }
+            if !store.entries.isEmpty {
+                Text(L10n.themeJournal)
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(theme.palette.textPrimary)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack {
+                        ForEach(store.entries) { entry in
+                            Button {
+                                if let image = store.image(for: entry) {
+                                    theme.useJournalPhoto(image)
+                                }
+                            } label: {
+                                EntryPhoto(entry: entry)
+                                    .frame(width: 72, height: 72)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+            slider(L10n.themeBlur, value: Binding(
+                get: { theme.blurRadius },
+                set: { theme.blurRadius = $0 }
+            ), range: theme.blurRange)
+            slider(L10n.themeVeil, value: Binding(
+                get: { theme.overlayOpacity },
+                set: { theme.overlayOpacity = $0 }
+            ), range: theme.veilRange)
+        }
+        .padding(12)
+        .themedCard()
+    }
+
+    private func slider(_ title: String, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
+        VStack(alignment: .leading) {
+            Text(title)
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .foregroundStyle(theme.palette.textSecondary)
+            Slider(value: value, in: range)
+                .tint(theme.palette.primaryButtonBottom)
+        }
+    }
+}
+
+struct NoticesSheet: View {
+    @EnvironmentObject private var store: LocalStore
+    @EnvironmentObject private var theme: ThemeManager
+    @Environment(\.dismiss) private var dismiss
+    var openTheme: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Button(action: openTheme) {
+                    Label(L10n.themeTitle, systemImage: "paintpalette.fill")
+                }
+                Section(L10n.noticesTitle) {
+                    if store.snapshot.companion.unlocks.isEmpty {
+                        Text(L10n.noticesEmpty)
+                    }
+                    ForEach(store.snapshot.companion.unlocks) { unlock in
+                        if let prefecture = PrefectureCatalog.prefecture(code: unlock.prefectureCode) {
+                            VStack(alignment: .leading) {
+                                Text(prefecture.localizedName)
+                                Text(L10n.heroSticker(prefecture.localizedSouvenir))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+                Section {
+                    Toggle(L10n.noticesDemo, isOn: $store.demoMode)
+                    Text(L10n.noticesAbout)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle(L10n.noticesTitle)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.commonClose) { dismiss() }
+                }
+            }
+        }
+    }
+}

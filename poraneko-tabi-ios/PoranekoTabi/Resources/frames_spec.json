@@ -1,0 +1,84 @@
+{
+  "canvasSize": {
+    "width": 1170,
+    "height": 1440
+  },
+  "frames": [
+    {
+      "id": "frame_polaroid_cream",
+      "file": "frames/frame_polaroid_cream.png",
+      "nameJa": "クリームチェキ",
+      "photoRectPx": {
+        "x": 84,
+        "y": 96,
+        "w": 1002,
+        "h": 1002,
+        "cornerRadius": 28
+      },
+      "photoRectNormalized": {
+        "x": 0.0718,
+        "y": 0.0667,
+        "w": 0.8564,
+        "h": 0.6958,
+        "cornerRadiusNorm": 0.0239
+      }
+    },
+    {
+      "id": "frame_sakura_washi",
+      "file": "frames/frame_sakura_washi.png",
+      "nameJa": "さくら和紙",
+      "photoRectPx": {
+        "x": 96,
+        "y": 114,
+        "w": 978,
+        "h": 978,
+        "cornerRadius": 36
+      },
+      "photoRectNormalized": {
+        "x": 0.0821,
+        "y": 0.0792,
+        "w": 0.8359,
+        "h": 0.6792,
+        "cornerRadiusNorm": 0.0308
+      }
+    },
+    {
+      "id": "frame_ticket_kraft",
+      "file": "frames/frame_ticket_kraft.png",
+      "nameJa": "レトロきっぷ",
+      "photoRectPx": {
+        "x": 96,
+        "y": 120,
+        "w": 978,
+        "h": 960,
+        "cornerRadius": 22
+      },
+      "photoRectNormalized": {
+        "x": 0.0821,
+        "y": 0.0833,
+        "w": 0.8359,
+        "h": 0.6667,
+        "cornerRadiusNorm": 0.0188
+      }
+    },
+    {
+      "id": "frame_cat_ears",
+      "file": "frames/frame_cat_ears.png",
+      "nameJa": "ねこみみドット",
+      "photoRectPx": {
+        "x": 90,
+        "y": 156,
+        "w": 990,
+        "h": 960,
+        "cornerRadius": 34
+      },
+      "photoRectNormalized": {
+        "x": 0.0769,
+        "y": 0.1083,
+        "w": 0.8462,
+        "h": 0.6667,
+        "cornerRadiusNorm": 0.0291
+      }
+    }
+  ]
+}

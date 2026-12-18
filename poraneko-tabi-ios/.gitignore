@@ -1,0 +1,13 @@
+.DS_Store
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcodeproj
+*.xcworkspace
+.idea/
+.swiftpm/
+TestResults/
+*.ipa
+*.xcarchive
+ArtDrop/.DS_Store

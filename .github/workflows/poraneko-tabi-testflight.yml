@@ -1,0 +1,151 @@
+# Build 喵拍旅账 (poraneko-tabi-ios/ subfolder) on a cloud Mac and upload it to TestFlight.
+# Manual trigger ONLY (workflow_dispatch). Never submits for App Store review, never adds external testers.
+name: 喵拍旅账 iOS → TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number_override:
+        description: "Optional build number override (leave empty to auto-pick next available)"
+        required: false
+        default: ""
+
+concurrency:
+  group: poraneko-tabi-testflight
+  cancel-in-progress: false
+
+env:
+  TEAM_ID: 8J37HUKTD9
+  BUNDLE_ID: com.fhao.poranekotabi
+  WIDGET_BUNDLE_ID: com.fhao.poranekotabi.widget
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: poraneko-tabi-ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26 (App Store requires the iOS 26 SDK)
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XC" ]; then echo "::error::No Xcode 26 on this runner image"; exit 1; fi
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install XcodeGen and generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          ls -ld PoranekoTabi.xcodeproj
+
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_KEY_P8" ]; then echo "::error::Missing ASC_KEY_ID / ASC_KEY_P8 secrets"; exit 1; fi
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+
+      - name: Read-only App Store Connect preflight check
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
+          "$RUNNER_TEMP/venv/bin/python" ci/asc_check_readonly.py pre
+          if [ -n "${{ github.event.inputs.build_number_override }}" ]; then
+            echo "BUILD_NUMBER=${{ github.event.inputs.build_number_override }}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Archive (unsigned; signed for distribution at export)
+        run: |
+          echo "Using BUILD_NUMBER=$BUILD_NUMBER, ASC_APP_EXISTS=$ASC_APP_EXISTS"
+          set -o pipefail
+          xcodebuild archive \
+            -project PoranekoTabi.xcodeproj -scheme PoranekoTabi -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/PoranekoTabi.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" MARKETING_VERSION="1.0.0" \
+            | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*(sign|provision)|\*\* ARCHIVE" || true
+          test -d "$RUNNER_TEMP/PoranekoTabi.xcarchive" || { tail -200 "$RUNNER_TEMP/archive.log"; exit 1; }
+          APP="$RUNNER_TEMP/PoranekoTabi.xcarchive/Products/Applications/PoranekoTabi.app"
+          test -d "$APP" || { echo "::error::PoranekoTabi.app missing from archive"; ls -R "$RUNNER_TEMP/PoranekoTabi.xcarchive/Products" | head -50; exit 1; }
+          echo "APP_PATH=$APP" >> "$GITHUB_ENV"
+
+      - name: Verify built app + widget and ad-hoc sign with entitlements
+        run: |
+          APP="$APP_PATH"
+          WIDGET="$APP/PlugIns/PoranekoWidgetExtension.appex"
+          test -d "$WIDGET" || { echo "::error::PoranekoWidgetExtension.appex missing"; exit 1; }
+          echo "App Bundle ID: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
+          echo "App Version: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist"))"
+          echo "Widget Bundle ID: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$WIDGET/Info.plist")"
+          echo "Widget Version: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$WIDGET/Info.plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$WIDGET/Info.plist"))"
+
+          WENT="$RUNNER_TEMP/widget.entitlements"
+          cp PoranekoWidget/PoranekoWidget.entitlements "$WENT"
+          /usr/libexec/PlistBuddy -c "Add :application-identifier string $TEAM_ID.$WIDGET_BUNDLE_ID" "$WENT"
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $TEAM_ID" "$WENT"
+          /usr/libexec/PlistBuddy -c "Add :get-task-allow bool false" "$WENT"
+          codesign --force --sign - --timestamp=none --entitlements "$WENT" "$WIDGET"
+
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -maxdepth 1 \( -name "*.framework" -o -name "*.dylib" \) -exec codesign --force --sign - --timestamp=none {} \;
+          fi
+          ENT="$RUNNER_TEMP/app.entitlements"
+          cp PoranekoTabi/PoranekoTabi.entitlements "$ENT"
+          /usr/libexec/PlistBuddy -c "Add :application-identifier string $TEAM_ID.$BUNDLE_ID" "$ENT"
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $TEAM_ID" "$ENT"
+          /usr/libexec/PlistBuddy -c "Add :get-task-allow bool false" "$ENT"
+          codesign --force --sign - --timestamp=none --entitlements "$ENT" "$APP"
+          codesign -d --entitlements - "$APP"
+          codesign -d --entitlements - "$WIDGET"
+
+      - name: Export + upload to App Store Connect / TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/PoranekoTabi.xcarchive" \
+            -exportOptionsPlist ci/ExportOptions-testflight.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tee "$RUNNER_TEMP/export.log"
+
+      - name: Read-only post-upload TestFlight check
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" ci/asc_check_readonly.py post
+
+      - name: Keep build logs (no keys or ipa)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: poraneko-tabi-build-logs-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Remove API key
+        if: always()
+        run: rm -rf "$HOME/.appstoreconnect/private_keys"

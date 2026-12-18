@@ -1,0 +1,39 @@
+import SwiftUI
+
+struct RootView: View {
+    @EnvironmentObject private var store: LocalStore
+    @EnvironmentObject private var theme: ThemeManager
+    @State private var tab: AppTab = .journal
+    @State private var showCapture = false
+
+    var body: some View {
+        ZStack {
+            AppCanvas()
+            Group {
+                switch tab {
+                case .journal:
+                    HomeView(showCapture: $showCapture) { tab = $0 }
+                case .map:
+                    JapanMapScreen { tab = .cat }
+                case .tickets:
+                    TicketFolderView(isRootTab: true)
+                case .cat:
+                    CatCompanionView()
+                }
+            }
+            .padding(.bottom, 92)
+            VStack {
+                Spacer()
+                FloatingTabBar(tab: $tab) {
+                    showCapture = true
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showCapture) {
+            CaptureFlowView()
+                .environmentObject(store)
+                .environmentObject(theme)
+        }
+        .preferredColorScheme(theme.palette.prefersDarkChrome ? .dark : .light)
+    }
+}

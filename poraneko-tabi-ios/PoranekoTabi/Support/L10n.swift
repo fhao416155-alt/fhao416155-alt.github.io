@@ -1,0 +1,229 @@
+import Foundation
+
+enum L10n {
+    static var homeTitle: String { tr("home.title", "ぽらねこ旅") }
+    static var homeSubtitle: String { tr("home.subtitle", "きょうの思い出、ねこと残そう♪") }
+    static var homeTodayPhoto: String { tr("home.todayPhoto", "きょうの1まい") }
+    static var homeMap: String { tr("home.map", "にっぽん地図") }
+    static var homeVisited: String { tr("home.visited", "行った") }
+    static var homeNotYet: String { tr("home.notYet", "まだ") }
+    static var homeTickets: String { tr("home.tickets", "チケット") }
+    static var homeWishlist: String { tr("home.wishlist", "行きたい") }
+    static var homeLongImage: String { tr("home.longImage", "思い出画像") }
+    static var homeLongSub: String { tr("home.longSub", "ながい画像") }
+    static var homeArchive: String { tr("home.archive", "すべての手帖") }
+    static var homeEmptyTitle: String { tr("home.emptyTitle", "まだ思い出がありません") }
+    static var homeEmptyBody: String { tr("home.emptyBody", "さつえいボタンで1まい目をのこそう♪") }
+
+    static var tabJournal: String { tr("tab.journal", "手帖") }
+    static var tabMap: String { tr("tab.map", "地図") }
+    static var tabCapture: String { tr("tab.capture", "さつえい") }
+    static var tabTickets: String { tr("tab.tickets", "きっぷ") }
+    static var tabCat: String { tr("tab.cat", "ねこずかん") }
+
+    static var heroNew: String { tr("hero.new", "NEW") }
+    static var heroEmpty: String { tr("hero.empty", "0/47 制覇！") }
+    static func heroProgress(prefecture: String, count: Int) -> String {
+        String(format: tr("hero.progress", "%1$@ %2$d/47 制覇！"), prefecture, count)
+    }
+    static func heroSticker(_ name: String) -> String {
+        String(format: tr("hero.sticker", "「%1$@」ステッカー GET♪"), name)
+    }
+
+    static var mapTitle: String { tr("map.title", "にっぽん制覇マップ") }
+    static var mapBanner: String { tr("map.banner", "47都道府県スタンプ旅") }
+    static var mapBannerSub: String { tr("map.bannerSub", "ピンチで拡大・県タップで思い出を見る♪") }
+    static var mapSouvenirs: String { tr("map.souvenirs", "あつめたご当地アイテム") }
+    static var mapSeeAll: String { tr("map.seeAll", "ぜんぶ見る") }
+    static func mapCount(_ count: Int) -> String { String(format: tr("map.count", "%d/47 県"), count) }
+
+    static var catTitle: String { tr("cat.title", "ねこずかん") }
+    static var catEquip: String { tr("cat.equip", "きせる") }
+    static var catEquipped: String { tr("cat.equipped", "きせちゅう") }
+    static var catLocked: String { tr("cat.locked", "まだ") }
+    static var catHint: String { tr("cat.hint", "その県で写真を残すと、ご当地アイテムがもらえるよ") }
+
+    static var ticketTitle: String { tr("ticket.title", "きっぷ・レシート帳") }
+    static var ticketAdd: String { tr("ticket.add", "＋ 追加") }
+    static var ticketAll: String { tr("ticket.all", "すべて") }
+    static var ticketCapture: String { tr("ticket.capture", "紙のきっぷ・レシートを撮影してスクラップ") }
+    static var ticketEmpty: String { tr("ticket.empty", "まだきっぷがありません") }
+    static var ticketStamp: String { tr("ticket.stamp", "済 STAMP") }
+
+    static var wishlistTitle: String { tr("wishlist.title", "行きたい場所") }
+    static var wishlistAdd: String { tr("wishlist.add", "追加") }
+    static var wishlistEmpty: String { tr("wishlist.empty", "行きたい場所をメモしておこう") }
+    static var wishlistDone: String { tr("wishlist.done", "行けた！") }
+    static var wishlistPending: String { tr("wishlist.pending", "まだ") }
+
+    static var editorTitle: String { tr("editor.title", "手帖にのこす") }
+    static var editorSave: String { tr("editor.save", "ほぞん") }
+    static var editorPrefecture: String { tr("editor.prefecture", "都道府県") }
+    static var editorSpot: String { tr("editor.spot", "スポット") }
+    static var editorCity: String { tr("editor.city", "まち") }
+    static var editorDate: String { tr("editor.date", "日付") }
+    static var editorWeather: String { tr("editor.weather", "てんき") }
+    static var editorCompanions: String { tr("editor.companions", "だれと") }
+    static var editorCompanionPlaceholder: String { tr("editor.companionPlaceholder", "なまえ") }
+    static var editorTags: String { tr("editor.tags", "タグ") }
+    static var editorFood: String { tr("editor.food", "ごはんメモ") }
+    static var editorNotes: String { tr("editor.notes", "スポットメモ") }
+    static var editorCost: String { tr("editor.cost", "かかったお金（円）") }
+    static var editorRating: String { tr("editor.rating", "きもち") }
+    static var editorFavorite: String { tr("editor.favorite", "おきにいり") }
+    static var editorNoGPS: String { tr("editor.noGPS", "位置情報がなかったので、県を選んでね") }
+    static var editorChoose: String { tr("editor.choose", "県をえらぶ") }
+
+    static var stickerTitle: String { tr("sticker.title", "かおかくしステッカー") }
+    static var stickerSave: String { tr("sticker.save", "ほぞん") }
+    static var stickerAuto: String { tr("sticker.auto", "AI自動") }
+    static var stickerAutoSub: String { tr("sticker.autoSub", "通りすがりの顔をワンタップ隠し") }
+    static var stickerPick: String { tr("sticker.pick", "スタンプをえらぶ") }
+    static var stickerFace: String { tr("sticker.face", "かお隠し") }
+    static var stickerWeather: String { tr("sticker.weather", "天気") }
+    static var stickerSouvenir: String { tr("sticker.souvenir", "ご当地") }
+    static var stickerDelete: String { tr("sticker.delete", "けす") }
+    static var stickerNone: String { tr("sticker.none", "顔は見つからなかったよ") }
+    static func stickerDetected(_ count: Int) -> String {
+        String(format: tr("sticker.detected", "検出 %d人・適用済"), count)
+    }
+
+    static var captureTitle: String { tr("capture.title", "チェキさつえい") }
+    static var captureNext: String { tr("capture.next", "つぎへ") }
+    static var captureFrames: String { tr("capture.frames", "フレームをえらぶ") }
+    static func captureKinds(_ count: Int) -> String { String(format: tr("capture.kinds", "%dしゅるい"), count) }
+    static var captureLibrary: String { tr("capture.library", "ライブラリ") }
+    static var captureCamera: String { tr("capture.camera", "カメラ") }
+    static var captureNeedPhoto: String { tr("capture.needPhoto", "写真を選ぶか、カメラで撮ってね") }
+    static var captureNoCamera: String { tr("capture.noCamera", "この端末ではカメラを使えないよ") }
+
+    static var captureTabFrame: String { tr("capture.tab.frame", "フレーム") }
+    static var captureTabBeauty: String { tr("capture.tab.beauty", "美肌・小顔") }
+    static var captureTabStyle: String { tr("capture.tab.style", "スタイル") }
+    static var beautyToggle: String { tr("beauty.toggle", "美顔") }
+    static var beautyReset: String { tr("beauty.reset", "リセット") }
+    static var beautySmooth: String { tr("beauty.smooth", "なめらか") }
+    static var beautyWhiten: String { tr("beauty.whiten", "美白") }
+    static var beautyBrighten: String { tr("beauty.brighten", "明るさ") }
+    static var beautySlimFace: String { tr("beauty.slimFace", "小顔") }
+    static var beautyBigEyes: String { tr("beauty.bigEyes", "デカ目") }
+    static var beautyNoFaceHint: String { tr("beauty.noFaceHint", "顔が見つからないため、小顔・デカ目は風景を変えません") }
+    static var beautyCompareOriginal: String { tr("beauty.compareOriginal", "元画像と比較") }
+    static var beautyShowingOriginal: String { tr("beauty.showingOriginal", "元画像") }
+    static var beautyShowingEdited: String { tr("beauty.showingEdited", "加工後") }
+    static var styleTitle: String { tr("style.title", "写真のスタイル（端末内で変換）") }
+    static var styleOriginal: String { tr("style.original", "オリジナル") }
+    static var styleHandDrawnAnime: String { tr("style.handDrawnAnime", "手描きアニメ") }
+    static var styleWarmStoryAnime: String { tr("style.warmStoryAnime", "陽だまりアニメ") }
+    static var styleSoftWatercolor: String { tr("style.softWatercolor", "やさしい水彩") }
+    static var stylePastelPictureBook: String { tr("style.pastelPictureBook", "ふわもこ絵本") }
+    static var stylePencilSketch: String { tr("style.pencilSketch", "えんぴつスケッチ") }
+
+    static var exportTitle: String { tr("export.title", "思い出のながい画像") }
+    static var exportSave: String { tr("export.save", "写真に保存") }
+    static var exportShare: String { tr("export.share", "シェア") }
+    static var exportSaved: String { tr("export.saved", "保存したよ") }
+    static var exportEmpty: String { tr("export.empty", "手帖を1まい以上選んでね") }
+    static var exportWarm: String { tr("export.warm", "ぽかぽか") }
+    static var exportScrap: String { tr("export.scrap", "手帳") }
+    static var exportFooter: String { tr("export.footer", "ぽらねこ旅") }
+
+    static var themeTitle: String { tr("theme.title", "着せ替え") }
+    static var themeGirls: String { tr("theme.girls", "ガーリー") }
+    static var themeBoys: String { tr("theme.boys", "ボーイ") }
+    static var themeCustom: String { tr("theme.custom", "じぶんの写真背景") }
+    static var themeLibrary: String { tr("theme.library", "ライブラリから選ぶ") }
+    static var themeJournal: String { tr("theme.journal", "手帖の写真") }
+    static var themeBlur: String { tr("theme.blur", "ぼかし") }
+    static var themeVeil: String { tr("theme.veil", "明るさ") }
+    static var themeHint: String { tr("theme.hint", "写真の上にうすいベールをのせて、文字を読みやすくするよ") }
+
+    static var noticesTitle: String { tr("notices.title", "お知らせ") }
+    static var noticesEmpty: String { tr("notices.empty", "新しいご当地アイテムはまだないよ") }
+    static var noticesDemo: String { tr("notices.demo", "サンプルの思い出を見る") }
+    static var noticesAbout: String { tr("notices.about", "写真もシールも、このiPhoneの中だけ。サーバーにもAI課金にも送らないよ。") }
+
+    static var archiveTitle: String { tr("archive.title", "手帖") }
+    static var detailEdit: String { tr("detail.edit", "編集") }
+    static var detailDelete: String { tr("detail.delete", "削除") }
+    static var detailDeleteConfirm: String { tr("detail.deleteConfirm", "この思い出を消す？") }
+
+    static var commonCancel: String { tr("common.cancel", "キャンセル") }
+    static var commonDelete: String { tr("common.delete", "削除") }
+    static var commonClose: String { tr("common.close", "とじる") }
+    static var commonAdd: String { tr("common.add", "追加") }
+    static var commonSave: String { tr("common.save", "ほぞん") }
+    static func countKen(_ count: Int) -> String { String(format: tr("common.ken", "%dけん"), count) }
+    static func countMai(_ count: Int) -> String { String(format: tr("common.mai", "%dまい"), count) }
+    static func photoCount(_ count: Int) -> String { String(format: tr("common.photos", "%dまい"), count) }
+
+    static func region(_ region: JapanRegion) -> String {
+        tr("region.\(region.rawValue)", regionFallback(region))
+    }
+
+    static func mood(_ id: String) -> String {
+        guard MoodTag(rawValue: id) != nil else { return id }
+        return tr("tag.\(id)", moodFallback(id))
+    }
+
+    static func weather(_ symbol: WeatherSymbol) -> String {
+        tr("weather.\(symbol.rawValue)", weatherFallback(symbol))
+    }
+
+    static func ticketCategory(_ category: TicketCategory) -> String {
+        tr("ticket.category.\(category.rawValue)", categoryFallback(category))
+    }
+
+    private static func tr(_ key: String, _ fallback: String) -> String {
+        NSLocalizedString(key, tableName: nil, bundle: .main, value: fallback, comment: "")
+    }
+
+    private static func regionFallback(_ region: JapanRegion) -> String {
+        switch region {
+        case .hokkaido: return "北海道"
+        case .tohoku: return "東北"
+        case .kanto: return "関東"
+        case .chubu: return "中部"
+        case .kansai: return "関西"
+        case .chugoku: return "中国"
+        case .shikoku: return "四国"
+        case .kyushu: return "九州"
+        case .okinawa: return "沖縄"
+        }
+    }
+
+    private static func moodFallback(_ id: String) -> String {
+        switch id {
+        case "sakura": return "さくら"
+        case "matcha": return "抹茶スイーツ"
+        case "walk": return "おさんぽ"
+        case "cafe": return "カフェ"
+        case "shrine": return "神社"
+        case "night": return "夜景"
+        case "food": return "ごはん"
+        case "sea": return "海"
+        case "mountain": return "山"
+        case "souvenir": return "おみやげ"
+        default: return id
+        }
+    }
+
+    private static func weatherFallback(_ symbol: WeatherSymbol) -> String {
+        switch symbol {
+        case .sunny: return "はれ"
+        case .cloudy: return "くもり"
+        case .rainy: return "あめ"
+        case .snowy: return "ゆき"
+        case .sakura: return "さくら"
+        }
+    }
+
+    private static func categoryFallback(_ category: TicketCategory) -> String {
+        switch category {
+        case .train: return "でんしゃ"
+        case .shrine: return "神社・お寺"
+        case .cafe: return "カフェ"
+        case .other: return "そのほか"
+        }
+    }
+}

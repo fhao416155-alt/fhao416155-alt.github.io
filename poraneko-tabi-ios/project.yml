@@ -1,0 +1,108 @@
+name: PoranekoTabi
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: ja
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 8J37HUKTD9
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+targets:
+  PoranekoTabi:
+    type: application
+    platform: iOS
+    sources:
+      - path: PoranekoTabi
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+          - PrivacyInfo.xcprivacy
+      - path: Shared
+    resources:
+      - path: PoranekoTabi/PrivacyInfo.xcprivacy
+    dependencies:
+      - target: PoranekoWidgetExtension
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fhao.poranekotabi
+        PRODUCT_NAME: PoranekoTabi
+        INFOPLIST_FILE: PoranekoTabi/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PoranekoTabi/PoranekoTabi.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+        ENABLE_TESTABILITY: YES
+  PoranekoWidgetExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PoranekoWidget
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fhao.poranekotabi.widget
+        PRODUCT_NAME: PoranekoWidgetExtension
+        INFOPLIST_FILE: PoranekoWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PoranekoWidget/PoranekoWidget.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+  PoranekoTabiTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: PoranekoTabiTests
+    resources:
+      - path: Shared/Resources/themes.json
+      - path: PoranekoTabi/Resources/japan_47_prefectures.svg
+      - path: PoranekoTabi/Resources/frames_spec.json
+    dependencies:
+      - target: PoranekoTabi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fhao.poranekotabi.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/PoranekoTabi.app/PoranekoTabi"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  PoranekoTabiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PoranekoTabiUITests
+    dependencies:
+      - target: PoranekoTabi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fhao.poranekotabi.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: PoranekoTabi
+schemes:
+  PoranekoTabi:
+    build:
+      targets:
+        PoranekoTabi: all
+        PoranekoWidgetExtension: all
+        PoranekoTabiTests: [test]
+        PoranekoTabiUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - PoranekoTabiTests
+        - PoranekoTabiUITests
+    archive:
+      config: Release

@@ -1,0 +1,179 @@
+import Foundation
+
+enum WeatherSymbol: String, Codable, CaseIterable, Identifiable {
+    case sunny, cloudy, rainy, snowy, sakura
+    var id: String { rawValue }
+    var assetName: String { "weather_\(rawValue)" }
+}
+
+enum MoodTag: String, Codable, CaseIterable, Identifiable {
+    case sakura, matcha, walk, cafe, shrine, night, food, sea, mountain, souvenir
+    var id: String { rawValue }
+}
+
+enum TicketCategory: String, Codable, CaseIterable, Identifiable {
+    case train, shrine, cafe, other
+    var id: String { rawValue }
+}
+
+struct StickerPlacement: Identifiable, Codable, Hashable {
+    var id: UUID
+    var assetName: String
+    var normalizedCenterX: Double
+    var normalizedCenterY: Double
+    var scale: Double
+    var rotationRadians: Double
+    var isAuto: Bool
+    var faceX: Double?
+    var faceY: Double?
+    var faceW: Double?
+    var faceH: Double?
+
+    init(
+        id: UUID = UUID(),
+        assetName: String,
+        normalizedCenterX: Double,
+        normalizedCenterY: Double,
+        scale: Double = 1,
+        rotationRadians: Double = 0,
+        isAuto: Bool = false,
+        faceX: Double? = nil,
+        faceY: Double? = nil,
+        faceW: Double? = nil,
+        faceH: Double? = nil
+    ) {
+        self.id = id
+        self.assetName = assetName
+        self.normalizedCenterX = normalizedCenterX
+        self.normalizedCenterY = normalizedCenterY
+        self.scale = scale
+        self.rotationRadians = rotationRadians
+        self.isAuto = isAuto
+        self.faceX = faceX
+        self.faceY = faceY
+        self.faceW = faceW
+        self.faceH = faceH
+    }
+}
+
+struct JournalEntry: Identifiable, Codable, Hashable {
+    var id: UUID
+    var createdAt: Date
+    var updatedAt: Date
+    var photoRelativePath: String
+    var compositedRelativePath: String?
+    var captureDate: Date
+    var latitude: Double?
+    var longitude: Double?
+    var prefectureCode: String?
+    var city: String
+    var spotName: String
+    var weather: WeatherSymbol
+    var companions: [String]
+    var moodTags: [String]
+    var foodNotes: String
+    var spotNotes: String
+    var costJPY: Int?
+    var rating: Int
+    var stickers: [StickerPlacement]
+    var frameID: String
+    var isFavorite: Bool
+    var linkedTicketID: UUID?
+    var isDemo: Bool
+
+    var placeLine: String {
+        let prefecture = prefectureCode.flatMap { PrefectureCatalog.prefecture(code: $0)?.shortName } ?? ""
+        if prefecture.isEmpty { return spotName }
+        if spotName.isEmpty { return prefecture }
+        return "\(prefecture)・\(spotName)"
+    }
+}
+
+struct TicketStub: Identifiable, Codable, Hashable {
+    var id: UUID
+    var title: String
+    var subtitle: String
+    var category: TicketCategory
+    var date: Date
+    var prefectureCode: String?
+    var amountJPY: Int?
+    var note: String
+    var photoRelativePath: String?
+    var linkedEntryID: UUID?
+    var iconAssetName: String?
+    var isDemo: Bool
+}
+
+struct WishlistItem: Identifiable, Codable, Hashable {
+    var id: UUID
+    var prefectureCode: String
+    var spotName: String
+    var note: String
+    var createdAt: Date
+    var isVisited: Bool
+    var completedAt: Date?
+    var completedEntryID: UUID?
+    var isDemo: Bool
+}
+
+struct CatUnlock: Codable, Hashable, Identifiable {
+    var prefectureCode: String
+    var unlockedAt: Date
+    var id: String { prefectureCode }
+}
+
+struct CatCompanionState: Codable, Hashable {
+    var unlocks: [CatUnlock]
+    var equippedAccessoryID: String?
+
+    static let empty = CatCompanionState(unlocks: [], equippedAccessoryID: nil)
+}
+
+struct StoreSnapshot: Codable, Equatable {
+    var schemaVersion: Int
+    var entries: [JournalEntry]
+    var tickets: [TicketStub]
+    var wishlist: [WishlistItem]
+    var companion: CatCompanionState
+
+    static let empty = StoreSnapshot(
+        schemaVersion: 1,
+        entries: [],
+        tickets: [],
+        wishlist: [],
+        companion: .empty
+    )
+}
+
+enum JapanRegion: String, CaseIterable, Codable, Identifiable {
+    case hokkaido, tohoku, kanto, chubu, kansai, chugoku, shikoku, kyushu, okinawa
+    var id: String { rawValue }
+}
+
+struct Prefecture: Identifiable, Hashable {
+    let code: String
+    let nameJA: String
+    let nameZH: String
+    let nameEN: String
+    let region: JapanRegion
+    let latitude: Double
+    let longitude: Double
+    let souvenirJA: String
+    let souvenirZH: String
+    let accessoryID: String?
+    let souvenirAsset: String?
+
+    var id: String { code }
+
+    var localizedName: String {
+        Locale.preferredLanguages.first?.hasPrefix("zh") == true ? nameZH : nameJA
+    }
+
+    var localizedSouvenir: String {
+        Locale.preferredLanguages.first?.hasPrefix("zh") == true ? souvenirZH : souvenirJA
+    }
+
+    var shortName: String {
+        PrefectureMatcher.shortJapaneseName(nameJA)
+    }
+}
