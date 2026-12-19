@@ -424,3 +424,7 @@
 "gacha.shakeBtn" = "筒を振って引く";
 "gacha.shakeAgainBtn" = "もう一回振る";
 "gacha.shrineBadge" = "今日の旅みくじ";
+
+/* === Build 23: Home Inline Cat Omikuji Stage === */
+"home.gacha.tapHint" = "ねこや筒をタップして振ろう";
+"home.gacha.shakingCta" = "振り中…";

@@ -115,6 +115,66 @@ enum CatGachaEngine {
         return usable.last
     }
 
+
+    /// 默认候选池（与 CatGachaSheet 筛选逻辑完全一致）。
+    static func defaultPool(currentSeasonOnly: Bool = true, selectedRegion: SpotRegionGroup? = nil) -> [TravelSpot] {
+        let filtered = SpotCatalog.all.filter { spot in
+            if let region = selectedRegion, spot.regionGroup != region {
+                return false
+            }
+            if currentSeasonOnly {
+                return spot.isCurrentlyInBestSeason || spot.seasons.contains(SpotSeason.current)
+            }
+            return true
+        }
+        if filtered.isEmpty && selectedRegion == nil {
+            return SpotCatalog.all
+        }
+        return filtered
+    }
+
+    /// 共享上下文构建：本机定位（已授权且在日本境内）→ 最近一条手帐所在县 → 无。
+    @MainActor
+    static func makeContext(
+        store: LocalStore,
+        devicePrefectureCode: String?,
+        regionFiltered: Bool = false
+    ) -> Context {
+        let basePrefCode = devicePrefectureCode
+            ?? store.entries.first(where: { $0.prefectureCode != nil })?.prefectureCode
+
+        var visited = Set(store.spotCheckIns.keys)
+        let entries = store.entries
+        for spot in SpotCatalog.all where !visited.contains(spot.id) {
+            let names = Set([spot.nameZH, spot.nameJA, spot.nameEN].map { $0.lowercased() })
+            let hitEntry = entries.contains { entry in
+                guard entry.prefectureCode == spot.prefectureCode else { return false }
+                let name = entry.spotName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                guard !name.isEmpty else { return false }
+                return names.contains(name) || names.contains(where: { $0.count >= 2 && name.contains($0) })
+            }
+            if hitEntry {
+                visited.insert(spot.id)
+                continue
+            }
+            if let item = store.wishlistItem(for: spot), item.isVisited {
+                visited.insert(spot.id)
+            }
+        }
+
+        var lit = store.visitedPrefectureCodes
+        for spot in SpotCatalog.all where store.isSpotCheckedIn(spot.id) {
+            lit.insert(spot.prefectureCode)
+        }
+
+        return Context(
+            basePrefectureCode: basePrefCode,
+            regionFiltered: regionFiltered,
+            visitedSpotIDs: visited,
+            litPrefectureCodes: lit
+        )
+    }
+
     /// 日本本土大致范围（仅用于抽签周边参考的兜底判断，不影响照片归属逻辑）。
     static func isRoughlyInsideJapan(latitude: Double, longitude: Double) -> Bool {
         // 北海道 / 本州 / 四国 / 九州

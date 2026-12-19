@@ -9,6 +9,9 @@ struct CatGachaSheet: View {
     @EnvironmentObject private var language: AppLanguage
     @Environment(\.dismiss) private var dismiss
 
+    var initialSpot: TravelSpot?
+    var initialTag: CatGachaEngine.Tag?
+    var onSpotDrawn: ((TravelSpot) -> Void)?
     var onOpenDetail: (TravelSpot) -> Void
 
     private enum DrawPhase: Equatable {
@@ -20,38 +23,51 @@ struct CatGachaSheet: View {
 
     @State private var currentSeasonOnly = true
     @State private var selectedRegion: SpotRegionGroup? = nil
-    @State private var drawnSpot: TravelSpot? = nil
-    @State private var cheerIndex = 0
+    @State private var drawnSpot: TravelSpot?
+    @State private var drawnSpotTag: CatGachaEngine.Tag?
+    @State private var cheerIndex: Int
 
-    // 3-beat Omikuji Shake Animation State
-    @State private var phase: DrawPhase = .idle
+    // 3-beat Omikuji Shake Animation State (ONLY wooden box & stick animate; cat stays 100% still!)
+    @State private var phase: DrawPhase
     @State private var animationToken: Int = 0
-    @State private var idleBreathing: Bool = false
     @State private var shakeAngle: Double = 0
     @State private var shakeOffsetX: CGFloat = 0
     @State private var shakeOffsetY: CGFloat = 0
     @State private var stickProgress: CGFloat = 0
     @State private var sparkleBurst: Bool = false
     @State private var glowExpand: Bool = false
-    @State private var cardRevealScale: CGFloat = 0.92
-    @State private var cardRevealOpacity: Double = 0
+    @State private var cardRevealScale: CGFloat
+    @State private var cardRevealOpacity: Double
 
     @StateObject private var locator = CatGachaNearbyLocator()
+
+    init(
+        initialSpot: TravelSpot? = nil,
+        initialTag: CatGachaEngine.Tag? = nil,
+        onSpotDrawn: ((TravelSpot) -> Void)? = nil,
+        onOpenDetail: @escaping (TravelSpot) -> Void
+    ) {
+        self.initialSpot = initialSpot
+        self.initialTag = initialTag
+        self.onSpotDrawn = onSpotDrawn
+        self.onOpenDetail = onOpenDetail
+        _drawnSpot = State(initialValue: initialSpot)
+        _drawnSpotTag = State(initialValue: initialTag)
+        _phase = State(initialValue: initialSpot == nil ? .idle : .revealed)
+        _cardRevealScale = State(initialValue: initialSpot == nil ? 0.92 : 1.0)
+        _cardRevealOpacity = State(initialValue: initialSpot == nil ? 0 : 1)
+        _cheerIndex = State(initialValue: Int.random(in: 0..<3))
+    }
 
     private var isAnimating: Bool {
         phase == .shaking || phase == .stickOut
     }
 
     private var candidatePool: [TravelSpot] {
-        SpotCatalog.all.filter { spot in
-            if let region = selectedRegion, spot.regionGroup != region {
-                return false
-            }
-            if currentSeasonOnly {
-                return spot.isCurrentlyInBestSeason || spot.seasons.contains(SpotSeason.current)
-            }
-            return true
-        }
+        CatGachaEngine.defaultPool(
+            currentSeasonOnly: currentSeasonOnly,
+            selectedRegion: selectedRegion
+        )
     }
 
     private var cheerText: String {
@@ -86,9 +102,6 @@ struct CatGachaSheet: View {
             }
             .onAppear {
                 locator.startIfAlreadyAuthorized()
-                withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) {
-                    idleBreathing = true
-                }
             }
         }
     }
@@ -118,34 +131,48 @@ struct CatGachaSheet: View {
             }
             .padding(3)
             .background(
-                Capsule().fill(theme.palette.cardBgSecondary.opacity(0.9))
+                Capsule()
+                    .fill(theme.palette.cardBg)
+                    .overlay(
+                        Capsule().stroke(theme.palette.cardBorder, lineWidth: 1)
+                    )
             )
 
             Spacer(minLength: 4)
 
-            // Compact Region Menu
+            // Region filter menu
             Menu {
-                Button(L10n.gachaRegionAll) {
-                    guard !isAnimating else { return }
+                Button {
                     selectedRegion = nil
                     resetToIdleOnFilterChange()
+                } label: {
+                    if selectedRegion == nil {
+                        Label(L10n.gachaRegionAll, systemImage: "checkmark")
+                    } else {
+                        Text(L10n.gachaRegionAll)
+                    }
                 }
                 ForEach(SpotRegionGroup.allCases) { group in
-                    Button(group.localizedTitle) {
-                        guard !isAnimating else { return }
+                    Button {
                         selectedRegion = group
                         resetToIdleOnFilterChange()
+                    } label: {
+                        if selectedRegion == group {
+                            Label(group.localizedTitle, systemImage: "checkmark")
+                        } else {
+                            Text(group.localizedTitle)
+                        }
                     }
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Image(systemName: "map.fill")
-                        .font(.system(size: 11, weight: .bold))
+                    Image(systemName: "map")
+                        .font(.system(size: 11.5, weight: .bold))
                     Text(selectedRegion?.localizedTitle ?? L10n.gachaRegionAll)
                         .font(.system(size: 12, weight: .bold, design: .rounded))
                         .lineLimit(1)
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.system(size: 9.5, weight: .bold))
                 }
                 .foregroundStyle(theme.palette.textPrimary)
                 .padding(.horizontal, 11)
@@ -179,16 +206,16 @@ struct CatGachaSheet: View {
         .disabled(isAnimating)
     }
 
-    // MARK: - Center Stage (Interactive Shaker -> Stick Out -> Revealed Card)
+    // MARK: - Center Stage (Dual-Layer Still Cat + Independent Shaking Box -> Stick Out -> Revealed Card)
 
     @ViewBuilder
     private var centerStage: some View {
         if candidatePool.isEmpty {
             VStack(spacing: 16) {
-                Image("cat_omikuji_holder")
+                Image("cat_base")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 150, height: 150)
+                    .frame(width: 170, height: 170)
                     .opacity(0.85)
 
                 Text(L10n.gachaEmptyPool)
@@ -209,15 +236,14 @@ struct CatGachaSheet: View {
         }
     }
 
-    // MARK: - Beat 0 / 1 / 2: Cat Holding Omikuji Shaker Stage
+    // MARK: - Beat 0 / 1 / 2: Still Calico Cat + Independently Shaking Wooden Omikuji Box
 
     private var shakerInteractiveStage: some View {
         VStack(spacing: 14) {
-            // Floating interactive status prompt pill
+            // Interactive status prompt pill
             statusPromptPill
-                .offset(y: phase == .idle ? (idleBreathing ? -4 : 2) : 0)
 
-            // Tappable Cat + Wooden Omikuji Box + Emerging Bamboo Stick
+            // Dual-layer tappable stage: Back layer cat stays 100% STILL; Front layer box shakes independently!
             Button {
                 startShakeDraw()
             } label: {
@@ -235,75 +261,86 @@ struct CatGachaSheet: View {
                             )
                         )
                         .frame(width: 276, height: 276)
-                        .scaleEffect(glowExpand ? 1.16 : (phase == .idle ? (idleBreathing ? 1.04 : 0.96) : 1.0))
+                        .scaleEffect(glowExpand ? 1.16 : 1.0)
 
-                    // Golden expanding ring on stick reveal
+                    // Golden expanding ring on stick reveal (centered on the wooden box)
                     if phase == .stickOut {
                         Circle()
                             .stroke(Color(hex: "#F5B841").opacity(glowExpand ? 0.0 : 0.65), lineWidth: 3)
-                            .frame(width: 160, height: 160)
+                            .frame(width: 140, height: 140)
                             .scaleEffect(glowExpand ? 1.55 : 0.85)
+                            .offset(x: 42, y: 24)
                     }
 
-                    // Sparkles & sakura petals around the shaker during shake / stickOut
+                    // Sparkles & sakura petals around the wooden shaker box
                     sparkleAccentLayer
+                        .offset(x: 34, y: 12)
 
-                    // Emerging Japanese bamboo fortune stick (slides up from box hole!)
-                    ZStack {
-                        // Warm glow around vermilion tip
-                        Circle()
-                            .fill(Color(hex: "#FFD86B").opacity(0.55))
-                            .frame(width: 44, height: 44)
-                            .blur(radius: 10)
-                            .offset(y: -46)
-                            .opacity(Double(stickProgress))
-
-                        Image("omikuji_stick")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 34, height: 118)
-                            .shadow(color: Color(hex: "#C75B12").opacity(0.28), radius: 6, y: 2)
-                    }
-                    .rotationEffect(.degrees(Double(stickProgress) * 8))
-                    .offset(x: stickProgress * 6, y: 18 - stickProgress * 124)
-                    .scaleEffect(0.55 + stickProgress * 0.5)
-                    .opacity(stickProgress > 0.02 ? Double(min(1, stickProgress * 1.4)) : 0)
-                    .zIndex(2)
-
-                    // Adorable Calico Cat Holding Wooden Omikuji Box
-                    Image("cat_omikuji_holder")
+                    // LAYER 1 (BACK): Calico Cat sitting calmly — NEVER shakes, rotates, or moves!
+                    Image("cat_base")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 224, height: 224)
-                        .shadow(color: Color.black.opacity(0.12), radius: 10, y: 6)
-                        .rotationEffect(.degrees(phase == .idle ? (idleBreathing ? 1.8 : -1.8) : shakeAngle), anchor: .bottom)
-                        .offset(
-                            x: shakeOffsetX,
-                            y: phase == .idle ? (idleBreathing ? -3 : 2) : shakeOffsetY
-                        )
-                        .scaleEffect(phase == .idle ? (idleBreathing ? 1.02 : 0.99) : 1.0)
+                        .frame(width: 244, height: 244)
+                        .shadow(color: Color.black.opacity(0.1), radius: 10, y: 6)
+                        .offset(x: -26, y: 6)
                         .zIndex(1)
 
-                    // Cute rattle accent marks when shaking
-                    if phase == .shaking {
-                        HStack {
-                            Text("彡")
-                                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                                .foregroundStyle(Color(hex: "#E58B3A").opacity(0.75))
-                                .rotationEffect(.degrees(-28))
-                                .offset(x: -16, y: 18)
-                            Spacer()
-                            Text("彡")
-                                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                                .foregroundStyle(Color(hex: "#E58B3A").opacity(0.75))
-                                .scaleEffect(x: -1, y: 1)
-                                .rotationEffect(.degrees(28))
-                                .offset(x: 16, y: 18)
+                    // LAYER 2 (FRONT): Independent wooden omikuji box + hidden bamboo stick
+                    ZStack {
+                        // Emerging Japanese bamboo fortune stick (behind opaque wooden box, shoots UP out of top hole)
+                        ZStack {
+                            Circle()
+                                .fill(Color(hex: "#FFD86B").opacity(0.6))
+                                .frame(width: 44, height: 44)
+                                .blur(radius: 10)
+                                .offset(y: -44)
+                                .opacity(Double(stickProgress))
+
+                            Image("omikuji_stick")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 30, height: 112)
+                                .shadow(color: Color(hex: "#C75B12").opacity(0.28), radius: 6, y: 2)
                         }
-                        .frame(width: 236)
-                        .transition(.opacity)
-                        .zIndex(3)
+                        .rotationEffect(.degrees(Double(stickProgress) * 7))
+                        .offset(x: stickProgress * 5, y: 10 - stickProgress * 76)
+                        .scaleEffect(0.65 + stickProgress * 0.38)
+                        .opacity(stickProgress > 0.02 ? Double(min(1, stickProgress * 1.5)) : 0)
+                        .zIndex(1)
+
+                        // Independent wooden hexagonal omikuji box (ONLY this shakes!)
+                        Image("omikuji_shaker_box")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 108, height: 108)
+                            .shadow(color: Color.black.opacity(0.18), radius: 9, y: 5)
+                            .rotationEffect(.degrees(shakeAngle), anchor: .bottom)
+                            .offset(x: shakeOffsetX, y: shakeOffsetY)
+                            .zIndex(2)
+
+                        // Cute rattle marks flanking ONLY the wooden box when shaking
+                        if phase == .shaking {
+                            HStack {
+                                Text("彡")
+                                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(Color(hex: "#E58B3A").opacity(0.82))
+                                    .rotationEffect(.degrees(-26))
+                                    .offset(x: -10, y: -4)
+                                Spacer()
+                                Text("彡")
+                                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(Color(hex: "#E58B3A").opacity(0.82))
+                                    .scaleEffect(x: -1, y: 1)
+                                    .rotationEffect(.degrees(26))
+                                    .offset(x: 10, y: -4)
+                            }
+                            .frame(width: 132)
+                            .transition(.opacity)
+                            .zIndex(3)
+                        }
                     }
+                    .offset(x: 42, y: 34)
+                    .zIndex(2)
                 }
                 .frame(height: 292)
                 .contentShape(Rectangle())
@@ -311,8 +348,8 @@ struct CatGachaSheet: View {
             .buttonStyle(.plain)
             .disabled(isAnimating)
 
-            // Subtitle hint below cat
-            Text(L10n.gachaSubtitle)
+            // Subtitle hint below stage
+            Text(L10n.homeGachaTapHint)
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(theme.palette.textSecondary)
                 .multilineTextAlignment(.center)
@@ -363,12 +400,12 @@ struct CatGachaSheet: View {
 
     private var sparkleAccentLayer: some View {
         let items: [(symbol: String, color: Color, x: CGFloat, y: CGFloat, size: CGFloat)] = [
-            ("✦", Color(hex: "#F5B841"), -96, -78, 17),
-            ("🌸", Color(hex: "#FF8FAB"), 98, -68, 16),
-            ("✧", Color(hex: "#FF9F43"), -108, 16, 15),
-            ("✦", Color(hex: "#F5B841"), 106, 22, 16),
-            ("🌸", Color(hex: "#FF8FAB"), -64, -108, 14),
-            ("✧", Color(hex: "#F5B841"), 68, -102, 15),
+            ("✦", Color(hex: "#F5B841"), -72, -62, 16),
+            ("🌸", Color(hex: "#FF8FAB"), 76, -56, 15),
+            ("✧", Color(hex: "#FF9F43"), -82, 16, 14),
+            ("✦", Color(hex: "#F5B841"), 82, 20, 15),
+            ("🌸", Color(hex: "#FF8FAB"), -42, -90, 13),
+            ("✧", Color(hex: "#F5B841"), 48, -86, 14),
         ]
 
         return ZStack {
@@ -378,8 +415,8 @@ struct CatGachaSheet: View {
                     .font(.system(size: item.size, weight: .bold))
                     .foregroundStyle(item.color)
                     .offset(
-                        x: sparkleBurst ? item.x : item.x * 0.35,
-                        y: sparkleBurst ? item.y : item.y * 0.35
+                        x: sparkleBurst ? item.x : item.x * 0.3,
+                        y: sparkleBurst ? item.y : item.y * 0.3
                     )
                     .scaleEffect(sparkleBurst ? 1.05 : 0.3)
                     .opacity(sparkleBurst ? 0.92 : 0)
@@ -391,7 +428,7 @@ struct CatGachaSheet: View {
 
     private func revealedStage(_ spot: TravelSpot) -> some View {
         VStack(spacing: 10) {
-            // Compact tappable cat + shrine fortune badge header
+            // Compact tappable cat + wooden shaker fortune badge header
             Button {
                 startShakeDraw()
             } label: {
@@ -406,13 +443,21 @@ struct CatGachaSheet: View {
                                     endRadius: 36
                                 )
                             )
-                            .frame(width: 68, height: 68)
+                            .frame(width: 66, height: 66)
 
-                        Image("cat_omikuji_holder")
+                        Image("cat_base")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 62, height: 62)
-                            .shadow(color: Color.black.opacity(0.1), radius: 4, y: 2)
+                            .frame(width: 68, height: 68)
+                            .offset(x: -6, y: 2)
+                            .shadow(color: Color.black.opacity(0.08), radius: 3, y: 1.5)
+
+                        Image("omikuji_shaker_box")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 28, height: 28)
+                            .offset(x: 15, y: 12)
+                            .shadow(color: Color.black.opacity(0.12), radius: 2, y: 1)
                     }
 
                     VStack(alignment: .leading, spacing: 3) {
@@ -555,8 +600,9 @@ struct CatGachaSheet: View {
         .padding(.top, 8)
     }
 
-    /// 抽中结果的贴心小标签（只在能判断周边参考县、且景点没去过时显示）。
+    /// 抽中结果的贴心小标签（优先用当次抽签时算出的标签，兜底实时重算）。
     private var drawnTag: CatGachaEngine.Tag? {
+        if let drawnSpotTag { return drawnSpotTag }
         guard let spot = drawnSpot else { return nil }
         return CatGachaEngine.tag(for: spot, context: gachaContext)
     }
@@ -693,52 +739,17 @@ struct CatGachaSheet: View {
         }
     }
 
-    // MARK: - Nearby Unvisited Context (Build 21 Weighted Engine Preserved 100%)
-
-    /// 周边参考县：本机定位（已授权且在日本境内）→ 最近一条手帐所在县 → 无。
-    private var basePrefectureCode: String? {
-        if let device = locator.devicePrefectureCode {
-            return device
-        }
-        return store.entries.first(where: { $0.prefectureCode != nil })?.prefectureCode
-    }
-
-    private var visitedSpotIDs: Set<String> {
-        var visited = Set(store.spotCheckIns.keys)
-        let entries = store.entries
-        for spot in SpotCatalog.all where !visited.contains(spot.id) {
-            let names = Set([spot.nameZH, spot.nameJA, spot.nameEN].map { $0.lowercased() })
-            let hitEntry = entries.contains { entry in
-                guard entry.prefectureCode == spot.prefectureCode else { return false }
-                let name = entry.spotName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-                guard !name.isEmpty else { return false }
-                return names.contains(name) || names.contains(where: { $0.count >= 2 && name.contains($0) })
-            }
-            if hitEntry {
-                visited.insert(spot.id)
-                continue
-            }
-            if let item = store.wishlistItem(for: spot), item.isVisited {
-                visited.insert(spot.id)
-            }
-        }
-        return visited
-    }
+    // MARK: - Shared Nearby Unvisited Context
 
     private var gachaContext: CatGachaEngine.Context {
-        var lit = store.visitedPrefectureCodes
-        for spot in SpotCatalog.all where store.isSpotCheckedIn(spot.id) {
-            lit.insert(spot.prefectureCode)
-        }
-        return CatGachaEngine.Context(
-            basePrefectureCode: basePrefectureCode,
-            regionFiltered: selectedRegion != nil,
-            visitedSpotIDs: visitedSpotIDs,
-            litPrefectureCodes: lit
+        CatGachaEngine.makeContext(
+            store: store,
+            devicePrefectureCode: locator.devicePrefectureCode,
+            regionFiltered: selectedRegion != nil
         )
     }
 
-    // MARK: - 3-Beat Omikuji Animation Choreography
+    // MARK: - 3-Beat Independent Box Shake Animation Choreography (Cat Never Moves!)
 
     private func resetToIdleOnFilterChange() {
         animationToken += 1
@@ -760,16 +771,19 @@ struct CatGachaSheet: View {
         let pool = candidatePool
         guard !pool.isEmpty else {
             drawnSpot = nil
+            drawnSpotTag = nil
             return
         }
 
-        // Pre-select spot using Build 21 weighted nearby-unvisited engine
-        let nextSpot = CatGachaEngine.draw(from: pool, previousID: drawnSpot?.id, context: gachaContext) ?? pool.first
+        // Pre-select spot using shared weighted nearby-unvisited engine
+        let ctx = gachaContext
+        let nextSpot = CatGachaEngine.draw(from: pool, previousID: drawnSpot?.id, context: ctx) ?? pool.first
+        let nextTag = nextSpot.flatMap { CatGachaEngine.tag(for: $0, context: ctx) }
 
         animationToken += 1
         let token = animationToken
 
-        // Reset animation states cleanly
+        // Reset ONLY box & stick animation states cleanly
         shakeAngle = 0
         shakeOffsetX = 0
         shakeOffsetY = 0
@@ -786,15 +800,15 @@ struct CatGachaSheet: View {
         impactLight.prepare()
         notify.prepare()
 
-        // Beat 1: Shake the wooden omikuji box (left-right + up-down x3, ~0.76s)
+        // Beat 1: ONLY the wooden omikuji box shakes left-right + up-down x3 (~0.75s)
         withAnimation(.easeOut(duration: 0.14)) {
             phase = .shaking
         }
 
         impactMed.impactOccurred()
         withAnimation(.easeInOut(duration: 0.13)) {
-            shakeAngle = -15
-            shakeOffsetX = -10
+            shakeAngle = -18
+            shakeOffsetX = -8
             shakeOffsetY = -10
             sparkleBurst = true
         }
@@ -802,9 +816,9 @@ struct CatGachaSheet: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
             guard animationToken == token else { return }
             withAnimation(.easeInOut(duration: 0.14)) {
-                shakeAngle = 16
-                shakeOffsetX = 11
-                shakeOffsetY = 4
+                shakeAngle = 19
+                shakeOffsetX = 9
+                shakeOffsetY = 3
             }
         }
 
@@ -812,8 +826,8 @@ struct CatGachaSheet: View {
             guard animationToken == token else { return }
             impactMed.impactOccurred()
             withAnimation(.easeInOut(duration: 0.14)) {
-                shakeAngle = -14
-                shakeOffsetX = -9
+                shakeAngle = -16
+                shakeOffsetX = -7
                 shakeOffsetY = -11
             }
         }
@@ -821,9 +835,9 @@ struct CatGachaSheet: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.44) {
             guard animationToken == token else { return }
             withAnimation(.easeInOut(duration: 0.14)) {
-                shakeAngle = 13
-                shakeOffsetX = 8
-                shakeOffsetY = 3
+                shakeAngle = 15
+                shakeOffsetX = 7
+                shakeOffsetY = 2
             }
         }
 
@@ -831,7 +845,7 @@ struct CatGachaSheet: View {
             guard animationToken == token else { return }
             impactLight.impactOccurred()
             withAnimation(.easeInOut(duration: 0.12)) {
-                shakeAngle = -6
+                shakeAngle = -7
                 shakeOffsetX = -3
                 shakeOffsetY = -4
             }
@@ -840,14 +854,14 @@ struct CatGachaSheet: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.72) {
             guard animationToken == token else { return }
             withAnimation(.spring(response: 0.22, dampingFraction: 0.7)) {
-                shakeAngle = 3
+                shakeAngle = 0
                 shakeOffsetX = 0
                 shakeOffsetY = 0
             }
         }
 
-        // Beat 2: Bamboo fortune stick slides smoothly out of the wooden box (~0.48s)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.78) {
+        // Beat 2: Bamboo fortune stick shoots cleanly out of the wooden box's top hole (~0.45s)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.76) {
             guard animationToken == token else { return }
             phase = .stickOut
             notify.notificationOccurred(.success)
@@ -855,15 +869,19 @@ struct CatGachaSheet: View {
                 shakeAngle = 0
                 stickProgress = 1.0
             }
-            withAnimation(.easeOut(duration: 0.46)) {
+            withAnimation(.easeOut(duration: 0.44)) {
                 glowExpand = true
             }
         }
 
-        // Beat 3: Expand smoothly into the Japan spot fortune journal card (~0.36s)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.28) {
+        // Beat 3: Expand smoothly into the Japan spot fortune journal card
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.24) {
             guard animationToken == token else { return }
             drawnSpot = nextSpot
+            drawnSpotTag = nextTag
+            if let spot = nextSpot {
+                onSpotDrawn?(spot)
+            }
             cheerIndex = Int.random(in: 0..<3)
             withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
                 phase = .revealed

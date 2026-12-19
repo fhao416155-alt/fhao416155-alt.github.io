@@ -424,3 +424,7 @@
 "gacha.shakeBtn" = "Shake to Draw";
 "gacha.shakeAgainBtn" = "Shake Again";
 "gacha.shrineBadge" = "Today's Travel Fortune";
+
+/* === Build 23: Home Inline Cat Omikuji Stage === */
+"home.gacha.tapHint" = "Tap the cat or box to shake a fortune";
+"home.gacha.shakingCta" = "Shaking…";
