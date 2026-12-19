@@ -120,7 +120,7 @@ enum SpotCatalog {
     }()
 
     private static let byPrefecture: [String: [TravelSpot]] = {
-        Dictionary(grouping: all, by: .prefectureCode)
+        Dictionary(grouping: all, by: { $0.prefectureCode })
     }()
 
     static func spot(id: String) -> TravelSpot? {
