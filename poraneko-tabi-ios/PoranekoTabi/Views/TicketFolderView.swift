@@ -366,17 +366,17 @@ extension TicketBorderStyle {
     var frameArt: TicketFrameArt {
         switch self {
         case .vintageRail:
-            return TicketFrameArt(assetName: "ticket_frame_vintage_rail", aspect: 864.0 / 1152.0,
-                                  holeX: 0.0845, holeY: 0.1762, holeW: 0.8299, holeH: 0.6363)
+            return TicketFrameArt(assetName: "ticket_frame_vintage_rail", aspect: 1152.0 / 864.0,
+                                  holeX: 0.0877, holeY: 0.1944, holeW: 0.8255, holeH: 0.5961)
         case .shrineStamp:
-            return TicketFrameArt(assetName: "ticket_frame_shrine_stamp", aspect: 864.0 / 1152.0,
-                                  holeX: 0.1100, holeY: 0.1493, holeW: 0.7812, holeH: 0.6293)
+            return TicketFrameArt(assetName: "ticket_frame_shrine_stamp", aspect: 1152.0 / 864.0,
+                                  holeX: 0.0911, holeY: 0.2153, holeW: 0.8194, holeH: 0.5590)
         case .cafeScrap:
-            return TicketFrameArt(assetName: "ticket_frame_cafe_scrap", aspect: 864.0 / 1152.0,
-                                  holeX: 0.1076, holeY: 0.1120, holeW: 0.7882, holeH: 0.6545)
+            return TicketFrameArt(assetName: "ticket_frame_cafe_scrap", aspect: 1152.0 / 864.0,
+                                  holeX: 0.0920, holeY: 0.2106, holeW: 0.8186, holeH: 0.5752)
         case .cleanStub:
-            return TicketFrameArt(assetName: "ticket_frame_clean_stub", aspect: 864.0 / 1152.0,
-                                  holeX: 0.1285, holeY: 0.1858, holeW: 0.7616, holeH: 0.5660)
+            return TicketFrameArt(assetName: "ticket_frame_clean_stub", aspect: 1152.0 / 864.0,
+                                  holeX: 0.1319, holeY: 0.2025, holeW: 0.7431, holeH: 0.5694)
         }
     }
 }
@@ -517,10 +517,12 @@ struct DecorativeTicketCard: View {
             GeometryReader { geo in
                 ZStack {
                     Color.black.opacity(0.04)
+                    // Build 12: landscape photo window; the ticket photo fills it edge to edge.
                     Image(uiImage: photo)
                         .resizable()
-                        .scaledToFit()
+                        .scaledToFill()
                         .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
                 .clipped()
@@ -1202,11 +1204,12 @@ struct TicketCameraCaptureView: View {
                 GeometryReader { geo in
                     ZStack {
                         Color.black.opacity(0.04)
+                        // Build 12: fill the landscape photo window completely (no blank bars).
                         Image(uiImage: photo)
                             .resizable()
-                            .scaledToFit()
+                            .scaledToFill()
                             .frame(width: geo.size.width, height: geo.size.height)
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .clipped()
                             .id(rotationQuarterTurns)
                             .transition(.opacity)
                     }
