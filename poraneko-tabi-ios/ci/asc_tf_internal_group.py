@@ -79,18 +79,47 @@ def main():
     email = u.get("email")
     first = u.get("firstName") or "HAO"
     last = u.get("lastName") or "FENG"
+    print(f"account holder username present={bool(u.get('username'))} email present={bool(email)} attribute keys={sorted(u.keys())}")
+    source_tester = None
     if not email:
-        print("account holder has no email; stopping"); sys.exit(1)
+        # Same person as the internal tester already used by the other apps' internal groups.
+        code, allg = api("GET", "/betaGroups?limit=200&include=app")
+        candidates = []
+        for g in allg.get("data", []) if code == 200 else []:
+            if not g["attributes"].get("isInternalGroup"):
+                continue
+            ap = ((g.get("relationships", {}).get("app") or {}).get("data") or {}).get("id")
+            if ap == APP:
+                continue
+            c3, gt = api("GET", f"/betaGroups/{g['id']}/betaTesters?limit=200")
+            for t in gt.get("data", []) if c3 == 200 else []:
+                candidates.append((g["attributes"].get("name"), ap, t))
+        print("testers in other apps' internal groups: " + (", ".join(f"group={n!r} app={a} tester={t['id']} {mask(t['attributes'].get('email'))} state={t['attributes'].get('state')}" for n, a, t in candidates) or "(none)"))
+        ids = {t["id"] for _, _, t in candidates}
+        if len(ids) == 1:
+            source_tester = candidates[0][2]
+            email = source_tester["attributes"].get("email") or u.get("username")
+            first = source_tester["attributes"].get("firstName") or first
+            last = source_tester["attributes"].get("lastName") or last
+        elif len(ids) > 1:
+            print("more than one distinct tester in other internal groups; stopping without adding testers"); sys.exit(1)
+        else:
+            email = u.get("username")
+    if not email and not source_tester:
+        print("no tester identity found; stopping"); sys.exit(1)
     print(f"tester candidate {first} {last} {mask(email)} roles={u.get('roles')}")
 
     code, members = api("GET", f"/betaGroups/{gid}/betaTesters?limit=50")
     mem = members.get("data", []) if code == 200 else []
-    if any((t["attributes"].get("email") or "").lower() == email.lower() for t in mem):
+    if (source_tester and any(t["id"] == source_tester["id"] for t in mem)) or (email and any((t["attributes"].get("email") or "").lower() == email.lower() for t in mem)):
         print("tester already in group")
     else:
-        code, found = api("GET", "/betaTesters?filter[email]=" + urllib.parse.quote(email) + "&limit=10")
-        existing = [t for t in (found.get("data", []) if code == 200 else [])
-                    if (t["attributes"].get("email") or "").lower() == email.lower()]
+        if source_tester:
+            existing = [source_tester]
+        else:
+            code, found = api("GET", "/betaTesters?filter[email]=" + urllib.parse.quote(email) + "&limit=10")
+            existing = [t for t in (found.get("data", []) if code == 200 else [])
+                        if (t["attributes"].get("email") or "").lower() == email.lower()]
         added = False
         if existing:
             code, r = api("POST", f"/betaGroups/{gid}/relationships/betaTesters",
@@ -100,6 +129,8 @@ def main():
                 print("added existing internal tester record to group")
             else:
                 print(f"add existing tester HTTP {code}: {json.dumps(r)[:300]}")
+        if not added and not email:
+            print("could not attach existing tester and no email available; stopping"); sys.exit(1)
         if not added:
             code, r = api("POST", "/betaTesters", {"data": {"type": "betaTesters", "attributes": {
                 "email": email, "firstName": first, "lastName": last},
