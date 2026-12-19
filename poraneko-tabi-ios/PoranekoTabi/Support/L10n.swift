@@ -94,9 +94,13 @@ enum L10n {
     static var stickerWeather: String { tr("sticker.weather", "天気") }
     static var stickerSouvenir: String { tr("sticker.souvenir", "ご当地") }
     static var stickerDelete: String { tr("sticker.delete", "けす") }
-    static var stickerNone: String { tr("sticker.none", "顔は見つからなかったよ") }
+    static var stickerUndo: String { tr("sticker.undo", "元に戻す") }
+    static var stickerClear: String { tr("sticker.clear", "すべて消す") }
+    static var stickerSize: String { tr("sticker.size", "サイズ") }
+    static var stickerHint: String { tr("sticker.hint", "下のスタンプか写真をタップして貼れます") }
+    static var stickerNone: String { tr("sticker.none", "顔が見つかりませんでした。下のスタンプをタップして貼れます") }
     static func stickerDetected(_ count: Int) -> String {
-        String(format: tr("sticker.detected", "検出 %d人・適用済"), count)
+        String(format: tr("sticker.detected", "%d人の顔を隠しました。ドラッグで微調整できます"), count)
     }
 
     static var captureTitle: String { tr("capture.title", "チェキさつえい") }

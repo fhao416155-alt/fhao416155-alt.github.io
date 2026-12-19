@@ -68,8 +68,12 @@
 "sticker.weather" = "天气";
 "sticker.souvenir" = "当地";
 "sticker.delete" = "删除";
-"sticker.none" = "没有找到人脸";
-"sticker.detected" = "检测到 %d 人，已遮住";
+"sticker.undo" = "撤销";
+"sticker.clear" = "清空";
+"sticker.size" = "大小";
+"sticker.hint" = "点下方贴纸或点照片任意位置即可贴上";
+"sticker.none" = "未检测到人脸，点下方贴纸可直接贴到照片上";
+"sticker.detected" = "已自动遮住 %d 张人脸，拖动可微调";
 "capture.title" = "拍立得";
 "capture.next" = "下一步";
 "capture.frames" = "选择相框";

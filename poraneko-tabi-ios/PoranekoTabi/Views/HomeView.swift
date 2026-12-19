@@ -86,11 +86,13 @@ struct HomeView: View {
     var switchTab: (AppTab) -> Void
 
     private var isDark: Bool { theme.palette.isDark }
-    private var paperTopBg: Color { isDark ? Color(hex: "#1D2440") : Color(hex: "#FFF4F7") }
-    private var paperCardBg: Color { isDark ? Color(hex: "#273156") : Color.white }
-    private var paperInk: Color { isDark ? Color(hex: "#FFF3F7") : Color(hex: "#5A2D42") }
-    private var paperInkSoft: Color { isDark ? Color(hex: "#D2C4DC") : Color(hex: "#9B677E") }
-    private var paperBorder: Color { isDark ? Color(hex: "#6B5B8E").opacity(0.5) : Color(hex: "#F6BDD0") }
+    private var paperTopBg: Color { theme.palette.bgTop }
+    private var paperCardBg: Color { theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg }
+    private var paperInk: Color { theme.palette.textTitle }
+    private var paperInkSoft: Color { theme.palette.textSecondary }
+    private var paperBorder: Color { theme.isCustomPhoto ? theme.palette.frostCardBorder : theme.palette.cardBorder }
+    private var accentTop: Color { theme.palette.primaryButtonTop }
+    private var accentPrimary: Color { theme.palette.primaryButtonBottom }
 
     private var todayPrefix: String {
         let formatter = DateFormatter()
@@ -128,7 +130,7 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                NookaGridPaperBackground(isDark: isDark)
+                NookaGridPaperBackground()
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
 
@@ -139,7 +141,7 @@ struct HomeView: View {
                         .padding(.bottom, 10)
                         .background(
                             LinearGradient(
-                                colors: [paperTopBg, paperTopBg.opacity(0.95), paperTopBg.opacity(0)],
+                                colors: [paperTopBg.opacity(0.86), paperTopBg.opacity(0.52), paperTopBg.opacity(0)],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -189,9 +191,9 @@ struct HomeView: View {
             CatAvatarView(size: 48)
                 .overlay(
                     Circle()
-                        .stroke(Color(hex: "#FF9BB8"), lineWidth: 1.8)
+                        .stroke(accentPrimary.opacity(0.65), lineWidth: 1.8)
                 )
-                .shadow(color: Color(hex: "#FF78A5").opacity(0.22), radius: 5, y: 2)
+                .shadow(color: accentPrimary.opacity(0.22), radius: 5, y: 2)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.homeTitle)
@@ -219,12 +221,12 @@ struct HomeView: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(isDark ? Color(hex: "#FFD1E2") : Color(hex: "#E85684"))
+                .foregroundStyle(isDark ? theme.palette.accentPink : accentPrimary)
                 .frame(width: 40, height: 40)
                 .background(
                     Circle()
-                        .fill(paperCardBg.opacity(0.96))
-                        .shadow(color: Color(hex: "#FF7CA8").opacity(0.18), radius: 5, y: 2)
+                        .fill(paperCardBg.opacity(0.94))
+                        .shadow(color: accentPrimary.opacity(0.18), radius: 5, y: 2)
                 )
                 .overlay(Circle().stroke(paperBorder, lineWidth: 1.3))
                 .contentShape(Circle())
@@ -611,12 +613,12 @@ struct HomeView: View {
                 Circle()
                     .fill(
                         LinearGradient(
-                            colors: [Color(hex: "#FF679A"), Color(hex: "#FF986B")],
+                            colors: [accentTop, accentPrimary],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
                     )
-                    .shadow(color: Color(hex: "#FF5F93").opacity(0.38), radius: 8, y: 4)
+                    .shadow(color: accentPrimary.opacity(0.38), radius: 8, y: 4)
                 Circle()
                     .stroke(Color.white, lineWidth: 2.5)
                 Circle()
@@ -799,13 +801,13 @@ struct HomeView: View {
                     .background(
                         Capsule().fill(
                             LinearGradient(
-                                colors: [Color(hex: "#FF6194"), Color(hex: "#FF8E6B")],
+                                colors: [accentTop, accentPrimary],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
                         )
                     )
-                    .shadow(color: Color(hex: "#FF6194").opacity(0.32), radius: 5, y: 2)
+                    .shadow(color: accentPrimary.opacity(0.32), radius: 5, y: 2)
                 }
                 .buttonStyle(.plain)
             }
@@ -815,8 +817,8 @@ struct HomeView: View {
         .padding(.bottom, 14)
         .background(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(paperCardBg)
-                .shadow(color: Color(hex: "#E8719C").opacity(0.14), radius: 12, y: 4)
+                .fill(paperCardBg.opacity(0.95))
+                .shadow(color: accentPrimary.opacity(0.14), radius: 12, y: 4)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -824,7 +826,7 @@ struct HomeView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Color(hex: "#FF9EC0").opacity(isDark ? 0.45 : 0.7), style: StrokeStyle(lineWidth: 1.1, dash: [4, 3]))
+                .stroke(accentPrimary.opacity(isDark ? 0.42 : 0.48), style: StrokeStyle(lineWidth: 1.1, dash: [4, 3]))
                 .padding(4)
         )
         .overlay(alignment: .top) {
@@ -917,7 +919,7 @@ struct HomeView: View {
                 NavigationLink(value: HomeRoute.tickets) {
                     Text(L10n.homeViewTickets)
                         .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color(hex: "#E85684"))
+                        .foregroundStyle(isDark ? theme.palette.accentPink : accentPrimary)
                 }
                 .buttonStyle(.plain)
             }
@@ -928,7 +930,7 @@ struct HomeView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "ticket.fill")
                             .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(Color(hex: "#FF7B9C"))
+                            .foregroundStyle(accentPrimary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L10n.homeEmptyTicket)
                                 .font(.system(size: 13.5, weight: .bold, design: .rounded))
@@ -941,7 +943,7 @@ struct HomeView: View {
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(Color(hex: "#FF7B9C"))
+                            .foregroundStyle(accentPrimary)
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 14)
@@ -975,40 +977,84 @@ struct HomeView: View {
     }
 }
 
-/// Luminous sakura-cream anime shoujo grid-paper journal canvas (extends full screen including behind TabBar).
+/// Theme-reactive Nooka grid-paper journal canvas (extends full screen including behind TabBar).
 private struct NookaGridPaperBackground: View {
-    var isDark: Bool
+    @EnvironmentObject private var theme: ThemeManager
 
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: isDark
-                    ? [Color(hex: "#1D2440"), Color(hex: "#232A4B"), Color(hex: "#1A203A")]
-                    : [Color(hex: "#FFF3F7"), Color(hex: "#FFFBF5"), Color(hex: "#FFF2F6")],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            Canvas { ctx, size in
-                let step: CGFloat = 18
-                let lineColor = isDark
-                    ? Color(hex: "#C5A8D8").opacity(0.10)
-                    : Color(hex: "#F2C6D5").opacity(0.55)
-                var path = Path()
-                var x: CGFloat = step
-                while x < size.width {
-                    path.move(to: CGPoint(x: x, y: 0))
-                    path.addLine(to: CGPoint(x: x, y: size.height))
-                    x += step
+        GeometryReader { geo in
+            ZStack {
+                if theme.isCustomPhoto {
+                    if let image = theme.customBackgroundImage {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .blur(radius: theme.blurRadius)
+                    } else if let name = theme.customPalette.backgroundAsset ?? theme.palette.backgroundAsset,
+                              UIImage(named: name) != nil {
+                        Image(name)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .blur(radius: theme.blurRadius)
+                    } else {
+                        LinearGradient(
+                            colors: [theme.palette.bgTop, theme.palette.bgBottom],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    }
+                    theme.palette.frostVeil.opacity(max(0.28, theme.overlayOpacity))
+                } else {
+                    LinearGradient(
+                        colors: [theme.palette.bgTop, theme.palette.bgBottom],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                    if let name = theme.palette.backgroundAsset, UIImage(named: name) != nil {
+                        Image(name)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .opacity(theme.palette.isDark ? 0.62 : 0.56)
+                        LinearGradient(
+                            colors: [
+                                theme.palette.bgTop.opacity(theme.palette.isDark ? 0.30 : 0.40),
+                                theme.palette.bgBottom.opacity(theme.palette.isDark ? 0.22 : 0.28)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    }
                 }
-                var y: CGFloat = step
-                while y < size.height {
-                    path.move(to: CGPoint(x: 0, y: y))
-                    path.addLine(to: CGPoint(x: size.width, y: y))
-                    y += step
+
+                Canvas { ctx, size in
+                    let step: CGFloat = 18
+                    let lineColor: Color = theme.isCustomPhoto
+                        ? Color.white.opacity(theme.palette.isDark ? 0.16 : 0.35)
+                        : theme.palette.cardBorder.opacity(theme.palette.isDark ? 0.22 : 0.46)
+                    var path = Path()
+                    var x: CGFloat = step
+                    while x < size.width {
+                        path.move(to: CGPoint(x: x, y: 0))
+                        path.addLine(to: CGPoint(x: x, y: size.height))
+                        x += step
+                    }
+                    var y: CGFloat = step
+                    while y < size.height {
+                        path.move(to: CGPoint(x: 0, y: y))
+                        path.addLine(to: CGPoint(x: size.width, y: y))
+                        y += step
+                    }
+                    ctx.stroke(path, with: .color(lineColor), lineWidth: 0.85)
                 }
-                ctx.stroke(path, with: .color(lineColor), lineWidth: 0.85)
             }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .clipped()
         }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
     }
 }
 

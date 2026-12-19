@@ -68,8 +68,12 @@
 "sticker.weather" = "天気";
 "sticker.souvenir" = "ご当地";
 "sticker.delete" = "けす";
-"sticker.none" = "顔は見つからなかったよ";
-"sticker.detected" = "検出 %d人・適用済";
+"sticker.undo" = "元に戻す";
+"sticker.clear" = "すべて消す";
+"sticker.size" = "サイズ";
+"sticker.hint" = "下のスタンプか写真をタップして貼れます";
+"sticker.none" = "顔が見つかりませんでした。下のスタンプをタップして貼れます";
+"sticker.detected" = "%d人の顔を隠しました。ドラッグで微調整できます";
 "capture.title" = "チェキさつえい";
 "capture.next" = "つぎへ";
 "capture.frames" = "フレームをえらぶ";

@@ -68,8 +68,12 @@
 "sticker.weather" = "Weather";
 "sticker.souvenir" = "Local";
 "sticker.delete" = "Delete";
-"sticker.none" = "No faces found";
-"sticker.detected" = "%d faces found and covered";
+"sticker.undo" = "Undo";
+"sticker.clear" = "Clear";
+"sticker.size" = "Size";
+"sticker.hint" = "Tap a sticker below or tap anywhere on the photo";
+"sticker.none" = "No faces detected. Tap a sticker below to place it";
+"sticker.detected" = "Covered %d face(s) automatically. Drag to adjust";
 "capture.title" = "Polaroid Camera";
 "capture.next" = "Next";
 "capture.frames" = "Choose a frame";
