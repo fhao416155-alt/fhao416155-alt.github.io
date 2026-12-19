@@ -10,8 +10,10 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            AppCanvas()
-                .allowsHitTesting(false)
+            if tab != .journal {
+                AppCanvas()
+                    .allowsHitTesting(false)
+            }
             Group {
                 switch tab {
                 case .journal:
@@ -22,13 +24,15 @@ struct RootView: View {
                     )
                 case .map:
                     JapanMapScreen { tab = .cat }
+                        .padding(.bottom, 92)
                 case .tickets:
                     TicketFolderView(isRootTab: true)
+                        .padding(.bottom, 92)
                 case .cat:
                     CatCompanionView()
+                        .padding(.bottom, 92)
                 }
             }
-            .padding(.bottom, 92)
             VStack {
                 Spacer()
                 FloatingTabBar(tab: $tab) {
