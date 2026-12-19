@@ -408,3 +408,9 @@
 "report.rank4Sub" = "47都道府県制覇まであと少し！";
 "report.rank5Title" = "47都道府県制覇ねこ";
 "report.rank5Sub" = "全県コンプリート！伝説の旅マスター";
+
+/* === Build 20: Home Cat Gacha Card & Stamp Book Layout === */
+"home.gacha.title" = "ねこおみくじ · 今日どこ行く？";
+"home.gacha.subtitle" = "旅先に迷ったら、ねこにおみくじを引いてもらおう";
+"home.gacha.cta" = "引く";
+"spots.shortcut.reportSub" = "旅のまとめ画像";

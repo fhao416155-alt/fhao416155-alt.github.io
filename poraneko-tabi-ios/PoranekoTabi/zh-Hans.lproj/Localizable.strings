@@ -408,3 +408,9 @@
 "report.rank4Sub" = "离制霸日本 47 县只差最后几步！";
 "report.rank5Title" = "47县制霸大猫";
 "report.rank5Sub" = "全员点亮！传说中的日本旅行大师";
+
+/* === Build 20: Home Cat Gacha Card & Stamp Book Layout === */
+"home.gacha.title" = "小猫抽签 · 今天去哪玩";
+"home.gacha.subtitle" = "纠结去哪玩？让小猫帮你抽一张日本目的地签吧";
+"home.gacha.cta" = "去抽签";
+"spots.shortcut.reportSub" = "旅行总结海报";

@@ -444,6 +444,12 @@ enum L10n {
     static var reportRank5Title: String { tr("report.rank5Title", "47都道府県制覇ねこ") }
     static var reportRank5Sub: String { tr("report.rank5Sub", "全県コンプリート！伝説の旅マスター") }
 
+    // MARK: - Build 20: Home Cat Gacha Card & Stamp Book Layout
+    static var homeGachaTitle: String { tr("home.gacha.title", "ねこおみくじ · 今日どこ行く？") }
+    static var homeGachaSubtitle: String { tr("home.gacha.subtitle", "旅先に迷ったら、ねこにおみくじを引いてもらおう") }
+    static var homeGachaCta: String { tr("home.gacha.cta", "引く") }
+    static var spotsShortcutReportSub: String { tr("spots.shortcut.reportSub", "旅のまとめ画像") }
+
     /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {
         AppLanguage.localizedBundle.localizedString(forKey: key, value: fallback, table: nil)

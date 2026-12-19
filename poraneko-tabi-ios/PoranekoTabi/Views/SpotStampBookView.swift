@@ -37,7 +37,6 @@ struct SpotStampBookView: View {
     @State private var activeCheckInSpot: TravelSpot?
     @State private var viewingDetailSpot: TravelSpot?
     @State private var viewingEntryBox: SpotEntryBox?
-    @State private var showCatGacha = false
     @State private var showItineraryPlanner = false
     @State private var showReportCard = false
 
@@ -123,14 +122,6 @@ struct SpotStampBookView: View {
                 .environmentObject(theme)
                 .environmentObject(language)
             }
-            .sheet(isPresented: $showCatGacha) {
-                CatGachaSheet { spot in
-                    viewingDetailSpot = spot
-                }
-                .environmentObject(store)
-                .environmentObject(theme)
-                .environmentObject(language)
-            }
             .sheet(isPresented: $showItineraryPlanner) {
                 ItineraryPlannerView()
                     .environmentObject(store)
@@ -198,32 +189,7 @@ struct SpotStampBookView: View {
                         .minimumScaleFactor(0.78)
                 }
 
-                Spacer(minLength: 4)
-
-                Button {
-                    showReportCard = true
-                } label: {
-                    HStack(spacing: 3.5) {
-                        Text("🏆")
-                            .font(.system(size: 11))
-                        Text(L10n.reportGeneratePill)
-                            .font(.system(size: 11.5, weight: .heavy, design: .rounded))
-                            .lineLimit(1)
-                    }
-                    .foregroundStyle(theme.palette.textTitle)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6.5)
-                    .background(
-                        Capsule()
-                            .fill(theme.palette.cardBg.opacity(0.95))
-                            .overlay(
-                                Capsule().stroke(theme.palette.heroBannerBorder, lineWidth: 1.1)
-                            )
-                    )
-                    .shadow(color: Color.black.opacity(0.06), radius: 3, y: 1.5)
-                    .fixedSize(horizontal: true, vertical: false)
-                }
-                .buttonStyle(.plain)
+                Spacer(minLength: 0)
             }
 
             GeometryReader { geo in
@@ -264,43 +230,6 @@ struct SpotStampBookView: View {
     private var topShortcutGrid: some View {
         HStack(spacing: 10) {
             Button {
-                showCatGacha = true
-            } label: {
-                HStack(spacing: 10) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Color(hex: "#FFE3EF"))
-                            .frame(width: 40, height: 40)
-                        Text("🎲")
-                            .font(.system(size: 20))
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.spotsShortcutGachaTitle)
-                            .font(.system(size: 14, weight: .heavy, design: .rounded))
-                            .foregroundStyle(theme.palette.textTitle)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                        Text(L10n.spotsShortcutGachaSub)
-                            .font(.system(size: 11, weight: .semibold, design: .rounded))
-                            .foregroundStyle(theme.palette.textSecondary)
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(theme.palette.cardBorder.opacity(0.9), lineWidth: 1.1)
-                        )
-                )
-            }
-            .buttonStyle(.plain)
-
-            Button {
                 showItineraryPlanner = true
             } label: {
                 HStack(spacing: 10) {
@@ -316,16 +245,57 @@ struct SpotStampBookView: View {
                             .font(.system(size: 14, weight: .heavy, design: .rounded))
                             .foregroundStyle(theme.palette.textTitle)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.85)
+                            .minimumScaleFactor(0.82)
                         Text(L10n.spotsShortcutPlanSub)
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
                             .foregroundStyle(theme.palette.textSecondary)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.82)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
+                .frame(maxWidth: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(theme.palette.cardBorder.opacity(0.9), lineWidth: 1.1)
+                        )
+                )
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                showReportCard = true
+            } label: {
+                HStack(spacing: 10) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color(hex: "#FFF0D6"))
+                            .frame(width: 40, height: 40)
+                        Text("🏆")
+                            .font(.system(size: 20))
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.reportGeneratePill)
+                            .font(.system(size: 14, weight: .heavy, design: .rounded))
+                            .foregroundStyle(theme.palette.textTitle)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.82)
+                        Text(L10n.spotsShortcutReportSub)
+                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .foregroundStyle(theme.palette.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.82)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)

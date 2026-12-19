@@ -79,6 +79,10 @@ private enum HomePolaroidFrameStyle {
     }
 }
 
+private struct HomeEntryBox: Identifiable {
+    let id: UUID
+}
+
 struct HomeView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
@@ -86,6 +90,11 @@ struct HomeView: View {
     @Binding var showCapture: Bool
     var onOpenSheet: (HomeSheet) -> Void = { _ in }
     var switchTab: (AppTab) -> Void
+
+    @State private var showCatGacha = false
+    @State private var gachaDetailSpot: TravelSpot?
+    @State private var gachaCheckInSpot: TravelSpot?
+    @State private var gachaEntryBox: HomeEntryBox?
 
     private var isDark: Bool { theme.palette.isDark }
     private var paperTopBg: Color { theme.palette.bgTop }
@@ -152,12 +161,11 @@ struct HomeView: View {
                         .zIndex(10)
 
                     ScrollView(.vertical, showsIndicators: false) {
-                        VStack(spacing: 12) {
+                        VStack(spacing: 14) {
                             quickFeatureBar
                             stampBookQuickBanner
                             collageCanvas
-                            footprintJournalCard
-                            recentTicketsSection
+                            catGachaHomeCard
                         }
                         .padding(.horizontal, 16)
                         .padding(.top, 4)
@@ -182,6 +190,53 @@ struct HomeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .toolbarBackground(.hidden, for: .navigationBar)
             .navigationBarHidden(true)
+            .sheet(isPresented: $showCatGacha) {
+                CatGachaSheet { spot in
+                    gachaDetailSpot = spot
+                }
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
+            }
+            .sheet(item: $gachaDetailSpot) { spot in
+                SpotDetailSheet(
+                    spot: spot,
+                    onOpenCheckIn: { target in
+                        gachaCheckInSpot = target
+                    },
+                    onOpenLinkedEntry: { id in
+                        gachaEntryBox = HomeEntryBox(id: id)
+                    }
+                )
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
+            }
+            .sheet(item: $gachaCheckInSpot) { spot in
+                SpotCheckInSheet(spot: spot) { entryID in
+                    gachaCheckInSpot = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        gachaEntryBox = HomeEntryBox(id: entryID)
+                    }
+                }
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
+            }
+            .sheet(item: $gachaEntryBox) { box in
+                NavigationStack {
+                    EntryDetailView(entryID: box.id)
+                        .toolbar {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                Button(L10n.spotsDone) { gachaEntryBox = nil }
+                                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                            }
+                        }
+                }
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
+            }
         }
         .ignoresSafeArea(edges: .bottom)
         .accessibilityElement(children: .contain)
@@ -841,344 +896,112 @@ struct HomeView: View {
         .accessibilityLabel(L10n.tabCapture)
     }
 
-    // MARK: - Japan 47 Prefectures Footprint Journal Card
+    // MARK: - Cat Gacha Home Card ("小猫抽签 · 今天去哪玩")
 
-    private var footprintJournalCard: some View {
-        let visitedCodes = store.visitedPrefectureCodes
-        let recentVisitedNames: [String] = {
-            var seen: Set<String> = []
-            var names: [String] = []
-            for entry in store.entries {
-                guard let code = entry.prefectureCode, !seen.contains(code),
-                      let shortName = PrefectureCatalog.prefecture(code: code)?.shortName else { continue }
-                seen.insert(code)
-                names.append(shortName)
-                if names.count == 3 { break }
-            }
-            return names
-        }()
-        let pendingWishlistCount = store.wishlist.filter { !$0.isVisited }.count
-        let dotColors: [Color] = [
-            Color(hex: "#FF5C8E"),
-            Color(hex: "#FF9F43"),
-            Color(hex: "#45C4B0")
-        ]
+    private var catGachaHomeCard: some View {
+        Button {
+            showCatGacha = true
+        } label: {
+            HStack(alignment: .center, spacing: 12) {
+                // Cute travel cat badge
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: isDark
+                                    ? [accentPrimary.opacity(0.32), theme.palette.accentPink.opacity(0.18)]
+                                    : [Color(hex: "#FFF1F7"), Color(hex: "#FFE4D6")],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 54, height: 54)
+                        .overlay(
+                            Circle()
+                                .stroke(accentPrimary.opacity(isDark ? 0.45 : 0.28), lineWidth: 1.3)
+                        )
 
-        return VStack(alignment: .leading, spacing: 12) {
-            // Card header: title + vibrant golden-coral count pill (never clips)
-            HStack(alignment: .center, spacing: 8) {
-                HStack(spacing: 5) {
-                    Image(systemName: "mappin.circle.fill")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(Color(hex: "#FF5588"))
-                    Text(L10n.homeFootprintTitle)
-                        .font(.system(size: 18, weight: .heavy, design: .rounded))
+                    Image("sticker_cat_travel")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 44, height: 44)
+                        .shadow(color: Color.black.opacity(0.1), radius: 3, y: 1.5)
+                }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L10n.homeGachaTitle)
+                        .font(.system(size: 15.5, weight: .heavy, design: .rounded))
                         .foregroundStyle(paperInk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.78)
+
+                    Text(L10n.homeGachaSubtitle)
+                        .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                        .foregroundStyle(paperInkSoft)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
                 }
 
                 Spacer(minLength: 4)
 
-                Button {
-                    onOpenSheet(.reportCard)
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "trophy.fill")
-                            .font(.system(size: 10, weight: .bold))
-                        Text(L10n.homeFootprintCount(visitedCodes.count))
-                            .font(.system(size: 11.5, weight: .heavy, design: .rounded))
-                            .fixedSize(horizontal: true, vertical: false)
-                    }
-                    .foregroundStyle(Color(hex: "#6B2E0E"))
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 5)
-                    .background(
-                        Capsule().fill(
-                            LinearGradient(
-                                colors: [Color(hex: "#FFE169"), Color(hex: "#FFB347")],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                    )
-                    .shadow(color: Color(hex: "#FFB347").opacity(0.3), radius: 4, y: 1.5)
+                // Vibrant capsule CTA pill
+                HStack(spacing: 4) {
+                    Text(L10n.homeGachaCta)
+                        .font(.system(size: 12.5, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 11, weight: .heavy))
                 }
-                .buttonStyle(.plain)
-            }
-
-            // Middle: Japan map on left, vibrant legend + candy pockets on right
-            HStack(alignment: .top, spacing: 10) {
-                Button {
-                    switchTab(.map)
-                } label: {
-                    JapanMapCanvas(interactive: false)
-                        .frame(height: 192)
-                        .frame(maxWidth: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                .buttonStyle(.plain)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        if recentVisitedNames.isEmpty {
-                            legendDot(Color(hex: "#FF5C8E"), L10n.homeVisited)
-                        } else {
-                            ForEach(Array(recentVisitedNames.enumerated()), id: \.offset) { idx, name in
-                                legendDot(dotColors[idx % dotColors.count], L10n.homeVisitedPlace(name))
-                            }
-                        }
-                        legendDot(theme.palette.mapUnvisited, L10n.homeNotYet)
-                    }
-                    .padding(.bottom, 2)
-
-                    // Candy-yellow Ticket pocket
-                    NavigationLink(value: HomeRoute.tickets) {
-                        pocketCard(
-                            symbol: "ticket.fill",
-                            iconColor: Color(hex: "#FF8C24"),
-                            bgColor: isDark ? Color(hex: "#4A3C29") : Color(hex: "#FFF3CC"),
-                            borderColor: Color(hex: "#FFCA62"),
-                            tapeAsset: "tape_yellow",
-                            title: L10n.homeTickets,
-                            subtitle: L10n.homeTicketPocketSub(store.tickets.count)
-                        )
-                    }
-                    .buttonStyle(.plain)
-
-                    // Candy-sakura Wishlist pocket
-                    NavigationLink(value: HomeRoute.wishlist) {
-                        pocketCard(
-                            symbol: "heart.fill",
-                            iconColor: Color(hex: "#FF4E86"),
-                            bgColor: isDark ? Color(hex: "#4A2E44") : Color(hex: "#FFE4F0"),
-                            borderColor: Color(hex: "#FF9EC0"),
-                            tapeAsset: "tape_pink",
-                            title: L10n.homeWishlist,
-                            subtitle: L10n.homeWishlistPocketSub(pendingWishlistCount)
-                        )
-                    }
-                    .buttonStyle(.plain)
-                }
-                .frame(width: 132)
-            }
-
-            // Bottom action buttons: Long Image Export + Vibrant Sakura Archive button
-            HStack(spacing: 10) {
-                Button {
-                    onOpenSheet(.export)
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "photo.on.rectangle.angled")
-                            .font(.system(size: 11.5, weight: .bold))
-                            .foregroundStyle(Color(hex: "#2BB888"))
-                        Text(L10n.homeLongImage)
-                            .font(.system(size: 12, weight: .bold, design: .rounded))
-                            .foregroundStyle(paperInk)
-                            .lineLimit(1)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7.5)
-                    .background(
-                        Capsule()
-                            .fill(isDark ? Color.white.opacity(0.08) : Color(hex: "#F2FCF8"))
-                    )
-                    .overlay(
-                        Capsule()
-                            .stroke(Color(hex: "#7AD9B9"), lineWidth: 1.2)
-                    )
-                }
-                .buttonStyle(.plain)
-
-                Spacer(minLength: 4)
-
-                NavigationLink(value: HomeRoute.archive) {
-                    HStack(spacing: 4) {
-                        Text(L10n.homeArchive)
-                            .lineLimit(1)
-                        Image(systemName: "arrow.right")
-                            .font(.system(size: 10.5, weight: .heavy))
-                    }
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7.5)
-                    .background(
-                        Capsule().fill(
+                .foregroundStyle(.white)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 9)
+                .background(
+                    Capsule()
+                        .fill(
                             LinearGradient(
                                 colors: [accentTop, accentPrimary],
-                                startPoint: .leading,
-                                endPoint: .trailing
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
                             )
                         )
-                    )
-                    .shadow(color: accentPrimary.opacity(0.32), radius: 5, y: 2)
-                }
-                .buttonStyle(.plain)
+                        .shadow(color: accentPrimary.opacity(0.32), radius: 6, y: 3)
+                )
+                .fixedSize(horizontal: true, vertical: false)
             }
-        }
-        .padding(.horizontal, 14)
-        .padding(.top, 16)
-        .padding(.bottom, 14)
-        .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(paperCardBg.opacity(0.95))
-                .shadow(color: accentPrimary.opacity(0.14), radius: 12, y: 4)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(paperBorder, lineWidth: 1.3)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(accentPrimary.opacity(isDark ? 0.42 : 0.48), style: StrokeStyle(lineWidth: 1.1, dash: [4, 3]))
-                .padding(4)
-        )
-        .overlay(alignment: .top) {
-            if UIImage(named: "tape_pink") != nil {
+            .padding(.horizontal, 15)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: isDark
+                                ? [paperCardBg.opacity(0.96), accentPrimary.opacity(0.14)]
+                                : [Color.white.opacity(0.96), theme.palette.heroBannerTop.opacity(0.55)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .shadow(color: accentPrimary.opacity(isDark ? 0.16 : 0.14), radius: 10, y: 4)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .stroke(paperBorder.opacity(0.95), lineWidth: 1.4)
+            )
+            .overlay(alignment: .topLeading) {
                 Image("tape_pink")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 72, height: 22)
-                    .rotationEffect(.degrees(-1.5))
-                    .offset(y: -11)
-                    .allowsHitTesting(false)
+                    .frame(width: 64, height: 18)
+                    .rotationEffect(.degrees(-4))
+                    .offset(x: 24, y: -9)
             }
+            .padding(.top, 10)
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
-        .padding(.top, 8)
-    }
-
-    private func legendDot(_ color: Color, _ title: String) -> some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(color)
-                .frame(width: 9.5, height: 9.5)
-                .overlay(Circle().stroke(Color.white.opacity(0.8), lineWidth: 0.8))
-            Text(title)
-                .font(.system(size: 11.5, weight: .bold, design: .rounded))
-                .foregroundStyle(paperInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
-    }
-
-    private func pocketCard(
-        symbol: String,
-        iconColor: Color,
-        bgColor: Color,
-        borderColor: Color,
-        tapeAsset: String,
-        title: String,
-        subtitle: String
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 5) {
-                Image(systemName: symbol)
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(iconColor)
-                Text(title)
-                    .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundStyle(paperInk)
-                    .lineLimit(1)
-            }
-            Text(subtitle)
-                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                .foregroundStyle(paperInkSoft)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(bgColor)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(borderColor, lineWidth: 1.1)
-        )
-        .overlay(alignment: .topLeading) {
-            if UIImage(named: tapeAsset) != nil {
-                Image(tapeAsset)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 30, height: 10)
-                    .rotationEffect(.degrees(-34))
-                    .offset(x: -7, y: 1)
-                    .allowsHitTesting(false)
-            }
-        }
-    }
-
-    // MARK: - Recent Tickets Strip
-
-    private var recentTicketsSection: some View {
-        let recent = Array(store.tickets.prefix(6))
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(L10n.homeRecentTickets)
-                    .font(.system(size: 17, weight: .heavy, design: .rounded))
-                    .foregroundStyle(paperInk)
-                Spacer()
-                NavigationLink(value: HomeRoute.tickets) {
-                    Text(L10n.homeViewTickets)
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundStyle(isDark ? theme.palette.accentPink : accentPrimary)
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 2)
-
-            if recent.isEmpty {
-                NavigationLink(value: HomeRoute.tickets) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "ticket.fill")
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(accentPrimary)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L10n.homeEmptyTicket)
-                                .font(.system(size: 13.5, weight: .bold, design: .rounded))
-                                .foregroundStyle(paperInk)
-                            Text(L10n.ticketCapture)
-                                .font(.system(size: 11, weight: .medium, design: .rounded))
-                                .foregroundStyle(paperInkSoft)
-                                .lineLimit(1)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(accentPrimary)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 14)
-                    .background(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(paperCardBg.opacity(0.92))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(paperBorder, style: StrokeStyle(lineWidth: 1.3, dash: [5, 3]))
-                    )
-                }
-                .buttonStyle(.plain)
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(Array(recent.enumerated()), id: \.element.id) { idx, ticket in
-                            NavigationLink(value: HomeRoute.tickets) {
-                                collageTicketView(ticket: ticket, width: 164, scale: 0.92)
-                                    .rotationEffect(.degrees(idx.isMultiple(of: 2) ? -2.0 : 2.2))
-                                    .padding(.vertical, 8)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.horizontal, 4)
-                }
-            }
-        }
-        .padding(.top, 4)
+        .buttonStyle(HeaderIconButtonStyle())
+        .accessibilityIdentifier("home.catGacha")
     }
 }
 

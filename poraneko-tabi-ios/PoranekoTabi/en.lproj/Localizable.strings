@@ -408,3 +408,9 @@
 "report.rank4Sub" = "Just steps away from all 47!";
 "report.rank5Title" = "47-Prefecture Grand Cat";
 "report.rank5Sub" = "All 47 lit up! Legendary traveler";
+
+/* === Build 20: Home Cat Gacha Card & Stamp Book Layout === */
+"home.gacha.title" = "Cat Gacha · Where to Go?";
+"home.gacha.subtitle" = "Not sure where to go? Let the cat draw a Japan spot for you";
+"home.gacha.cta" = "Draw";
+"spots.shortcut.reportSub" = "Travel Poster";
