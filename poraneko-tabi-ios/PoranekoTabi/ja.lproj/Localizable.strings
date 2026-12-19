@@ -173,6 +173,9 @@
 "language.system" = "システムに合わせる";
 "ticket.autoCrop" = "チケット自動切り抜き";
 "ticket.rotate" = "回転";
+"ticket.editInfo" = "きっぷ情報を編集";
+"ticket.readingText" = "券面の文字を読み取り中…";
+"common.done" = "完了";
 "ticket.cropping" = "チケットの枠を検出中…";
 "ticket.cropNotFound" = "チケットの枠が見つからなかったため元の写真を残しました";
 "ticket.cropApplied" = "枠を検出してまっすぐ切り抜きました";

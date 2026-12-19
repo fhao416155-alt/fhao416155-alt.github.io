@@ -173,6 +173,9 @@
 "language.system" = "Follow system";
 "ticket.autoCrop" = "Auto-crop ticket";
 "ticket.rotate" = "Rotate";
+"ticket.editInfo" = "Edit ticket info";
+"ticket.readingText" = "Reading ticket text…";
+"common.done" = "Done";
 "ticket.cropping" = "Detecting ticket edges…";
 "ticket.cropNotFound" = "No ticket edges detected — kept original photo";
 "ticket.cropApplied" = "Edges detected and straightened";

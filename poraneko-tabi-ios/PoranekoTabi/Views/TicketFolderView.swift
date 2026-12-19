@@ -366,17 +366,17 @@ extension TicketBorderStyle {
     var frameArt: TicketFrameArt {
         switch self {
         case .vintageRail:
-            return TicketFrameArt(assetName: "ticket_frame_vintage_rail", aspect: 860.0 / 1200.0,
-                                  holeX: 0.0826, holeY: 0.0850, holeW: 0.8349, holeH: 0.6583)
+            return TicketFrameArt(assetName: "ticket_frame_vintage_rail", aspect: 864.0 / 1152.0,
+                                  holeX: 0.0845, holeY: 0.1762, holeW: 0.8299, holeH: 0.6363)
         case .shrineStamp:
-            return TicketFrameArt(assetName: "ticket_frame_shrine_stamp", aspect: 900.0 / 1200.0,
-                                  holeX: 0.1467, holeY: 0.0950, holeW: 0.7078, holeH: 0.6517)
+            return TicketFrameArt(assetName: "ticket_frame_shrine_stamp", aspect: 864.0 / 1152.0,
+                                  holeX: 0.1100, holeY: 0.1493, holeW: 0.7812, holeH: 0.6293)
         case .cafeScrap:
-            return TicketFrameArt(assetName: "ticket_frame_cafe_scrap", aspect: 904.0 / 1200.0,
-                                  holeX: 0.0973, holeY: 0.0708, holeW: 0.8097, holeH: 0.7442)
+            return TicketFrameArt(assetName: "ticket_frame_cafe_scrap", aspect: 864.0 / 1152.0,
+                                  holeX: 0.1076, holeY: 0.1120, holeW: 0.7882, holeH: 0.6545)
         case .cleanStub:
-            return TicketFrameArt(assetName: "ticket_frame_clean_stub", aspect: 875.0 / 1200.0,
-                                  holeX: 0.0823, holeY: 0.0717, holeW: 0.8366, holeH: 0.7175)
+            return TicketFrameArt(assetName: "ticket_frame_clean_stub", aspect: 864.0 / 1152.0,
+                                  holeX: 0.1285, holeY: 0.1858, holeW: 0.7616, holeH: 0.5660)
         }
     }
 }
@@ -537,6 +537,13 @@ struct DecorativeTicketCard: View {
                         .foregroundStyle(Color(hex: "#3E3028"))
                         .lineLimit(isDetail ? 2 : 1)
                         .minimumScaleFactor(0.7)
+                    if !ticket.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(ticket.note)
+                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                            .foregroundStyle(Color(hex: "#6B5A4C"))
+                            .lineLimit(isDetail ? 2 : 1)
+                            .minimumScaleFactor(0.8)
+                    }
                     Text(detailLine)
                         .font(.system(size: 11, weight: .medium, design: .rounded))
                         .foregroundStyle(Color(hex: "#7A6A5E"))
@@ -756,6 +763,9 @@ private struct FramedTicketStage<WindowContent: View>: View {
     let category: TicketCategory
     let title: String
     let date: Date
+    var note: String = ""
+    var showsEditHint: Bool = false
+    var isReadingText: Bool = false
     @ViewBuilder let windowContent: () -> WindowContent
 
     var body: some View {
@@ -765,23 +775,85 @@ private struct FramedTicketStage<WindowContent: View>: View {
         } caption: {
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.ticketCategory(category))
-                        .font(.system(size: 10, weight: .heavy, design: .rounded))
-                        .foregroundStyle(spec.stampTint.opacity(0.88))
+                    HStack(spacing: 4) {
+                        Text(L10n.ticketCategory(category))
+                            .font(.system(size: 10, weight: .heavy, design: .rounded))
+                            .foregroundStyle(spec.stampTint.opacity(0.88))
+                        if isReadingText {
+                            ProgressView()
+                                .controlSize(.mini)
+                            Text(L10n.ticketReadingText)
+                                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                                .foregroundStyle(Color(hex: "#7A6A5E"))
+                                .lineLimit(1)
+                        }
+                    }
                     Text(title.isEmpty ? L10n.homeTickets : title)
                         .font(.system(size: 15, weight: .heavy, design: .rounded))
                         .foregroundStyle(Color(hex: "#3E3028"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                    if !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(note)
+                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                            .foregroundStyle(Color(hex: "#6B5A4C"))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                    }
                     Text(EXIFDate.dayString(date))
                         .font(.system(size: 10.5, weight: .medium, design: .rounded))
                         .foregroundStyle(Color(hex: "#7A6A5E"))
                 }
                 Spacer(minLength: 4)
-                TicketCornerStamp(date: date, tint: spec.stampTint, style: borderStyle)
+                VStack(alignment: .trailing, spacing: 3) {
+                    if showsEditHint {
+                        Image(systemName: "pencil.circle.fill")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(spec.stampTint.opacity(0.75))
+                            .accessibilityLabel(L10n.ticketEditInfo)
+                    }
+                    TicketCornerStamp(date: date, tint: spec.stampTint, style: borderStyle)
+                }
             }
             .minimumScaleFactor(0.7)
         }
+    }
+}
+
+// MARK: - Ticket info editor (opened by tapping the caption area)
+
+struct TicketInfoEditorSheet: View {
+    @EnvironmentObject private var theme: ThemeManager
+    @Environment(\.dismiss) private var dismiss
+    @Binding var title: String
+    @Binding var category: TicketCategory
+    @Binding var note: String
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(L10n.ticketTitlePlaceholder, text: $title)
+                    Picker(L10n.ticketAll, selection: $category) {
+                        ForEach(TicketCategory.allCases) { item in
+                            Text(L10n.ticketCategory(item)).tag(item)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    TextField(L10n.ticketNotePlaceholder, text: $note, axis: .vertical)
+                        .lineLimit(1...3)
+                }
+            }
+            .navigationTitle(L10n.ticketEditInfo)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.commonDone) { dismiss() }
+                        .fontWeight(.bold)
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }
 
@@ -811,6 +883,10 @@ struct TicketCameraCaptureView: View {
     @State private var hasLoadedInitial = false
     @State private var rotationQuarterTurns = 0
     @State private var userAdjustedRotation = false
+    @State private var isReadingText = false
+    @State private var userEditedInfo = false
+    @State private var showInfoEditor = false
+    @State private var textReadToken = 0
 
     private var showsLiveCamera: Bool {
         originalPhoto == nil
@@ -850,6 +926,8 @@ struct TicketCameraCaptureView: View {
         withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
             rotationQuarterTurns = (rotationQuarterTurns + 1) % 4
         }
+        // Re-read the text in the new direction (keeps user edits).
+        if !isCropping { recognizeTicketText() }
     }
 
     var body: some View {
@@ -861,7 +939,8 @@ struct TicketCameraCaptureView: View {
             let availH = geo.size.height
             let stageW = max(min(availW - 36, 350), 200)
             let liveStageH = min(max(availH * 0.46, 260), 420)
-            let reviewStageH = min(max(availH * 0.34, 210), 300)
+            // Build 11: the big input form is gone, so the ticket card gets the free space.
+            let reviewStageH = max(availH - 318, 260)
 
             Group {
                 if showsLiveCamera {
@@ -878,16 +957,11 @@ struct TicketCameraCaptureView: View {
                 } else {
                     VStack(spacing: 10) {
                         topBar
-                        ScrollView(showsIndicators: false) {
-                            VStack(spacing: 10) {
-                                ticketStage(width: stageW, height: reviewStageH)
-                                reviewToolRow
-                                borderPickerStrip
-                                reviewAndSaveControls
-                            }
-                            .padding(.bottom, 6)
-                        }
-                        .scrollDismissesKeyboard(.interactively)
+                        ticketStage(width: stageW, height: reviewStageH, editableCaption: true)
+                        reviewToolRow
+                        borderPickerStrip
+                        Spacer(minLength: 0)
+                        reviewAndSaveControls
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -941,17 +1015,48 @@ struct TicketCameraCaptureView: View {
             }
             .ignoresSafeArea()
         }
+        .sheet(isPresented: $showInfoEditor) {
+            TicketInfoEditorSheet(title: $title, category: $category, note: $note)
+                .environmentObject(theme)
+                .onDisappear { userEditedInfo = true }
+        }
     }
 
     /// Ticket stage locked to an explicit size so images can never stretch the layout.
-    private func ticketStage(width: CGFloat, height: CGFloat) -> some View {
+    private func ticketStage(width: CGFloat, height: CGFloat, editableCaption: Bool = false) -> some View {
         FramedTicketStage(
             borderStyle: borderStyle,
             category: category,
             title: title,
-            date: date
+            date: date,
+            note: editableCaption ? note : "",
+            showsEditHint: editableCaption,
+            isReadingText: editableCaption && isReadingText
         ) {
             viewfinderContent
+        }
+        .overlay {
+            if editableCaption {
+                GeometryReader { geo in
+                    let art = borderStyle.frameArt
+                    let fitW = min(geo.size.width, geo.size.height * art.aspect)
+                    let fitH = fitW / art.aspect
+                    let originX = (geo.size.width - fitW) / 2
+                    let originY = (geo.size.height - fitH) / 2
+                    // Tap area = caption strip under the photo window.
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .frame(width: fitW * 0.94, height: max(fitH * (1 - art.holeBottom), 20))
+                        .position(
+                            x: originX + fitW * 0.5,
+                            y: originY + fitH * (art.holeBottom + (1 - art.holeBottom) / 2)
+                        )
+                        .onTapGesture { showInfoEditor = true }
+                        .accessibilityLabel(L10n.ticketEditInfo)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityIdentifier("ticket.captionEdit")
+                }
+            }
         }
         // Fit the illustrated frame (fixed PNG aspect) inside the allotted box.
         .frame(width: width, height: height)
@@ -980,6 +1085,7 @@ struct TicketCameraCaptureView: View {
                 Button {
                     useAutoCrop.toggle()
                     refreshAutoRotation()
+                    recognizeTicketText()
                 } label: {
                     Label(
                         L10n.ticketAutoCrop,
@@ -1298,39 +1404,6 @@ struct TicketCameraCaptureView: View {
 
     private var reviewAndSaveControls: some View {
         VStack(spacing: 9) {
-            VStack(spacing: 8) {
-                TextField(L10n.ticketTitlePlaceholder, text: $title)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(theme.palette.cardBgSecondary))
-
-                HStack(spacing: 6) {
-                    ForEach(TicketCategory.allCases) { item in
-                        let on = category == item
-                        Button {
-                            category = item
-                        } label: {
-                            Text(L10n.ticketCategory(item))
-                                .font(.system(size: 11, weight: .bold, design: .rounded))
-                                .foregroundStyle(on ? .white : theme.palette.textPrimary)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 6)
-                                .background(Capsule().fill(on ? theme.palette.primaryButtonBottom : theme.palette.cardBgSecondary))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-
-                TextField(L10n.ticketNotePlaceholder, text: $note)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(theme.palette.cardBgSecondary))
-            }
-            .padding(10)
-            .themedCard(radius: 16)
-
             HStack(spacing: 10) {
                 Button {
                     retakePhoto()
@@ -1405,6 +1478,31 @@ struct TicketCameraCaptureView: View {
         isCropping = false
         rotationQuarterTurns = 0
         userAdjustedRotation = false
+        title = ""
+        note = ""
+        isReadingText = false
+        userEditedInfo = false
+        textReadToken += 1
+    }
+
+    /// Reads the ticket text (on-device Vision OCR) from the photo as it is shown, and
+    /// fills category / title / short note unless the user already edited them.
+    private func recognizeTicketText() {
+        guard let photo = effectivePhoto else { return }
+        textReadToken += 1
+        let token = textReadToken
+        isReadingText = true
+        Task {
+            let suggestion = await TicketTextRecognizer.recognize(photo)
+            await MainActor.run {
+                guard token == textReadToken else { return }
+                isReadingText = false
+                guard let suggestion, !userEditedInfo else { return }
+                if let category = suggestion.category { self.category = category }
+                if let title = suggestion.title { self.title = title }
+                if let note = suggestion.note { self.note = note }
+            }
+        }
     }
 
     private func handleCapturedPhoto(_ image: UIImage) {
@@ -1431,6 +1529,7 @@ struct TicketCameraCaptureView: View {
                     useAutoCrop = false
                 }
                 refreshAutoRotation()
+                recognizeTicketText()
             }
         }
     }
