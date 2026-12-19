@@ -62,8 +62,8 @@ print("version attrs:", json.dumps({k: va.get(k) for k in ("platform","versionSt
 check("versionString == 1.0", va.get("versionString") == "1.0", va.get("versionString"))
 check("appStoreState == PENDING_DEVELOPER_RELEASE", va.get("appStoreState") == "PENDING_DEVELOPER_RELEASE", va.get("appStoreState"))
 check("releaseType == MANUAL", va.get("releaseType") == "MANUAL", va.get("releaseType"))
-st, ar = call("GET", f"/v1/appStoreVersions/{VID}/app")
-check("version belongs to app 6841965047", st == 200 and (ar.get("data") or {}).get("id") == APP_ID, f"HTTP {st}")
+# membership: version was listed via /v1/apps/{APP_ID}/appStoreVersions above
+check("version belongs to app 6841965047 (listed under the app)", any(v["id"] == VID for v in versions))
 
 st, br = call("GET", f"/v1/appStoreVersions/{VID}/build")
 bv = ((br.get("data") or {}).get("attributes") or {}).get("version") if st == 200 else None
