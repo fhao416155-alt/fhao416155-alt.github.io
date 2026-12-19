@@ -230,6 +230,63 @@ enum L10n {
         }
     }
 
+
+    // MARK: - Home First-Screen Quick Feature Bar
+    static var homeQuickCollageSub: String { tr("home.quickCollageSub", "9マス・フィルム・手帳") }
+    static var homeQuickAlbumTitle: String { tr("home.quickAlbumTitle", "旅アルバム") }
+    static func homeQuickAlbumSub(_ count: Int) -> String { String(format: tr("home.quickAlbumSub", "月別表示・全%d枚"), count) }
+
+    // MARK: - Travel Collage Studio
+    static var collageTitle: String { tr("collage.title", "旅コラージュ") }
+    static var collageTplNineGrid: String { tr("collage.tpl.nineGrid", "9マス") }
+    static var collageTplFilmStrip: String { tr("collage.tpl.filmStrip", "フィルム") }
+    static var collageTplScrapbook: String { tr("collage.tpl.scrapbook", "手帳コラージュ") }
+    static var collageTplCinema: String { tr("collage.tpl.cinema", "映画3コマ") }
+    static var collageTplMagazine: String { tr("collage.tpl.magazine", "雑誌表紙") }
+    static var collageTplPostcard: String { tr("collage.tpl.postcard", "ポストカード") }
+    static var collageTplLongStrip: String { tr("collage.tpl.longStrip", "思い出長画像") }
+    static var collageTabPhotos: String { tr("collage.tab.photos", "写真を選ぶ") }
+    static var collageTabText: String { tr("collage.tab.text", "文字を編集") }
+    static var collagePickJournal: String { tr("collage.pickJournal", "手帳から選ぶ") }
+    static var collagePickAlbum: String { tr("collage.pickAlbum", "アルバムから追加") }
+    static var collageClear: String { tr("collage.clear", "クリア") }
+    static func collageSelectedCount(_ count: Int) -> String { String(format: tr("collage.selectedCount", "%d/9 枚選択中"), count) }
+    static var collageSave: String { tr("collage.save", "保存") }
+    static var collageShare: String { tr("collage.share", "共有") }
+    static var collageSaved: String { tr("collage.saved", "高画質コラージュを写真に保存しました") }
+    static var collageSaveDenied: String { tr("collage.saveDenied", "設定で写真へのアクセスを許可してください") }
+    static var collageNeedPhoto: String { tr("collage.needPhoto", "写真を1枚以上選んでください") }
+    static var collageFieldTitle: String { tr("collage.field.title", "タイトル") }
+    static var collageFieldSubtitle: String { tr("collage.field.subtitle", "サブタイトル / 日付") }
+    static var collageFieldCinema1: String { tr("collage.field.cinema1", "1コマ目の字幕") }
+    static var collageFieldCinema2: String { tr("collage.field.cinema2", "2コマ目の字幕") }
+    static var collageFieldCinema3: String { tr("collage.field.cinema3", "3コマ目の字幕") }
+    static var collageFieldPostcard: String { tr("collage.field.postcard", "メッセージ") }
+    static var collageDefaultTitle: String { tr("collage.default.title", "日本旅・思い出帖") }
+    static var collageDefaultSubtitle: String { tr("collage.default.subtitle", "JAPAN TRAVEL") }
+    static var collageDefaultCinema1: String { tr("collage.default.cinema1", "晴れた景色をポケットに、次の駅へ") }
+    static var collageDefaultCinema2: String { tr("collage.default.cinema2", "ゆっくり走る電車、窓辺を通り抜ける潮風") }
+    static var collageDefaultCinema3: String { tr("collage.default.cinema3", "夕暮れの街角、あたたかい灯りがともる") }
+    static var collageDefaultPostcard: String { tr("collage.default.postcard", "未来の自分へ：\n今日の風はやさしくて、\n景色もごはんもちょうどよかった。") }
+    static var collageWatermark: String { tr("collage.watermark", "ぽらねこ旅 · すべての出発を残す") }
+    static var collagePostcardHeader: String { tr("collage.postcardHeader", "POST CARD · 絵はがき") }
+    static var collageJournalPickerTitle: String { tr("collage.journalPickerTitle", "手帳の記録から選ぶ") }
+    static var collageEmptyPhotosHint: String { tr("collage.emptyPhotosHint", "下のボタンから手帳やアルバムの写真を追加") }
+    static var collageMoveFront: String { tr("collage.moveFront", "先頭へ") }
+
+    // MARK: - Upgraded Archive Album
+    static var archiveSearchPlaceholder: String { tr("archive.searchPlaceholder", "場所・都道府県・メモを検索") }
+    static var archiveModeGrid: String { tr("archive.modeGrid", "写真ウォール") }
+    static var archiveModeList: String { tr("archive.modeList", "リスト") }
+    static var archiveFilterAll: String { tr("archive.filterAll", "すべて") }
+    static func archiveMonthCount(_ count: Int) -> String { String(format: tr("archive.monthCount", "%d 枚"), count) }
+    static var archiveMakeCollage: String { tr("archive.makeCollage", "コラージュ") }
+    static var archiveCancelSelect: String { tr("archive.cancelSelect", "キャンセル") }
+    static var archiveSelectHint: String { tr("archive.selectHint", "コラージュする写真を選択（最大9枚）") }
+    static func archiveGoCollageCount(_ count: Int) -> String { String(format: tr("archive.goCollageCount", "選んだ%d枚で作る"), count) }
+    static var archiveGoCollageFiltered: String { tr("archive.goCollageFiltered", "この写真で作る") }
+    static var archiveNoMatches: String { tr("archive.noMatches", "条件に合う写真が見つかりません") }
+
     /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {
         AppLanguage.localizedBundle.localizedString(forKey: key, value: fallback, table: nil)

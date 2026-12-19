@@ -59,7 +59,7 @@ struct RootView: View {
                         }
                     })
                 case .export:
-                    LongImageExportView()
+                    TravelCollageStudioView()
                 }
             }
             .environmentObject(store)

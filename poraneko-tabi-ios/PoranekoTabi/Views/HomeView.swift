@@ -150,7 +150,8 @@ struct HomeView: View {
                         .zIndex(10)
 
                     ScrollView(.vertical, showsIndicators: false) {
-                        VStack(spacing: 14) {
+                        VStack(spacing: 12) {
+                            quickFeatureBar
                             collageCanvas
                             footprintJournalCard
                             recentTicketsSection
@@ -232,6 +233,134 @@ struct HomeView: View {
                 .contentShape(Circle())
         }
         .buttonStyle(HeaderIconButtonStyle())
+    }
+
+    // MARK: - First-Screen Quick Feature Bar (Travel Collage & Travel Album)
+
+    private var quickFeatureBar: some View {
+        HStack(spacing: 10) {
+            Button {
+                onOpenSheet(.export)
+            } label: {
+                HStack(spacing: 9) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [accentTop, accentPrimary],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 34, height: 34)
+                            .shadow(color: accentPrimary.opacity(0.32), radius: 4, y: 2)
+                        Image(systemName: "sparkles.rectangle.stack.fill")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+
+                    VStack(alignment: .leading, spacing: 1.5) {
+                        HStack(spacing: 3) {
+                            Text(L10n.homeLongImage)
+                                .font(.system(size: 13.5, weight: .heavy, design: .rounded))
+                                .foregroundStyle(paperInk)
+                                .lineLimit(1)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 9.5, weight: .heavy))
+                                .foregroundStyle(accentPrimary.opacity(0.85))
+                        }
+                        Text(L10n.homeQuickCollageSub)
+                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .foregroundStyle(paperInkSoft)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 9)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: isDark
+                                    ? [paperCardBg.opacity(0.95), accentPrimary.opacity(0.18)]
+                                    : [Color.white.opacity(0.96), accentPrimary.opacity(0.12)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .shadow(color: accentPrimary.opacity(0.14), radius: 7, y: 3)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(accentPrimary.opacity(isDark ? 0.45 : 0.34), lineWidth: 1.3)
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.quick.collage")
+
+            NavigationLink(value: HomeRoute.archive) {
+                HStack(spacing: 9) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color(hex: "#58B8FF"), Color(hex: "#3E8EF7")],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 34, height: 34)
+                            .shadow(color: Color(hex: "#3E8EF7").opacity(0.28), radius: 4, y: 2)
+                        Image(systemName: "photo.stack.fill")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+
+                    VStack(alignment: .leading, spacing: 1.5) {
+                        HStack(spacing: 3) {
+                            Text(L10n.homeQuickAlbumTitle)
+                                .font(.system(size: 13.5, weight: .heavy, design: .rounded))
+                                .foregroundStyle(paperInk)
+                                .lineLimit(1)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 9.5, weight: .heavy))
+                                .foregroundStyle(Color(hex: "#3E8EF7").opacity(0.85))
+                        }
+                        Text(L10n.homeQuickAlbumSub(store.entries.count))
+                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .foregroundStyle(paperInkSoft)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 9)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: isDark
+                                    ? [paperCardBg.opacity(0.95), Color(hex: "#3E8EF7").opacity(0.18)]
+                                    : [Color.white.opacity(0.96), Color(hex: "#E6F4FF").opacity(0.92)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .shadow(color: Color(hex: "#3E8EF7").opacity(0.13), radius: 7, y: 3)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color(hex: "#6AB6FF").opacity(isDark ? 0.45 : 0.42), lineWidth: 1.3)
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.quick.album")
+        }
     }
 
     // MARK: - Vibrant Anime Shoujo Nooka Collage Canvas
