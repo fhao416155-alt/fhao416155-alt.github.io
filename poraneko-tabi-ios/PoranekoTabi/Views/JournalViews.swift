@@ -679,7 +679,9 @@ struct EntryDetailView: View {
 struct WishlistView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var language: AppLanguage
     @State private var showAdd = false
+    @State private var showPlanner = false
     @State private var prefectureCode = "JP-01"
     @State private var spot = ""
     @State private var note = ""
@@ -692,6 +694,39 @@ struct WishlistView: View {
                 ScreenHeader(title: L10n.wishlistTitle, trailing: L10n.wishlistAdd) {
                     showAdd = true
                 }
+                Button {
+                    showPlanner = true
+                } label: {
+                    HStack(spacing: 11) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Color(hex: "#DFF5EC"))
+                                .frame(width: 40, height: 40)
+                            Text("🗓️")
+                                .font(.system(size: 20))
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.planWishlistBannerTitle)
+                                .font(.system(size: 13.5, weight: .heavy, design: .rounded))
+                                .foregroundStyle(theme.palette.textTitle)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.82)
+                            Text(L10n.planWishlistBannerSub)
+                                .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                                .foregroundStyle(theme.palette.textSecondary)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(theme.palette.primaryButtonBottom)
+                    }
+                    .padding(.horizontal, 13)
+                    .padding(.vertical, 10)
+                    .themedCard(radius: 16)
+                }
+                .buttonStyle(.plain)
+
                 if store.wishlist.isEmpty {
                     Text(L10n.wishlistEmpty)
                         .foregroundStyle(theme.palette.textSecondary)
@@ -707,6 +742,12 @@ struct WishlistView: View {
         }
         .navigationBarHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showPlanner) {
+            ItineraryPlannerView()
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
+        }
         .sheet(isPresented: $showAdd) {
             NavigationStack {
                 Form {

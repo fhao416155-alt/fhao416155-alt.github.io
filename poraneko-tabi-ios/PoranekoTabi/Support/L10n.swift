@@ -325,6 +325,83 @@ enum L10n {
     static var spotsEmptyMatches: String { tr("spots.emptyMatches", "条件に合うスポットが見つかりません") }
     static var spotsDone: String { tr("spots.done", "閉じる") }
 
+    // MARK: - Build 18: Season Filter, Spot Guide, Cat Gacha & Trip Planner
+
+    static var spotsSeasonAll: String { tr("spots.season.all", "すべての季節") }
+    static var spotsSeasonSpring: String { tr("spots.season.spring", "春") }
+    static var spotsSeasonSummer: String { tr("spots.season.summer", "夏") }
+    static var spotsSeasonAutumn: String { tr("spots.season.autumn", "秋") }
+    static var spotsSeasonWinter: String { tr("spots.season.winter", "冬") }
+    static var spotsSeasonAllYear: String { tr("spots.season.allYear", "通年") }
+
+    static var spotDetailSeasonTitle: String { tr("spotDetail.seasonTitle", "おすすめ季節・時期") }
+    static var spotDetailInSeasonNow: String { tr("spotDetail.inSeasonNow", "いまが見頃！") }
+    static var spotDetailPhotoTipTitle: String { tr("spotDetail.photoTipTitle", "ベスト撮影タイム＆コツ") }
+    static var spotDetailNearbyTitle: String { tr("spotDetail.nearbyTitle", "同じ県で立ち寄りたい場所") }
+    static var spotDetailNavigate: String { tr("spotDetail.navigate", "ナビで行く") }
+    static var spotDetailNavigateChoose: String { tr("spotDetail.navigateChoose", "使うマップをえらんでね") }
+    static var spotDetailAppleMaps: String { tr("spotDetail.appleMaps", "Apple マップ") }
+    static var spotDetailGoogleMaps: String { tr("spotDetail.googleMaps", "Google マップ") }
+    static var spotDetailAddItinerary: String { tr("spotDetail.addItinerary", "旅プランに追加") }
+    static var spotDetailInItinerary: String { tr("spotDetail.inItinerary", "プラン追加済み") }
+    static func spotDetailAddedDayToast(_ day: Int) -> String { String(format: tr("spotDetail.addedDayToast", "%d日目のプランに追加したよ"), day) }
+    static var spotDetailPickDayTitle: String { tr("spotDetail.pickDayTitle", "何日目に追加する？") }
+    static var spotDetailCheckedBadge: String { tr("spotDetail.checkedBadge", "スタンプ済み") }
+
+    static var spotsShortcutGachaTitle: String { tr("spots.shortcut.gachaTitle", "ねこおみくじ") }
+    static var spotsShortcutGachaSub: String { tr("spots.shortcut.gachaSub", "今日どこ行く？") }
+    static var spotsShortcutPlanTitle: String { tr("spots.shortcut.planTitle", "旅プラン帳") }
+    static var spotsShortcutPlanSub: String { tr("spots.shortcut.planSub", "1〜3日コース") }
+
+    static var gachaTitle: String { tr("gacha.title", "ねこおみくじ・今日どこ行く？") }
+    static var gachaSubtitle: String { tr("gacha.subtitle", "ねこをタップして旅先を1つ引いてみよう") }
+    static var gachaScopeCurrentSeason: String { tr("gacha.scopeCurrentSeason", "いまの季節") }
+    static var gachaScopeAllYear: String { tr("gacha.scopeAllYear", "すべての季節") }
+    static var gachaRegionAll: String { tr("gacha.regionAll", "全エリア") }
+    static var gachaDrawBtn: String { tr("gacha.drawBtn", "ねこに引いてもらう") }
+    static var gachaRedrawBtn: String { tr("gacha.redrawBtn", "もう1回引く") }
+    static var gachaViewDetail: String { tr("gacha.viewDetail", "ガイドを見る") }
+    static var gachaCatCheers: [String] {
+        [
+            tr("gacha.catCheer1", "にゃ〜！光がきれいな場所だよ、カメラ持って行こう♪"),
+            tr("gacha.catCheer2", "にゃん♪ とっておきの映えスポットを引いたよ！"),
+            tr("gacha.catCheer3", "行きたいリストに入れて、旅プランに並べようね！")
+        ]
+    }
+    static var gachaEmptyPool: String { tr("gacha.emptyPool", "この条件のスポットがないよ。季節やエリアを変えてみてね") }
+
+    static var planTitle: String { tr("plan.title", "手帖の旅プラン") }
+    static var planDefaultTripTitle: String { tr("plan.defaultTripTitle", "わたしの日本旅プラン") }
+    static var planTripTitlePlaceholder: String { tr("plan.tripTitlePlaceholder", "旅のタイトルを入力…") }
+    static func planDayLabel(_ day: Int) -> String { String(format: tr("plan.dayLabel", "%d日目"), day) }
+    static var planAddDay: String { tr("plan.addDay", "+ 日を追加") }
+    static var planImportWishlist: String { tr("plan.importWishlist", "行きたいから追加") }
+    static var planAddSpot: String { tr("plan.addSpot", "スポット追加") }
+    static var planExportCard: String { tr("plan.exportCard", "プラン画像を保存") }
+    static var planEmptyDay: String { tr("plan.emptyDay", "この日はまだ予定がないよ") }
+    static var planMoveUp: String { tr("plan.moveUp", "上へ") }
+    static var planMoveDown: String { tr("plan.moveDown", "下へ") }
+    static var planMoveToDay: String { tr("plan.moveToDay", "別の日に移動") }
+    static var planEditNote: String { tr("plan.editNote", "メモを書く") }
+    static var planNotePlaceholder: String { tr("plan.notePlaceholder", "例：朝9時着・抹茶ソフトも食べる…") }
+    static var planDeleteStop: String { tr("plan.deleteStop", "削除") }
+    static var planImportTitle: String { tr("plan.importTitle", "行きたいリストから選択") }
+    static var planImportEmpty: String { tr("plan.importEmpty", "行きたいリストが空だよ。") }
+    static func planImportConfirm(_ count: Int, _ day: Int) -> String { String(format: tr("plan.importConfirm", "%d件を%d日目に追加"), count, day) }
+    static var planAddSpotTitle: String { tr("plan.addSpotTitle", "スポットを追加") }
+    static var planCustomTab: String { tr("plan.customTab", "自由入力") }
+    static var planCatalogTab: String { tr("plan.catalogTab", "スポットから選ぶ") }
+    static var planCustomName: String { tr("plan.customName", "スポット名") }
+    static var planSearchSpot: String { tr("plan.searchSpot", "スポット・都道府県を検索…") }
+    static var planExportTitle: String { tr("plan.exportTitle", "旅プランカード") }
+    static var planExportSave: String { tr("plan.exportSave", "写真に保存") }
+    static var planExportShare: String { tr("plan.exportShare", "友だちに送る") }
+    static var planExportSaved: String { tr("plan.exportSaved", "写真に保存したよ！") }
+    static var planExportFailed: String { tr("plan.exportFailed", "保存できませんでした。") }
+    static var planExportWatermark: String { tr("plan.exportWatermark", "ぽらねこ旅・旅プラン帳") }
+    static var planWishlistBannerTitle: String { tr("plan.wishlistBannerTitle", "行きたい場所を1〜3日プランに並べる") }
+    static var planWishlistBannerSub: String { tr("plan.wishlistBannerSub", "順番を整理して可愛いプラン画像に書き出せるよ") }
+
     /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {
         AppLanguage.localizedBundle.localizedString(forKey: key, value: fallback, table: nil)

@@ -276,6 +276,115 @@ final class LocalStore: ObservableObject {
         }
     }
 
+    // MARK: - Travel Itinerary (1-5 Days Journal Planner)
+
+    var itinerary: TravelItinerary {
+        snapshot.itinerary
+    }
+
+    func updateItineraryTitle(_ title: String) {
+        snapshot.itinerary.title = title
+        commit(sync: false)
+    }
+
+    func addItineraryDay() {
+        guard snapshot.itinerary.days.count < 5 else { return }
+        let nextIndex = (snapshot.itinerary.days.map(\.dayIndex).max() ?? 0) + 1
+        snapshot.itinerary.days.append(ItineraryDay(dayIndex: nextIndex, stops: []))
+        commit(sync: false)
+    }
+
+    func removeLastItineraryDay() {
+        guard snapshot.itinerary.days.count > 1 else { return }
+        snapshot.itinerary.days.removeLast()
+        commit(sync: false)
+    }
+
+    func isSpotInItinerary(_ spotID: String) -> Bool {
+        snapshot.itinerary.days.contains { day in
+            day.stops.contains { $0.spotID == spotID }
+        }
+    }
+
+    func addItineraryStop(_ stop: ItineraryStop, toDayIndex dayIndex: Int) {
+        ensureItineraryDays()
+        guard let idx = snapshot.itinerary.days.firstIndex(where: { $0.dayIndex == dayIndex }) else { return }
+        snapshot.itinerary.days[idx].stops.append(stop)
+        commit(sync: false)
+    }
+
+    func addSpotToItinerary(_ spot: TravelSpot, dayIndex: Int) {
+        let stop = ItineraryStop(
+            spotID: spot.id,
+            prefectureCode: spot.prefectureCode,
+            title: spot.localizedName,
+            note: "",
+            bestTimeHint: spot.localizedBestTime
+        )
+        addItineraryStop(stop, toDayIndex: dayIndex)
+    }
+
+    func importWishlistItemsToItinerary(_ items: [WishlistItem], dayIndex: Int) {
+        ensureItineraryDays()
+        guard let idx = snapshot.itinerary.days.firstIndex(where: { $0.dayIndex == dayIndex }) else { return }
+        for item in items {
+            let matchedSpot = SpotCatalog.spots(forPrefecture: item.prefectureCode).first { spot in
+                let names = [spot.nameZH, spot.nameJA, spot.nameEN].map { $0.lowercased() }
+                return names.contains(item.spotName.lowercased())
+            }
+            let title = item.spotName.isEmpty
+                ? (PrefectureCatalog.prefecture(code: item.prefectureCode)?.localizedName ?? item.prefectureCode)
+                : item.spotName
+            let stop = ItineraryStop(
+                spotID: matchedSpot?.id,
+                prefectureCode: item.prefectureCode,
+                title: title,
+                note: item.note,
+                bestTimeHint: matchedSpot?.localizedBestTime ?? ""
+            )
+            snapshot.itinerary.days[idx].stops.append(stop)
+        }
+        commit(sync: false)
+    }
+
+    func moveItineraryStop(stopID: UUID, fromDayIndex: Int, toDayIndex: Int) {
+        guard fromDayIndex != toDayIndex,
+              let fromIdx = snapshot.itinerary.days.firstIndex(where: { $0.dayIndex == fromDayIndex }),
+              let toIdx = snapshot.itinerary.days.firstIndex(where: { $0.dayIndex == toDayIndex }),
+              let stopIdx = snapshot.itinerary.days[fromIdx].stops.firstIndex(where: { $0.id == stopID }) else { return }
+        let stop = snapshot.itinerary.days[fromIdx].stops.remove(at: stopIdx)
+        snapshot.itinerary.days[toIdx].stops.append(stop)
+        commit(sync: false)
+    }
+
+    func reorderItineraryStop(stopID: UUID, inDayIndex: Int, direction: Int) {
+        guard let dayIdx = snapshot.itinerary.days.firstIndex(where: { $0.dayIndex == inDayIndex }),
+              let stopIdx = snapshot.itinerary.days[dayIdx].stops.firstIndex(where: { $0.id == stopID }) else { return }
+        let targetIdx = stopIdx + direction
+        guard snapshot.itinerary.days[dayIdx].stops.indices.contains(targetIdx) else { return }
+        snapshot.itinerary.days[dayIdx].stops.swapAt(stopIdx, targetIdx)
+        commit(sync: false)
+    }
+
+    func updateItineraryStopNote(stopID: UUID, inDayIndex: Int, note: String) {
+        guard let dayIdx = snapshot.itinerary.days.firstIndex(where: { $0.dayIndex == inDayIndex }),
+              let stopIdx = snapshot.itinerary.days[dayIdx].stops.firstIndex(where: { $0.id == stopID }) else { return }
+        snapshot.itinerary.days[dayIdx].stops[stopIdx].note = note
+        commit(sync: false)
+    }
+
+    func removeItineraryStop(stopID: UUID, fromDayIndex: Int) {
+        guard let dayIdx = snapshot.itinerary.days.firstIndex(where: { $0.dayIndex == fromDayIndex }) else { return }
+        snapshot.itinerary.days[dayIdx].stops.removeAll { $0.id == stopID }
+        commit(sync: false)
+    }
+
+    private func ensureItineraryDays() {
+        if snapshot.itinerary.days.isEmpty {
+            snapshot.itinerary = .defaultItinerary()
+        }
+    }
+
     private func applyDemoMode() {
         guard !isApplyingDemo else { return }
         isApplyingDemo = true

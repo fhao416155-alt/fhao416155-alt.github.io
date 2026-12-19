@@ -32,9 +32,13 @@ struct SpotStampBookView: View {
 
     @State private var searchText = ""
     @State private var selectedRegion: SpotRegionGroup? = nil
+    @State private var selectedSeason: SpotSeason? = nil
     @State private var categoryFilter: SpotCategoryFilter = .all
     @State private var activeCheckInSpot: TravelSpot?
+    @State private var viewingDetailSpot: TravelSpot?
     @State private var viewingEntryBox: SpotEntryBox?
+    @State private var showCatGacha = false
+    @State private var showItineraryPlanner = false
 
     private var totalCount: Int { SpotCatalog.all.count }
     private var checkedCount: Int { store.totalCheckedInSpotsCount }
@@ -58,6 +62,7 @@ struct SpotStampBookView: View {
                 case .local: if spot.category != .local { return false }
                 case .checked: if !store.isSpotCheckedIn(spot.id) { return false }
                 }
+                if !spot.matchesSeason(selectedSeason) { return false }
                 return spot.matchesQuery(searchText)
             }
             return spots.isEmpty ? nil : (pref, spots)
@@ -72,8 +77,10 @@ struct SpotStampBookView: View {
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(alignment: .leading, spacing: 14) {
                             summaryHeroCard
+                            topShortcutGrid
                             searchBar
                             regionPills
+                            seasonPills
                             categoryPills
 
                             if filteredPrefectureSections.isEmpty {
@@ -100,6 +107,34 @@ struct SpotStampBookView: View {
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .foregroundStyle(theme.palette.textTitle)
                 }
+            }
+            .sheet(item: $viewingDetailSpot) { spot in
+                SpotDetailSheet(
+                    spot: spot,
+                    onOpenCheckIn: { target in
+                        activeCheckInSpot = target
+                    },
+                    onOpenLinkedEntry: { id in
+                        viewingEntryBox = SpotEntryBox(id: id)
+                    }
+                )
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
+            }
+            .sheet(isPresented: $showCatGacha) {
+                CatGachaSheet { spot in
+                    viewingDetailSpot = spot
+                }
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
+            }
+            .sheet(isPresented: $showItineraryPlanner) {
+                ItineraryPlannerView()
+                    .environmentObject(store)
+                    .environmentObject(theme)
+                    .environmentObject(language)
             }
             .sheet(item: $activeCheckInSpot) { spot in
                 SpotCheckInSheet(spot: spot) { entryID in
@@ -191,6 +226,124 @@ struct SpotStampBookView: View {
                         .stroke(theme.palette.heroBannerBorder, lineWidth: 1.4)
                 )
         )
+    }
+
+    private var topShortcutGrid: some View {
+        HStack(spacing: 10) {
+            Button {
+                showCatGacha = true
+            } label: {
+                HStack(spacing: 10) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color(hex: "#FFE3EF"))
+                            .frame(width: 40, height: 40)
+                        Text("🎲")
+                            .font(.system(size: 20))
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.spotsShortcutGachaTitle)
+                            .font(.system(size: 14, weight: .heavy, design: .rounded))
+                            .foregroundStyle(theme.palette.textTitle)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                        Text(L10n.spotsShortcutGachaSub)
+                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .foregroundStyle(theme.palette.textSecondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(theme.palette.cardBorder.opacity(0.9), lineWidth: 1.1)
+                        )
+                )
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                showItineraryPlanner = true
+            } label: {
+                HStack(spacing: 10) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color(hex: "#DFF5EC"))
+                            .frame(width: 40, height: 40)
+                        Text("🗓️")
+                            .font(.system(size: 20))
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.spotsShortcutPlanTitle)
+                            .font(.system(size: 14, weight: .heavy, design: .rounded))
+                            .foregroundStyle(theme.palette.textTitle)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                        Text(L10n.spotsShortcutPlanSub)
+                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .foregroundStyle(theme.palette.textSecondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(theme.palette.cardBorder.opacity(0.9), lineWidth: 1.1)
+                        )
+                )
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var seasonPills: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 7) {
+                seasonPillButton(title: L10n.spotsSeasonAll, active: selectedSeason == nil, tint: theme.palette.primaryButtonBottom) {
+                    selectedSeason = nil
+                }
+                ForEach(SpotSeason.allCases) { season in
+                    seasonPillButton(title: season.pillTitle, active: selectedSeason == season, tint: season.tintColor) {
+                        selectedSeason = (selectedSeason == season) ? nil : season
+                    }
+                }
+            }
+            .padding(.vertical, 1)
+        }
+    }
+
+    private func seasonPillButton(title: String, active: Bool, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .foregroundStyle(active ? .white : theme.palette.textPrimary)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 6)
+                .background(
+                    Capsule().fill(
+                        active
+                            ? tint
+                            : (theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBgSecondary)
+                    )
+                )
+                .overlay(
+                    Capsule().stroke(
+                        active ? Color.clear : theme.palette.cardBorder.opacity(0.75),
+                        lineWidth: 1
+                    )
+                )
+        }
+        .buttonStyle(.plain)
     }
 
     private var searchBar: some View {
@@ -336,6 +489,7 @@ struct SpotStampBookView: View {
                 ForEach(spots) { spot in
                     SpotCardRow(
                         spot: spot,
+                        onOpenDetail: { viewingDetailSpot = spot },
                         onOpenCheckIn: { activeCheckInSpot = spot },
                         onOpenLinkedEntry: { id in viewingEntryBox = SpotEntryBox(id: id) }
                     )
@@ -369,6 +523,7 @@ struct PrefectureSpotsSection: View {
 
     @State private var filter: SpotCategoryFilter = .all
     @State private var activeCheckInSpot: TravelSpot?
+    @State private var viewingDetailSpot: TravelSpot?
     @State private var viewingEntryBox: SpotEntryBox?
 
     private var allSpots: [TravelSpot] {
@@ -450,11 +605,26 @@ struct PrefectureSpotsSection: View {
                 ForEach(filteredSpots) { spot in
                     SpotCardRow(
                         spot: spot,
+                        onOpenDetail: { viewingDetailSpot = spot },
                         onOpenCheckIn: { activeCheckInSpot = spot },
                         onOpenLinkedEntry: { id in viewingEntryBox = SpotEntryBox(id: id) }
                     )
                 }
             }
+        }
+        .sheet(item: $viewingDetailSpot) { spot in
+            SpotDetailSheet(
+                spot: spot,
+                onOpenCheckIn: { target in
+                    activeCheckInSpot = target
+                },
+                onOpenLinkedEntry: { id in
+                    viewingEntryBox = SpotEntryBox(id: id)
+                }
+            )
+            .environmentObject(store)
+            .environmentObject(theme)
+            .environmentObject(language)
         }
         .sheet(item: $activeCheckInSpot) { spot in
             SpotCheckInSheet(spot: spot) { entryID in
@@ -490,6 +660,7 @@ struct SpotCardRow: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     var spot: TravelSpot
+    var onOpenDetail: () -> Void
     var onOpenCheckIn: () -> Void
     var onOpenLinkedEntry: (UUID) -> Void
 
@@ -528,12 +699,39 @@ struct SpotCardRow: View {
                             .background(Capsule().fill(badgeColors.bg))
                     }
 
+                    HStack(spacing: 5) {
+                        if let leadSeason = spot.seasons.first {
+                            Text(leadSeason.pillTitle)
+                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                .foregroundStyle(leadSeason.tintColor)
+                                .padding(.horizontal, 6.5)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(leadSeason.softBackground))
+                        }
+                        if spot.isCurrentlyInBestSeason {
+                            Text("✨ \(L10n.spotDetailInSeasonNow)")
+                                .font(.system(size: 10, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color(hex: "#9A5400"))
+                                .padding(.horizontal, 6.5)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Color(hex: "#FFE78A")))
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 10.5, weight: .bold))
+                            .foregroundStyle(theme.palette.textSecondary.opacity(0.65))
+                    }
+
                     Text(spot.localizedTip)
                         .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundStyle(theme.palette.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                onOpenDetail()
             }
 
             HStack(spacing: 8) {

@@ -181,6 +181,59 @@ struct SpotCheckIn: Codable, Hashable, Identifiable {
     var id: String { spotID }
 }
 
+struct ItineraryStop: Identifiable, Codable, Hashable {
+    var id: UUID
+    var spotID: String?
+    var prefectureCode: String?
+    var title: String
+    var note: String
+    var bestTimeHint: String
+
+    init(
+        id: UUID = UUID(),
+        spotID: String? = nil,
+        prefectureCode: String? = nil,
+        title: String,
+        note: String = "",
+        bestTimeHint: String = ""
+    ) {
+        self.id = id
+        self.spotID = spotID
+        self.prefectureCode = prefectureCode
+        self.title = title
+        self.note = note
+        self.bestTimeHint = bestTimeHint
+    }
+}
+
+struct ItineraryDay: Identifiable, Codable, Hashable {
+    var id: UUID
+    var dayIndex: Int
+    var stops: [ItineraryStop]
+
+    init(id: UUID = UUID(), dayIndex: Int, stops: [ItineraryStop] = []) {
+        self.id = id
+        self.dayIndex = dayIndex
+        self.stops = stops
+    }
+}
+
+struct TravelItinerary: Codable, Equatable {
+    var title: String
+    var days: [ItineraryDay]
+
+    static func defaultItinerary() -> TravelItinerary {
+        TravelItinerary(
+            title: "",
+            days: [
+                ItineraryDay(dayIndex: 1, stops: []),
+                ItineraryDay(dayIndex: 2, stops: []),
+                ItineraryDay(dayIndex: 3, stops: [])
+            ]
+        )
+    }
+}
+
 struct StoreSnapshot: Codable, Equatable {
     var schemaVersion: Int
     var entries: [JournalEntry]
@@ -188,6 +241,7 @@ struct StoreSnapshot: Codable, Equatable {
     var wishlist: [WishlistItem]
     var companion: CatCompanionState
     var spotCheckIns: [String: SpotCheckIn]
+    var itinerary: TravelItinerary
 
     init(
         schemaVersion: Int,
@@ -195,7 +249,8 @@ struct StoreSnapshot: Codable, Equatable {
         tickets: [TicketStub],
         wishlist: [WishlistItem],
         companion: CatCompanionState,
-        spotCheckIns: [String: SpotCheckIn] = [:]
+        spotCheckIns: [String: SpotCheckIn] = [:],
+        itinerary: TravelItinerary = .defaultItinerary()
     ) {
         self.schemaVersion = schemaVersion
         self.entries = entries
@@ -203,10 +258,11 @@ struct StoreSnapshot: Codable, Equatable {
         self.wishlist = wishlist
         self.companion = companion
         self.spotCheckIns = spotCheckIns
+        self.itinerary = itinerary
     }
 
     enum CodingKeys: String, CodingKey {
-        case schemaVersion, entries, tickets, wishlist, companion, spotCheckIns
+        case schemaVersion, entries, tickets, wishlist, companion, spotCheckIns, itinerary
     }
 
     init(from decoder: Decoder) throws {
@@ -217,6 +273,8 @@ struct StoreSnapshot: Codable, Equatable {
         wishlist = try container.decodeIfPresent([WishlistItem].self, forKey: .wishlist) ?? []
         companion = try container.decodeIfPresent(CatCompanionState.self, forKey: .companion) ?? .empty
         spotCheckIns = try container.decodeIfPresent([String: SpotCheckIn].self, forKey: .spotCheckIns) ?? [:]
+        let decodedItinerary = try container.decodeIfPresent(TravelItinerary.self, forKey: .itinerary) ?? .defaultItinerary()
+        itinerary = decodedItinerary.days.isEmpty ? .defaultItinerary() : decodedItinerary
     }
 
     static let empty = StoreSnapshot(
@@ -225,7 +283,8 @@ struct StoreSnapshot: Codable, Equatable {
         tickets: [],
         wishlist: [],
         companion: .empty,
-        spotCheckIns: [:]
+        spotCheckIns: [:],
+        itinerary: .defaultItinerary()
     )
 }
 

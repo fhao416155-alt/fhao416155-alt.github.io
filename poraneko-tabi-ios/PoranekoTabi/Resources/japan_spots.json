@@ -8,7 +8,31 @@
     "nameEN": "Odori Park",
     "tipZH": "四季花坛与电视塔同框超经典",
     "tipJA": "四季の花壇とテレビ塔の定番構図",
-    "tipEN": "Classic park view with Sapporo TV Tower"
+    "tipEN": "Classic park view with Sapporo TV Tower",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp01_otaru_canal",
@@ -19,7 +43,24 @@
     "nameEN": "Otaru Canal",
     "tipZH": "黄昏亮灯时砖仓倒影最出片",
     "tipJA": "夕暮れのガス灯と水面の反射が絶景",
-    "tipEN": "Best at dusk when gas lamps reflect on water"
+    "tipEN": "Best at dusk when gas lamps reflect on water",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2,
+      10,
+      11
+    ],
+    "bestTimeZH": "12–2月雪灯 · 10–11月秋韵",
+    "bestTimeJA": "12〜2月の雪灯り・10〜11月",
+    "bestTimeEN": "Dec–Feb Snow Lights · Oct–Nov",
+    "photoTipZH": "日落后 20 分钟蓝调时刻煤气灯亮起，浅草桥机位最经典",
+    "photoTipJA": "日没20分後のブルーアワー、浅草橋からの運河構図が王道",
+    "photoTipEN": "Shoot from Asakusabashi 20 min after sunset when gas lamps glow"
   },
   {
     "id": "jp01_hakodate_night",
@@ -30,7 +71,24 @@
     "nameEN": "Mt. Hakodate Night View",
     "tipZH": "日落后半小时蓝调时刻最梦幻",
     "tipJA": "日没30分後のブルーアワーが狙い目",
-    "tipEN": "Blue hour right after sunset is magical"
+    "tipEN": "Blue hour right after sunset is magical",
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "bestMonths": [
+      10,
+      11,
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "10–2月 · 空气通透夜景最清",
+    "bestTimeJA": "10〜2月・空気が澄む季節",
+    "bestTimeEN": "Oct–Feb · Crisp Clear Night Air",
+    "photoTipZH": "日落前 30 分钟先占展望台栏杆位，拍蓝调渐变成百万夜景",
+    "photoTipJA": "日没30分前に展望台の最前列へ、ブルーアワーから夜景まで連写",
+    "photoTipEN": "Claim a rail spot 30 min before sunset to catch blue hour to night lights"
   },
   {
     "id": "jp01_biei_blue_pond",
@@ -41,7 +99,23 @@
     "nameEN": "Shirogane Blue Pond",
     "tipZH": "晴天上午水面呈奶蓝色超治愈",
     "tipJA": "晴れた午前中はミルキーブルーに輝く",
-    "tipEN": "Milky turquoise water shines on sunny mornings"
+    "tipEN": "Milky turquoise water shines on sunny mornings",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–6月 · 9–10月 · 晴朗少风",
+    "bestTimeJA": "5〜6月・9〜10月・晴れた午前",
+    "bestTimeEN": "May–Jun & Sep–Oct · Clear Mornings",
+    "photoTipZH": "晴天上午 8–10 点微风无波，奶蓝色池水倒映白桦最透亮",
+    "photoTipJA": "晴れた午前8〜10時は風が弱く、ミルキーブルーが最も鮮やか",
+    "photoTipEN": "Visit 8–10 AM on sunny calm days for the brightest turquoise reflection"
   },
   {
     "id": "jp01_furano_lavender",
@@ -52,7 +126,20 @@
     "nameEN": "Farm Tomita",
     "tipZH": "七月紫色花田配十胜岳连峰",
     "tipJA": "7月のラベンダー畑と十勝岳の共演",
-    "tipEN": "July lavender fields framed by mountain peaks"
+    "tipEN": "July lavender fields framed by mountain peaks",
+    "seasons": [
+      "summer"
+    ],
+    "bestMonths": [
+      7,
+      8
+    ],
+    "bestTimeZH": "7月中旬–8月上旬 · 薰衣草花季",
+    "bestTimeJA": "7月中旬〜8月上旬・ラベンダー",
+    "bestTimeEN": "Mid Jul–Early Aug · Lavender",
+    "photoTipZH": "上午 9 点前顺光拍紫色花海，十胜岳连峰当背景最清晰",
+    "photoTipJA": "午前9時前の順光なら紫の花畑と十勝岳がくっきり",
+    "photoTipEN": "Shoot before 9 AM for crisp purple fields and mountain peaks"
   },
   {
     "id": "jp01_noboribetsu_hell",
@@ -63,7 +150,24 @@
     "nameEN": "Noboribetsu Jigokudani",
     "tipZH": "木栈道配滚滚白烟很有电影感",
     "tipJA": "湯けむりと木道がドラマチック",
-    "tipEN": "Steaming volcanic valley along wooden walkways"
+    "tipEN": "Steaming volcanic valley along wooden walkways",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp02_hirosaki_castle",
@@ -74,7 +178,23 @@
     "nameEN": "Hirosaki Castle Park",
     "tipZH": "四月底满河樱花花筏如粉色绒毯",
     "tipJA": "4月末の花筏はピンクの絨毯のよう",
-    "tipEN": "Late-April cherry petal moat looks like pink carpet"
+    "tipEN": "Late-April cherry petal moat looks like pink carpet",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "4月下旬–5月上旬 · 樱花花筏",
+    "bestTimeJA": "4月下旬〜5月上旬・桜の花筏",
+    "bestTimeEN": "Late Apr–Early May · Sakura Moat",
+    "photoTipZH": "清晨 7 点前到西护城河，满河粉色花瓣配天守阁几乎无路人",
+    "photoTipJA": "朝7時前の西濠なら、ピンクの花筏と天守を人少なく撮れる",
+    "photoTipEN": "Arrive at West Moat before 7 AM for crowd-free petal-carpet shots"
   },
   {
     "id": "jp02_oirase_stream",
@@ -85,7 +205,24 @@
     "nameEN": "Oirase Gorge",
     "tipZH": "夏拍翠绿苔石秋拍金红枫林",
     "tipJA": "夏は新緑の苔、秋は黄金色の渓流",
-    "tipEN": "Lush green moss in summer, vivid foliage in autumn"
+    "tipEN": "Lush green moss in summer, vivid foliage in autumn",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "6–8月新绿 · 10月下旬红叶",
+    "bestTimeJA": "6〜8月の新緑・10月下旬の紅葉",
+    "bestTimeEN": "Jun–Aug Lush Green · Late Oct Foliage",
+    "photoTipZH": "阴天或上午树荫柔和不反光，用慢门把溪流拍出丝绸感",
+    "photoTipJA": "曇りや午前中の柔らかな光で、渓流の白糸をふんわり写そう",
+    "photoTipEN": "Soft overcast or morning light avoids glare on mossy rocks and rapids"
   },
   {
     "id": "jp02_towada_art",
@@ -96,7 +233,30 @@
     "nameEN": "Towada Art Center",
     "tipZH": "彩色波点雕塑与草坪超好拍",
     "tipJA": "カラフルな現代アートが街に映える",
-    "tipEN": "Playful colorful outdoor sculptures for fun shots"
+    "tipEN": "Playful colorful outdoor sculptures for fun shots",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp02_takayama_inari",
@@ -107,7 +267,24 @@
     "nameEN": "Takayama Inari Shrine",
     "tipZH": "蜿蜒千本鸟居宛如红色长龙",
     "tipJA": "うねる千本鳥居が庭に映える穴場",
-    "tipEN": "Winding vermilion torii gates over a serene garden"
+    "tipEN": "Winding vermilion torii gates over a serene garden",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp02_hotokegaura",
@@ -118,7 +295,25 @@
     "nameEN": "Hotokegaura Cliffs",
     "tipZH": "乳白色巨岩配透明翡翠海水",
     "tipJA": "白緑の奇岩と透き通る海の絶景",
-    "tipEN": "Pale volcanic cliffs beside crystal-clear sea"
+    "tipEN": "Pale volcanic cliffs beside crystal-clear sea",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp03_chusonji",
@@ -129,7 +324,20 @@
     "nameEN": "Chusonji Temple",
     "tipZH": "杉木月见坂与秋日红叶超静谧",
     "tipJA": "杉並木の月見坂と秋の紅葉が見事",
-    "tipEN": "Cedar-lined slope glowing with autumn maples"
+    "tipEN": "Cedar-lined slope glowing with autumn maples",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      10,
+      11
+    ],
+    "bestTimeZH": "10月中旬–11月上旬 · 秋枫赏叶季",
+    "bestTimeJA": "10月中旬〜11月上旬・紅葉",
+    "bestTimeEN": "Mid Oct–Early Nov · Foliage",
+    "photoTipZH": "下午 2–4 点斜阳穿透枫叶最红艳，带点水面倒影更有层次感",
+    "photoTipJA": "午後2〜4時の斜光で紅葉が輝き、水面の映り込みを入れると華やか",
+    "photoTipEN": "2–4 PM slanting sunlight makes autumn leaves glow, especially with reflections"
   },
   {
     "id": "jp03_jodogahama",
@@ -140,7 +348,25 @@
     "nameEN": "Jodogahama Beach",
     "tipZH": "白岩青松与蓝海如水墨画卷",
     "tipJA": "白い岩肌と穏やかな青い海のコントラスト",
-    "tipEN": "White volcanic rocks and calm emerald bay"
+    "tipEN": "White volcanic rocks and calm emerald bay",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp03_geibikei",
@@ -151,7 +377,25 @@
     "nameEN": "Geibikei Gorge",
     "tipZH": "乘木舟听船歌穿越百米绝壁",
     "tipJA": "舟歌を聴きながら断崖絶壁を進む",
-    "tipEN": "Wooden boat ride beneath towering limestone cliffs"
+    "tipEN": "Wooden boat ride beneath towering limestone cliffs",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp03_koiwai_farm",
@@ -162,7 +406,20 @@
     "nameEN": "Koiwai Farm Lone Sakura",
     "tipZH": "雪顶岩手山前孤樱盛放超震撼",
     "tipJA": "残雪の岩手山と一本桜の春絶景",
-    "tipEN": "Lone cherry tree set against snowy Mt. Iwate"
+    "tipEN": "Lone cherry tree set against snowy Mt. Iwate",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5
+    ],
+    "bestTimeZH": "4月下旬–5月上旬 · 一本樱满开",
+    "bestTimeJA": "4月下旬〜5月上旬・一本桜",
+    "bestTimeEN": "Late Apr–Early May · Lone Sakura",
+    "photoTipZH": "清晨顺光拍雪顶岩手山与孤樱同框，牧场晨雾格外温柔",
+    "photoTipJA": "早朝の順光で雪残る岩手山と一本桜を一緒に収めるのが絶景",
+    "photoTipEN": "Morning front light pairs the lone cherry tree with snow-capped Mt. Iwate"
   },
   {
     "id": "jp03_morioka_bank",
@@ -173,7 +430,23 @@
     "nameEN": "Iwate Bank Red Brick",
     "tipZH": "复古红砖洋楼配四季街景超复古",
     "tipJA": "レトロな赤レンガ建築が写真映え",
-    "tipEN": "Vintage red-brick architecture with classic charm"
+    "tipEN": "Vintage red-brick architecture with classic charm",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "4–5月春光 · 10–11月清爽秋日",
+    "bestTimeJA": "4〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Apr–May & Oct–Nov · Mild Weather",
+    "photoTipZH": "上午 9 点前或下午 4 点后柔和斜光最出片，留一点天空和前景更有故事感",
+    "photoTipJA": "午前9時前や午後4時以降の柔らかな光で、余白を残すと手帖映えする",
+    "photoTipEN": "Soft light before 9 AM or after 4 PM gives warm, journal-ready colors"
   },
   {
     "id": "jp04_matsushima",
@@ -184,7 +457,25 @@
     "nameEN": "Matsushima Bay",
     "tipZH": "日本三景之一黄昏海鸥相伴",
     "tipJA": "日本三景の島々と夕暮れの海",
-    "tipEN": "Pine-clad islands glowing in golden sunset"
+    "tipEN": "Pine-clad islands glowing in golden sunset",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp04_zuihoden",
@@ -195,7 +486,25 @@
     "nameEN": "Zuihoden Mausoleum",
     "tipZH": "高耸杉林中的绚丽伊达彩绘",
     "tipJA": "杉木立に映える極彩色の伊達建築",
-    "tipEN": "Ornate lacquered shrine nestled in tall cedars"
+    "tipEN": "Ornate lacquered shrine nestled in tall cedars",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp04_zao_fox",
@@ -206,7 +515,22 @@
     "nameEN": "Zao Fox Village",
     "tipZH": "冬日雪地里圆滚滚的蓬松小狐狸",
     "tipJA": "雪景色の中のもふもふキツネに癒される",
-    "tipEN": "Fluffy foxes curled up in winter snow"
+    "tipEN": "Fluffy foxes curled up in winter snow",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "12–3月 · 冬毛蓬松雪景最萌",
+    "bestTimeJA": "12〜3月・冬毛モフモフの季節",
+    "bestTimeEN": "Dec–Mar · Fluffy Winter Coats",
+    "photoTipZH": "上午 10 点刚开园狐狸最活跃，蹲低平视镜头更能拍出呆萌感",
+    "photoTipJA": "開園直後の午前10時が活発、目線を下げて撮ると愛らしさ倍増",
+    "photoTipEN": "Go at 10 AM opening when foxes are active; shoot at eye level"
   },
   {
     "id": "jp04_akiu_falls",
@@ -217,7 +541,20 @@
     "nameEN": "Akiu Great Falls",
     "tipZH": "走到瀑底近距离拍水雾彩虹",
     "tipJA": "滝壺近くで迫力の水しぶきを撮影",
-    "tipEN": "Dramatic waterfall mist with rainbows below"
+    "tipEN": "Dramatic waterfall mist with rainbows below",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      10,
+      11
+    ],
+    "bestTimeZH": "10月中旬–11月上旬 · 秋枫赏叶季",
+    "bestTimeJA": "10月中旬〜11月上旬・紅葉",
+    "bestTimeEN": "Mid Oct–Early Nov · Foliage",
+    "photoTipZH": "下午 2–4 点斜阳穿透枫叶最红艳，带点水面倒影更有层次感",
+    "photoTipJA": "午後2〜4時の斜光で紅葉が輝き、水面の映り込みを入れると華やか",
+    "photoTipEN": "2–4 PM slanting sunlight makes autumn leaves glow, especially with reflections"
   },
   {
     "id": "jp04_shiogama_shrine",
@@ -228,7 +565,24 @@
     "nameEN": "Shiogama Shrine",
     "tipZH": "202级石阶与朱红鸟居超有气势",
     "tipJA": "202段の石段と朱色の鳥居が圧巻",
-    "tipEN": "202 stone steps framed by vermilion gates"
+    "tipEN": "202 stone steps framed by vermilion gates",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp05_kakunodate",
@@ -239,7 +593,20 @@
     "nameEN": "Kakunodate Samurai District",
     "tipZH": "黑木板墙配垂枝粉樱或深秋红枫",
     "tipJA": "黒板塀に垂れ下がる枝垂れ桜が名物",
-    "tipEN": "Weeping sakura cascading over dark samurai fences"
+    "tipEN": "Weeping sakura cascading over dark samurai fences",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5
+    ],
+    "bestTimeZH": "4月下旬–5月上旬 · 北国樱花季",
+    "bestTimeJA": "4月下旬〜5月上旬・桜の見頃",
+    "bestTimeEN": "Late Apr–Early May · Sakura",
+    "photoTipZH": "清晨 7–8 点微风柔和、游客稀少，低角度仰拍粉色花枝配蓝天最出片",
+    "photoTipJA": "朝7〜8時は人も少なく柔らかな光、見上げて桜と青空を切り取ろう",
+    "photoTipEN": "Visit 7–8 AM for gentle light, fewer crowds, and crisp blossom-and-sky frames"
   },
   {
     "id": "jp05_nyuto_onsen",
@@ -250,7 +617,23 @@
     "nameEN": "Nyuto Onsen Tsurunoyu",
     "tipZH": "茅草老屋与乳白雪见温泉氛围感满分",
     "tipJA": "茅葺き屋根と乳白色の雪見露天が最高",
-    "tipEN": "Thatched roofs and milky hot springs in snow"
+    "tipEN": "Thatched roofs and milky hot springs in snow",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2,
+      10
+    ],
+    "bestTimeZH": "12–2月雪见温泉 · 10月红叶",
+    "bestTimeJA": "12〜2月の雪見風呂・10月紅葉",
+    "bestTimeEN": "Dec–Feb Snow Onsen · Oct Foliage",
+    "photoTipZH": "雪后清晨黑木茅草屋配袅袅白烟，站在木桥上取景最有秘境感",
+    "photoTipJA": "雪の翌朝、黒塗りの茅葺きと湯けむりを木の橋から狙おう",
+    "photoTipEN": "Frame the thatched roofs and rising steam from the wooden bridge at dawn"
   },
   {
     "id": "jp05_lake_tazawa",
@@ -261,7 +644,25 @@
     "nameEN": "Lake Tazawa",
     "tipZH": "日本最深湖泊琉璃蓝水配金像",
     "tipJA": "日本一の深さを誇る瑠璃色の湖面",
-    "tipEN": "Deep sapphire lake with golden lakeside statue"
+    "tipEN": "Deep sapphire lake with golden lakeside statue",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp05_oga_godzilla",
@@ -272,7 +673,25 @@
     "nameEN": "Godzilla Rock",
     "tipZH": "日落时夕阳刚好落进巨岩口中",
     "tipJA": "夕日が岩の口に重なる瞬間が名物",
-    "tipEN": "Sunset aligns right inside the rock's jaw"
+    "tipEN": "Sunset aligns right inside the rock's jaw",
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "bestMonths": [
+      9,
+      10,
+      11,
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "9–2月 · 空气清澈晚霞最美",
+    "bestTimeJA": "9〜2月・夕焼けが澄む季節",
+    "bestTimeEN": "Sep–Feb · Crisp Golden Skies",
+    "photoTipZH": "提前 30 分钟就位，等太阳贴近地平线时拍逆光剪影与水面金光",
+    "photoTipJA": "30分前にスタンバイし、太陽が沈む瞬間のシルエットと金波を狙おう",
+    "photoTipEN": "Arrive 30 min early to frame silhouettes against the golden horizon"
   },
   {
     "id": "jp05_akita_port",
@@ -283,7 +702,20 @@
     "nameEN": "Senshu Park",
     "tipZH": "护城河莲花与古城樱花都很出片",
     "tipJA": "お堀の蓮と城跡の桜が美しい",
-    "tipEN": "Historic castle park with lotus moats and sakura"
+    "tipEN": "Historic castle park with lotus moats and sakura",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5
+    ],
+    "bestTimeZH": "4月下旬–5月上旬 · 北国樱花季",
+    "bestTimeJA": "4月下旬〜5月上旬・桜の見頃",
+    "bestTimeEN": "Late Apr–Early May · Sakura",
+    "photoTipZH": "清晨 7–8 点微风柔和、游客稀少，低角度仰拍粉色花枝配蓝天最出片",
+    "photoTipJA": "朝7〜8時は人も少なく柔らかな光、見上げて桜と青空を切り取ろう",
+    "photoTipEN": "Visit 7–8 AM for gentle light, fewer crowds, and crisp blossom-and-sky frames"
   },
   {
     "id": "jp06_ginzan_onsen",
@@ -294,7 +726,24 @@
     "nameEN": "Ginzan Onsen",
     "tipZH": "雪夜煤气灯亮起宛如大正画卷",
     "tipJA": "雪の夜にガス灯が灯る大正ロマン",
-    "tipEN": "Snowy gas-lit wooden ryokans straight from an era gone by"
+    "tipEN": "Snowy gas-lit wooden ryokans straight from an era gone by",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2,
+      10,
+      11
+    ],
+    "bestTimeZH": "12–2月雪夜煤气灯 · 10–11月秋色",
+    "bestTimeJA": "12〜2月の雪夜・10〜11月",
+    "bestTimeEN": "Dec–Feb Snowy Gaslight · Oct–Nov",
+    "photoTipZH": "下午 4:30 亮灯蓝调时刻站在白银桥，雪花与暖黄灯影最梦幻",
+    "photoTipJA": "夕方4時半の点灯直後、白銀橋から撮る暖色の街並みが幻想的",
+    "photoTipEN": "Stand on Shirogane Bridge at 4:30 PM blue hour as gas lamps ignite"
   },
   {
     "id": "jp06_yamadera",
@@ -305,7 +754,24 @@
     "nameEN": "Yamadera Temple",
     "tipZH": "登千级石阶在五大堂俯瞰山谷",
     "tipJA": "千段の石段の先、五大堂からの絶景",
-    "tipEN": "Climb 1,000 steps for sweeping valley views"
+    "tipEN": "Climb 1,000 steps for sweeping valley views",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp06_zao_snow_monsters",
@@ -316,7 +782,20 @@
     "nameEN": "Zao Snow Monsters",
     "tipZH": "二月晴天坐缆车拍漫山雪怪奇观",
     "tipJA": "2月の晴天に広がる白銀の樹氷原",
-    "tipEN": "Surreal frost-covered trees from the ropeway"
+    "tipEN": "Surreal frost-covered trees from the ropeway",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      1,
+      2
+    ],
+    "bestTimeZH": "1月下旬–2月下旬 · 树冰巅峰期",
+    "bestTimeJA": "1月下旬〜2月下旬・樹氷ピーク",
+    "bestTimeEN": "Late Jan–Late Feb · Peak Snow Monsters",
+    "photoTipZH": "挑大晴天上午乘缆车登顶，蓝天白雪对比下树冰轮廓最立体",
+    "photoTipJA": "快晴の午前中にロープウェイで山頂へ、青空と樹氷の対比が圧巻",
+    "photoTipEN": "Ride the ropeway on a clear morning for crisp blue-sky snow monsters"
   },
   {
     "id": "jp06_haguro_pagoda",
@@ -327,7 +806,31 @@
     "nameEN": "Mt. Haguro Five-Story Pagoda",
     "tipZH": "千年古杉林深处的幽静原木古塔",
     "tipJA": "樹齢千年の杉並木に佇む素木の古塔",
-    "tipEN": "Unpainted pagoda hidden in ancient cedar forest"
+    "tipEN": "Unpainted pagoda hidden in ancient cedar forest",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp06_kamo_aquarium",
@@ -338,7 +841,30 @@
     "nameEN": "Kamo Aquarium",
     "tipZH": "梦幻巨大圆形水母墙剪影必拍",
     "tipJA": "幻想的な巨大クラゲドリームシアター",
-    "tipEN": "Dreamy glowing jellyfish wall for silhouettes"
+    "tipEN": "Dreamy glowing jellyfish wall for silhouettes",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp07_ouchijuku",
@@ -349,7 +875,24 @@
     "nameEN": "Ouchi-juku",
     "tipZH": "从高台俯瞰整排江户茅草屋超治愈",
     "tipJA": "見晴らし台から望む茅葺き宿場町",
-    "tipEN": "Overlook a whole row of Edo thatched roofs"
+    "tipEN": "Overlook a whole row of Edo thatched roofs",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp07_tsuruga_castle",
@@ -360,7 +903,20 @@
     "nameEN": "Tsuruga Castle",
     "tipZH": "日本唯一红瓦天守配樱花或白雪",
     "tipJA": "赤瓦の天守閣と桜・雪景色の名城",
-    "tipEN": "Unique red-tiled castle stunning in sakura or snow"
+    "tipEN": "Unique red-tiled castle stunning in sakura or snow",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5
+    ],
+    "bestTimeZH": "4月下旬–5月上旬 · 北国樱花季",
+    "bestTimeJA": "4月下旬〜5月上旬・桜の見頃",
+    "bestTimeEN": "Late Apr–Early May · Sakura",
+    "photoTipZH": "清晨 7–8 点微风柔和、游客稀少，低角度仰拍粉色花枝配蓝天最出片",
+    "photoTipJA": "朝7〜8時は人も少なく柔らかな光、見上げて桜と青空を切り取ろう",
+    "photoTipEN": "Visit 7–8 AM for gentle light, fewer crowds, and crisp blossom-and-sky frames"
   },
   {
     "id": "jp07_goshikinuma",
@@ -371,7 +927,25 @@
     "nameEN": "Goshikinuma Ponds",
     "tipZH": "不同角度呈现翠绿与宝石蓝水面",
     "tipJA": "エメラルドからコバルトまで変わる湖水",
-    "tipEN": "Volcanic ponds shifting from emerald to cobalt"
+    "tipEN": "Volcanic ponds shifting from emerald to cobalt",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp07_tadami_line",
@@ -382,7 +956,25 @@
     "nameEN": "Tadami Line Bridge",
     "tipZH": "列车穿过薄雾溪谷宛如水彩画",
     "tipJA": "朝霧の渓谷を渡るローカル線の絶景",
-    "tipEN": "Local train crossing a misty river gorge"
+    "tipEN": "Local train crossing a misty river gorge",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp07_miharu_sakura",
@@ -393,7 +985,19 @@
     "nameEN": "Miharu Takizakura",
     "tipZH": "千年垂枝古樱盛开如粉色瀑布",
     "tipJA": "樹齢千年、ピンクの滝のように咲く名桜",
-    "tipEN": "1,000-year weeping cherry blooming like a waterfall"
+    "tipEN": "1,000-year weeping cherry blooming like a waterfall",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4
+    ],
+    "bestTimeZH": "4月中旬 · 千年垂枝樱满开",
+    "bestTimeJA": "4月中旬・三春滝桜の見頃",
+    "bestTimeEN": "Mid Apr · Peak Weeping Sakura",
+    "photoTipZH": "早上 7 点前避开大巴团，从斜坡高处俯拍粉色樱花瀑布全景",
+    "photoTipJA": "朝7時前は混雑が少なく、高台から桜の滝全体を見渡せる",
+    "photoTipEN": "Beat tour buses before 7 AM and shoot from the upper slope"
   },
   {
     "id": "jp08_hitachi_seaside",
@@ -404,7 +1008,22 @@
     "nameEN": "Hitachi Seaside Park",
     "tipZH": "春拍粉蝶蓝花海秋拍红扫帚草",
     "tipJA": "春は青いネモフィラ、秋は真っ赤なコキア",
-    "tipEN": "Blue nemophila hills in spring, crimson kochia in fall"
+    "tipEN": "Blue nemophila hills in spring, crimson kochia in fall",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      10
+    ],
+    "bestTimeZH": "4月下旬粉蝶花 · 10月中旬红扫帚草",
+    "bestTimeJA": "4月下旬ネモフィラ・10月中旬コキア",
+    "bestTimeEN": "Late Apr Nemophila · Mid Oct Kochia",
+    "photoTipZH": "开园即上见晴之丘，低角度仰拍让花海与天空无缝衔接",
+    "photoTipJA": "開園直後にみはらしの丘へ、ローアングルで花と空を繋げよう",
+    "photoTipEN": "Head straight to Miharashi Hill at opening; shoot low against the sky"
   },
   {
     "id": "jp08_kairakuen",
@@ -415,7 +1034,21 @@
     "nameEN": "Kairakuen Garden",
     "tipZH": "日本三名园早春三千株梅花飘香",
     "tipJA": "日本三名園、早春に3000本の梅が咲く",
-    "tipEN": "One of Japan's top three gardens, famed for plum blossoms"
+    "tipEN": "One of Japan's top three gardens, famed for plum blossoms",
+    "seasons": [
+      "spring",
+      "winter"
+    ],
+    "bestMonths": [
+      2,
+      3
+    ],
+    "bestTimeZH": "2月下旬–3月下旬 · 梅花祭",
+    "bestTimeJA": "2月下旬〜3月下旬・梅まつり",
+    "bestTimeEN": "Late Feb–Late Mar · Plum Blossoms",
+    "photoTipZH": "上午 9 点前柔和斜光照进梅林，配好文亭木窗构图超有韵味",
+    "photoTipJA": "午前9時前の柔らかな光で、好文亭の額縁構図と梅を楽しもう",
+    "photoTipEN": "Morning side light flatters the plum groves and Kobuntei window frames"
   },
   {
     "id": "jp08_oarai_torii",
@@ -426,7 +1059,23 @@
     "nameEN": "Oarai Kamiiso Torii",
     "tipZH": "海浪拍打礁石与海上日出超震撼",
     "tipJA": "荒波の岩礁に立つ鳥居と朝日の絶景",
-    "tipEN": "Ocean torii gate silhouetted against dramatic sunrise"
+    "tipEN": "Ocean torii gate silhouetted against dramatic sunrise",
+    "seasons": [
+      "winter",
+      "allYear"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "11–2月 · 海上日出最通透",
+    "bestTimeJA": "11〜2月・太平洋の朝日が絶景",
+    "bestTimeEN": "Nov–Feb · Crisp Pacific Sunrises",
+    "photoTipZH": "日出前 20 分钟到海岸，用连拍定格浪花拍击神矶鸟居的瞬间",
+    "photoTipJA": "日の出20分前に到着し、鳥居に砕ける白波と朝日を連写しよう",
+    "photoTipEN": "Arrive 20 min before sunrise to catch waves crashing against the torii"
   },
   {
     "id": "jp08_fukuroda_falls",
@@ -437,7 +1086,21 @@
     "nameEN": "Fukuroda Falls",
     "tipZH": "四段飞瀑秋枫与冬日冰瀑各有韵味",
     "tipJA": "四段に落ちる名瀑、紅葉と氷瀑が名物",
-    "tipEN": "Four-tiered waterfall famed for autumn colors and ice"
+    "tipEN": "Four-tiered waterfall famed for autumn colors and ice",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp08_ushiku_daibutsu",
@@ -448,7 +1111,20 @@
     "nameEN": "Ushiku Daibutsu",
     "tipZH": "百米巨佛前四季花海对比感十足",
     "tipJA": "大仏様と四季の花畑のスケール感",
-    "tipEN": "Colossal bronze statue rising above flower fields"
+    "tipEN": "Colossal bronze statue rising above flower fields",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5
+    ],
+    "bestTimeZH": "4月下旬–5月中旬 · 春日繁花季",
+    "bestTimeJA": "4月下旬〜5月中旬・春の花畑",
+    "bestTimeEN": "Late Apr–Mid May · Spring Blooms",
+    "photoTipZH": "开园后一小时内游客最少，蹲低角度拍花海延伸感最震撼",
+    "photoTipJA": "開園後1時間が狙い目、低いアングルで花畑の広がりを出そう",
+    "photoTipEN": "Arrive in the first hour after opening and shoot low for sweeping flower views"
   },
   {
     "id": "jp09_nikko_toshogu",
@@ -459,7 +1135,25 @@
     "nameEN": "Nikko Toshogu Shrine",
     "tipZH": "金碧辉煌雕刻与高大杉林庄严华美",
     "tipJA": "豪華絢爛な彫刻と杉並木の世界遺産",
-    "tipEN": "Lavish gold carvings beneath towering cedars"
+    "tipEN": "Lavish gold carvings beneath towering cedars",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp09_kegon_falls",
@@ -470,7 +1164,20 @@
     "nameEN": "Kegon Falls",
     "tipZH": "十月红叶季飞瀑配漫山彩林最绝",
     "tipJA": "10月の紅葉と落差97mの豪快な滝",
-    "tipEN": "97m waterfall framed by vivid October foliage"
+    "tipEN": "97m waterfall framed by vivid October foliage",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12
+    ],
+    "bestTimeZH": "11月中旬–12月上旬 · 红叶见顷",
+    "bestTimeJA": "11月中旬〜12月上旬・紅葉見頃",
+    "bestTimeEN": "Mid Nov–Early Dec · Foliage",
+    "photoTipZH": "上午 9 点前或午后 3 点逆光拍红叶最通透，避开正午硬光更温柔",
+    "photoTipJA": "午前9時前や午後3時の逆光で葉が透け、正午を避けると優しい色味に",
+    "photoTipEN": "Backlight at 9 AM or 3 PM makes red leaves glow without harsh midday shadows"
   },
   {
     "id": "jp09_ashikaga_flower",
@@ -481,7 +1188,20 @@
     "nameEN": "Ashikaga Flower Park",
     "tipZH": "四月底紫色紫藤瀑布夜灯梦幻爆棚",
     "tipJA": "4月末の大藤棚ライトアップが幻想的",
-    "tipEN": "Glowing purple wisteria canopies in late April"
+    "tipEN": "Glowing purple wisteria canopies in late April",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5
+    ],
+    "bestTimeZH": "4月下旬–5月中旬 · 春日繁花季",
+    "bestTimeJA": "4月下旬〜5月中旬・春の花畑",
+    "bestTimeEN": "Late Apr–Mid May · Spring Blooms",
+    "photoTipZH": "开园后一小时内游客最少，蹲低角度拍花海延伸感最震撼",
+    "photoTipJA": "開園後1時間が狙い目、低いアングルで花畑の広がりを出そう",
+    "photoTipEN": "Arrive in the first hour after opening and shoot low for sweeping flower views"
   },
   {
     "id": "jp09_oya_museum",
@@ -492,7 +1212,23 @@
     "nameEN": "Oya History Museum",
     "tipZH": "冷峻神秘的巨大地下采石场光影",
     "tipJA": "光が差し込む神秘的な巨大地下空間",
-    "tipEN": "Atmospheric underground stone quarry with moody light"
+    "tipEN": "Atmospheric underground stone quarry with moody light",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "4–5月春光 · 10–11月清爽秋日",
+    "bestTimeJA": "4〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Apr–May & Oct–Nov · Mild Weather",
+    "photoTipZH": "上午 9 点前或下午 4 点后柔和斜光最出片，留一点天空和前景更有故事感",
+    "photoTipJA": "午前9時前や午後4時以降の柔らかな光で、余白を残すと手帖映えする",
+    "photoTipEN": "Soft light before 9 AM or after 4 PM gives warm, journal-ready colors"
   },
   {
     "id": "jp09_nasu_highland",
@@ -503,7 +1239,25 @@
     "nameEN": "Nasu Highlands",
     "tipZH": "森系木屋甜品店与治愈牧场风光",
     "tipJA": "森のカフェ巡りと爽やかな高原風景",
-    "tipEN": "Forest cafes and breezy highland pastures"
+    "tipEN": "Forest cafes and breezy highland pastures",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp10_kusatsu_yubatake",
@@ -514,7 +1268,24 @@
     "nameEN": "Kusatsu Onsen Yubatake",
     "tipZH": "夜晚穿浴衣逛热气腾腾的木槽汤池",
     "tipJA": "夜のライトアップと湯けむりが最高",
-    "tipEN": "Steaming illuminated hot-spring fields in yukata"
+    "tipEN": "Steaming illuminated hot-spring fields in yukata",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp10_ikaho_stairs",
@@ -525,7 +1296,24 @@
     "nameEN": "Ikaho Stone Steps",
     "tipZH": "提灯老街一路吃温泉馒头拍复古照",
     "tipJA": "提灯が並ぶ石段街でレトロ散歩",
-    "tipEN": "Lantern-lit 365-step hillside hot-spring town"
+    "tipEN": "Lantern-lit 365-step hillside hot-spring town",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp10_shima_blue",
@@ -536,7 +1324,25 @@
     "nameEN": "Lake Okushima",
     "tipZH": "如宝石般通透的神秘四万蓝湖水",
     "tipJA": "吸い込まれるようなコバルトブルーの湖",
-    "tipEN": "Unreal cobalt-blue reservoir water"
+    "tipEN": "Unreal cobalt-blue reservoir water",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp10_haruna_shrine",
@@ -547,7 +1353,24 @@
     "nameEN": "Haruna Shrine",
     "tipZH": "溪流古木与奇岩相伴的能量圣地",
     "tipJA": "奇岩と清流に囲まれた神秘のパワースポット",
-    "tipEN": "Mystical shrine tucked among dramatic boulders"
+    "tipEN": "Mystical shrine tucked among dramatic boulders",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp10_tomioka_silk",
@@ -558,7 +1381,30 @@
     "nameEN": "Tomioka Silk Mill",
     "tipZH": "明治复古木骨砖墙建筑光线通透",
     "tipJA": "明治のレンガ倉庫がレトロで上品",
-    "tipEN": "Meiji-era brick silk mill with crisp architectural lines"
+    "tipEN": "Meiji-era brick silk mill with crisp architectural lines",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp11_kawagoe_kurazukuri",
@@ -569,7 +1415,25 @@
     "nameEN": "Kawagoe Time Bell Tower",
     "tipZH": "穿和服拿番薯甜品在藏造老街拍照",
     "tipJA": "浴衣で食べ歩きできる小江戸の町並み",
-    "tipEN": "Edo-style warehouse street perfect for kimono walks"
+    "tipEN": "Edo-style warehouse street perfect for kimono walks",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp11_hikawa_windchimes",
@@ -580,7 +1444,21 @@
     "nameEN": "Kawagoe Hikawa Shrine",
     "tipZH": "夏日两千只玻璃风铃叮咚超少女",
     "tipJA": "夏の縁むすび風鈴回廊が爽やかで可愛い",
-    "tipEN": "Summer corridor of 2,000 colorful glass wind chimes"
+    "tipEN": "Summer corridor of 2,000 colorful glass wind chimes",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp11_chichibu_shibazakura",
@@ -591,7 +1469,20 @@
     "nameEN": "Hitsujiyama Shibazakura Hill",
     "tipZH": "四月粉白芝樱拼布花毯配武甲山",
     "tipJA": "ピンクと白の芝桜パッチワークと武甲山",
-    "tipEN": "Pink and white moss phlox patchwork in April"
+    "tipEN": "Pink and white moss phlox patchwork in April",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp11_nagatoro_boats",
@@ -602,7 +1493,20 @@
     "nameEN": "Nagatoro Gorge",
     "tipZH": "碧绿溪水与层叠奇岩秋枫极美",
     "tipJA": "岩畳と清流を下る爽快な川遊び",
-    "tipEN": "Emerald river gorge and layered rock terraces"
+    "tipEN": "Emerald river gorge and layered rock terraces",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12
+    ],
+    "bestTimeZH": "11月中旬–12月上旬 · 红叶见顷",
+    "bestTimeJA": "11月中旬〜12月上旬・紅葉見頃",
+    "bestTimeEN": "Mid Nov–Early Dec · Foliage",
+    "photoTipZH": "上午 9 点前或午后 3 点逆光拍红叶最通透，避开正午硬光更温柔",
+    "photoTipJA": "午前9時前や午後3時の逆光で葉が透け、正午を避けると優しい色味に",
+    "photoTipEN": "Backlight at 9 AM or 3 PM makes red leaves glow without harsh midday shadows"
   },
   {
     "id": "jp11_kadokawa_museum",
@@ -613,7 +1517,30 @@
     "nameEN": "Kadokawa Culture Museum",
     "tipZH": "8米高震撼书架剧场与几何石建筑",
     "tipJA": "高さ8mの本棚劇場が圧倒的な迫力",
-    "tipEN": "Towering 8-meter bookshelf theater inside geometric stone"
+    "tipEN": "Towering 8-meter bookshelf theater inside geometric stone",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp12_naritasan",
@@ -624,7 +1551,31 @@
     "nameEN": "Naritasan Shinshoji",
     "tipZH": "古朴表参道烤鳗鱼香与大气三重塔",
     "tipJA": "風情ある表参道と華やかな三重塔",
-    "tipEN": "Historic temple pagoda and fragrant eel-shop lane"
+    "tipEN": "Historic temple pagoda and fragrant eel-shop lane",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp12_nokogiriyama",
@@ -635,7 +1586,24 @@
     "nameEN": "Mt. Nokogiri Jigoku Nozoki",
     "tipZH": "悬空石崖俯瞰东京湾超刺激出片",
     "tipJA": "突き出た断崖から東京湾を一望",
-    "tipEN": "Dramatic cliff overhang gazing over Tokyo Bay"
+    "tipEN": "Dramatic cliff overhang gazing over Tokyo Bay",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp12_kameiwa_cave",
@@ -646,7 +1614,25 @@
     "nameEN": "Kameiwa Cave",
     "tipZH": "清晨阳光穿过洞口在水面映出爱心",
     "tipJA": "朝日が水面と重なりハート型に輝く",
-    "tipEN": "Morning sunbeams form a glowing heart on the water"
+    "tipEN": "Morning sunbeams form a glowing heart on the water",
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "bestMonths": [
+      9,
+      10,
+      11,
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "9–2月 · 空气清澈晚霞最美",
+    "bestTimeJA": "9〜2月・夕焼けが澄む季節",
+    "bestTimeEN": "Sep–Feb · Crisp Golden Skies",
+    "photoTipZH": "提前 30 分钟就位，等太阳贴近地平线时拍逆光剪影与水面金光",
+    "photoTipJA": "30分前にスタンバイし、太陽が沈む瞬間のシルエットと金波を狙おう",
+    "photoTipEN": "Arrive 30 min early to frame silhouettes against the golden horizon"
   },
   {
     "id": "jp12_haraoka_pier",
@@ -657,7 +1643,25 @@
     "nameEN": "Haraoka Wooden Pier",
     "tipZH": "黄昏裸灯泡亮起远眺海面富士山",
     "tipJA": "夕暮れの電灯と海の向こうの富士山",
-    "tipEN": "Retro lamp-lit wooden pier facing Mt. Fuji at dusk"
+    "tipEN": "Retro lamp-lit wooden pier facing Mt. Fuji at dusk",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp12_sawara_canal",
@@ -668,7 +1672,24 @@
     "nameEN": "Sawara Historic Town",
     "tipZH": "垂柳运河与黑色町屋安静好逛",
     "tipJA": "柳並木の小野川と江戸情緒の舟めぐり",
-    "tipEN": "Willow-lined canal town with quiet Edo storefronts"
+    "tipEN": "Willow-lined canal town with quiet Edo storefronts",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp13_sensoji",
@@ -679,7 +1700,31 @@
     "nameEN": "Senso-ji Temple",
     "tipZH": "清晨避开人潮拍大红灯笼与晴空塔",
     "tipJA": "早朝なら大提灯と仲見世をすっきり撮影",
-    "tipEN": "Go early for quiet shots of the giant red lantern"
+    "tipEN": "Go early for quiet shots of the giant red lantern",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp13_tokyo_tower",
@@ -690,7 +1735,20 @@
     "nameEN": "Tokyo Tower & Shiba Park",
     "tipZH": "草坪仰拍红白铁塔樱花季最绝",
     "tipJA": "芝生から見上げる赤白タワーが定番映え",
-    "tipEN": "Classic upward angle from the park lawn"
+    "tipEN": "Classic upward angle from the park lawn",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp13_shibuya_sky",
@@ -701,7 +1759,25 @@
     "nameEN": "SHIBUYA SKY",
     "tipZH": "229米露天玻璃角拍日落与十字路口",
     "tipJA": "夕暮れの渋谷と富士山を一望する屋上",
-    "tipEN": "Open-air 229m deck overlooking Shibuya and sunset"
+    "tipEN": "Open-air 229m deck overlooking Shibuya and sunset",
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "bestMonths": [
+      9,
+      10,
+      11,
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "9–2月 · 空气清澈晚霞最美",
+    "bestTimeJA": "9〜2月・夕焼けが澄む季節",
+    "bestTimeEN": "Sep–Feb · Crisp Golden Skies",
+    "photoTipZH": "提前 30 分钟就位，等太阳贴近地平线时拍逆光剪影与水面金光",
+    "photoTipJA": "30分前にスタンバイし、太陽が沈む瞬間のシルエットと金波を狙おう",
+    "photoTipEN": "Arrive 30 min early to frame silhouettes against the golden horizon"
   },
   {
     "id": "jp13_yanaka_ginza",
@@ -712,7 +1788,25 @@
     "nameEN": "Yanaka Ginza",
     "tipZH": "老东京猫街与温柔的橙色夕阳阶梯",
     "tipJA": "下町ねこ散歩と夕暮れの階段が癒し",
-    "tipEN": "Nostalgic cat-loving shopping street at golden hour"
+    "tipEN": "Nostalgic cat-loving shopping street at golden hour",
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "bestMonths": [
+      9,
+      10,
+      11,
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "9–2月 · 空气清澈晚霞最美",
+    "bestTimeJA": "9〜2月・夕焼けが澄む季節",
+    "bestTimeEN": "Sep–Feb · Crisp Golden Skies",
+    "photoTipZH": "提前 30 分钟就位，等太阳贴近地平线时拍逆光剪影与水面金光",
+    "photoTipJA": "30分前にスタンバイし、太陽が沈む瞬間のシルエットと金波を狙おう",
+    "photoTipEN": "Arrive 30 min early to frame silhouettes against the golden horizon"
   },
   {
     "id": "jp13_gotokuji",
@@ -723,7 +1817,24 @@
     "nameEN": "Gotokuji Temple",
     "tipZH": "密密麻麻上千只白招财猫超可爱",
     "tipJA": "ずらりと並ぶ招き猫が可愛すぎる穴場",
-    "tipEN": "Rows upon rows of charming white beckoning cats"
+    "tipEN": "Rows upon rows of charming white beckoning cats",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp13_meguro_river",
@@ -734,7 +1845,20 @@
     "nameEN": "Meguro River",
     "tipZH": "春樱粉雪覆盖河道平日喝手冲咖啡",
     "tipJA": "桜トンネルと川沿いのおしゃれカフェ",
-    "tipEN": "Cherry blossom tunnel lined with cozy cafes"
+    "tipEN": "Cherry blossom tunnel lined with cozy cafes",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花隧道",
+    "bestTimeJA": "3月下旬〜4月上旬・桜並木",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura Canal",
+    "photoTipZH": "清晨 7 点半前在红桥上拍无人的粉色樱花拱廊，傍晚看灯笼倒影",
+    "photoTipJA": "朝7時半前の橋上から人少ない桜トンネル、夕方は提灯の灯りも",
+    "photoTipEN": "Shoot empty sakura tunnels from the bridges before 7:30 AM or lantern reflections at dusk"
   },
   {
     "id": "jp14_kamakura_daibutsu",
@@ -745,7 +1869,30 @@
     "nameEN": "Great Buddha of Kamakura",
     "tipZH": "晴天蓝天绿树映衬青铜大佛",
     "tipJA": "青空と緑に映える鎌倉のシンボル",
-    "tipEN": "Iconic bronze Buddha under open blue skies"
+    "tipEN": "Iconic bronze Buddha under open blue skies",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp14_enoshima",
@@ -756,7 +1903,25 @@
     "nameEN": "Enoshima Island",
     "tipZH": "夕阳时分边吃章鱼仙贝边看富士山",
     "tipJA": "夕陽と富士山、海辺のねこに出会える島",
-    "tipEN": "Sunset island views of Mt. Fuji and friendly cats"
+    "tipEN": "Sunset island views of Mt. Fuji and friendly cats",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp14_hakone_shrine",
@@ -767,7 +1932,24 @@
     "nameEN": "Hakone Shrine Torii",
     "tipZH": "芦之湖水面上的朱红鸟居清晨少人",
     "tipJA": "芦ノ湖に浮かぶ朱色鳥居は早朝がおすすめ",
-    "tipEN": "Lakeside vermilion gate—visit early for calm reflections"
+    "tipEN": "Lakeside vermilion gate—visit early for calm reflections",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp14_kamakurakoko",
@@ -778,7 +1960,25 @@
     "nameEN": "Kamakurakoko-mae Crossing",
     "tipZH": "晴天等绿色江之电驶过碧蓝海面",
     "tipJA": "青い海と緑の江ノ電が交差する名シーン",
-    "tipEN": "Green Enoden train gliding past sparkling ocean"
+    "tipEN": "Green Enoden train gliding past sparkling ocean",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp14_yokohama_redbrick",
@@ -789,7 +1989,25 @@
     "nameEN": "Yokohama Red Brick Warehouse",
     "tipZH": "海风广场与夜晚摩天轮港景超浪漫",
     "tipJA": "海辺のレンガ建築とみなとみらい夜景",
-    "tipEN": "Seaside brick warehouses and Ferris wheel night views"
+    "tipEN": "Seaside brick warehouses and Ferris wheel night views",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp14_hokokuji_bamboo",
@@ -800,7 +2018,24 @@
     "nameEN": "Hokokuji Bamboo Temple",
     "tipZH": "在幽静翠竹林里喝一碗抹茶配干果子",
     "tipJA": "静かな竹林を眺めながら抹茶を一服",
-    "tipEN": "Sip whisked matcha inside a serene bamboo grove"
+    "tipEN": "Sip whisked matcha inside a serene bamboo grove",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp15_kiyotsu_gorge",
@@ -811,7 +2046,25 @@
     "nameEN": "Kiyotsu Gorge Tunnel",
     "tipZH": "镜面水池倒映峡谷剪影必拍大片",
     "tipJA": "水鏡に映る渓谷とシルエットが芸術的",
-    "tipEN": "Mirrored water tunnel reflecting the gorge outside"
+    "tipEN": "Mirrored water tunnel reflecting the gorge outside",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp15_sado_tarai",
@@ -822,7 +2075,25 @@
     "nameEN": "Sado Island Tub Boats",
     "tipZH": "坐传统木盆舟在透明海湾里摇曳",
     "tipJA": "透き通る海を木桶の舟でゆったり巡る",
-    "tipEN": "Drift across clear coves in traditional wooden tub boats"
+    "tipEN": "Drift across clear coves in traditional wooden tub boats",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp15_hoshitoge_terrace",
@@ -833,7 +2104,25 @@
     "nameEN": "Hoshitoge Rice Terraces",
     "tipZH": "清晨薄雾与水田倒映朝霞美到失语",
     "tipJA": "朝霧と水鏡が織りなす日本の原風景",
-    "tipEN": "Misty sunrise mirrored in stepped hillside rice fields"
+    "tipEN": "Misty sunrise mirrored in stepped hillside rice fields",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp15_yahiko_shrine",
@@ -844,7 +2133,20 @@
     "nameEN": "Yahiko Shrine Maple Valley",
     "tipZH": "朱红小桥与深秋漫天红叶超温柔",
     "tipJA": "朱塗りの観月橋と真っ赤な紅葉",
-    "tipEN": "Vermilion bridge surrounded by fiery autumn leaves"
+    "tipEN": "Vermilion bridge surrounded by fiery autumn leaves",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12
+    ],
+    "bestTimeZH": "11月中旬–12月上旬 · 红叶见顷",
+    "bestTimeJA": "11月中旬〜12月上旬・紅葉見頃",
+    "bestTimeEN": "Mid Nov–Early Dec · Foliage",
+    "photoTipZH": "上午 9 点前或午后 3 点逆光拍红叶最通透，避开正午硬光更温柔",
+    "photoTipJA": "午前9時前や午後3時の逆光で葉が透け、正午を避けると優しい色味に",
+    "photoTipEN": "Backlight at 9 AM or 3 PM makes red leaves glow without harsh midday shadows"
   },
   {
     "id": "jp15_echigo_yuzawa",
@@ -855,7 +2157,21 @@
     "nameEN": "Echigo-Yuzawa Onsen",
     "tipZH": "新干线直达的蓬松粉雪与清酒品尝",
     "tipJA": "新幹線で行ける雪国とぽんしゅ館",
-    "tipEN": "Easy shinkansen trip to deep snow and sake tasting"
+    "tipEN": "Easy shinkansen trip to deep snow and sake tasting",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp16_tateyama_snowwall",
@@ -866,7 +2182,21 @@
     "nameEN": "Tateyama Snow Wall",
     "tipZH": "四至六月穿行近二十米高的纯白雪墙",
     "tipJA": "春に現れる高さ約20mの真っ白な雪の壁",
-    "tipEN": "Walk between towering 20m snow walls in spring"
+    "tipEN": "Walk between towering 20m snow walls in spring",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp16_gokayama",
@@ -877,7 +2207,25 @@
     "nameEN": "Gokayama Village",
     "tipZH": "比白川乡更清静的群山茅草古村",
     "tipJA": "静かな山間に佇む世界遺産の合掌集落",
-    "tipEN": "Peaceful mountain hamlet of thatched A-frame houses"
+    "tipEN": "Peaceful mountain hamlet of thatched A-frame houses",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp16_amaharashi_coast",
@@ -888,7 +2236,21 @@
     "nameEN": "Amaharashi Coast",
     "tipZH": "晴朗冬春可拍到海面与立山连峰同框",
     "tipJA": "海の向こうに3000m級の立山連峰が浮かぶ",
-    "tipEN": "Snow-capped Alps rising dramatically across the bay"
+    "tipEN": "Snow-capped Alps rising dramatically across the bay",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp16_kansui_starbucks",
@@ -899,7 +2261,24 @@
     "nameEN": "Kansui Park",
     "tipZH": "运河桥影与公认超美玻璃咖啡馆",
     "tipJA": "水辺の橋と世界一美しいと名高いカフェ",
-    "tipEN": "Scenic canal park with an iconic waterfront cafe"
+    "tipEN": "Scenic canal park with an iconic waterfront cafe",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp16_kurobe_trolley",
@@ -910,7 +2289,25 @@
     "nameEN": "Kurobe Gorge Railway",
     "tipZH": "露天小火车驶过鲜红铁桥与碧绿深谷",
     "tipJA": "赤い鉄橋とエメラルドの峡谷を走る列車",
-    "tipEN": "Open-air trolley crossing red bridges over emerald waters"
+    "tipEN": "Open-air trolley crossing red bridges over emerald waters",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp17_kenrokuen",
@@ -921,7 +2318,21 @@
     "nameEN": "Kenrokuen Garden",
     "tipZH": "冬日雪吊松树与徽轸灯笼最经典",
     "tipJA": "冬の雪吊りと徽軫灯籠は外せない名景",
-    "tipEN": "Winter snow ropes and classic stone lantern reflections"
+    "tipEN": "Winter snow ropes and classic stone lantern reflections",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp17_higashi_chaya",
@@ -932,7 +2343,21 @@
     "nameEN": "Higashi Chaya District",
     "tipZH": "木格茶屋老街拿金箔冰淇淋拍照",
     "tipJA": "格子戸の茶屋街で金箔ソフトと記念撮影",
-    "tipEN": "Wooden teahouse lanes—pair with gold-leaf soft serve"
+    "tipEN": "Wooden teahouse lanes—pair with gold-leaf soft serve",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp17_kanazawa_21_museum",
@@ -943,7 +2368,30 @@
     "nameEN": "21st Century Museum",
     "tipZH": "透明泳池上下互动拍出创意打卡照",
     "tipJA": "有名なスイミング・プールでユニークな一枚",
-    "tipEN": "Playful illusion shots inside the famous Swimming Pool"
+    "tipEN": "Playful illusion shots inside the famous Swimming Pool",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp17_chirihama_beach",
@@ -954,7 +2402,25 @@
     "nameEN": "Chirihama Beach Driveway",
     "tipZH": "日本唯一可直接驶上沙滩的日落海岸",
     "tipJA": "波打ち際を走れる日本唯一の砂浜ロード",
-    "tipEN": "Japan's only driveable sandy beach—gorgeous at sunset"
+    "tipEN": "Japan's only driveable sandy beach—gorgeous at sunset",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp17_shirayone_senmaida",
@@ -965,7 +2431,25 @@
     "nameEN": "Shiroyone Senmaida",
     "tipZH": "面朝日本海的千层梯田夕阳超迷人",
     "tipJA": "日本海に落ちる夕日と重なる千枚の棚田",
-    "tipEN": "1,000 tiny rice terraces cascading toward the sea"
+    "tipEN": "1,000 tiny rice terraces cascading toward the sea",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp18_tojinbo",
@@ -976,7 +2460,25 @@
     "nameEN": "Tojinbo Cliffs",
     "tipZH": "壮阔柱状玄武岩海崖与翻涌浪花",
     "tipJA": "迫力満点の柱状節理と日本海の荒波",
-    "tipEN": "Dramatic columnar sea cliffs over crashing waves"
+    "tipEN": "Dramatic columnar sea cliffs over crashing waves",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp18_eiheiji",
@@ -987,7 +2489,24 @@
     "nameEN": "Eiheiji Temple",
     "tipZH": "古杉环抱的静谧木廊与苔藓禅院",
     "tipJA": "深い杉林と静寂に包まれた禅の道場",
-    "tipEN": "Tranquil Zen corridors nestled in mossy cedars"
+    "tipEN": "Tranquil Zen corridors nestled in mossy cedars",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp18_fukui_dinosaur",
@@ -998,7 +2517,30 @@
     "nameEN": "Fukui Dinosaur Museum",
     "tipZH": "银色蛋形建筑与震撼恐龙骨架展厅",
     "tipJA": "銀色のドームと圧巻の恐竜骨格展示",
-    "tipEN": "Futuristic silver dome packed with dinosaur skeletons"
+    "tipEN": "Futuristic silver dome packed with dinosaur skeletons",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp18_maruoka_castle",
@@ -1009,7 +2551,20 @@
     "nameEN": "Maruoka Castle",
     "tipZH": "现存古老木天守被四百株樱花包围",
     "tipJA": "400本の桜に浮かぶ現存天守「霞ヶ城」",
-    "tipEN": "Historic hilltop castle floating in spring sakura"
+    "tipEN": "Historic hilltop castle floating in spring sakura",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp18_mikatagoko",
@@ -1020,7 +2575,24 @@
     "nameEN": "Mikata Five Lakes Terrace",
     "tipZH": "坐在山顶沙发足汤俯瞰五色湖海",
     "tipJA": "山頂テラスの足湯から望む五色の湖",
-    "tipEN": "Hilltop footbath terrace overlooking five colorful lakes"
+    "tipEN": "Hilltop footbath terrace overlooking five colorful lakes",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp19_kawaguchiko",
@@ -1031,7 +2603,25 @@
     "nameEN": "Lake Kawaguchiko",
     "tipZH": "清晨无风时最容易拍到完美湖面逆富士",
     "tipJA": "風の少ない早朝は美しい逆さ富士が狙える",
-    "tipEN": "Calm early mornings bring mirror-like Mt. Fuji reflections"
+    "tipEN": "Calm early mornings bring mirror-like Mt. Fuji reflections",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp19_arakurayama",
@@ -1042,7 +2632,20 @@
     "nameEN": "Chureito Pagoda",
     "tipZH": "五重塔、樱花与富士山同框的明信片视角",
     "tipJA": "五重塔・桜・富士山の日本象徴アングル",
-    "tipEN": "Postcard view of pagoda, blossoms, and Mt. Fuji"
+    "tipEN": "Postcard view of pagoda, blossoms, and Mt. Fuji",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp19_oshino_hakkai",
@@ -1053,7 +2656,21 @@
     "nameEN": "Oshino Hakkai",
     "tipZH": "雪水涌泉清澈见底配茅草水车小屋",
     "tipJA": "富士の湧水池と茅葺き屋根がのどか",
-    "tipEN": "Crystal-clear spring ponds with thatched watermills"
+    "tipEN": "Crystal-clear spring ponds with thatched watermills",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp19_honcho_street",
@@ -1064,7 +2681,25 @@
     "nameEN": "Honcho Street",
     "tipZH": "复古昭和商店街尽头矗立巨大富士山",
     "tipJA": "レトロな商店街の先にそびえる富士山",
-    "tipEN": "Retro Showa shopping street pointing straight at Mt. Fuji"
+    "tipEN": "Retro Showa shopping street pointing straight at Mt. Fuji",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp19_kiyosato_terrace",
@@ -1075,7 +2710,25 @@
     "nameEN": "Kiyosato Terrace",
     "tipZH": "海拔1900米躺椅看蓝天白云与群山",
     "tipJA": "標高1900mのソファでくつろぐ天空絶景",
-    "tipEN": "Lounge on sky-high sofas at 1,900m elevation"
+    "tipEN": "Lounge on sky-high sofas at 1,900m elevation",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp20_kamikochi",
@@ -1086,7 +2739,24 @@
     "nameEN": "Kamikochi Kappa Bridge",
     "tipZH": "翡翠梓川与穗高连峰宛如阿尔卑斯",
     "tipJA": "透き通る梓川と穂高連峰の大自然",
-    "tipEN": "Turquoise glacier river and alpine peaks from the bridge"
+    "tipEN": "Turquoise glacier river and alpine peaks from the bridge",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp20_matsumoto_castle",
@@ -1097,7 +2767,24 @@
     "nameEN": "Matsumoto Castle",
     "tipZH": "黑白漆乌城倒映护城河配北阿尔卑斯",
     "tipJA": "黒漆の天守が水堀に映える国宝名城",
-    "tipEN": "Black-and-white castle mirrored in its moat"
+    "tipEN": "Black-and-white castle mirrored in its moat",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp20_karuizawa_church",
@@ -1108,7 +2795,20 @@
     "nameEN": "Karuizawa Kumoba Pond",
     "tipZH": "森系木教堂与如镜面般的红叶倒影池",
     "tipJA": "森の教会と紅葉が映るスワンレイク",
-    "tipEN": "Forest chapel and mirror-like autumn reflection pond"
+    "tipEN": "Forest chapel and mirror-like autumn reflection pond",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12
+    ],
+    "bestTimeZH": "11月中旬–12月上旬 · 红叶见顷",
+    "bestTimeJA": "11月中旬〜12月上旬・紅葉見頃",
+    "bestTimeEN": "Mid Nov–Early Dec · Foliage",
+    "photoTipZH": "上午 9 点前或午后 3 点逆光拍红叶最通透，避开正午硬光更温柔",
+    "photoTipJA": "午前9時前や午後3時の逆光で葉が透け、正午を避けると優しい色味に",
+    "photoTipEN": "Backlight at 9 AM or 3 PM makes red leaves glow without harsh midday shadows"
   },
   {
     "id": "jp20_narai_juku",
@@ -1119,7 +2819,24 @@
     "nameEN": "Narai-juku",
     "tipZH": "绵延一公里的江户深色木屋安静好拍",
     "tipJA": "約1km続く江戸の町並みがタイムスリップ感",
-    "tipEN": "One-kilometer stretch of preserved Edo wooden inns"
+    "tipEN": "One-kilometer stretch of preserved Edo wooden inns",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp20_jigokudani_monkeys",
@@ -1130,7 +2847,21 @@
     "nameEN": "Jigokudani Snow Monkeys",
     "tipZH": "冬日看红脸小雪猴泡温泉超治愈",
     "tipJA": "雪の中で温泉に浸かるお猿さんが可愛い",
-    "tipEN": "Watch snow monkeys blissfully soaking in winter steam"
+    "tipEN": "Watch snow monkeys blissfully soaking in winter steam",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp20_togakushi_cedars",
@@ -1141,7 +2872,24 @@
     "nameEN": "Togakushi Cedar Avenue",
     "tipZH": "四百年参天古杉夹道光线神圣静谧",
     "tipJA": "樹齢400年の杉並木が続く神秘の参道",
-    "tipEN": "Sacred path lined with 400-year-old giant cedars"
+    "tipEN": "Sacred path lined with 400-year-old giant cedars",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp21_shirakawago",
@@ -1152,7 +2900,31 @@
     "nameEN": "Shirakawa-go",
     "tipZH": "城山展望台拍童话三角茅草屋全景",
     "tipJA": "城山展望台から童話のような合掌集落を一望",
-    "tipEN": "Fairytale thatched roofs from Shiroyama viewpoint"
+    "tipEN": "Fairytale thatched roofs from Shiroyama viewpoint",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp21_takayama_oldtown",
@@ -1163,7 +2935,24 @@
     "nameEN": "Takayama Old Town",
     "tipZH": "边尝飞驒牛寿司边逛黑色格子老屋",
     "tipJA": "飛騨牛にぎりを片手に格子戸の街歩き",
-    "tipEN": "Dark wooden merchant streets and Hida beef bites"
+    "tipEN": "Dark wooden merchant streets and Hida beef bites",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp21_monet_pond",
@@ -1174,7 +2963,23 @@
     "nameEN": "Monet's Pond",
     "tipZH": "清澈泉水里游弋锦鲤与睡莲如油画",
     "tipJA": "睡蓮と錦鯉が泳ぐ絵画のような透明池",
-    "tipEN": "Clear spring pond with koi and lilies like a painting"
+    "tipEN": "Clear spring pond with koi and lilies like a painting",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "4–5月春光 · 10–11月清爽秋日",
+    "bestTimeJA": "4〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Apr–May & Oct–Nov · Mild Weather",
+    "photoTipZH": "上午 9 点前或下午 4 点后柔和斜光最出片，留一点天空和前景更有故事感",
+    "photoTipJA": "午前9時前や午後4時以降の柔らかな光で、余白を残すと手帖映えする",
+    "photoTipEN": "Soft light before 9 AM or after 4 PM gives warm, journal-ready colors"
   },
   {
     "id": "jp21_gero_onsen",
@@ -1185,7 +2990,24 @@
     "nameEN": "Gero Onsen",
     "tipZH": "日本三大名泉之一小城甜品布丁超可爱",
     "tipJA": "日本三名泉と可愛いカエルスイーツ巡り",
-    "tipEN": "Famous hot-spring town with cute frog-themed sweets"
+    "tipEN": "Famous hot-spring town with cute frog-themed sweets",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp21_gujo_hachiman",
@@ -1196,7 +3018,24 @@
     "nameEN": "Gujo Hachiman",
     "tipZH": "水路纵横锦鲤游动的清凉古镇",
     "tipJA": "清らかな水路が巡る夏の涼感城下町",
-    "tipEN": "Crystal-clear canals flowing past historic houses"
+    "tipEN": "Crystal-clear canals flowing past historic houses",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp22_miho_matsubara",
@@ -1207,7 +3046,25 @@
     "nameEN": "Miho no Matsubara",
     "tipZH": "七公里翠绿松林与碧海富士山同框",
     "tipJA": "緑の松林と青い海の向こうに望む富士山",
-    "tipEN": "Green pine beach looking out toward Mt. Fuji"
+    "tipEN": "Green pine beach looking out toward Mt. Fuji",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp22_atami_sea",
@@ -1218,7 +3075,24 @@
     "nameEN": "Atami & Kinomiya Shrine",
     "tipZH": "复古海滨温泉城与两千年巨樟神木",
     "tipJA": "レトロ温泉街と樹齢2000年の大楠",
-    "tipEN": "Retro seaside resort and 2,000-year sacred camphor tree"
+    "tipEN": "Retro seaside resort and 2,000-year sacred camphor tree",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp22_izu_omuroyama",
@@ -1229,7 +3103,25 @@
     "nameEN": "Mt. Omuro",
     "tipZH": "坐吊椅登顶360度漫步圆润抹茶火山口",
     "tipJA": "リフトで登る抹茶色の丸い火山クレーター",
-    "tipEN": "Chairlift up a matcha-green volcanic crater rim"
+    "tipEN": "Chairlift up a matcha-green volcanic crater rim",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp22_sumatakyo",
@@ -1240,7 +3132,25 @@
     "nameEN": "Sumatakyo Dream Bridge",
     "tipZH": "悬在乳蓝溪谷上的细长吊桥超梦幻",
     "tipJA": "ミルキーブルーの湖面を渡る絶景吊橋",
-    "tipEN": "Slender suspension bridge over milky-blue waters"
+    "tipEN": "Slender suspension bridge over milky-blue waters",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp22_shimoda_perry",
@@ -1251,7 +3161,25 @@
     "nameEN": "Perry Road Shimoda",
     "tipZH": "石板路、垂柳溪流与复古洋风咖啡店",
     "tipJA": "石畳と柳並木が続くレトロな港町散歩",
-    "tipEN": "Willow-lined cobblestone lane with retro cafes"
+    "tipEN": "Willow-lined cobblestone lane with retro cafes",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp23_nagoya_castle",
@@ -1262,7 +3190,24 @@
     "nameEN": "Nagoya Castle",
     "tipZH": "屋顶金鯱闪耀与华丽金色屏障画",
     "tipJA": "金のシャチホコと絢爛な本丸御殿",
-    "tipEN": "Golden shachihoko rooftops and gilded palace rooms"
+    "tipEN": "Golden shachihoko rooftops and gilded palace rooms",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp23_inuyama_castle",
@@ -1273,7 +3218,24 @@
     "nameEN": "Inuyama Castle Town",
     "tipZH": "山崖古天守配穿和服吃爱心五平饼",
     "tipJA": "最古の天守と可愛い串グルメの城下町",
-    "tipEN": "Hilltop castle and cute skewer snacks in town"
+    "tipEN": "Hilltop castle and cute skewer snacks in town",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp23_korankei",
@@ -1284,7 +3246,20 @@
     "nameEN": "Korankei Gorge",
     "tipZH": "十一月四千株红枫配待月桥如火如荼",
     "tipJA": "4000本のもみじと赤い待月橋の秋絶景",
-    "tipEN": "4,000 maples glowing beside a red bridge in November"
+    "tipEN": "4,000 maples glowing beside a red bridge in November",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12
+    ],
+    "bestTimeZH": "11月中旬–12月上旬 · 红叶见顷",
+    "bestTimeJA": "11月中旬〜12月上旬・紅葉見頃",
+    "bestTimeEN": "Mid Nov–Early Dec · Foliage",
+    "photoTipZH": "上午 9 点前或午后 3 点逆光拍红叶最通透，避开正午硬光更温柔",
+    "photoTipJA": "午前9時前や午後3時の逆光で葉が透け、正午を避けると優しい色味に",
+    "photoTipEN": "Backlight at 9 AM or 3 PM makes red leaves glow without harsh midday shadows"
   },
   {
     "id": "jp23_tokoname_cat",
@@ -1295,7 +3270,23 @@
     "nameEN": "Tokoname Pottery Footpath",
     "tipZH": "探头大招财猫与陶艺烟囱小巷超好拍",
     "tipJA": "見守り猫とこにゃんとレトロな窯元の小径",
-    "tipEN": "Giant peeking lucky cat and cozy pottery alleys"
+    "tipEN": "Giant peeking lucky cat and cozy pottery alleys",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "4–5月春光 · 10–11月清爽秋日",
+    "bestTimeJA": "4〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Apr–May & Oct–Nov · Mild Weather",
+    "photoTipZH": "上午 9 点前或下午 4 点后柔和斜光最出片，留一点天空和前景更有故事感",
+    "photoTipJA": "午前9時前や午後4時以降の柔らかな光で、余白を残すと手帖映えする",
+    "photoTipEN": "Soft light before 9 AM or after 4 PM gives warm, journal-ready colors"
   },
   {
     "id": "jp23_sakushima",
@@ -1306,7 +3297,25 @@
     "nameEN": "Sakushima Island",
     "tipZH": "坐船出海拍海边黑盒子艺术打卡椅",
     "tipJA": "アート作品「おひるねハウス」が映える島",
-    "tipEN": "Island-hop for minimalist seaside art installations"
+    "tipEN": "Island-hop for minimalist seaside art installations",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp24_ise_jingu",
@@ -1317,7 +3326,31 @@
     "nameEN": "Ise Jingu & Okage Yokocho",
     "tipZH": "古木宇治桥参拜后吃现做赤福麻薯",
     "tipJA": "宇治橋参拝のあとは赤福餅でほっと一息",
-    "tipEN": "Cross Uji Bridge, then enjoy fresh Akafuku mochi"
+    "tipEN": "Cross Uji Bridge, then enjoy fresh Akafuku mochi",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp24_meoto_iwa",
@@ -1328,7 +3361,25 @@
     "nameEN": "Meoto Iwa Wedded Rocks",
     "tipZH": "注连绳相连的海上双岩日出最浪漫",
     "tipJA": "大注連縄で結ばれた海上の夫婦岩",
-    "tipEN": "Twin sea rocks joined by sacred rope at sunrise"
+    "tipEN": "Twin sea rocks joined by sacred rope at sunrise",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp24_nabana_no_sato",
@@ -1339,7 +3390,20 @@
     "nameEN": "Nabana no Sato",
     "tipZH": "秋冬百万暖金灯海隧道浪漫拉满",
     "tipJA": "秋冬の光のトンネルは息をのむ美しさ",
-    "tipEN": "Glowing golden light tunnels in autumn and winter"
+    "tipEN": "Glowing golden light tunnels in autumn and winter",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12
+    ],
+    "bestTimeZH": "11月中旬–12月上旬 · 红叶见顷",
+    "bestTimeJA": "11月中旬〜12月上旬・紅葉見頃",
+    "bestTimeEN": "Mid Nov–Early Dec · Foliage",
+    "photoTipZH": "上午 9 点前或午后 3 点逆光拍红叶最通透，避开正午硬光更温柔",
+    "photoTipJA": "午前9時前や午後3時の逆光で葉が透け、正午を避けると優しい色味に",
+    "photoTipEN": "Backlight at 9 AM or 3 PM makes red leaves glow without harsh midday shadows"
   },
   {
     "id": "jp24_yokoyama_view",
@@ -1350,7 +3414,25 @@
     "nameEN": "Yokoyama Observatory",
     "tipZH": "木质天空露台俯瞰星罗棋布翡翠海湾",
     "tipJA": "リアス海岸の島々を望むおしゃれテラス",
-    "tipEN": "Stylish wooden terrace over emerald Ago Bay islands"
+    "tipEN": "Stylish wooden terrace over emerald Ago Bay islands",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp24_shichirigahama_maruyama",
@@ -1361,7 +3443,25 @@
     "nameEN": "Maruyama Senmaida",
     "tipZH": "山谷间层层叠叠1340块翠绿水田",
     "tipJA": "1340枚の棚田が重なる圧巻の里山風景",
-    "tipEN": "1,340 tiered hillside rice paddies in green valleys"
+    "tipEN": "1,340 tiered hillside rice paddies in green valleys",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp25_hikone_castle",
@@ -1372,7 +3472,21 @@
     "nameEN": "Hikone Castle",
     "tipZH": "琵琶湖畔雪白古天守与人气彦根喵",
     "tipJA": "琵琶湖を望む国宝天守とひこにゃん",
-    "tipEN": "White hilltop castle overlooking Lake Biwa"
+    "tipEN": "White hilltop castle overlooking Lake Biwa",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp25_shirahige_shrine",
@@ -1383,7 +3497,24 @@
     "nameEN": "Shirahige Shrine",
     "tipZH": "琵琶湖水面矗立的红色大鸟居拍朝霞",
     "tipJA": "琵琶湖に浮かぶ大鳥居と朝焼けの絶景",
-    "tipEN": "Crimson torii rising from Lake Biwa at sunrise"
+    "tipEN": "Crimson torii rising from Lake Biwa at sunrise",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp25_metasequoia",
@@ -1394,7 +3525,21 @@
     "nameEN": "Metasequoia Avenue",
     "tipZH": "2.4公里笔直水杉隧道四季皆如画",
     "tipJA": "2.4km続く並木道、新緑も紅葉も雪も絶景",
-    "tipEN": "2.4km straight tree-lined avenue stunning in every season"
+    "tipEN": "2.4km straight tree-lined avenue stunning in every season",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp25_la_collina",
@@ -1405,7 +3550,23 @@
     "nameEN": "La Collina Omihachiman",
     "tipZH": "绿草屋顶童话面包房吃热乎年轮蛋糕",
     "tipJA": "草屋根の建物で焼きたてバームクーヘン",
-    "tipEN": "Grass-roofed bakery serving warm fresh baumkuchen"
+    "tipEN": "Grass-roofed bakery serving warm fresh baumkuchen",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "4–5月春光 · 10–11月清爽秋日",
+    "bestTimeJA": "4〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Apr–May & Oct–Nov · Mild Weather",
+    "photoTipZH": "上午 9 点前或下午 4 点后柔和斜光最出片，留一点天空和前景更有故事感",
+    "photoTipJA": "午前9時前や午後4時以降の柔らかな光で、余白を残すと手帖映えする",
+    "photoTipEN": "Soft light before 9 AM or after 4 PM gives warm, journal-ready colors"
   },
   {
     "id": "jp25_biwako_terrace",
@@ -1416,7 +3577,25 @@
     "nameEN": "Biwako Terrace",
     "tipZH": "海拔1100米水镜露台俯瞰整片琵琶湖",
     "tipJA": "標高1100mの水盤テラスから琵琶湖を一望",
-    "tipEN": "Mountain infinity terrace overlooking Lake Biwa"
+    "tipEN": "Mountain infinity terrace overlooking Lake Biwa",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp26_kiyomizu",
@@ -1427,7 +3606,22 @@
     "nameEN": "Kiyomizu-dera & Ninenzaka",
     "tipZH": "清晨石板坡道拍八坂塔与晨光最出片",
     "tipJA": "早朝の二年坂から望む五重塔が定番",
-    "tipEN": "Early morning stone lanes framing Yasaka Pagoda"
+    "tipEN": "Early morning stone lanes framing Yasaka Pagoda",
+    "seasons": [
+      "autumn",
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      11
+    ],
+    "bestTimeZH": "3月下旬–4月上旬樱 · 11月中旬红叶",
+    "bestTimeJA": "3月下旬〜4月上旬桜・11月中旬紅葉",
+    "bestTimeEN": "Late Mar–Apr Sakura · Mid Nov Foliage",
+    "photoTipZH": "早上 6 点开门立刻上奥之院回廊，拍清水舞台与晨光几乎零路人",
+    "photoTipJA": "朝6時の開門直後に奥の院へ、朝日に包まれた舞台を人少なく撮影",
+    "photoTipEN": "Enter at 6 AM opening for crowd-free golden light on the wooden stage"
   },
   {
     "id": "jp26_fushimi_inari",
@@ -1438,7 +3632,27 @@
     "nameEN": "Fushimi Inari Shrine",
     "tipZH": "往山上多走一段就能拍到无人红色隧道",
     "tipJA": "奥へ進むほど人が減って鳥居が映える",
-    "tipEN": "Walk higher up for quiet vermilion torii tunnels"
+    "tipEN": "Walk higher up for quiet vermilion torii tunnels",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 清晨或黄昏最出片",
+    "bestTimeJA": "通年おすすめ・早朝か夕暮れ",
+    "bestTimeEN": "Year-Round · Dawn or Dusk",
+    "photoTipZH": "清晨 7 点前或往半山腰继续走 15 分钟，就能拍到空无一人的千本鸟居",
+    "photoTipJA": "朝7時前か中腹まで15分登ると、人のいない千本鳥居が撮れる",
+    "photoTipEN": "Go before 7 AM or hike 15 min up the trail for empty torii tunnels"
   },
   {
     "id": "jp26_arashiyama",
@@ -1449,7 +3663,21 @@
     "nameEN": "Arashiyama Bamboo Grove",
     "tipZH": "晨光斜照竹林配河畔手冲咖啡超惬意",
     "tipJA": "朝の竹林と渡月橋の川沿いカフェが心地よい",
-    "tipEN": "Morning light in bamboo followed by riverside coffee"
+    "tipEN": "Morning light in bamboo followed by riverside coffee",
+    "seasons": [
+      "autumn",
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      11
+    ],
+    "bestTimeZH": "4月上旬樱花 · 11月中旬渡月桥红叶",
+    "bestTimeJA": "4月上旬の桜・11月中旬の紅葉",
+    "bestTimeEN": "Early Apr Sakura · Mid Nov Foliage",
+    "photoTipZH": "早上 7 点前走进竹林小径，逆光透过翠竹缝隙拍出柔和丁达尔光",
+    "photoTipJA": "朝7時前の竹林の小径は静寂そのもの、木漏れ日が美しく差し込む",
+    "photoTipEN": "Walk the Bamboo Grove before 7 AM for serene sunbeams and empty paths"
   },
   {
     "id": "jp26_ine_funaya",
@@ -1460,7 +3688,25 @@
     "nameEN": "Ine Funaya",
     "tipZH": "海边二百余间木船屋如飘浮水面",
     "tipJA": "海に浮かぶような230軒の舟屋群",
-    "tipEN": "230 wooden boathouses resting right on the bay"
+    "tipEN": "230 wooden boathouses resting right on the bay",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp26_amanohashidate",
@@ -1471,7 +3717,25 @@
     "nameEN": "Amanohashidate",
     "tipZH": "弯腰倒看三公里松林沙洲化作飞龙",
     "tipJA": "股のぞきで龍のように見える日本三景",
-    "tipEN": "Pine-covered sandbar stretching across Miyazu Bay"
+    "tipEN": "Pine-covered sandbar stretching across Miyazu Bay",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp26_kifune_shrine",
@@ -1482,7 +3746,21 @@
     "nameEN": "Kifune Shrine",
     "tipZH": "夏避暑冬赏雪两排朱红灯笼极有氛围",
     "tipJA": "朱色の春日灯籠が並ぶ石段は四季すべて絵になる",
-    "tipEN": "Red lantern-lined stone stairs magical in rain or snow"
+    "tipEN": "Red lantern-lined stone stairs magical in rain or snow",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp27_dotonbori",
@@ -1493,7 +3771,31 @@
     "nameEN": "Dotonbori",
     "tipZH": "华灯初上拍巨型招牌与运河倒影",
     "tipJA": "ネオン看板と川面のきらめきが大阪らしい",
-    "tipEN": "Vibrant neon signs reflecting on the canal at night"
+    "tipEN": "Vibrant neon signs reflecting on the canal at night",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp27_osaka_castle",
@@ -1504,7 +3806,20 @@
     "nameEN": "Osaka Castle",
     "tipZH": "春樱与秋日金黄银杏映衬绿金天守",
     "tipJA": "桜や黄金の銀杏と白緑の天守閣が映える",
-    "tipEN": "Green-and-gold castle framed by sakura or ginkgo"
+    "tipEN": "Green-and-gold castle framed by sakura or ginkgo",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp27_shinsekai",
@@ -1515,7 +3830,31 @@
     "nameEN": "Shinsekai & Tsutenkaku",
     "tipZH": "复古热闹看板街吃炸串拍胶片感夜景",
     "tipJA": "レトロな看板と串カツの昭和ノスタルジー",
-    "tipEN": "Retro neon alleys and classic kushikatsu"
+    "tipEN": "Retro neon alleys and classic kushikatsu",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp27_nakazakicho",
@@ -1526,7 +3865,30 @@
     "nameEN": "Nakazakicho",
     "tipZH": "老民居改造的杂货店与奶油甜品咖啡",
     "tipJA": "古民家カフェと雑貨屋が隠れるおしゃれ迷路",
-    "tipEN": "Maze of vintage wooden cafes and indie shops"
+    "tipEN": "Maze of vintage wooden cafes and indie shops",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp27_katsuoji",
@@ -1537,7 +3899,24 @@
     "nameEN": "Katsuo-ji Temple",
     "tipZH": "满山石阶栏杆摆满圆滚滚红色小达摩",
     "tipJA": "境内じゅうに並ぶ小さな勝ちダルマが可愛い",
-    "tipEN": "Thousands of tiny red daruma dolls tucked everywhere"
+    "tipEN": "Thousands of tiny red daruma dolls tucked everywhere",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp27_namba_yasaka",
@@ -1548,7 +3927,24 @@
     "nameEN": "Namba Yasaka Shrine",
     "tipZH": "十二米高霸气大狮子头舞台超有冲击力",
     "tipJA": "迫力満点の巨大獅子殿はSNSでも大人気",
-    "tipEN": "Giant 12-meter lion head stage makes a bold photo"
+    "tipEN": "Giant 12-meter lion head stage makes a bold photo",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp28_himeji_castle",
@@ -1559,7 +3955,20 @@
     "nameEN": "Himeji Castle",
     "tipZH": "白鹭展翅般纯白名城樱花季堪称绝美",
     "tipJA": "白鷺が羽を広げるような純白の世界遺産",
-    "tipEN": "Dazzling white heron castle glowing in spring"
+    "tipEN": "Dazzling white heron castle glowing in spring",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp28_kobe_harborland",
@@ -1570,7 +3979,25 @@
     "nameEN": "Kobe Harborland & Kitano",
     "tipZH": "洋馆坡道喝甜品傍晚看神户塔亮灯",
     "tipJA": "異人館の坂道と海辺のポートタワー夜景",
-    "tipEN": "Hillside European mansions and sparkling port lights"
+    "tipEN": "Hillside European mansions and sparkling port lights",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp28_kinosaki_onsen",
@@ -1581,7 +4008,24 @@
     "nameEN": "Kinosaki Onsen",
     "tipZH": "穿浴衣木屐漫步垂柳石桥泡七大外汤",
     "tipJA": "柳並木と太鼓橋を浴衣で巡る外湯めぐり",
-    "tipEN": "Stroll willow-lined stone bridges in yukata"
+    "tipEN": "Stroll willow-lined stone bridges in yukata",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp28_takeda_castle",
@@ -1592,7 +4036,20 @@
     "nameEN": "Takeda Castle Ruins",
     "tipZH": "秋日清晨立云峡远眺云端古城石垣",
     "tipJA": "秋の早朝、雲海に浮かぶ天空の城跡",
-    "tipEN": "Autumn sunrise ruins floating above a sea of clouds"
+    "tipEN": "Autumn sunrise ruins floating above a sea of clouds",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12
+    ],
+    "bestTimeZH": "11月中旬–12月上旬 · 红叶见顷",
+    "bestTimeJA": "11月中旬〜12月上旬・紅葉見頃",
+    "bestTimeEN": "Mid Nov–Early Dec · Foliage",
+    "photoTipZH": "上午 9 点前或午后 3 点逆光拍红叶最通透，避开正午硬光更温柔",
+    "photoTipJA": "午前9時前や午後3時の逆光で葉が透け、正午を避けると優しい色味に",
+    "photoTipEN": "Backlight at 9 AM or 3 PM makes red leaves glow without harsh midday shadows"
   },
   {
     "id": "jp28_awaji_yumebutai",
@@ -1603,7 +4060,20 @@
     "nameEN": "Awaji Island Flower Hills",
     "tipZH": "海天一色的高原花毯远眺明石大桥",
     "tipJA": "青い海と四季の花畑が広がる開放感",
-    "tipEN": "Hilltop flower fields overlooking the sparkling strait"
+    "tipEN": "Hilltop flower fields overlooking the sparkling strait",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5
+    ],
+    "bestTimeZH": "4月下旬–5月中旬 · 春日繁花季",
+    "bestTimeJA": "4月下旬〜5月中旬・春の花畑",
+    "bestTimeEN": "Late Apr–Mid May · Spring Blooms",
+    "photoTipZH": "开园后一小时内游客最少，蹲低角度拍花海延伸感最震撼",
+    "photoTipJA": "開園後1時間が狙い目、低いアングルで花畑の広がりを出そう",
+    "photoTipEN": "Arrive in the first hour after opening and shoot low for sweeping flower views"
   },
   {
     "id": "jp29_nara_park",
@@ -1614,7 +4084,24 @@
     "nameEN": "Nara Park & Todai-ji",
     "tipZH": "草地上喂小鹿拍温柔鞠躬的瞬间",
     "tipJA": "芝生で鹿せんべいをあげるほっこりショット",
-    "tipEN": "Capture gentle bowing deer on sunny park lawns"
+    "tipEN": "Capture gentle bowing deer on sunny park lawns",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp29_kasuga_taisha",
@@ -1625,7 +4112,31 @@
     "nameEN": "Kasuga Taisha",
     "tipZH": "三千盏青苔石灯笼与回廊吊灯古意盎然",
     "tipJA": "苔むす石灯籠と朱色の回廊が幻想的",
-    "tipEN": "Mossy stone lanterns and glowing bronze corridors"
+    "tipEN": "Mossy stone lanterns and glowing bronze corridors",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp29_yoshinoyama",
@@ -1636,7 +4147,20 @@
     "nameEN": "Mt. Yoshino",
     "tipZH": "四月三万株山樱从山脚层层染粉至山顶",
     "tipJA": "3万本の桜が山全体をピンクに染める春",
-    "tipEN": "30,000 cherry trees blanketing entire mountain ridges"
+    "tipEN": "30,000 cherry trees blanketing entire mountain ridges",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp29_naramachi",
@@ -1647,7 +4171,24 @@
     "nameEN": "Naramachi",
     "tipZH": "挂满红色替身猴的古町屋与抹茶甜品",
     "tipJA": "身代わり申が揺れる町家カフェ散歩",
-    "tipEN": "Quiet merchant lanes with red charm dolls and cafes"
+    "tipEN": "Quiet merchant lanes with red charm dolls and cafes",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp29_wakakusayama",
@@ -1658,7 +4199,25 @@
     "nameEN": "Mt. Wakakusayama",
     "tipZH": "与小鹿一起在山坡看金色夕阳染红古都",
     "tipJA": "鹿と一緒に奈良盆地の夕焼けを一望",
-    "tipEN": "Watch golden sunset over Nara alongside grazing deer"
+    "tipEN": "Watch golden sunset over Nara alongside grazing deer",
+    "seasons": [
+      "autumn",
+      "winter"
+    ],
+    "bestMonths": [
+      9,
+      10,
+      11,
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "9–2月 · 空气清澈晚霞最美",
+    "bestTimeJA": "9〜2月・夕焼けが澄む季節",
+    "bestTimeEN": "Sep–Feb · Crisp Golden Skies",
+    "photoTipZH": "提前 30 分钟就位，等太阳贴近地平线时拍逆光剪影与水面金光",
+    "photoTipJA": "30分前にスタンバイし、太陽が沈む瞬間のシルエットと金波を狙おう",
+    "photoTipEN": "Arrive 30 min early to frame silhouettes against the golden horizon"
   },
   {
     "id": "jp30_nachi_falls",
@@ -1669,7 +4228,31 @@
     "nameEN": "Nachi Falls & Pagoda",
     "tipZH": "朱红三重塔与百米飞瀑同框震撼无比",
     "tipJA": "朱色の三重塔と落差133mの滝の絶景",
-    "tipEN": "Red pagoda framed by Japan's tallest waterfall"
+    "tipEN": "Red pagoda framed by Japan's tallest waterfall",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp30_shirahama",
@@ -1680,7 +4263,25 @@
     "nameEN": "Shirahama & Engetsu Island",
     "tipZH": "洁白细沙碧海傍晚拍落日穿过海蚀洞",
     "tipJA": "真っ白な砂浜と海食洞に沈む夕日",
-    "tipEN": "Powdery white sands and sunset through a sea arch"
+    "tipEN": "Powdery white sands and sunset through a sea arch",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp30_koyasan",
@@ -1691,7 +4292,31 @@
     "nameEN": "Koyasan Okunoin",
     "tipZH": "参天古杉与万盏石灯笼宛如静谧仙境",
     "tipJA": "杉木立と無数の石灯籠が続く聖地",
-    "tipEN": "Ancient cedar sanctuary lined with mossy lanterns"
+    "tipEN": "Ancient cedar sanctuary lined with mossy lanterns",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp30_tomogashima",
@@ -1702,7 +4327,20 @@
     "nameEN": "Tomogashima Island",
     "tipZH": "绿藤缠绕的无人海岛红砖建筑超好拍",
     "tipJA": "緑に包まれた赤レンガ砲台跡の探検島",
-    "tipEN": "Ivy-draped red brick ruins on a quiet ferry island"
+    "tipEN": "Ivy-draped red brick ruins on a quiet ferry island",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5
+    ],
+    "bestTimeZH": "4月下旬–5月中旬 · 春日繁花季",
+    "bestTimeJA": "4月下旬〜5月中旬・春の花畑",
+    "bestTimeEN": "Late Apr–Mid May · Spring Blooms",
+    "photoTipZH": "开园后一小时内游客最少，蹲低角度拍花海延伸感最震撼",
+    "photoTipJA": "開園後1時間が狙い目、低いアングルで花畑の広がりを出そう",
+    "photoTipEN": "Arrive in the first hour after opening and shoot low for sweeping flower views"
   },
   {
     "id": "jp30_kishi_cat_station",
@@ -1713,7 +4351,30 @@
     "nameEN": "Kishi Cat Station",
     "tipZH": "猫耳屋顶车站坐可爱猫咪主题电车",
     "tipJA": "猫耳屋根の駅舎と可愛い電車に癒される",
-    "tipEN": "Cat-eared station building and themed local train"
+    "tipEN": "Cat-eared station building and themed local train",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp31_tottori_dunes",
@@ -1724,7 +4385,25 @@
     "nameEN": "Tottori Sand Dunes",
     "tipZH": "光脚走上风纹沙脊看砂丘直落蔚蓝大海",
     "tipJA": "風紋の砂丘と日本海の青が圧巻",
-    "tipEN": "Wind-rippled dunes meeting the deep blue sea"
+    "tipEN": "Wind-rippled dunes meeting the deep blue sea",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp31_sand_museum",
@@ -1735,7 +4414,30 @@
     "nameEN": "The Sand Museum",
     "tipZH": "每年换主题的精细巨型沙雕艺术展",
     "tipJA": "毎年テーマが変わる緻密な巨大砂像",
-    "tipEN": "Intricate giant sand sculptures renewed every year"
+    "tipEN": "Intricate giant sand sculptures renewed every year",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp31_uradome_coast",
@@ -1746,7 +4448,25 @@
     "nameEN": "Uradome Coast",
     "tipZH": "透明度高达25米的翡翠海湾与礁石",
     "tipJA": "透明度抜群のターコイズブルーの海",
-    "tipEN": "Crystal-clear turquoise coves and sea arches"
+    "tipEN": "Crystal-clear turquoise coves and sea arches",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp31_kurayoshi_white",
@@ -1757,7 +4477,24 @@
     "nameEN": "Kurayoshi White Walls",
     "tipZH": "红瓦白墙映照玉川小桥安静惬意",
     "tipJA": "赤瓦と白壁が川面に映るレトロな町並み",
-    "tipEN": "Red roofs and white walls along a quiet canal"
+    "tipEN": "Red roofs and white walls along a quiet canal",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp31_hakuto_shrine",
@@ -1768,7 +4505,25 @@
     "nameEN": "Hakuto Shrine",
     "tipZH": "因幡白兔结缘圣地满路可爱石兔像",
     "tipJA": "可愛い白うさぎの石像が並ぶ縁結び神社",
-    "tipEN": "Charming rabbit statues along a seaside shrine path"
+    "tipEN": "Charming rabbit statues along a seaside shrine path",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp32_izumo_taisha",
@@ -1779,7 +4534,25 @@
     "nameEN": "Izumo Taisha",
     "tipZH": "日本最强结缘神社仰拍震撼巨型注连绳",
     "tipJA": "圧巻の大しめ縄を誇る縁結びの総本山",
-    "tipEN": "Ancient shrine famed for its colossal woven rope"
+    "tipEN": "Ancient shrine famed for its colossal woven rope",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp32_adachi_museum",
@@ -1790,7 +4563,25 @@
     "nameEN": "Adachi Museum of Art",
     "tipZH": "透过画框窗欣赏连续夺冠的日本第一庭园",
     "tipJA": "額縁のような窓から眺める日本一の庭園",
-    "tipEN": "Award-winning garden framed like living paintings"
+    "tipEN": "Award-winning garden framed like living paintings",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp32_matsue_castle",
@@ -1801,7 +4592,24 @@
     "nameEN": "Matsue Castle & Canal",
     "tipZH": "乘低篷小舟穿过护城河绿荫看古天守",
     "tipJA": "お堀の小舟から見上げる黒塗りの国宝天守",
-    "tipEN": "Glide under low bridges around a black feudal castle"
+    "tipEN": "Glide under low bridges around a black feudal castle",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp32_lake_shinji",
@@ -1812,7 +4620,25 @@
     "nameEN": "Lake Shinji Sunset",
     "tipZH": "傍晚湖面化作橘红剪影与嫁岛同框",
     "tipJA": "湖面が真っ赤に染まる日本夕陽百選",
-    "tipEN": "Fiery orange sunset silhouetting a tiny lake islet"
+    "tipEN": "Fiery orange sunset silhouetting a tiny lake islet",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp32_tsuwano",
@@ -1823,7 +4649,24 @@
     "nameEN": "Tsuwano",
     "tipZH": "山阴小京都水渠里游满彩色锦鲤",
     "tipJA": "掘割に色とりどりの鯉が泳ぐ山陰の小京都",
-    "tipEN": "Colorful koi swimming right through town street canals"
+    "tipEN": "Colorful koi swimming right through town street canals",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp33_kurashiki_bikan",
@@ -1834,7 +4677,25 @@
     "nameEN": "Kurashiki Bikan Quarter",
     "tipZH": "白壁柳岸与摇橹小舟还能淘和纸胶带",
     "tipJA": "白壁の蔵と柳並木、マスキングテープの聖地",
-    "tipEN": "White-walled canals, weeping willows, and washi tape shops"
+    "tipEN": "White-walled canals, weeping willows, and washi tape shops",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp33_korakuen_castle",
@@ -1845,7 +4706,24 @@
     "nameEN": "Korakuen & Okayama Castle",
     "tipZH": "日本三名园大片草坪远眺黑金冈山城",
     "tipJA": "広大な芝生庭園と黒い岡山城のコントラスト",
-    "tipEN": "Expansive green garden paired with black Okayama Castle"
+    "tipEN": "Expansive green garden paired with black Okayama Castle",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp33_washuzan",
@@ -1856,7 +4734,25 @@
     "nameEN": "Mt. Washuzan",
     "tipZH": "俯瞰跨海大桥与星罗棋布的濑户内海小岛",
     "tipJA": "瀬戸大橋と多島美を望む夕日の名所",
-    "tipEN": "Sweeping sunset over Seto Ohashi Bridge and islands"
+    "tipEN": "Sweeping sunset over Seto Ohashi Bridge and islands",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp33_kibitsu_shrine",
@@ -1867,7 +4763,24 @@
     "nameEN": "Kibitsu Shrine",
     "tipZH": "360米绵延古木长廊与桃太郎传说",
     "tipJA": "約360m続く優美な木造回廊が写真映え",
-    "tipEN": "Graceful 360-meter wooden corridor steeped in folklore"
+    "tipEN": "Graceful 360-meter wooden corridor steeped in folklore",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp33_ojigatake",
@@ -1878,7 +4791,25 @@
     "nameEN": "Mt. Ojigatake",
     "tipZH": "海风巨岩与俯瞰濑户内海的山顶咖啡",
     "tipJA": "瀬戸内海を一望する絶景カフェと奇岩",
-    "tipEN": "Hilltop ocean cafe overlooking calm Seto Inland Sea"
+    "tipEN": "Hilltop ocean cafe overlooking calm Seto Inland Sea",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp34_miyajima",
@@ -1889,7 +4820,25 @@
     "nameEN": "Itsukushima Shrine",
     "tipZH": "涨潮如浮海面退潮可走到大鸟居脚下",
     "tipJA": "満潮は海に浮かび、干潮は歩いて近づける",
-    "tipEN": "Floats at high tide, walkable up close at low tide"
+    "tipEN": "Floats at high tide, walkable up close at low tide",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp34_peace_park",
@@ -1900,7 +4849,25 @@
     "nameEN": "Hiroshima Peace Park",
     "tipZH": "河岸绿树成荫庄重静谧的历史地标",
     "tipJA": "川沿いの緑と歴史を伝える世界遺産",
-    "tipEN": "Riverside memorial park lined with calm trees"
+    "tipEN": "Riverside memorial park lined with calm trees",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp34_onomichi_cat",
@@ -1911,7 +4878,25 @@
     "nameEN": "Onomichi Cat Alley",
     "tipZH": "坡道阶梯遇慵懒小猫俯瞰海峡船影",
     "tipJA": "坂道と路地裏のねこ、海峡の景色が最高",
-    "tipEN": "Hillside alleys with friendly cats and harbor views"
+    "tipEN": "Hillside alleys with friendly cats and harbor views",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp34_shimanami_kaido",
@@ -1922,7 +4907,25 @@
     "nameEN": "Shimanami Kaido",
     "tipZH": "租辆单车吹着海风一路跳岛过蓝桥",
     "tipJA": "青い海と島々を駆け抜ける絶景サイクリング",
-    "tipEN": "Breezy island-hopping bike ride across ocean bridges"
+    "tipEN": "Breezy island-hopping bike ride across ocean bridges",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp34_okunoshima",
@@ -1933,7 +4936,25 @@
     "nameEN": "Okunoshima Rabbit Island",
     "tipZH": "被满岛毛茸茸小兔子包围的治愈海岛",
     "tipJA": "たくさんのうさぎに囲まれる癒しの離島",
-    "tipEN": "Peaceful island teeming with friendly wild rabbits"
+    "tipEN": "Peaceful island teeming with friendly wild rabbits",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp34_tomonoura",
@@ -1944,7 +4965,25 @@
     "nameEN": "Tomonoura",
     "tipZH": "百年石灯塔与温柔安静的复古渔港",
     "tipJA": "江戸の常夜灯が残るノスタルジックな港町",
-    "tipEN": "Nostalgic Edo fishing port with stone harbor lantern"
+    "tipEN": "Nostalgic Edo fishing port with stone harbor lantern",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp35_kintaikyo",
@@ -1955,7 +4994,20 @@
     "nameEN": "Kintaikyo Bridge",
     "tipZH": "五连木拱桥配春樱倒影如诗如画",
     "tipJA": "五連のアーチ木橋と桜並木が絵画のよう",
-    "tipEN": "Five-arch wooden bridge framed by spring sakura"
+    "tipEN": "Five-arch wooden bridge framed by spring sakura",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp35_motonosumi",
@@ -1966,7 +5018,25 @@
     "nameEN": "Motonosumi Shrine",
     "tipZH": "123座红鸟居沿青草海崖蜿蜒入海",
     "tipJA": "青い海と緑の崖に伸びる123基の赤い鳥居",
-    "tipEN": "123 red torii gates winding down grassy sea cliffs"
+    "tipEN": "123 red torii gates winding down grassy sea cliffs",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp35_tsunoshima_bridge",
@@ -1977,7 +5047,25 @@
     "nameEN": "Tsunoshima Bridge",
     "tipZH": "笔直跨海大桥切开奶绿色玻璃海",
     "tipJA": "エメラルドの海を一直線に貫く絶景橋",
-    "tipEN": "Straight ocean bridge slicing through turquoise water"
+    "tipEN": "Straight ocean bridge slicing through turquoise water",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp35_akiyoshido",
@@ -1988,7 +5076,20 @@
     "nameEN": "Akiyoshido Cave",
     "tipZH": "奇幻层叠石灰华水池清凉如异世界",
     "tipJA": "自然が造った幻想的な百枚皿の鍾乳洞",
-    "tipEN": "Otherworldly terraced limestone pools underground"
+    "tipEN": "Otherworldly terraced limestone pools underground",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12
+    ],
+    "bestTimeZH": "11月中旬–12月上旬 · 红叶见顷",
+    "bestTimeJA": "11月中旬〜12月上旬・紅葉見頃",
+    "bestTimeEN": "Mid Nov–Early Dec · Foliage",
+    "photoTipZH": "上午 9 点前或午后 3 点逆光拍红叶最通透，避开正午硬光更温柔",
+    "photoTipJA": "午前9時前や午後3時の逆光で葉が透け、正午を避けると優しい色味に",
+    "photoTipEN": "Backlight at 9 AM or 3 PM makes red leaves glow without harsh midday shadows"
   },
   {
     "id": "jp35_karato_market",
@@ -1999,7 +5100,25 @@
     "nameEN": "Karato Fish Market",
     "tipZH": "周末逛海边市场端一盒河豚寿司看海",
     "tipJA": "関門海峡を眺めながら新鮮なお寿司を堪能",
-    "tipEN": "Weekend sushi stalls right beside Kanmon Strait"
+    "tipEN": "Weekend sushi stalls right beside Kanmon Strait",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp36_naruto_whirlpools",
@@ -2010,7 +5129,25 @@
     "nameEN": "Naruto Whirlpools",
     "tipZH": "走上大鸣门桥玻璃步道俯看壮观海涡",
     "tipJA": "海上遊歩道「渦の道」から迫力の渦潮",
-    "tipEN": "Peer down at swirling ocean currents through glass floors"
+    "tipEN": "Peer down at swirling ocean currents through glass floors",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp36_iya_vine_bridge",
@@ -2021,7 +5158,20 @@
     "nameEN": "Iya Kazurabashi Bridge",
     "tipZH": "手编藤蔓悬在碧绿深谷间步步惊艳",
     "tipJA": "渓谷に架かるスリル満点の植物の吊り橋",
-    "tipEN": "Handwoven vine bridge suspended over a lush gorge"
+    "tipEN": "Handwoven vine bridge suspended over a lush gorge",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5
+    ],
+    "bestTimeZH": "4月下旬–5月中旬 · 春日繁花季",
+    "bestTimeJA": "4月下旬〜5月中旬・春の花畑",
+    "bestTimeEN": "Late Apr–Mid May · Spring Blooms",
+    "photoTipZH": "开园后一小时内游客最少，蹲低角度拍花海延伸感最震撼",
+    "photoTipJA": "開園後1時間が狙い目、低いアングルで花畑の広がりを出そう",
+    "photoTipEN": "Arrive in the first hour after opening and shoot low for sweeping flower views"
   },
   {
     "id": "jp36_otsuka_museum",
@@ -2032,7 +5182,30 @@
     "nameEN": "Otsuka Museum of Art",
     "tipZH": "1:1陶板重现世界名画与礼拜堂超震撼",
     "tipJA": "世界の名画を原寸大で巡る圧巻の美術館",
-    "tipEN": "Full-scale ceramic masterpieces and grand halls"
+    "tipEN": "Full-scale ceramic masterpieces and grand halls",
+    "seasons": [
+      "allYear"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 雨天晴天都好逛",
+    "bestTimeJA": "通年おすすめ・雨の日も安心",
+    "bestTimeEN": "Year-Round · Rain or Shine",
+    "photoTipZH": "刚开门的上午 10 点前光线干净、人流最少，拍建筑细节和美食最从容",
+    "photoTipJA": "開館直後の午前10時前なら人も少なく、建築やグルメをじっくり撮れる",
+    "photoTipEN": "Go right at opening before 10 AM for clean shots of details and local food"
   },
   {
     "id": "jp36_udatsu_street",
@@ -2043,7 +5216,24 @@
     "nameEN": "Udatsu Historic Street",
     "tipZH": "白墙蓝染暖帘摇曳的江户商屋古道",
     "tipJA": "藍染めの暖簾が揺れる風情ある商家通り",
-    "tipEN": "Indigo-dyed curtains fluttering along Edo merchant lanes"
+    "tipEN": "Indigo-dyed curtains fluttering along Edo merchant lanes",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp36_bizan_ropeway",
@@ -2054,7 +5244,25 @@
     "nameEN": "Mt. Bizan Ropeway",
     "tipZH": "俯瞰吉野川入海与德岛全城温柔灯火",
     "tipJA": "徳島市街と吉野川を一望するパノラマ",
-    "tipEN": "Panoramic city and river views from the hilltop"
+    "tipEN": "Panoramic city and river views from the hilltop",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp37_ritsurin",
@@ -2065,7 +5273,25 @@
     "nameEN": "Ritsurin Garden",
     "tipZH": "紫云山为背景坐和船赏松林偃月桥",
     "tipJA": "紫雲山を借景に和舟で巡る特別名勝庭園",
-    "tipEN": "Glide by wooden boat past manicured pines and bridges"
+    "tipEN": "Glide by wooden boat past manicured pines and bridges",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp37_konpirasan",
@@ -2076,7 +5302,21 @@
     "nameEN": "Kotohira-gu Shrine",
     "tipZH": "785级石阶一路吃赞岐乌冬与嫁入果子冰淇淋",
     "tipJA": "785段の石段と可愛いおいりソフトが名物",
-    "tipEN": "785 steps rewarded with pastel candy soft serve"
+    "tipEN": "785 steps rewarded with pastel candy soft serve",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp37_chichibugahama",
@@ -2087,7 +5327,25 @@
     "nameEN": "Chichibugahama Beach",
     "tipZH": "退潮日落时潮池拍出完美对称剪影大片",
     "tipJA": "干潮の夕暮れに現れる日本のウユニ塩湖",
-    "tipEN": "Low-tide sunset pools create flawless mirror silhouettes"
+    "tipEN": "Low-tide sunset pools create flawless mirror silhouettes",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp37_naoshima_pumpkin",
@@ -2098,7 +5356,25 @@
     "nameEN": "Naoshima Art Island",
     "tipZH": "海边波点黄南瓜与骑车环岛艺术之旅",
     "tipJA": "海辺の黄色いカボチャと現代アートの島",
-    "tipEN": "Iconic yellow polka-dot pumpkin by the sea"
+    "tipEN": "Iconic yellow polka-dot pumpkin by the sea",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp37_shodoshima_olive",
@@ -2109,7 +5385,25 @@
     "nameEN": "Shodoshima Olive Park",
     "tipZH": "白色风车前借把扫帚拍漂浮跳跃照",
     "tipJA": "白い風車の前でほうきジャンプ写真が大人気",
-    "tipEN": "White windmill and playful broom-jump photos by the sea"
+    "tipEN": "White windmill and playful broom-jump photos by the sea",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp38_dogo_onsen",
@@ -2120,7 +5414,24 @@
     "nameEN": "Dogo Onsen Honkan",
     "tipZH": "三千年古汤木造三层楼夜晚亮灯超迷人",
     "tipJA": "日本最古の温泉、夜の提灯と木造建築が風情",
-    "tipEN": "Three-story wooden bathhouse glowing warmly at night"
+    "tipEN": "Three-story wooden bathhouse glowing warmly at night",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp38_matsuyama_castle",
@@ -2131,7 +5442,25 @@
     "nameEN": "Matsuyama Castle",
     "tipZH": "坐单人吊椅上山俯瞰松山市与濑户内海",
     "tipJA": "一人乗りリフトで登る現存天守の名城",
-    "tipEN": "Ride a single chairlift up to an original hilltop castle"
+    "tipEN": "Ride a single chairlift up to an original hilltop castle",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp38_shimonada_station",
@@ -2142,7 +5471,25 @@
     "nameEN": "Shimonada Station",
     "tipZH": "紧贴大海的无人木候车亭日落封神",
     "tipJA": "海がいちばん近い無人駅の絶景夕日",
-    "tipEN": "Unmanned seaside platform famous for golden sunsets"
+    "tipEN": "Unmanned seaside platform famous for golden sunsets",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp38_kirosan_view",
@@ -2153,7 +5500,25 @@
     "nameEN": "Kirosan Observatory",
     "tipZH": "隈研吾设计展望台俯瞰来岛海峡大桥",
     "tipJA": "来島海峡大橋と瀬戸内の島々を一望",
-    "tipEN": "Architectural viewpoint over Kurushima Strait Bridge"
+    "tipEN": "Architectural viewpoint over Kurushima Strait Bridge",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp38_uchiko_town",
@@ -2164,7 +5529,24 @@
     "nameEN": "Uchiko Historic Town",
     "tipZH": "淡黄土墙与木造歌舞伎剧场静谧雅致",
     "tipJA": "浅黄色の漆喰壁と木造芝居小屋が残る町",
-    "tipEN": "Creamy plaster facades and a classic wooden theater"
+    "tipEN": "Creamy plaster facades and a classic wooden theater",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp39_katsurahama",
@@ -2175,7 +5557,25 @@
     "nameEN": "Katsurahama Beach",
     "tipZH": "弓形松林海滩听太平洋海浪拍岸",
     "tipJA": "松林と太平洋の荒波が広がる名勝海岸",
-    "tipEN": "Crescent pine beach facing the mighty Pacific"
+    "tipEN": "Crescent pine beach facing the mighty Pacific",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp39_kochi_castle",
@@ -2186,7 +5586,24 @@
     "nameEN": "Kochi Castle & Hirome Market",
     "tipZH": "逛完现存御殿再去市场吃现烤炙烧鲣鱼",
     "tipJA": "現存天守を巡った後は名物カツオのたたき",
-    "tipEN": "Original castle keep followed by seared bonito feast"
+    "tipEN": "Original castle keep followed by seared bonito feast",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp39_niyodo_blue",
@@ -2197,7 +5614,25 @@
     "nameEN": "Niyodo Blue River",
     "tipZH": "如水晶般透亮发蓝的奇迹溪流拍透明舟",
     "tipJA": "奇跡の清流、透明カヤックが浮いて見える",
-    "tipEN": "Crystal-blue river so clear kayaks seem to float"
+    "tipEN": "Crystal-blue river so clear kayaks seem to float",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp39_shimanto_bridge",
@@ -2208,7 +5643,25 @@
     "nameEN": "Shimanto Submersible Bridge",
     "tipZH": "无护栏乡间小桥配清澈河流与群山",
     "tipJA": "欄干のない橋と日本最後の清流のどかな風景",
-    "tipEN": "Railing-free bridges over Japan's purest river"
+    "tipEN": "Railing-free bridges over Japan's purest river",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp39_kashiwajima",
@@ -2219,7 +5672,25 @@
     "nameEN": "Kashiwajima Island",
     "tipZH": "海水清澈到渔船宛如悬浮在半空中",
     "tipJA": "船が宙に浮いて見えるほどの透明度",
-    "tipEN": "Water so clear fishing boats appear to hover in midair"
+    "tipEN": "Water so clear fishing boats appear to hover in midair",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp40_dazaifu",
@@ -2230,7 +5701,21 @@
     "nameEN": "Dazaifu Tenmangu",
     "tipZH": "逛隈研吾木构咖啡馆吃现烤梅枝饼",
     "tipJA": "参道の名物・梅ヶ枝餅と木組みのカフェ",
-    "tipEN": "Stroll past timber-lattice cafes with warm umegae mochi"
+    "tipEN": "Stroll past timber-lattice cafes with warm umegae mochi",
+    "seasons": [
+      "spring",
+      "winter"
+    ],
+    "bestMonths": [
+      2,
+      3
+    ],
+    "bestTimeZH": "2月下旬–3月下旬 · 早春赏梅季",
+    "bestTimeJA": "2月下旬〜3月下旬・梅の花",
+    "bestTimeEN": "Late Feb–Late Mar · Plum Season",
+    "photoTipZH": "上午微风顺光拍摄花枝特写，虚化背景里的古建更有东方诗意",
+    "photoTipJA": "午前の順光で梅枝をアップに、背景の古建築をぼかすと情緒満点",
+    "photoTipEN": "Close-up blossoms in morning light with soft background architecture"
   },
   {
     "id": "jp40_nakasu_yatai",
@@ -2241,7 +5726,31 @@
     "nameEN": "Nakasu Yatai Stalls",
     "tipZH": "河畔一排暖黄灯笼屋台吃猪骨拉面",
     "tipJA": "那珂川沿いに灯る屋台で博多ラーメン",
-    "tipEN": "Glow of riverside food stalls serving Hakata ramen"
+    "tipEN": "Glow of riverside food stalls serving Hakata ramen",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp40_mojiko_retro",
@@ -2252,7 +5761,23 @@
     "nameEN": "Mojiko Retro",
     "tipZH": "明治大正洋楼港口吃热腾腾烤咖喱",
     "tipJA": "洋館が並ぶ港町で名物焼きカレーを堪能",
-    "tipEN": "Harborfront Meiji buildings and baked curry"
+    "tipEN": "Harborfront Meiji buildings and baked curry",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "4–5月春光 · 10–11月清爽秋日",
+    "bestTimeJA": "4〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Apr–May & Oct–Nov · Mild Weather",
+    "photoTipZH": "上午 9 点前或下午 4 点后柔和斜光最出片，留一点天空和前景更有故事感",
+    "photoTipJA": "午前9時前や午後4時以降の柔らかな光で、余白を残すと手帖映えする",
+    "photoTipEN": "Soft light before 9 AM or after 4 PM gives warm, journal-ready colors"
   },
   {
     "id": "jp40_itoshima_rocks",
@@ -2263,7 +5788,20 @@
     "nameEN": "Itoshima Futamigaura",
     "tipZH": "纯白海上鸟居配海景咖啡馆超度假感",
     "tipJA": "海辺の白い鳥居とおしゃれカフェ巡り",
-    "tipEN": "White seaside torii and breezy oceanfront cafes"
+    "tipEN": "White seaside torii and breezy oceanfront cafes",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp40_yanagawa_boats",
@@ -2274,7 +5812,23 @@
     "nameEN": "Yanagawa River Cruise",
     "tipZH": "乘船听舟歌穿梭垂柳古渠品蒸笼鳗鱼",
     "tipJA": "どんこ舟で巡る水郷と名物うなぎのせいろ蒸し",
-    "tipEN": "Poled canal boats beneath willows and steamed eel"
+    "tipEN": "Poled canal boats beneath willows and steamed eel",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "4–5月春光 · 10–11月清爽秋日",
+    "bestTimeJA": "4〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Apr–May & Oct–Nov · Mild Weather",
+    "photoTipZH": "上午 9 点前或下午 4 点后柔和斜光最出片，留一点天空和前景更有故事感",
+    "photoTipJA": "午前9時前や午後4時以降の柔らかな光で、余白を残すと手帖映えする",
+    "photoTipEN": "Soft light before 9 AM or after 4 PM gives warm, journal-ready colors"
   },
   {
     "id": "jp40_nyoirinji_frogs",
@@ -2285,7 +5839,24 @@
     "nameEN": "Nyoirinji Frog Temple",
     "tipZH": "夏日挂满数千只彩色风铃与可爱小青蛙",
     "tipJA": "夏を彩る数千個の風鈴と可愛いカエル像",
-    "tipEN": "Thousands of summer wind chimes and cute frog statues"
+    "tipEN": "Thousands of summer wind chimes and cute frog statues",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp41_yutoku_inari",
@@ -2296,7 +5867,24 @@
     "nameEN": "Yutoku Inari Shrine",
     "tipZH": "日本三大稻荷依山而建的华丽朱红舞台",
     "tipJA": "山の斜面に建つ豪華な朱色の本殿が圧巻",
-    "tipEN": "Grand vermilion shrine perched on a green hillside"
+    "tipEN": "Grand vermilion shrine perched on a green hillside",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp41_yoshinogari",
@@ -2307,7 +5895,23 @@
     "nameEN": "Yoshinogari Park",
     "tipZH": "蓝天绿野间重现弥生时代高床瞭望楼",
     "tipJA": "弥生時代の環濠集落と物見櫓の開放感",
-    "tipEN": "Reconstructed ancient watchtowers in open fields"
+    "tipEN": "Reconstructed ancient watchtowers in open fields",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "4–5月春光 · 10–11月清爽秋日",
+    "bestTimeJA": "4〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Apr–May & Oct–Nov · Mild Weather",
+    "photoTipZH": "上午 9 点前或下午 4 点后柔和斜光最出片，留一点天空和前景更有故事感",
+    "photoTipJA": "午前9時前や午後4時以降の柔らかな光で、余白を残すと手帖映えする",
+    "photoTipEN": "Soft light before 9 AM or after 4 PM gives warm, journal-ready colors"
   },
   {
     "id": "jp41_ooi_torii",
@@ -2318,7 +5922,25 @@
     "nameEN": "Ouo Shrine Sea Torii",
     "tipZH": "有明海巨大潮差涨潮入海退潮可通行",
     "tipJA": "潮の満ち引きで表情が変わる3基の海中鳥居",
-    "tipEN": "Three sea torii gates shifting with dramatic tides"
+    "tipEN": "Three sea torii gates shifting with dramatic tides",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp41_takeo_library",
@@ -2329,7 +5951,24 @@
     "nameEN": "Takeo Library & Onsen",
     "tipZH": "超高颜值木质书墙咖啡馆与朱红温泉门",
     "tipJA": "美しい本棚の図書館と朱塗りの温泉楼門",
-    "tipEN": "Warm wood-shelved library cafe and scarlet onsen gate"
+    "tipEN": "Warm wood-shelved library cafe and scarlet onsen gate",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp41_arita_porcelain",
@@ -2340,7 +5979,24 @@
     "nameEN": "Arita & Tozan Shrine",
     "tipZH": "罕见青花瓷大鸟居与穿行神社的铁道",
     "tipJA": "磁器製の青い鳥居と境内を走る線路が珍しい",
-    "tipEN": "Rare blue-and-white porcelain torii crossed by a railway"
+    "tipEN": "Rare blue-and-white porcelain torii crossed by a railway",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp42_glover_garden",
@@ -2351,7 +6007,25 @@
     "nameEN": "Glover Garden",
     "tipZH": "山坡复古洋房俯瞰长崎港找地上爱心石",
     "tipJA": "港を見下ろす洋館と石畳のハートストーン探し",
-    "tipEN": "Hilltop heritage mansions overlooking Nagasaki Harbor"
+    "tipEN": "Hilltop heritage mansions overlooking Nagasaki Harbor",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp42_inasayama",
@@ -2362,7 +6036,25 @@
     "nameEN": "Mt. Inasa Night View",
     "tipZH": "坐缆车登顶看星河般铺满海湾的立体夜景",
     "tipJA": "湾を囲む宝石のような立体夜景が圧巻",
-    "tipEN": "Dazzling 360-degree harbor night lights"
+    "tipEN": "Dazzling 360-degree harbor night lights",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp42_megane_bridge",
@@ -2373,7 +6065,25 @@
     "nameEN": "Megane Bridge",
     "tipZH": "双拱石桥倒映水面成眼镜还能寻心形石",
     "tipJA": "水面に映る眼鏡アーチと石垣のハート石",
-    "tipEN": "Twin stone arches forming spectacles on the river"
+    "tipEN": "Twin stone arches forming spectacles on the river",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp42_huis_ten_bosch",
@@ -2384,7 +6094,20 @@
     "nameEN": "Huis Ten Bosch",
     "tipZH": "风车郁金香花海与夜晚璀璨灯光秀",
     "tipJA": "風車と季節の花畑、夜のイルミネーション",
-    "tipEN": "Dutch windmills, seasonal blooms, and night lights"
+    "tipEN": "Dutch windmills, seasonal blooms, and night lights",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5
+    ],
+    "bestTimeZH": "4月下旬–5月中旬 · 春日繁花季",
+    "bestTimeJA": "4月下旬〜5月中旬・春の花畑",
+    "bestTimeEN": "Late Apr–Mid May · Spring Blooms",
+    "photoTipZH": "开园后一小时内游客最少，蹲低角度拍花海延伸感最震撼",
+    "photoTipJA": "開園後1時間が狙い目、低いアングルで花畑の広がりを出そう",
+    "photoTipEN": "Arrive in the first hour after opening and shoot low for sweeping flower views"
   },
   {
     "id": "jp42_ikitsuki_sunset",
@@ -2395,7 +6118,25 @@
     "nameEN": "Ikitsuki Sunset Way",
     "tipZH": "一侧断崖一侧大海的绝美兜风海岸线",
     "tipJA": "断崖と青い海に挟まれた爽快シーサイドロード",
-    "tipEN": "Scenic coastal drive tucked between cliffs and sea"
+    "tipEN": "Scenic coastal drive tucked between cliffs and sea",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp43_kumamoto_castle",
@@ -2406,7 +6147,20 @@
     "nameEN": "Kumamoto Castle",
     "tipZH": "霸气黑瓦石垣天守搭配城彩苑小吃街",
     "tipJA": "勇壮な黒い天守と武者返しの石垣が見事",
-    "tipEN": "Majestic black castle keep and curved stone walls"
+    "tipEN": "Majestic black castle keep and curved stone walls",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp43_aso_kusasenri",
@@ -2417,7 +6171,25 @@
     "nameEN": "Aso Kusasenri",
     "tipZH": "辽阔绿草原水塘与马儿背靠冒烟火山口",
     "tipJA": "広大な緑の草原と水辺、雄大な阿蘇の煙",
-    "tipEN": "Vast green volcanic plains with grazing horses"
+    "tipEN": "Vast green volcanic plains with grazing horses",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp43_kurokawa_onsen",
@@ -2428,7 +6200,24 @@
     "nameEN": "Kurokawa Onsen",
     "tipZH": "挂一块木牌慢逛溪边竹林露天风吕",
     "tipJA": "入湯手形で巡る里山の隠れ家露天風呂",
-    "tipEN": "Wooden pass for hopping mossy riverside hot springs"
+    "tipEN": "Wooden pass for hopping mossy riverside hot springs",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp43_kamishikimi",
@@ -2439,7 +6228,31 @@
     "nameEN": "Kamishikimi Kumanoimasu",
     "tipZH": "百盏青苔石灯笼通向神秘翠绿森林",
     "tipJA": "苔むす約100基の石灯籠が続く異世界参道",
-    "tipEN": "100 mossy lanterns ascending into an enchanted forest"
+    "tipEN": "100 mossy lanterns ascending into an enchanted forest",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp43_nabegataki",
@@ -2450,7 +6263,25 @@
     "nameEN": "Nabegataki Falls",
     "tipZH": "走进宽幅瀑布背后拍阳光穿透水帘",
     "tipJA": "滝の裏側から木漏れ日と水のカーテンを撮影",
-    "tipEN": "Walk behind a silky curtain of sunlit falling water"
+    "tipEN": "Walk behind a silky curtain of sunlit falling water",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp44_beppu_hells",
@@ -2461,7 +6292,24 @@
     "nameEN": "Beppu Sea Hell",
     "tipZH": "热气缭绕的梦幻钴蓝温泉池配红鸟居",
     "tipJA": "コバルトブルーの湯けむりと朱色鳥居",
-    "tipEN": "Steaming cobalt-blue hot spring pool framed by red gates"
+    "tipEN": "Steaming cobalt-blue hot spring pool framed by red gates",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp44_yufuin_kinrin",
@@ -2472,7 +6320,24 @@
     "nameEN": "Yufuin & Lake Kinrin",
     "tipZH": "晨雾飘渺的湖中鸟居与可爱童话杂货街",
     "tipJA": "朝霧が漂う金鱗湖と可愛い湯の坪街道",
-    "tipEN": "Misty morning lake views and charming boutique lanes"
+    "tipEN": "Misty morning lake views and charming boutique lanes",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp44_kokonoe_bridge",
@@ -2483,7 +6348,20 @@
     "nameEN": "Kokonoe Yume Bridge",
     "tipZH": "高悬173米漫步云端俯瞰双瀑与红叶峡谷",
     "tipJA": "高さ173mから滝と紅葉の渓谷を見下ろす",
-    "tipEN": "Walk 173m above twin waterfalls and autumn valleys"
+    "tipEN": "Walk 173m above twin waterfalls and autumn valleys",
+    "seasons": [
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12
+    ],
+    "bestTimeZH": "11月中旬–12月上旬 · 红叶见顷",
+    "bestTimeJA": "11月中旬〜12月上旬・紅葉見頃",
+    "bestTimeEN": "Mid Nov–Early Dec · Foliage",
+    "photoTipZH": "上午 9 点前或午后 3 点逆光拍红叶最通透，避开正午硬光更温柔",
+    "photoTipJA": "午前9時前や午後3時の逆光で葉が透け、正午を避けると優しい色味に",
+    "photoTipEN": "Backlight at 9 AM or 3 PM makes red leaves glow without harsh midday shadows"
   },
   {
     "id": "jp44_harajiri_falls",
@@ -2494,7 +6372,25 @@
     "nameEN": "Harajiri Falls",
     "tipZH": "田园间突然跌落的半圆形壮观宽幅瀑布",
     "tipJA": "のどかな田園に現れる迫力の半円状大滝",
-    "tipEN": "Wide horseshoe waterfall right in the countryside"
+    "tipEN": "Wide horseshoe waterfall right in the countryside",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp44_usuki_stone",
@@ -2505,7 +6401,24 @@
     "nameEN": "Kitsuki Castle Town",
     "tipZH": "日本少见的三明治地形古街很适合和服拍照",
     "tipJA": "坂道が織りなす美しい武家屋敷の城下町",
-    "tipEN": "Sloping samurai lanes ideal for kimono strolls"
+    "tipEN": "Sloping samurai lanes ideal for kimono strolls",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、鸟居或木檐做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や鳥居を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp45_takachiho_gorge",
@@ -2516,7 +6429,25 @@
     "nameEN": "Takachiho Gorge",
     "tipZH": "划小舟穿过玄武岩绝壁与真名井飞瀑",
     "tipJA": "断崖絶壁と真名井の滝を見上げるボート体験",
-    "tipEN": "Row beneath basalt cliffs and a cascading waterfall"
+    "tipEN": "Row beneath basalt cliffs and a cascading waterfall",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      10,
+      11
+    ],
+    "bestTimeZH": "5–8月避暑新绿 · 10–11月秋色",
+    "bestTimeJA": "5〜8月の新緑・10〜11月の紅葉",
+    "bestTimeEN": "May–Aug Lush Green · Oct–Nov Foliage",
+    "photoTipZH": "上午 8–10 点山谷光线柔和少逆光，晴雨交替后的薄雾格外仙气",
+    "photoTipJA": "午前8〜10時は光が柔らかく、雨上がりの朝霧が出ると幻想的",
+    "photoTipEN": "8–10 AM offers soft valley light; post-rain mist adds dreamy atmosphere"
   },
   {
     "id": "jp45_aoshima_shrine",
@@ -2527,7 +6458,25 @@
     "nameEN": "Aoshima Shrine",
     "tipZH": "热带棕榈岛上的朱红神社与波纹海蚀岩",
     "tipJA": "ヤシの木と波状岩に囲まれた南国神社",
-    "tipEN": "Tropical palm-ringed shrine on rippled sea rock"
+    "tipEN": "Tropical palm-ringed shrine on rippled sea rock",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp45_udo_jingu",
@@ -2538,7 +6487,25 @@
     "nameEN": "Udo Jingu Shrine",
     "tipZH": "建在海浪拍打的岩洞里投运玉许愿",
     "tipJA": "断崖の洞窟に佇む朱塗りの本殿と運玉投げ",
-    "tipEN": "Bright red shrine tucked inside an ocean cliff cave"
+    "tipEN": "Bright red shrine tucked inside an ocean cliff cave",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp45_sun_messe",
@@ -2549,7 +6516,25 @@
     "nameEN": "Sun Messe Nichinan",
     "tipZH": "蔚蓝太平洋前并排七座正版复活节岛石像",
     "tipJA": "青い太平洋を背に並ぶ7体のモアイ像",
-    "tipEN": "Seven Moai statues standing against the blue Pacific"
+    "tipEN": "Seven Moai statues standing against the blue Pacific",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp45_amano_yasugawara",
@@ -2560,7 +6545,31 @@
     "nameEN": "Amano Yasugawara",
     "tipZH": "幽深溪畔岩洞里层层叠叠的祈福小石塔",
     "tipJA": "川沿いの大洞窟に積まれた無数の願い石",
-    "tipEN": "Riverside cavern filled with thousands of stacked wish stones"
+    "tipEN": "Riverside cavern filled with thousands of stacked wish stones",
+    "seasons": [
+      "allYear",
+      "autumn"
+    ],
+    "bestMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "bestTimeZH": "四季皆宜 · 蓝调黄昏至夜景",
+    "bestTimeJA": "通年おすすめ・夕暮れ〜夜景",
+    "bestTimeEN": "Year-Round · Blue Hour & Night",
+    "photoTipZH": "日落后 15–30 分钟天空呈深蓝且灯光全亮，画质最通透不发黑",
+    "photoTipJA": "日没15〜30分後の濃紺の空と街灯のコントラストが一番美しい",
+    "photoTipEN": "15–30 min after sunset balances deep-blue sky with glowing city lights"
   },
   {
     "id": "jp46_sakurajima",
@@ -2571,7 +6580,20 @@
     "nameEN": "Sakurajima Volcano",
     "tipZH": "乘十五分钟渡轮吃乌冬近距离看火山喷烟",
     "tipJA": "フェリーから望む雄大な活火山と海",
-    "tipEN": "15-minute ferry ride facing an active smoking volcano"
+    "tipEN": "15-minute ferry ride facing an active smoking volcano",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp46_senganen",
@@ -2582,7 +6604,20 @@
     "nameEN": "Sengan-en Garden",
     "tipZH": "以樱岛和锦江湾为背景的萨摩大名庭园",
     "tipJA": "桜島と錦江湾を借景にした雄大な大名庭園",
-    "tipEN": "Stately samurai garden framing Sakurajima across the bay"
+    "tipEN": "Stately samurai garden framing Sakurajima across the bay",
+    "seasons": [
+      "spring"
+    ],
+    "bestMonths": [
+      3,
+      4
+    ],
+    "bestTimeZH": "3月下旬–4月上旬 · 樱花满开季",
+    "bestTimeJA": "3月下旬〜4月上旬・桜シーズン",
+    "bestTimeEN": "Late Mar–Early Apr · Sakura",
+    "photoTipZH": "早上 8 点前顺光拍樱花最粉嫩，傍晚逆光拍花瓣透光也很温柔",
+    "photoTipJA": "午前8時前の順光で桜色が鮮やか、夕方の逆光もふんわり幻想的",
+    "photoTipEN": "Shoot before 8 AM for soft pink tones, or at golden hour for backlit petals"
   },
   {
     "id": "jp46_yakushima",
@@ -2593,7 +6628,25 @@
     "nameEN": "Yakushima Shiratani Gorge",
     "tipZH": "翠绿厚苔藓与千年屋久杉的原始森林",
     "tipJA": "深い緑の苔と屋久杉が息づく神秘の森",
-    "tipEN": "Ancient mossy cedar forest straight out of legend"
+    "tipEN": "Ancient mossy cedar forest straight out of legend",
+    "seasons": [
+      "summer",
+      "autumn"
+    ],
+    "bestMonths": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "5–10月 · 晴朗看海好时节",
+    "bestTimeJA": "5〜10月・爽やかな海日和",
+    "bestTimeEN": "May–Oct · Clear Coastal Days",
+    "photoTipZH": "晴天上午顺光海水最湛蓝，黄昏日落前 30 分钟海天染金超浪漫",
+    "photoTipJA": "晴天の午前は海が真っ青に、日没30分前は黄金色の海辺がロマンチック",
+    "photoTipEN": "Sunny mornings give vivid blue water; 30 min before sunset turns the coast gold"
   },
   {
     "id": "jp46_ibusuki_sand",
@@ -2604,7 +6657,24 @@
     "nameEN": "Ibusuki Sand Bath",
     "tipZH": "听着海浪声体验温暖疗愈的天然黑砂浴",
     "tipJA": "波音を聴きながら楽しむ天然の砂むし体験",
-    "tipEN": "Relax in warm geothermal black sand right by the sea"
+    "tipEN": "Relax in warm geothermal black sand right by the sea",
+    "seasons": [
+      "winter",
+      "autumn"
+    ],
+    "bestMonths": [
+      11,
+      12,
+      1,
+      2,
+      3
+    ],
+    "bestTimeZH": "11–3月 · 暖汤雾气氛围季",
+    "bestTimeJA": "11〜3月・湯けむり情緒の季節",
+    "bestTimeEN": "Nov–Mar · Steamy Onsen Season",
+    "photoTipZH": "清晨或黄昏气温微凉时温泉白烟最浓，暖灯配木质街景超有治愈感",
+    "photoTipJA": "朝夕の冷え込む時間帯は湯けむりが立ち上り、街灯と相性抜群",
+    "photoTipEN": "Chilly mornings and dusk bring thick photogenic steam against warm lanterns"
   },
   {
     "id": "jp46_chiran_samurai",
@@ -2615,7 +6685,24 @@
     "nameEN": "Chiran Samurai Gardens",
     "tipZH": "整洁石墙树篱后藏着七座精致枯山水",
     "tipJA": "石垣と生け垣の奥に並ぶ優雅な武家庭園",
-    "tipEN": "Neatly trimmed hedges hiding seven serene stone gardens"
+    "tipEN": "Neatly trimmed hedges hiding seven serene stone gardens",
+    "seasons": [
+      "spring",
+      "autumn"
+    ],
+    "bestMonths": [
+      3,
+      4,
+      5,
+      10,
+      11
+    ],
+    "bestTimeZH": "3–5月春风 · 10–11月秋意最浓",
+    "bestTimeJA": "3〜5月の春・10〜11月の秋",
+    "bestTimeEN": "Mar–May Spring · Oct–Nov Autumn",
+    "photoTipZH": "清晨 8 点前避开人潮，利用石阶、木檐或城墙做前景更有纵深感",
+    "photoTipJA": "朝8時前は人通りが少なく、石段や木造建築を前景にすると奥行きが出る",
+    "photoTipEN": "Visit before 8 AM to avoid crowds; frame with steps, gates, or eaves"
   },
   {
     "id": "jp47_churaumi",
@@ -2626,7 +6713,26 @@
     "nameEN": "Okinawa Churaumi Aquarium",
     "tipZH": "巨型黑潮之海水槽拍鲸鲨剪影必打卡",
     "tipJA": "巨大水槽を泳ぐジンベエザメのシルエット",
-    "tipEN": "Iconic whale shark silhouettes at the giant tank"
+    "tipEN": "Iconic whale shark silhouettes at the giant tank",
+    "seasons": [
+      "summer",
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "4–10月 · 晴海果冻蓝最佳",
+    "bestTimeJA": "4〜10月・エメラルドの海",
+    "bestTimeEN": "Apr–Oct · Turquoise Sea Season",
+    "photoTipZH": "上午 10 点–下午 2 点太阳高照，海水透亮呈果冻蓝；日落前拍海岸剪影",
+    "photoTipJA": "午前10時〜午後2時は海が一番透き通り、夕方は海岸シルエットが映える",
+    "photoTipEN": "10 AM–2 PM sunlight reveals crystal-blue water; stay till dusk for silhouettes"
   },
   {
     "id": "jp47_kouri_bridge",
@@ -2637,7 +6743,26 @@
     "nameEN": "Kouri Bridge & Heart Rock",
     "tipZH": "驾车飞驰在两公里果冻蓝海面大桥上",
     "tipJA": "エメラルドの海を一直線に渡る恋の島",
-    "tipEN": "Drive across 2km of jelly-blue ocean to Heart Rock"
+    "tipEN": "Drive across 2km of jelly-blue ocean to Heart Rock",
+    "seasons": [
+      "summer",
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "4–10月 · 晴海果冻蓝最佳",
+    "bestTimeJA": "4〜10月・エメラルドの海",
+    "bestTimeEN": "Apr–Oct · Turquoise Sea Season",
+    "photoTipZH": "上午 10 点–下午 2 点太阳高照，海水透亮呈果冻蓝；日落前拍海岸剪影",
+    "photoTipJA": "午前10時〜午後2時は海が一番透き通り、夕方は海岸シルエットが映える",
+    "photoTipEN": "10 AM–2 PM sunlight reveals crystal-blue water; stay till dusk for silhouettes"
   },
   {
     "id": "jp47_kokusai_dori",
@@ -2648,7 +6773,21 @@
     "nameEN": "Kokusai-dori & Shuri",
     "tipZH": "热闹南国手信街吃紫薯塔和海盐冰淇淋",
     "tipJA": "南国グルメとお土産探しが楽しいメイン通り",
-    "tipEN": "Lively palm-lined street with beni-imo tarts and sea-salt ice cream"
+    "tipEN": "Lively palm-lined street with beni-imo tarts and sea-salt ice cream",
+    "seasons": [
+      "winter"
+    ],
+    "bestMonths": [
+      12,
+      1,
+      2
+    ],
+    "bestTimeZH": "12–2月 · 银装雪景季",
+    "bestTimeJA": "12〜2月・白銀の冬景色",
+    "bestTimeEN": "Dec–Feb · Snowy Winter",
+    "photoTipZH": "晴天上午雪面反光最洁白，穿亮色围巾或外套入镜人物更突出",
+    "photoTipJA": "晴れた午前中は雪が真っ白に映え、差し色の服や小物がよく映える",
+    "photoTipEN": "Clear mornings make snow sparkle; wear a bright scarf or coat for contrast"
   },
   {
     "id": "jp47_senagajima",
@@ -2659,7 +6798,26 @@
     "nameEN": "Senagajima Umikaji Terrace",
     "tipZH": "海边阶梯纯白咖啡露台看飞机贴海降落",
     "tipJA": "白い海辺テラスで夕日と飛行機を眺める",
-    "tipEN": "White seaside café terraces watching planes land at sunset"
+    "tipEN": "White seaside café terraces watching planes land at sunset",
+    "seasons": [
+      "summer",
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "4–10月 · 晴海果冻蓝最佳",
+    "bestTimeJA": "4〜10月・エメラルドの海",
+    "bestTimeEN": "Apr–Oct · Turquoise Sea Season",
+    "photoTipZH": "上午 10 点–下午 2 点太阳高照，海水透亮呈果冻蓝；日落前拍海岸剪影",
+    "photoTipJA": "午前10時〜午後2時は海が一番透き通り、夕方は海岸シルエットが映える",
+    "photoTipEN": "10 AM–2 PM sunlight reveals crystal-blue water; stay till dusk for silhouettes"
   },
   {
     "id": "jp47_cape_manza",
@@ -2670,7 +6828,26 @@
     "nameEN": "Cape Manzamo",
     "tipZH": "绿草坪悬崖配透亮珊瑚海黄昏最柔和",
     "tipJA": "象の鼻の形をした断崖とコバルトブルーの海",
-    "tipEN": "Elephant-trunk limestone cliff above vivid coral seas"
+    "tipEN": "Elephant-trunk limestone cliff above vivid coral seas",
+    "seasons": [
+      "summer",
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "4–10月 · 晴海果冻蓝最佳",
+    "bestTimeJA": "4〜10月・エメラルドの海",
+    "bestTimeEN": "Apr–Oct · Turquoise Sea Season",
+    "photoTipZH": "上午 10 点–下午 2 点太阳高照，海水透亮呈果冻蓝；日落前拍海岸剪影",
+    "photoTipJA": "午前10時〜午後2時は海が一番透き通り、夕方は海岸シルエットが映える",
+    "photoTipEN": "10 AM–2 PM sunlight reveals crystal-blue water; stay till dusk for silhouettes"
   },
   {
     "id": "jp47_kabira_bay",
@@ -2681,6 +6858,25 @@
     "nameEN": "Kabira Bay, Ishigaki",
     "tipZH": "白沙绿岛与七彩渐变透明海坐玻璃底船",
     "tipJA": "七色に輝く海と白砂をグラスボートで満喫",
-    "tipEN": "Seven-tone turquoise bay explored by glass-bottom boat"
+    "tipEN": "Seven-tone turquoise bay explored by glass-bottom boat",
+    "seasons": [
+      "summer",
+      "spring"
+    ],
+    "bestMonths": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "bestTimeZH": "4–10月 · 晴海果冻蓝最佳",
+    "bestTimeJA": "4〜10月・エメラルドの海",
+    "bestTimeEN": "Apr–Oct · Turquoise Sea Season",
+    "photoTipZH": "上午 10 点–下午 2 点太阳高照，海水透亮呈果冻蓝；日落前拍海岸剪影",
+    "photoTipJA": "午前10時〜午後2時は海が一番透き通り、夕方は海岸シルエットが映える",
+    "photoTipEN": "10 AM–2 PM sunlight reveals crystal-blue water; stay till dusk for silhouettes"
   }
 ]
