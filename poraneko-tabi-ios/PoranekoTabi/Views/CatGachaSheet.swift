@@ -7,7 +7,7 @@ struct CatGachaSheet: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
-    @Environment(.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismiss
 
     var onOpenDetail: (TravelSpot) -> Void
 

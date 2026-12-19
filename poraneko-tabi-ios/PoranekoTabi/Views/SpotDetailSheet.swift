@@ -7,8 +7,8 @@ struct SpotDetailSheet: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
-    @Environment(.dismiss) private var dismiss
-    @Environment(.openURL) private var openURL
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
     @State private var currentSpot: TravelSpot
     var onOpenCheckIn: (TravelSpot) -> Void
