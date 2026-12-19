@@ -3,7 +3,7 @@
   var I = g.I18N || (typeof require !== 'undefined' ? require('./i18n.js') : null);
   I.add('ja', {
     app_title: 'にゃんこ家計簿',
-    lang_btn_aria: '言語', lang_title: '言語を選ぶ', lang_note: 'カメラやマイクなど、システム権限の確認メッセージの言語は iPhone の言語設定に従います。',
+    lang_btn_aria: '言語', lang_title: '言語', lang_note: 'カメラやマイクなど、システム権限の確認メッセージの言語は iPhone の言語設定に従います。',
     tab_day: '日別', tab_memo: 'メモ', tab_week: '週間', tab_month: '月間', tab_year: '年間', tab_settings: '設定',
     prev_day: '前の日', next_day: '次の日', prev: '前へ', next: '次へ', back_today: '今日に戻る',
     today: '今日', today_suffix: ' · 今日',

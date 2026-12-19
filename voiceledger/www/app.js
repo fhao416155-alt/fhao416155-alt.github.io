@@ -1622,11 +1622,8 @@
 
   // ---------- 语言 ----------
   function paintLangUI() {
-    [].forEach.call(document.querySelectorAll('#lang-list .lang-opt'), function (b) {
-      var on = b.getAttribute('data-lang') === I.lang;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
+    var sel = $('lang-select');
+    if (sel) sel.value = I.lang;
   }
   function refreshSelects() { // 已展开的表单里，类别下拉的显示名跟着语言走（value 是 key，不变）
     ['m-category', 'e-category', 'f-category', 's-category'].forEach(function (id) {
@@ -1645,10 +1642,8 @@
     paintLangUI();
     if (!$('pw-settings-mask').hidden) renderInvite();
   }
-  $('lang-list').addEventListener('click', function (ev) {   // 语言选择在「设置」面板里
-    var b = ev.target.closest && ev.target.closest('.lang-opt');
-    if (!b) return;
-    applyLanguage(b.getAttribute('data-lang'));
+  $('lang-select').addEventListener('change', function (ev) {   // 语言下拉在「设置」面板里
+    applyLanguage(ev.target.value);
   });
 
   // ---------- 启动 ----------

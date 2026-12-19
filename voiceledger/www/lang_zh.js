@@ -4,7 +4,7 @@
   I.add('zh', {
     app_title: '喵喵爱记账',
     // 语言选择
-    lang_btn_aria: '语言', lang_title: '选择语言', lang_note: '相机、麦克风等系统权限提示的语言跟随手机的系统语言。',
+    lang_btn_aria: '语言', lang_title: '语言', lang_note: '相机、麦克风等系统权限提示的语言跟随手机的系统语言。',
     // 页签与导航
     tab_day: '每日', tab_memo: '备忘', tab_week: '周统计', tab_month: '月统计', tab_year: '年统计', tab_settings: '设置',
     prev_day: '前一天', next_day: '后一天', prev: '上一个', next: '下一个', back_today: '回到今天',

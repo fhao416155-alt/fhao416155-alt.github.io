@@ -3,7 +3,7 @@
   var I = g.I18N || (typeof require !== 'undefined' ? require('./i18n.js') : null);
   I.add('en', {
     app_title: 'Nyanko Kakeibo',
-    lang_btn_aria: 'Language', lang_title: 'Choose language', lang_note: 'Camera, microphone and other system permission prompts follow your iPhone’s system language.',
+    lang_btn_aria: 'Language', lang_title: 'Language', lang_note: 'Camera, microphone and other system permission prompts follow your iPhone’s system language.',
     tab_day: 'Daily', tab_memo: 'Memo', tab_week: 'Weekly', tab_month: 'Monthly', tab_year: 'Yearly', tab_settings: 'Settings',
     prev_day: 'Previous day', next_day: 'Next day', prev: 'Previous', next: 'Next', back_today: 'Back to today',
     today: 'Today', today_suffix: ' · Today',
