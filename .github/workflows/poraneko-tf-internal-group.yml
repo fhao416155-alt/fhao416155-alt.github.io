@@ -1,0 +1,26 @@
+# Add ぽらねこ旅 build 1 to an internal TestFlight group for the account holder.
+# Manual trigger only. Does not submit for App Store review or external TestFlight review.
+name: 喵拍旅账 内部测试分组（不提交审核）
+
+on:
+  workflow_dispatch:
+
+jobs:
+  internal_group:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add internal TestFlight group and tester
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
+          ASC_KEY_PATH="$KEY" "$RUNNER_TEMP/venv/bin/python" poraneko-tabi-ios/ci/asc_tf_internal_group.py
