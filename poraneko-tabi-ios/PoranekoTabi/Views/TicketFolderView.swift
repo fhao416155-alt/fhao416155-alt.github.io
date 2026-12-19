@@ -773,37 +773,56 @@ struct TicketCameraCaptureView: View {
     }
 
     var body: some View {
-        ZStack {
-            AppCanvas()
-                .allowsHitTesting(false)
+        // NOTE: AppCanvas() calls .ignoresSafeArea() internally. If it sits inside a ZStack
+        // next to the content, the whole ZStack expands under the status bar / home indicator.
+        // Putting it in .background keeps the foreground layout inside the safe area.
+        GeometryReader { geo in
+            let availW = geo.size.width
+            let availH = geo.size.height
+            let stageW = max(min(availW - 36, 350), 200)
+            let liveStageH = min(max(availH * 0.46, 260), 420)
+            let reviewStageH = min(max(availH * 0.34, 210), 300)
 
-            VStack(spacing: 10) {
-                topBar
-
-                FramedTicketStage(
-                    borderStyle: borderStyle,
-                    category: category,
-                    title: title,
-                    date: date
-                ) {
-                    viewfinderContent
-                }
-                .frame(maxWidth: .infinity)
-                .frame(maxHeight: showsLiveCamera ? 430 : 340)
-                .animation(.spring(response: 0.28, dampingFraction: 0.85), value: borderStyle)
-
-                borderPickerStrip
-
+            Group {
                 if showsLiveCamera {
-                    liveCameraControls
+                    VStack(spacing: 10) {
+                        topBar
+                        ticketStage(width: stageW, height: liveStageH)
+                        borderPickerStrip
+                        Spacer(minLength: 4)
+                        liveCameraControls
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 10)
                 } else {
-                    reviewAndSaveControls
+                    VStack(spacing: 10) {
+                        topBar
+                        ScrollView(showsIndicators: false) {
+                            VStack(spacing: 10) {
+                                ticketStage(width: stageW, height: reviewStageH)
+                                if isCropping || didDetectBorder {
+                                    autoCropControlRow
+                                }
+                                borderPickerStrip
+                                reviewAndSaveControls
+                            }
+                            .padding(.bottom, 6)
+                        }
+                        .scrollDismissesKeyboard(.interactively)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                    .padding(.bottom, 10)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 10)
+            .frame(width: availW, height: availH, alignment: .top)
         }
+        .background(
+            AppCanvas()
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+        )
         .onAppear {
             if !hasLoadedInitial {
                 hasLoadedInitial = true
@@ -843,6 +862,61 @@ struct TicketCameraCaptureView: View {
                 showLibrary = false
             }
             .ignoresSafeArea()
+        }
+    }
+
+    /// Ticket stage locked to an explicit size so images can never stretch the layout.
+    private func ticketStage(width: CGFloat, height: CGFloat) -> some View {
+        FramedTicketStage(
+            borderStyle: borderStyle,
+            category: category,
+            title: title,
+            date: date
+        ) {
+            viewfinderContent
+        }
+        .frame(width: width, height: height)
+        .animation(.spring(response: 0.28, dampingFraction: 0.85), value: borderStyle)
+    }
+
+    /// Auto-crop toggle shown in its own row under the ticket preview (review state).
+    private var autoCropControlRow: some View {
+        HStack {
+            Spacer(minLength: 0)
+            if isCropping {
+                HStack(spacing: 6) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text(L10n.ticketCropping)
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundStyle(theme.palette.textPrimary)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg))
+            } else {
+                Button {
+                    useAutoCrop.toggle()
+                } label: {
+                    Label(
+                        L10n.ticketAutoCrop,
+                        systemImage: useAutoCrop ? "checkmark.circle.fill" : "circle"
+                    )
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(useAutoCrop ? Color.white : theme.palette.textPrimary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(
+                        Capsule().fill(useAutoCrop ? theme.palette.primaryButtonBottom : (theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg))
+                    )
+                    .overlay(
+                        Capsule().stroke(theme.palette.cardBorder.opacity(useAutoCrop ? 0 : 0.8), lineWidth: 1)
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("ticket.autoCropToggle")
+            }
+            Spacer(minLength: 0)
         }
     }
 
@@ -909,19 +983,38 @@ struct TicketCameraCaptureView: View {
     private var viewfinderContent: some View {
         ZStack {
             if let photo = effectivePhoto {
-                Color.black.opacity(0.05)
-                Image(uiImage: photo)
-                    .resizable()
-                    .scaledToFill()
+                // Fixed container + scaledToFit: the whole ticket is always shown at its
+                // real aspect ratio (portrait, landscape or square), never zoomed or cropped.
+                GeometryReader { geo in
+                    ZStack {
+                        Color.black.opacity(0.04)
+                        Image(uiImage: photo)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+                }
             } else {
                 switch camera.status {
                 case .running:
-                    if let live = camera.previewImage {
-                        Image(uiImage: live)
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        CameraFeedView(session: camera.session)
+                    // Live feed fills the photo window but is locked to the window size.
+                    GeometryReader { geo in
+                        ZStack {
+                            if let live = camera.previewImage {
+                                Image(uiImage: live)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: geo.size.width, height: geo.size.height)
+                            } else {
+                                CameraFeedView(session: camera.session)
+                                    .frame(width: geo.size.width, height: geo.size.height)
+                            }
+                        }
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
                     }
                     TicketCornerBrackets()
                     VStack {
@@ -944,41 +1037,6 @@ struct TicketCameraCaptureView: View {
                 }
             }
 
-            if isCropping {
-                HStack(spacing: 6) {
-                    ProgressView().tint(.white)
-                    Text(L10n.ticketCropping)
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(Capsule().fill(Color.black.opacity(0.55)))
-            } else if !showsLiveCamera && didDetectBorder {
-                VStack {
-                    HStack {
-                        Spacer()
-                        Button {
-                            useAutoCrop.toggle()
-                        } label: {
-                            Label(
-                                L10n.ticketAutoCrop,
-                                systemImage: useAutoCrop ? "checkmark.circle.fill" : "circle"
-                            )
-                            .font(.system(size: 11, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(
-                                Capsule().fill(useAutoCrop ? theme.palette.primaryButtonBottom.opacity(0.92) : Color.black.opacity(0.55))
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .padding(8)
-                    }
-                    Spacer()
-                }
-            }
         }
     }
 
