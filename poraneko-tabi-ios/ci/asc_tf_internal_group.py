@@ -95,14 +95,17 @@ def main():
             for t in gt.get("data", []) if c3 == 200 else []:
                 candidates.append((g["attributes"].get("name"), ap, t))
         print("testers in other apps' internal groups: " + (", ".join(f"group={n!r} app={a} tester={t['id']} {mask(t['attributes'].get('email'))} state={t['attributes'].get('state')}" for n, a, t in candidates) or "(none)"))
-        ids = {t["id"] for _, _, t in candidates}
-        if len(ids) == 1:
-            source_tester = candidates[0][2]
+        emails = {(t["attributes"].get("email") or "").lower() for _, _, t in candidates}
+        uname = (u.get("username") or "").lower()
+        print(f"distinct tester emails across other internal groups={len(emails)}; matches account holder username={emails == {uname} if uname else 'n/a'}")
+        if len(emails) == 1 and candidates:
+            # Prefer a record from a group named 自己, as on the most recent apps.
+            source_tester = next((t for n, a, t in candidates if n == GROUP_NAME), candidates[0][2])
             email = source_tester["attributes"].get("email") or u.get("username")
             first = source_tester["attributes"].get("firstName") or first
             last = source_tester["attributes"].get("lastName") or last
-        elif len(ids) > 1:
-            print("more than one distinct tester in other internal groups; stopping without adding testers"); sys.exit(1)
+        elif len(emails) > 1:
+            print("more than one distinct tester email in other internal groups; stopping without adding testers"); sys.exit(1)
         else:
             email = u.get("username")
     if not email and not source_tester:
