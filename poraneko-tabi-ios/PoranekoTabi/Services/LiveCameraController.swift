@@ -21,28 +21,28 @@ final class LiveCameraController: NSObject, ObservableObject {
     @Published private(set) var isFront = false
     @Published private(set) var canSwitchCamera = false
 
-    let session = AVCaptureSession()
+    nonisolated(unsafe) let session = AVCaptureSession()
 
     private let sessionQueue = DispatchQueue(label: "com.fhao.poranekotabi.camera.session")
     private let videoQueue = DispatchQueue(label: "com.fhao.poranekotabi.camera.video")
-    private let photoOutput = AVCapturePhotoOutput()
-    private let videoOutput = AVCaptureVideoDataOutput()
-    private var currentInput: AVCaptureDeviceInput?
+    private nonisolated(unsafe) let photoOutput = AVCapturePhotoOutput()
+    private nonisolated(unsafe) let videoOutput = AVCaptureVideoDataOutput()
+    // Only touched on sessionQueue.
+    private nonisolated(unsafe) var currentInput: AVCaptureDeviceInput?
     private var configured = false
     private var captureCompletion: ((UIImage?) -> Void)?
 
     // Shared with the video queue.
-    private let settingsLock = NSLock()
-    private var liveBeauty: BeautySettings = .off
-    private var cachedFaces: [FaceBeautyLandmarks] = []
-    private var framesSinceDetection = 1_000
-    private var isRendering = false
+    private nonisolated let settingsLock = NSLock()
+    private nonisolated(unsafe) var liveBeauty: BeautySettings = .off
+    private nonisolated(unsafe) var cachedFaces: [FaceBeautyLandmarks] = []
+    private nonisolated(unsafe) var framesSinceDetection = 1_000
+    private nonisolated(unsafe) var isRendering = false
 
-    private static let ciContext = CIContext(options: [.cacheIntermediates: false])
+    private nonisolated static let ciContext = CIContext(options: [.cacheIntermediates: false])
 
     func updateBeauty(_ settings: BeautySettings) {
         settingsLock.lock()
-        let wasActive = liveBeauty.hasAnyEffect
         liveBeauty = settings
         settingsLock.unlock()
     }
