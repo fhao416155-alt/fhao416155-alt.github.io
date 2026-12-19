@@ -41,6 +41,7 @@ struct AppCanvas: View {
             .clipped()
         }
         .ignoresSafeArea()
+        .allowsHitTesting(false)
     }
 }
 

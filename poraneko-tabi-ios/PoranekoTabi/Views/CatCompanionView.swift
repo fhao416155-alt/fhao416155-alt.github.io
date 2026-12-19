@@ -13,6 +13,14 @@ struct CatCompanionView: View {
         Set(store.snapshot.companion.unlocks.map(\.prefectureCode))
     }
 
+    /// Unlocked prefectures appear at the top; locked ones follow below, keeping original order within each group.
+    private var sortedPrefectures: [Prefecture] {
+        let codes = unlockedCodes
+        let unlocked = PrefectureCatalog.all.filter { codes.contains($0.code) }
+        let locked = PrefectureCatalog.all.filter { !codes.contains($0.code) }
+        return unlocked + locked
+    }
+
     /// Prefecture shown in the big top card: the tapped one, otherwise the latest visited
     /// prefecture, otherwise Kyoto.
     private var displayCode: String {
@@ -35,7 +43,7 @@ struct CatCompanionView: View {
                     .foregroundStyle(theme.palette.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                    ForEach(PrefectureCatalog.all) { prefecture in
+                    ForEach(sortedPrefectures) { prefecture in
                         wardrobeCell(prefecture)
                     }
                 }

@@ -171,3 +171,11 @@
 "prefecture.addFailed" = "写真を保存できなかったよ。もう一度ためしてね";
 "language.title" = "言語";
 "language.system" = "システムに合わせる";
+"ticket.autoCrop" = "チケット自動切り抜き";
+"ticket.cropping" = "チケットの枠を検出中…";
+"ticket.cropNotFound" = "チケットの枠が見つからなかったため元の写真を残しました";
+"ticket.cropApplied" = "枠を検出してまっすぐ切り抜きました";
+"ticket.stampLabel" = "記念";
+"ticket.detailTitle" = "チケット詳細";
+"ticket.edit" = "編集";
+"ticket.camera" = "チケットを撮る";

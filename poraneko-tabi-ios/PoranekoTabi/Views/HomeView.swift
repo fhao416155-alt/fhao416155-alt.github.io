@@ -14,77 +14,95 @@ enum HomeSheet: String, Identifiable {
     var id: String { rawValue }
 }
 
+private struct HeaderIconButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.9 : 1.0)
+            .opacity(configuration.isPressed ? 0.78 : 1.0)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
 struct HomeView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
     @Binding var showCapture: Bool
+    var onOpenSheet: (HomeSheet) -> Void = { _ in }
     var switchTab: (AppTab) -> Void
-
-    @State private var activeSheet: HomeSheet?
 
     var body: some View {
         NavigationStack {
             ZStack {
-            AppCanvas()
-            ScrollView {
-                VStack(spacing: 16) {
+                AppCanvas()
+                    .allowsHitTesting(false)
+                VStack(spacing: 0) {
                     header
-                    hero
-                    if let entry = store.featuredEntry {
-                        NavigationLink(value: HomeRoute.entry(entry.id)) {
-                            featuredCard(entry)
+                        .padding(.horizontal, 18)
+                        .padding(.top, 8)
+                        .padding(.bottom, 8)
+                        .zIndex(10)
+                    ScrollView {
+                        VStack(spacing: 16) {
+                            hero
+                            if let entry = store.featuredEntry {
+                                NavigationLink(value: HomeRoute.entry(entry.id)) {
+                                    featuredCard(entry)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("home.featured")
+                            } else {
+                                emptyCard
+                            }
+                            NavigationLink(value: HomeRoute.archive) {
+                                Text(L10n.homeArchive)
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .foregroundStyle(theme.palette.textTitle)
+                                    .frame(maxWidth: .infinity, alignment: .trailing)
+                            }
+                            .buttonStyle(.plain)
+                            HStack(alignment: .top, spacing: 12) {
+                                mapCard
+                                VStack(spacing: 10) {
+                                    NavigationLink(value: HomeRoute.tickets) {
+                                        actionCard(
+                                            symbol: "ticket.fill",
+                                            tint: theme.palette.accentGold,
+                                            title: L10n.homeTickets,
+                                            subtitle: L10n.countMai(store.tickets.count)
+                                        )
+                                    }
+                                    .buttonStyle(.plain)
+                                    NavigationLink(value: HomeRoute.wishlist) {
+                                        actionCard(
+                                            symbol: "heart.fill",
+                                            tint: theme.palette.accentPink,
+                                            title: L10n.homeWishlist,
+                                            subtitle: L10n.countKen(store.wishlist.filter { !$0.isVisited }.count)
+                                        )
+                                    }
+                                    .buttonStyle(.plain)
+                                    Button {
+                                        onOpenSheet(.export)
+                                    } label: {
+                                        actionCard(
+                                            symbol: "photo.on.rectangle.angled",
+                                            tint: Color(hex: "#7EB6E8"),
+                                            title: L10n.homeLongImage,
+                                            subtitle: L10n.homeLongSub
+                                        )
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("home.featured")
-                    } else {
-                        emptyCard
+                        .padding(.horizontal, 18)
+                        .padding(.top, 4)
+                        .padding(.bottom, 24)
                     }
-                    NavigationLink(value: HomeRoute.archive) {
-                        Text(L10n.homeArchive)
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundStyle(theme.palette.textTitle)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                    .buttonStyle(.plain)
-                    HStack(alignment: .top, spacing: 12) {
-                        mapCard
-                        VStack(spacing: 10) {
-                            NavigationLink(value: HomeRoute.tickets) {
-                                actionCard(
-                                    symbol: "ticket.fill",
-                                    tint: theme.palette.accentGold,
-                                    title: L10n.homeTickets,
-                                    subtitle: L10n.countMai(store.tickets.count)
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            NavigationLink(value: HomeRoute.wishlist) {
-                                actionCard(
-                                    symbol: "heart.fill",
-                                    tint: theme.palette.accentPink,
-                                    title: L10n.homeWishlist,
-                                    subtitle: L10n.countKen(store.wishlist.filter { !$0.isVisited }.count)
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            Button {
-                                activeSheet = .export
-                            } label: {
-                                actionCard(
-                                    symbol: "photo.on.rectangle.angled",
-                                    tint: Color(hex: "#7EB6E8"),
-                                    title: L10n.homeLongImage,
-                                    subtitle: L10n.homeLongSub
-                                )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+                    .scrollContentBackground(.hidden)
+                    .background(Color.clear)
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
             }
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
@@ -98,34 +116,12 @@ struct HomeView: View {
                     EntryDetailView(entryID: id)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.clear)
             .toolbar(.hidden, for: .navigationBar)
             .toolbarBackground(.hidden, for: .navigationBar)
-            }
+            .navigationBarHidden(true)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.home")
-        .sheet(item: $activeSheet) { sheet in
-            Group {
-                switch sheet {
-                case .theme:
-                    ThemePickerSheet()
-                case .notices:
-                    NoticesSheet(openTheme: {
-                        activeSheet = nil
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                            activeSheet = .theme
-                        }
-                    })
-                case .export:
-                    LongImageExportView()
-                }
-            }
-            .environmentObject(store)
-            .environmentObject(theme)
-            .environmentObject(language)
-        }
     }
 
     private var header: some View {
@@ -140,10 +136,10 @@ struct HomeView: View {
                     .foregroundStyle(theme.palette.textSecondary)
             }
             Spacer()
-            headerButton("paintpalette.fill") { activeSheet = .theme }
+            headerButton("paintpalette.fill") { onOpenSheet(.theme) }
                 .accessibilityLabel(L10n.themeTitle)
                 .accessibilityIdentifier("home.theme")
-            headerButton("bell.fill") { activeSheet = .notices }
+            headerButton("bell.fill") { onOpenSheet(.notices) }
                 .accessibilityLabel(L10n.noticesTitle)
                 .accessibilityIdentifier("home.notices")
         }
@@ -162,7 +158,7 @@ struct HomeView: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(HeaderIconButtonStyle())
     }
 
     private var hero: some View {

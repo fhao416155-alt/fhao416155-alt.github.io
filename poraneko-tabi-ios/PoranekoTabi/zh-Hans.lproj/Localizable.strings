@@ -171,3 +171,11 @@
 "prefecture.addFailed" = "照片没能保存，请再试一次";
 "language.title" = "语言";
 "language.system" = "跟随系统";
+"ticket.autoCrop" = "自动裁切票据";
+"ticket.cropping" = "正在识别票据边框…";
+"ticket.cropNotFound" = "未识别到明显票据边框，已保留原图";
+"ticket.cropApplied" = "已自动识别边框并拉直裁切";
+"ticket.stampLabel" = "纪念";
+"ticket.detailTitle" = "票据详情";
+"ticket.edit" = "编辑";
+"ticket.camera" = "拍票据";

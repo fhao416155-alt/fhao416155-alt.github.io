@@ -171,3 +171,11 @@
 "prefecture.addFailed" = "Couldn't save the photo. Please try again";
 "language.title" = "Language";
 "language.system" = "Follow system";
+"ticket.autoCrop" = "Auto-crop ticket";
+"ticket.cropping" = "Detecting ticket edges…";
+"ticket.cropNotFound" = "No ticket edges detected — kept original photo";
+"ticket.cropApplied" = "Edges detected and straightened";
+"ticket.stampLabel" = "MEMO";
+"ticket.detailTitle" = "Ticket Detail";
+"ticket.edit" = "Edit";
+"ticket.camera" = "Take Photo";

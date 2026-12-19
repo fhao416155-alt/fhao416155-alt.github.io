@@ -186,6 +186,15 @@ enum L10n {
     static var languageTitle: String { tr("language.title", "言語") }
     static var languageSystem: String { tr("language.system", "システムに合わせる") }
 
+    static var ticketAutoCrop: String { tr("ticket.autoCrop", "チケット自動切り抜き") }
+    static var ticketCropping: String { tr("ticket.cropping", "チケットの枠を検出中…") }
+    static var ticketCropNotFound: String { tr("ticket.cropNotFound", "チケットの枠が見つからなかったため元の写真を残しました") }
+    static var ticketCropApplied: String { tr("ticket.cropApplied", "枠を検出してまっすぐ切り抜きました") }
+    static var ticketStampLabel: String { tr("ticket.stampLabel", "記念") }
+    static var ticketDetailTitle: String { tr("ticket.detailTitle", "チケット詳細") }
+    static var ticketEdit: String { tr("ticket.edit", "編集") }
+    static var ticketCamera: String { tr("ticket.camera", "チケットを撮る") }
+
     /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {
         AppLanguage.localizedBundle.localizedString(forKey: key, value: fallback, table: nil)

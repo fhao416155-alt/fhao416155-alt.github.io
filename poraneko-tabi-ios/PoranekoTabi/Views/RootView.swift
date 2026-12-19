@@ -6,14 +6,20 @@ struct RootView: View {
     @EnvironmentObject private var language: AppLanguage
     @State private var tab: AppTab = .journal
     @State private var showCapture = false
+    @State private var activeHomeSheet: HomeSheet?
 
     var body: some View {
         ZStack {
             AppCanvas()
+                .allowsHitTesting(false)
             Group {
                 switch tab {
                 case .journal:
-                    HomeView(showCapture: $showCapture) { tab = $0 }
+                    HomeView(
+                        showCapture: $showCapture,
+                        onOpenSheet: { activeHomeSheet = $0 },
+                        switchTab: { tab = $0 }
+                    )
                 case .map:
                     JapanMapScreen { tab = .cat }
                 case .tickets:
@@ -35,6 +41,26 @@ struct RootView: View {
                 .environmentObject(store)
                 .environmentObject(theme)
                 .environmentObject(language)
+        }
+        .sheet(item: $activeHomeSheet) { sheet in
+            Group {
+                switch sheet {
+                case .theme:
+                    ThemePickerSheet()
+                case .notices:
+                    NoticesSheet(openTheme: {
+                        activeHomeSheet = nil
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            activeHomeSheet = .theme
+                        }
+                    })
+                case .export:
+                    LongImageExportView()
+                }
+            }
+            .environmentObject(store)
+            .environmentObject(theme)
+            .environmentObject(language)
         }
         .preferredColorScheme(theme.palette.prefersDarkChrome ? .dark : .light)
         // Re-reading the language here makes the whole screen tree refresh when the in-app language changes.
