@@ -136,9 +136,6 @@ struct HomeView: View {
                     .foregroundStyle(theme.palette.textSecondary)
             }
             Spacer()
-            headerButton("paintpalette.fill") { onOpenSheet(.theme) }
-                .accessibilityLabel(L10n.themeTitle)
-                .accessibilityIdentifier("home.theme")
             headerButton("bell.fill") { onOpenSheet(.notices) }
                 .accessibilityLabel(L10n.noticesTitle)
                 .accessibilityIdentifier("home.notices")

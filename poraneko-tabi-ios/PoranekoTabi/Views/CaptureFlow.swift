@@ -199,7 +199,7 @@ struct CaptureFlowView: View {
     @State private var originalImage: UIImage?
     @State private var detectedFaces: [FaceBeautyLandmarks] = []
     @State private var hasCompletedFaceScan = false
-    @State private var beautySettings = BeautySettings.off
+    @State private var beautySettings = BeautySettings.naturalDefault
     @State private var selectedStyle: PhotoStylePreset = .original
     @State private var isComparingOriginal = false
     @State private var isProcessing = false
@@ -262,6 +262,7 @@ struct CaptureFlowView: View {
         }
         .onAppear {
             loadUITestSampleIfNeeded()
+            camera.updateBeauty(beautySettings)
             if showsLiveCamera {
                 camera.start()
             }
@@ -339,8 +340,18 @@ struct CaptureFlowView: View {
             }
             if originalImage == nil {
                 Text(showsLiveCamera ? L10n.captureLiveHint : L10n.captureNeedPhoto)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundStyle(theme.palette.textSecondary)
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(theme.palette.textPrimary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(
+                        Capsule()
+                            .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg.opacity(0.90))
+                    )
+                    .overlay(
+                        Capsule()
+                            .stroke(theme.palette.cardBorder.opacity(0.65), lineWidth: 1)
+                    )
             } else {
                 HStack(spacing: 8) {
                     Text(draft.spotName.isEmpty ? L10n.homeTitle : draft.placeLine)
@@ -539,7 +550,12 @@ struct CaptureFlowView: View {
                     get: { beautySettings.isEnabled },
                     set: { enabled in
                         if enabled {
-                            if !beautySettings.hasAnyEffect {
+                            let allZero = beautySettings.smooth <= 0.001
+                                && beautySettings.whiten <= 0.001
+                                && beautySettings.brighten <= 0.001
+                                && beautySettings.slimFace <= 0.001
+                                && beautySettings.bigEyes <= 0.001
+                            if allZero {
                                 beautySettings = .naturalDefault
                             } else {
                                 beautySettings.isEnabled = true

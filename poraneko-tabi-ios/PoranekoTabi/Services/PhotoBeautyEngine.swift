@@ -23,11 +23,11 @@ struct BeautySettings: Equatable {
 
     static let naturalDefault = BeautySettings(
         isEnabled: true,
-        smooth: 0.45,
-        whiten: 0.30,
-        brighten: 0.22,
-        slimFace: 0.30,
-        bigEyes: 0.25
+        smooth: 0.65,
+        whiten: 0.55,
+        brighten: 0.45,
+        slimFace: 0.35,
+        bigEyes: 0.30
     )
 
     var hasSkinEffect: Bool {
@@ -466,86 +466,103 @@ enum PhotoBeautyEngine {
         let skinOnlyMask: CIImage? = faces.isEmpty ? nil : buildFaceMask(extent: extent, faces: faces, excludeFeatures: true)
         let wholeFaceMask: CIImage? = faces.isEmpty ? nil : buildFaceMask(extent: extent, faces: faces, excludeFeatures: false)
 
-        // 1. Smoothing: edge-preserving noise reduction + subtle skin-only softening (never blurs eyes/brows/hair)
+        // 1. Smoothing: visible silky-skin denoise + soft-focus blend (eyes/brows/lips/hair remain crisp via mask)
         if settings.smooth > 0.001 {
             let s = min(max(settings.smooth, 0), 1)
             let nr = CIFilter.noiseReduction()
             nr.inputImage = current.clampedToExtent()
-            nr.noiseLevel = Float(0.014 + s * 0.042)
-            nr.sharpness = Float(0.45 - s * 0.12)
+            nr.noiseLevel = Float(0.022 + s * 0.072)
+            nr.sharpness = Float(0.36 - s * 0.16)
             let denoised = (nr.outputImage ?? current).cropped(to: extent)
 
-            let blurRadius = Float(max(extent.width, extent.height) * 0.0020 * (0.35 + s * 0.65))
+            let blurRadius = max(2.2, Double(max(extent.width, extent.height)) * 0.0052 * (0.45 + s * 0.75))
             let blurred = denoised
                 .clampedToExtent()
-                .applyingGaussianBlur(sigma: Double(blurRadius))
+                .applyingGaussianBlur(sigma: blurRadius)
                 .cropped(to: extent)
 
-            let softSkin = blend(foreground: blurred, over: denoised, alpha: CGFloat(s * 0.28), extent: extent)
+            let softSkin = blend(foreground: blurred, over: denoised, alpha: CGFloat(0.24 + s * 0.48), extent: extent)
 
             if let mask = skinOnlyMask {
-                // Apply smooth skin ONLY inside skin mask (eyes, eyebrows, lips, hair remain 100% crisp!)
+                // Smooth skin clearly inside skin mask while keeping eyes, eyebrows, lips & hair crisp,
+                // plus a gentle global denoise so neck/hands blend naturally.
+                let softBg = blend(foreground: denoised, over: current, alpha: CGFloat(s * 0.35), extent: extent)
                 let blendMask = CIFilter.blendWithMask()
                 blendMask.inputImage = softSkin
-                blendMask.backgroundImage = current
+                blendMask.backgroundImage = softBg
                 blendMask.maskImage = mask
                 current = (blendMask.outputImage ?? softSkin).cropped(to: extent)
             } else {
-                // No face: very light edge-preserving denoise only
-                current = blend(foreground: denoised, over: current, alpha: CGFloat(s * 0.22), extent: extent)
+                // No face detected yet (or angled shot): still give clearly visible soft-focus smoothing
+                let softGeneral = blend(foreground: blurred, over: denoised, alpha: CGFloat(s * 0.36), extent: extent)
+                current = blend(foreground: softGeneral, over: current, alpha: CGFloat(0.30 + s * 0.45), extent: extent)
             }
         }
 
-        // 2. Whitening: clean translucent skin tone lift while preserving eye/brow/lip contrast
+        // 2. Whitening & rosy glow: unmistakable translucent porcelain-pink lift without chalky cast
         if settings.whiten > 0.001 {
             let w = min(max(settings.whiten, 0), 1)
             let tone = CIFilter.toneCurve()
             tone.inputImage = current
             tone.point0 = CGPoint(x: 0.0, y: 0.0)
-            tone.point1 = CGPoint(x: 0.25, y: 0.25 + 0.032 * w)
-            tone.point2 = CGPoint(x: 0.50, y: 0.50 + 0.068 * w)
-            tone.point3 = CGPoint(x: 0.75, y: 0.75 + 0.042 * w)
+            tone.point1 = CGPoint(x: 0.25, y: 0.25 + 0.068 * w)
+            tone.point2 = CGPoint(x: 0.50, y: 0.50 + 0.125 * w)
+            tone.point3 = CGPoint(x: 0.75, y: 0.75 + 0.072 * w)
             tone.point4 = CGPoint(x: 1.0, y: 1.0)
             var whitened = (tone.outputImage ?? current).cropped(to: extent)
 
             let color = CIFilter.colorControls()
             color.inputImage = whitened
-            color.saturation = Float(1.0 - 0.06 * w)
-            color.brightness = Float(0.015 * w)
-            color.contrast = Float(1.0 + 0.015 * w)
+            color.saturation = Float(1.0 - 0.04 * w)
+            color.brightness = Float(0.036 * w)
+            color.contrast = Float(1.0 + 0.032 * w)
             whitened = (color.outputImage ?? whitened).cropped(to: extent)
 
+            // Clean rosy-cool porcelain tint (reduces dull yellow cast, adds subtle healthy pink warmth)
             let temp = CIFilter.temperatureAndTint()
             temp.inputImage = whitened
             temp.neutral = CIVector(x: 6500, y: 0)
-            temp.targetNeutral = CIVector(x: CGFloat(6500 + 210 * w), y: CGFloat(-5 * w))
+            temp.targetNeutral = CIVector(x: CGFloat(6500 + 310 * w), y: CGFloat(-13 * w))
             whitened = (temp.outputImage ?? whitened).cropped(to: extent)
 
             if let mask = wholeFaceMask {
-                let softBg = blend(foreground: whitened, over: current, alpha: CGFloat(w * 0.20), extent: extent)
+                let softBg = blend(foreground: whitened, over: current, alpha: CGFloat(w * 0.48), extent: extent)
                 let blendMask = CIFilter.blendWithMask()
                 blendMask.inputImage = whitened
                 blendMask.backgroundImage = softBg
                 blendMask.maskImage = mask
                 current = (blendMask.outputImage ?? whitened).cropped(to: extent)
             } else {
-                current = blend(foreground: whitened, over: current, alpha: CGFloat(w * 0.45), extent: extent)
+                current = blend(foreground: whitened, over: current, alpha: CGFloat(0.22 + w * 0.58), extent: extent)
             }
         }
 
-        // 3. Brightening: clean exposure & shadow lift without milky haze
+        // 3. Brightening & soft luminous glow: lifts indoor shadows and adds airy Japanese portrait radiance
         if settings.brighten > 0.001 {
             let b = min(max(settings.brighten, 0), 1)
             let exp = CIFilter.exposureAdjust()
             exp.inputImage = current
-            exp.ev = Float(b * 0.40)
+            exp.ev = Float(b * 0.62)
             var bright = (exp.outputImage ?? current).cropped(to: extent)
 
             let hs = CIFilter.highlightShadowAdjust()
             hs.inputImage = bright
-            hs.shadowAmount = Float(b * 0.18)
-            hs.highlightAmount = Float(1.0 - b * 0.12)
+            hs.shadowAmount = Float(b * 0.38)
+            hs.highlightAmount = Float(1.0 - b * 0.16)
             bright = (hs.outputImage ?? bright).cropped(to: extent)
+
+            // Subtle dreamy soft-glow bloom
+            let glowSigma = max(4.0, Double(max(extent.width, extent.height)) * 0.012)
+            let glowBlur = bright
+                .clampedToExtent()
+                .applyingGaussianBlur(sigma: glowSigma)
+                .cropped(to: extent)
+            let screen = CIFilter.screenBlendMode()
+            screen.inputImage = glowBlur
+            screen.backgroundImage = bright
+            if let glowed = screen.outputImage?.cropped(to: extent) {
+                bright = blend(foreground: glowed, over: bright, alpha: CGFloat(b * 0.18), extent: extent)
+            }
             current = bright
         }
 
@@ -553,7 +570,7 @@ enum PhotoBeautyEngine {
         let unsharp = CIFilter.unsharpMask()
         unsharp.inputImage = current
         unsharp.radius = 1.2
-        unsharp.intensity = 0.28
+        unsharp.intensity = 0.24
         current = (unsharp.outputImage ?? current).cropped(to: extent)
 
         guard let outCG = ciContext.createCGImage(current, from: extent) else { return image }

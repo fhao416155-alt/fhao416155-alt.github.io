@@ -181,3 +181,14 @@
 "ticket.camera" = "拍票据";
 "ticket.action.camera" = "拍照录票";
 "ticket.action.library" = "从相册选票";
+
+"ticket.cameraTitle" = "拍票据";
+"ticket.alignHint" = "把车票或小票对准取景框";
+"ticket.borderSection" = "票据边框样式";
+"ticket.saveToFolder" = "贴进票夹";
+"ticket.titlePlaceholder" = "票据名称（如：江之电一日券）";
+"ticket.notePlaceholder" = "补充备注（选填）";
+"ticket.border.vintageRail" = "复古电车票";
+"ticket.border.shrineStamp" = "神社和风";
+"ticket.border.cafeScrap" = "咖啡手帐";
+"ticket.border.cleanStub" = "简约撕口";

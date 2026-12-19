@@ -56,11 +56,11 @@ struct ThemePickerSheet: View {
     static func cuteSubtitle(for id: String) -> String {
         switch id {
         case "sakura_sweet": return AppLanguage.pick(zh: "樱花纷飞＆和服猫", en: "Falling cherry blossoms & kimono cat", ja: "桜ふぶき＆着物ねこ")
-        case "dreamy_lavender": return AppLanguage.pick(zh: "星落云海＆皇冠猫", en: "Starry sea of clouds & crown cat", ja: "星降る雲海＆おうかんねこ")
+        case "dreamy_lavender": return AppLanguage.pick(zh: "薰衣草星月围巾小猫", en: "Lavender starry scarf cat", ja: "ラベンダー星月マフラーねこ")
         case "strawberry_milk": return AppLanguage.pick(zh: "草莓蕾丝＆围裙猫", en: "Strawberry lace & apron cat", ja: "いちごレース＆エプロンねこ")
         case "warm_jp": return AppLanguage.pick(zh: "和纸灯笼＆旅行猫", en: "Washi lanterns & travel cat", ja: "和紙ちょうちん＆たびねこ")
         case "matcha_forest": return AppLanguage.pick(zh: "森林露营＆散步猫", en: "Forest camping & strolling cat", ja: "森キャンプ＆おさんぽねこ")
-        case "midnight_sky": return AppLanguage.pick(zh: "满天星空＆宇航员猫", en: "Starry sky & astronaut cat", ja: "満天の星＆うちゅうねこ")
+        case "midnight_sky": return AppLanguage.pick(zh: "夜空斗篷提灯小猫", en: "Night-sky cloak lantern cat", ja: "夜空マント＆ランタンねこ")
         case "custom_photo": return AppLanguage.pick(zh: "用喜欢的照片做背景", en: "Use a favorite photo as the background", ja: "お気に入りの1枚を背景に")
         default: return ""
         }

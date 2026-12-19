@@ -181,3 +181,14 @@
 "ticket.camera" = "チケットを撮る";
 "ticket.action.camera" = "きっぷを撮影";
 "ticket.action.library" = "アルバムから選ぶ";
+
+"ticket.cameraTitle" = "きっぷ撮影";
+"ticket.alignHint" = "きっぷやレシートを枠に合わせてね";
+"ticket.borderSection" = "きっぷ枠スタイル";
+"ticket.saveToFolder" = "きっぷ帳に貼る";
+"ticket.titlePlaceholder" = "きっぷ名（例：江ノ電 1日乗車券）";
+"ticket.notePlaceholder" = "ひとことメモ（任意）";
+"ticket.border.vintageRail" = "レトロ電鉄きっぷ";
+"ticket.border.shrineStamp" = "神社和風";
+"ticket.border.cafeScrap" = "カフェ手帳";
+"ticket.border.cleanStub" = "シンプル半券";

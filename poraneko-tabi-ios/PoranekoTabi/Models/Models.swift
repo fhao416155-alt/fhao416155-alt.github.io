@@ -16,6 +16,15 @@ enum TicketCategory: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+enum TicketBorderStyle: String, Codable, CaseIterable, Identifiable, Hashable {
+    case vintageRail
+    case shrineStamp
+    case cafeScrap
+    case cleanStub
+
+    var id: String { rawValue }
+}
+
 struct StickerPlacement: Identifiable, Codable, Hashable {
     var id: UUID
     var assetName: String
@@ -102,6 +111,41 @@ struct TicketStub: Identifiable, Codable, Hashable {
     var linkedEntryID: UUID?
     var iconAssetName: String?
     var isDemo: Bool
+    var borderStyle: TicketBorderStyle?
+
+    var resolvedBorderStyle: TicketBorderStyle {
+        borderStyle ?? .vintageRail
+    }
+
+    init(
+        id: UUID,
+        title: String,
+        subtitle: String,
+        category: TicketCategory,
+        date: Date,
+        prefectureCode: String?,
+        amountJPY: Int?,
+        note: String,
+        photoRelativePath: String?,
+        linkedEntryID: UUID?,
+        iconAssetName: String?,
+        isDemo: Bool,
+        borderStyle: TicketBorderStyle? = .vintageRail
+    ) {
+        self.id = id
+        self.title = title
+        self.subtitle = subtitle
+        self.category = category
+        self.date = date
+        self.prefectureCode = prefectureCode
+        self.amountJPY = amountJPY
+        self.note = note
+        self.photoRelativePath = photoRelativePath
+        self.linkedEntryID = linkedEntryID
+        self.iconAssetName = iconAssetName
+        self.isDemo = isDemo
+        self.borderStyle = borderStyle
+    }
 }
 
 struct WishlistItem: Identifiable, Codable, Hashable {

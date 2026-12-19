@@ -196,6 +196,20 @@ enum L10n {
     static var ticketCamera: String { tr("ticket.camera", "チケットを撮る") }
     static var ticketActionCamera: String { tr("ticket.action.camera", "きっぷを撮影") }
     static var ticketActionLibrary: String { tr("ticket.action.library", "アルバムから選ぶ") }
+    static var ticketCameraTitle: String { tr("ticket.cameraTitle", "きっぷ撮影") }
+    static var ticketAlignHint: String { tr("ticket.alignHint", "きっぷやレシートを枠に合わせてね") }
+    static var ticketBorderSection: String { tr("ticket.borderSection", "きっぷ枠スタイル") }
+    static var ticketSaveToFolder: String { tr("ticket.saveToFolder", "きっぷ帳に貼る") }
+    static var ticketTitlePlaceholder: String { tr("ticket.titlePlaceholder", "きっぷ名（例：江ノ電 1日乗車券）") }
+    static var ticketNotePlaceholder: String { tr("ticket.notePlaceholder", "ひとことメモ（任意）") }
+    static func ticketBorderStyle(_ style: TicketBorderStyle) -> String {
+        switch style {
+        case .vintageRail: return tr("ticket.border.vintageRail", "レトロ電鉄きっぷ")
+        case .shrineStamp: return tr("ticket.border.shrineStamp", "神社和風")
+        case .cafeScrap: return tr("ticket.border.cafeScrap", "カフェ手帳")
+        case .cleanStub: return tr("ticket.border.cleanStub", "シンプル半券")
+        }
+    }
 
     /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {

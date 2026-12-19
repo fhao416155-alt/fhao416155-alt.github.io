@@ -181,3 +181,14 @@
 "ticket.camera" = "Take Photo";
 "ticket.action.camera" = "Snap Ticket";
 "ticket.action.library" = "From Photos";
+
+"ticket.cameraTitle" = "Snap Ticket";
+"ticket.alignHint" = "Align your ticket or receipt inside the frame";
+"ticket.borderSection" = "Ticket Border Style";
+"ticket.saveToFolder" = "Save to Folder";
+"ticket.titlePlaceholder" = "Ticket title (e.g. Enoden Day Pass)";
+"ticket.notePlaceholder" = "Short note (optional)";
+"ticket.border.vintageRail" = "Vintage Rail";
+"ticket.border.shrineStamp" = "Shrine Washi";
+"ticket.border.cafeScrap" = "Café Scrap";
+"ticket.border.cleanStub" = "Clean Stub";

@@ -1,6 +1,93 @@
 import SwiftUI
 import UIKit
 
+// MARK: - Ticket Border Style Visual Spec
+
+private struct TicketBorderVisual {
+    let style: TicketBorderStyle
+    let paperColor: Color
+    let outerStroke: Color
+    let innerStroke: Color
+    let stampTint: Color
+    let tapeTint: Color
+    let hasNotches: Bool
+    let hasTopTape: Bool
+    let isStripedTape: Bool
+    let hasDoubleFrame: Bool
+    let hasCornerDots: Bool
+    let isDashedBorder: Bool
+    let accentSymbol: String
+
+    static func spec(for style: TicketBorderStyle, category: TicketCategory, palette: ThemePalette) -> TicketBorderVisual {
+        switch style {
+        case .vintageRail:
+            return TicketBorderVisual(
+                style: style,
+                paperColor: Color(hex: "#F6EBD7"),
+                outerStroke: Color(hex: "#C59756"),
+                innerStroke: Color(hex: "#D9B67E"),
+                stampTint: Color(hex: "#C44B3F"),
+                tapeTint: Color(hex: "#D4A86A"),
+                hasNotches: true,
+                hasTopTape: true,
+                isStripedTape: false,
+                hasDoubleFrame: true,
+                hasCornerDots: false,
+                isDashedBorder: false,
+                accentSymbol: "tram.fill"
+            )
+        case .shrineStamp:
+            return TicketBorderVisual(
+                style: style,
+                paperColor: Color(hex: "#FFFBF2"),
+                outerStroke: Color(hex: "#C94646"),
+                innerStroke: Color(hex: "#D7A857"),
+                stampTint: Color(hex: "#C63A3A"),
+                tapeTint: Color(hex: "#D96A6A"),
+                hasNotches: false,
+                hasTopTape: false,
+                isStripedTape: false,
+                hasDoubleFrame: true,
+                hasCornerDots: true,
+                isDashedBorder: false,
+                accentSymbol: "sparkles"
+            )
+        case .cafeScrap:
+            return TicketBorderVisual(
+                style: style,
+                paperColor: Color(hex: "#FDF7EE"),
+                outerStroke: Color(hex: "#E09AA8"),
+                innerStroke: Color(hex: "#9EC8B4"),
+                stampTint: Color(hex: "#9E6B4F"),
+                tapeTint: category == .cafe ? Color(hex: "#9EC8B4") : Color(hex: "#EDA5B5"),
+                hasNotches: false,
+                hasTopTape: true,
+                isStripedTape: true,
+                hasDoubleFrame: false,
+                hasCornerDots: false,
+                isDashedBorder: true,
+                accentSymbol: "pawprint.fill"
+            )
+        case .cleanStub:
+            return TicketBorderVisual(
+                style: style,
+                paperColor: Color.white,
+                outerStroke: palette.cardBorder.opacity(0.9),
+                innerStroke: palette.primaryButtonBottom.opacity(0.35),
+                stampTint: palette.primaryButtonBottom,
+                tapeTint: palette.accentGold,
+                hasNotches: true,
+                hasTopTape: false,
+                isStripedTape: false,
+                hasDoubleFrame: false,
+                hasCornerDots: false,
+                isDashedBorder: false,
+                accentSymbol: "ticket.fill"
+            )
+        }
+    }
+}
+
 // MARK: - Ticket Stub Shape & Journal Decorations
 
 struct TicketStubShape: InsettableShape {
@@ -33,14 +120,16 @@ struct TicketStubShape: InsettableShape {
             endAngle: .degrees(0),
             clockwise: false
         )
-        p.addLine(to: CGPoint(x: rect.maxX, y: ny - nr))
-        p.addArc(
-            center: CGPoint(x: rect.maxX, y: ny),
-            radius: nr,
-            startAngle: .degrees(-90),
-            endAngle: .degrees(90),
-            clockwise: true
-        )
+        if nr > 0.5 {
+            p.addLine(to: CGPoint(x: rect.maxX, y: ny - nr))
+            p.addArc(
+                center: CGPoint(x: rect.maxX, y: ny),
+                radius: nr,
+                startAngle: .degrees(-90),
+                endAngle: .degrees(90),
+                clockwise: true
+            )
+        }
         p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
         p.addArc(
             center: CGPoint(x: rect.maxX - r, y: rect.maxY - r),
@@ -57,14 +146,16 @@ struct TicketStubShape: InsettableShape {
             endAngle: .degrees(180),
             clockwise: false
         )
-        p.addLine(to: CGPoint(x: rect.minX, y: ny + nr))
-        p.addArc(
-            center: CGPoint(x: rect.minX, y: ny),
-            radius: nr,
-            startAngle: .degrees(90),
-            endAngle: .degrees(-90),
-            clockwise: true
-        )
+        if nr > 0.5 {
+            p.addLine(to: CGPoint(x: rect.minX, y: ny + nr))
+            p.addArc(
+                center: CGPoint(x: rect.minX, y: ny),
+                radius: nr,
+                startAngle: .degrees(90),
+                endAngle: .degrees(270),
+                clockwise: true
+            )
+        }
         p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
         p.addArc(
             center: CGPoint(x: rect.minX + r, y: rect.minY + r),
@@ -80,31 +171,42 @@ struct TicketStubShape: InsettableShape {
 
 struct WashiTapeStrip: View {
     var tint: Color
-    var angle: Double = -3.5
+    var striped: Bool = false
+    var angle: Double = -2.2
+    var width: CGFloat = 78
+    var height: CGFloat = 17
 
     var body: some View {
         ZStack {
             Rectangle()
-                .fill(tint.opacity(0.45))
-            Canvas { context, size in
-                let step: CGFloat = 8
-                var x: CGFloat = -size.height
-                while x < size.width + size.height {
-                    var line = Path()
-                    line.move(to: CGPoint(x: x, y: size.height))
-                    line.addLine(to: CGPoint(x: x + size.height, y: 0))
-                    context.stroke(line, with: .color(.white.opacity(0.38)), lineWidth: 2)
-                    x += step
+                .fill(tint.opacity(0.68))
+            if striped {
+                HStack(spacing: 6) {
+                    ForEach(0..<10, id: \.self) { _ in
+                        Rectangle()
+                            .fill(Color.white.opacity(0.45))
+                            .frame(width: 3, height: height + 10)
+                            .rotationEffect(.degrees(22))
+                    }
+                }
+                .clipped()
+            } else {
+                HStack(spacing: 8) {
+                    ForEach(0..<6, id: \.self) { _ in
+                        Circle()
+                            .fill(Color.white.opacity(0.42))
+                            .frame(width: 3.5, height: 3.5)
+                    }
                 }
             }
         }
-        .frame(width: 78, height: 18)
+        .frame(width: width, height: height)
         .overlay(
             Rectangle()
-                .stroke(Color.white.opacity(0.42), lineWidth: 0.7)
+                .stroke(Color.white.opacity(0.4), lineWidth: 0.7)
         )
-        .shadow(color: Color.black.opacity(0.08), radius: 2, y: 1)
         .rotationEffect(.degrees(angle))
+        .shadow(color: Color.black.opacity(0.08), radius: 2, y: 1)
         .allowsHitTesting(false)
     }
 }
@@ -112,37 +214,207 @@ struct WashiTapeStrip: View {
 struct TicketCornerStamp: View {
     var date: Date
     var tint: Color
+    var style: TicketBorderStyle = .vintageRail
 
     private var shortDate: String {
         let f = DateFormatter()
-        f.dateFormat = "MM.dd"
+        f.dateFormat = "yy.MM.dd"
         return f.string(from: date)
     }
 
     var body: some View {
-        ZStack {
-            Circle()
-                .stroke(tint.opacity(0.68), lineWidth: 1.5)
-            Circle()
-                .stroke(tint.opacity(0.45), style: StrokeStyle(lineWidth: 0.9, dash: [2.5, 2]))
-                .padding(3)
-            VStack(spacing: 1) {
-                Text(L10n.ticketStampLabel)
-                    .font(.system(size: 8, weight: .heavy, design: .rounded))
-                    .foregroundStyle(tint.opacity(0.82))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(shortDate)
-                    .font(.system(size: 7.5, weight: .bold, design: .monospaced))
-                    .foregroundStyle(tint.opacity(0.78))
+        Group {
+            if style == .shrineStamp {
+                // Red-gold square goshuin-inspired seal
+                VStack(spacing: 1) {
+                    Text(L10n.ticketStampLabel)
+                        .font(.system(size: 8.5, weight: .black, design: .serif))
+                        .foregroundStyle(tint)
+                    Rectangle()
+                        .fill(Color(hex: "#D7A857").opacity(0.75))
+                        .frame(width: 28, height: 1)
+                    Text(shortDate)
+                        .font(.system(size: 6.5, weight: .bold, design: .monospaced))
+                        .foregroundStyle(tint.opacity(0.92))
+                }
+                .frame(width: 44, height: 44)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .stroke(tint.opacity(0.82), lineWidth: 1.8)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .stroke(Color(hex: "#D7A857").opacity(0.75), lineWidth: 0.9)
+                        .padding(3)
+                )
+                .rotationEffect(.degrees(-5))
+                .opacity(0.88)
+            } else if style == .cafeScrap {
+                // Cute cafe paw stamp
+                VStack(spacing: 1) {
+                    Image(systemName: "pawprint.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(tint)
+                    Text(shortDate)
+                        .font(.system(size: 6.5, weight: .bold, design: .monospaced))
+                        .foregroundStyle(tint.opacity(0.9))
+                }
+                .frame(width: 44, height: 44)
+                .overlay(
+                    Circle()
+                        .stroke(tint.opacity(0.75), style: StrokeStyle(lineWidth: 1.3, dash: [3, 2]))
+                )
+                .rotationEffect(.degrees(-8))
+                .opacity(0.88)
+            } else {
+                // Classic circular railway postmark stamp
+                ZStack {
+                    Circle()
+                        .stroke(tint.opacity(0.78), lineWidth: 1.6)
+                    Circle()
+                        .stroke(tint.opacity(0.5), style: StrokeStyle(lineWidth: 0.8, dash: [2.5, 2]))
+                        .padding(3)
+                    VStack(spacing: 1) {
+                        Text(L10n.ticketStampLabel)
+                            .font(.system(size: 8.5, weight: .black, design: .rounded))
+                            .foregroundStyle(tint)
+                        Rectangle()
+                            .fill(tint.opacity(0.45))
+                            .frame(width: 26, height: 0.8)
+                        Text(shortDate)
+                            .font(.system(size: 6.5, weight: .bold, design: .monospaced))
+                            .foregroundStyle(tint.opacity(0.9))
+                    }
+                }
+                .frame(width: 46, height: 46)
+                .rotationEffect(.degrees(-10))
+                .opacity(0.86)
             }
-            .padding(.horizontal, 4)
         }
-        .frame(width: 42, height: 42)
-        .rotationEffect(.degrees(-12))
         .allowsHitTesting(false)
     }
 }
+
+// MARK: - Ticket Border Style Thumbnail (for 4-style picker)
+
+struct TicketBorderThumbnail: View {
+    @EnvironmentObject private var theme: ThemeManager
+    let style: TicketBorderStyle
+    let category: TicketCategory
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let spec = TicketBorderVisual.spec(for: style, category: category, palette: theme.palette)
+        let shape = TicketStubShape(
+            cornerRadius: 9,
+            notchRadius: spec.hasNotches ? 4.5 : 0,
+            notchRatio: 0.68
+        )
+        Button(action: action) {
+            VStack(spacing: 5) {
+                ZStack(alignment: .top) {
+                    VStack(spacing: 4) {
+                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color(hex: "#E6EEF5"), Color(hex: "#F6E5D4")],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .overlay(
+                                Image(systemName: spec.accentSymbol)
+                                    .font(.system(size: 13, weight: .bold))
+                                    .foregroundStyle(spec.stampTint.opacity(0.75))
+                            )
+                            .frame(height: 36)
+                        if spec.hasNotches {
+                            Path { path in
+                                path.move(to: CGPoint(x: 0, y: 0.5))
+                                path.addLine(to: CGPoint(x: 54, y: 0.5))
+                            }
+                            .stroke(spec.outerStroke.opacity(0.55), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                            .frame(height: 1)
+                        }
+                        HStack(spacing: 3) {
+                            RoundedRectangle(cornerRadius: 1.5)
+                                .fill(spec.outerStroke.opacity(0.45))
+                                .frame(width: 24, height: 3.5)
+                            Spacer(minLength: 2)
+                            Circle()
+                                .stroke(spec.stampTint.opacity(0.75), lineWidth: 1.1)
+                                .frame(width: 9, height: 9)
+                        }
+                    }
+                    .padding(.horizontal, 7)
+                    .padding(.top, 9)
+                    .padding(.bottom, 6)
+                    .background(shape.fill(spec.paperColor))
+                    .overlay(
+                        shape.stroke(
+                            spec.outerStroke,
+                            style: spec.isDashedBorder
+                                ? StrokeStyle(lineWidth: 1.2, dash: [3, 2])
+                                : StrokeStyle(lineWidth: 1.2)
+                        )
+                    )
+                    .overlay {
+                        if spec.hasDoubleFrame {
+                            shape.inset(by: 3).stroke(spec.innerStroke.opacity(0.8), lineWidth: 0.8)
+                        }
+                    }
+                    .overlay {
+                        if spec.hasCornerDots {
+                            VStack {
+                                HStack {
+                                    Circle().fill(spec.innerStroke).frame(width: 4, height: 4)
+                                    Spacer()
+                                    Circle().fill(spec.innerStroke).frame(width: 4, height: 4)
+                                }
+                                Spacer()
+                                HStack {
+                                    Circle().fill(spec.innerStroke).frame(width: 4, height: 4)
+                                    Spacer()
+                                    Circle().fill(spec.innerStroke).frame(width: 4, height: 4)
+                                }
+                            }
+                            .padding(4.5)
+                        }
+                    }
+
+                    if spec.hasTopTape {
+                        WashiTapeStrip(tint: spec.tapeTint, striped: spec.isStripedTape, angle: -2, width: 26, height: 7)
+                            .offset(y: -3)
+                    }
+                }
+                .frame(height: 62)
+                .padding(3)
+                .background(
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(selected ? theme.palette.cardBg : theme.palette.cardBgSecondary.opacity(0.85))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .stroke(
+                            selected ? theme.palette.primaryButtonBottom : theme.palette.cardBorder.opacity(0.75),
+                            lineWidth: selected ? 2.4 : 1
+                        )
+                )
+
+                Text(L10n.ticketBorderStyle(style))
+                    .font(.system(size: 10.5, weight: selected ? .heavy : .bold, design: .rounded))
+                    .foregroundStyle(selected ? theme.palette.primaryButtonBottom : theme.palette.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("ticket.border.\(style.rawValue)")
+    }
+}
+
+// MARK: - Decorative Ticket Card (renders all 4 border styles)
 
 struct DecorativeTicketCard: View {
     @EnvironmentObject private var theme: ThemeManager
@@ -152,35 +424,17 @@ struct DecorativeTicketCard: View {
     var isDetail: Bool = false
 
     private var hasPhoto: Bool { photo != nil }
-    private var notchRatio: CGFloat { hasPhoto ? (isDetail ? 0.72 : 0.66) : 0.5 }
-
-    private var tapeTint: Color {
-        switch ticket.category {
-        case .train: return theme.palette.accentGold
-        case .shrine: return theme.palette.accentPink
-        case .cafe: return theme.palette.accentGreen
-        case .other: return theme.palette.primaryButtonBottom
-        }
-    }
-
-    private var stampTint: Color {
-        switch ticket.category {
-        case .train: return Color(hex: "#C85A5A")
-        case .shrine: return Color(hex: "#D65B7A")
-        case .cafe: return Color(hex: "#5E8C6A")
-        case .other: return Color(hex: "#B57B4C")
-        }
-    }
-
-    private var paperFill: Color {
-        if theme.isCustomPhoto {
-            return theme.palette.frostCardFill
-        }
-        return theme.palette.cardBg
-    }
+    private var borderStyle: TicketBorderStyle { ticket.resolvedBorderStyle }
+    private var notchRatio: CGFloat { hasPhoto ? (isDetail ? 0.72 : 0.68) : 0.5 }
 
     var body: some View {
-        let shape = TicketStubShape(cornerRadius: 16, notchRadius: 9, notchRatio: notchRatio)
+        let spec = TicketBorderVisual.spec(for: borderStyle, category: ticket.category, palette: theme.palette)
+        let shape = TicketStubShape(
+            cornerRadius: 16,
+            notchRadius: spec.hasNotches ? 9 : 0,
+            notchRatio: notchRatio
+        )
+
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
                 if let photo {
@@ -191,34 +445,34 @@ struct DecorativeTicketCard: View {
                             .resizable()
                             .scaledToFit()
                             .frame(maxWidth: .infinity)
-                            .frame(maxHeight: isDetail ? 360 : 176)
+                            .frame(maxHeight: isDetail ? 360 : 182)
                             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .padding(6)
+                            .padding(5)
                     }
                     .padding(.horizontal, 14)
                     .padding(.top, 16)
                     .padding(.bottom, 10)
 
-                    perforationLine
+                    perforationLine(color: spec.outerStroke)
                         .padding(.horizontal, 14)
 
                     HStack(alignment: .center, spacing: 10) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(categoryHeader)
-                                .font(.system(size: 9, weight: .heavy, design: .rounded))
-                                .foregroundStyle(theme.palette.textSecondary)
+                                .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                                .foregroundStyle(spec.stampTint.opacity(0.85))
                                 .lineLimit(1)
                             Text(ticket.title.isEmpty ? L10n.homeTickets : ticket.title)
                                 .font(.system(size: isDetail ? 18 : 15, weight: .heavy, design: .rounded))
-                                .foregroundStyle(theme.palette.textPrimary)
+                                .foregroundStyle(Color(hex: "#3E3028"))
                                 .lineLimit(isDetail ? 2 : 1)
                             Text(detailLine)
                                 .font(.system(size: 11, weight: .medium, design: .rounded))
-                                .foregroundStyle(theme.palette.textSecondary)
+                                .foregroundStyle(Color(hex: "#7A6A5E"))
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 6)
-                        TicketCornerStamp(date: ticket.date, tint: stampTint)
+                        TicketCornerStamp(date: ticket.date, tint: spec.stampTint, style: borderStyle)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
@@ -228,89 +482,804 @@ struct DecorativeTicketCard: View {
                         StickerGlyph(name: ticket.iconAssetName ?? StickerCatalog.pinkStamp)
                             .frame(width: 44, height: 44)
                             .padding(6)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tapeTint.opacity(0.16)))
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(spec.tapeTint.opacity(0.18)))
                         VStack(alignment: .leading, spacing: 3) {
                             Text(categoryHeader)
-                                .font(.system(size: 9, weight: .heavy, design: .rounded))
-                                .foregroundStyle(theme.palette.textSecondary)
+                                .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                                .foregroundStyle(spec.stampTint.opacity(0.85))
                                 .lineLimit(1)
                             Text(ticket.title.isEmpty ? L10n.homeTickets : ticket.title)
                                 .font(.system(size: isDetail ? 18 : 15, weight: .heavy, design: .rounded))
-                                .foregroundStyle(theme.palette.textPrimary)
+                                .foregroundStyle(Color(hex: "#3E3028"))
                                 .lineLimit(isDetail ? 2 : 1)
                             Text(detailLine)
                                 .font(.system(size: 11, weight: .medium, design: .rounded))
-                                .foregroundStyle(theme.palette.textSecondary)
+                                .foregroundStyle(Color(hex: "#7A6A5E"))
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 4)
-                        verticalPerforation
+                        verticalPerforation(color: spec.outerStroke)
                             .frame(width: 1, height: 48)
                             .padding(.horizontal, 2)
-                        TicketCornerStamp(date: ticket.date, tint: stampTint)
+                        TicketCornerStamp(date: ticket.date, tint: spec.stampTint, style: borderStyle)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 16)
+                    .padding(.horizontal, 15)
+                    .padding(.vertical, 14)
                 }
             }
-            .background(shape.fill(paperFill))
-            .overlay(shape.stroke(theme.palette.cardBorder.opacity(0.9), lineWidth: 1.3))
-            .overlay(
-                shape
-                    .inset(by: 4)
-                    .stroke(theme.palette.cardBorder.opacity(0.32), lineWidth: 0.8)
+            .background(
+                shape.fill(spec.paperColor)
             )
-            .clipShape(shape)
-            .shadow(color: Color.black.opacity(0.13), radius: 8, x: 0, y: 4)
-            .padding(.top, 10)
+            .overlay(
+                shape.stroke(
+                    spec.outerStroke.opacity(0.9),
+                    style: spec.isDashedBorder
+                        ? StrokeStyle(lineWidth: 1.4, dash: [5, 3])
+                        : StrokeStyle(lineWidth: 1.35)
+                )
+            )
+            .overlay {
+                if spec.hasDoubleFrame {
+                    shape
+                        .inset(by: 4.5)
+                        .stroke(spec.innerStroke.opacity(0.75), lineWidth: 1)
+                }
+            }
+            .overlay {
+                if spec.hasCornerDots {
+                    VStack {
+                        HStack {
+                            Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
+                            Spacer()
+                            Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
+                        }
+                        Spacer()
+                        HStack {
+                            Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
+                            Spacer()
+                            Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
+                        }
+                    }
+                    .padding(8)
+                    .allowsHitTesting(false)
+                }
+            }
+            .shadow(color: Color.black.opacity(0.11), radius: 7, y: 4)
 
-            WashiTapeStrip(tint: tapeTint, angle: tiltDegrees >= 0 ? -3.2 : 3.2)
-                .offset(y: 1)
+            if spec.hasTopTape {
+                WashiTapeStrip(
+                    tint: spec.tapeTint,
+                    striped: spec.isStripedTape,
+                    angle: tiltDegrees >= 0 ? -2.4 : 2.1
+                )
+                .offset(y: -8)
+            }
         }
+        .padding(.top, spec.hasTopTape ? 8 : 2)
         .rotationEffect(.degrees(tiltDegrees))
     }
 
-    private var perforationLine: some View {
+    private func perforationLine(color: Color) -> some View {
         GeometryReader { geo in
             Path { path in
                 path.move(to: CGPoint(x: 0, y: 0.5))
                 path.addLine(to: CGPoint(x: geo.size.width, y: 0.5))
             }
-            .stroke(
-                theme.palette.cardBorder.opacity(0.7),
-                style: StrokeStyle(lineWidth: 1.1, dash: [5, 4])
-            )
+            .stroke(color.opacity(0.55), style: StrokeStyle(lineWidth: 1.1, dash: [5, 4]))
         }
-        .frame(height: 1)
+        .frame(height: 1.5)
     }
 
-    private var verticalPerforation: some View {
+    private func verticalPerforation(color: Color) -> some View {
         GeometryReader { geo in
             Path { path in
                 path.move(to: CGPoint(x: 0.5, y: 0))
                 path.addLine(to: CGPoint(x: 0.5, y: geo.size.height))
             }
-            .stroke(
-                theme.palette.cardBorder.opacity(0.65),
-                style: StrokeStyle(lineWidth: 1.1, dash: [4, 3])
-            )
+            .stroke(color.opacity(0.55), style: StrokeStyle(lineWidth: 1.1, dash: [4, 3]))
         }
     }
 
     private var categoryHeader: String {
-        if ticket.category == .train && ticket.subtitle.isEmpty {
-            return "RAILWAY TICKET"
-        }
-        return ticket.subtitle.isEmpty ? L10n.ticketCategory(ticket.category) : ticket.subtitle
+        let cat = L10n.ticketCategory(ticket.category)
+        let pref = ticket.prefectureCode.flatMap { PrefectureCatalog.prefecture(code: $0)?.shortName } ?? ""
+        return pref.isEmpty ? cat : "\(cat) · \(pref)"
     }
 
     private var detailLine: String {
-        var parts = [EXIFDate.dayString(ticket.date)]
-        if let code = ticket.prefectureCode, let pref = PrefectureCatalog.prefecture(code: code) {
-            parts.append(pref.shortName)
-        }
+        var parts: [String] = []
+        if !ticket.subtitle.isEmpty { parts.append(ticket.subtitle) }
         if let amount = ticket.amountJPY { parts.append("¥\(amount)") }
+        if parts.isEmpty { parts.append(EXIFDate.dayString(ticket.date)) }
         return parts.joined(separator: " · ")
+    }
+}
+
+// MARK: - Live Framed Ticket Stage (shared by live viewfinder & captured review)
+
+private struct TicketCornerBrackets: View {
+    var color: Color = .white
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            let len: CGFloat = 22
+            let inset: CGFloat = 14
+            Path { p in
+                // Top-left
+                p.move(to: CGPoint(x: inset, y: inset + len))
+                p.addLine(to: CGPoint(x: inset, y: inset))
+                p.addLine(to: CGPoint(x: inset + len, y: inset))
+                // Top-right
+                p.move(to: CGPoint(x: w - inset - len, y: inset))
+                p.addLine(to: CGPoint(x: w - inset, y: inset))
+                p.addLine(to: CGPoint(x: w - inset, y: inset + len))
+                // Bottom-left
+                p.move(to: CGPoint(x: inset, y: h - inset - len))
+                p.addLine(to: CGPoint(x: inset, y: h - inset))
+                p.addLine(to: CGPoint(x: inset + len, y: h - inset))
+                // Bottom-right
+                p.move(to: CGPoint(x: w - inset - len, y: h - inset))
+                p.addLine(to: CGPoint(x: w - inset, y: h - inset))
+                p.addLine(to: CGPoint(x: w - inset, y: h - inset - len))
+            }
+            .stroke(color.opacity(0.88), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+            .shadow(color: Color.black.opacity(0.35), radius: 2, y: 1)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+private struct FramedTicketStage<WindowContent: View>: View {
+    @EnvironmentObject private var theme: ThemeManager
+    let borderStyle: TicketBorderStyle
+    let category: TicketCategory
+    let title: String
+    let date: Date
+    @ViewBuilder let windowContent: () -> WindowContent
+
+    var body: some View {
+        let spec = TicketBorderVisual.spec(for: borderStyle, category: category, palette: theme.palette)
+        let shape = TicketStubShape(
+            cornerRadius: 18,
+            notchRadius: spec.hasNotches ? 10 : 0,
+            notchRatio: 0.74
+        )
+
+        ZStack(alignment: .top) {
+            VStack(spacing: 0) {
+                windowContent()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .stroke(spec.outerStroke.opacity(0.4), lineWidth: 1)
+                    )
+                    .padding(.horizontal, 15)
+                    .padding(.top, 18)
+                    .padding(.bottom, 11)
+
+                GeometryReader { geo in
+                    Path { path in
+                        path.move(to: CGPoint(x: 0, y: 0.5))
+                        path.addLine(to: CGPoint(x: geo.size.width, y: 0.5))
+                    }
+                    .stroke(spec.outerStroke.opacity(0.55), style: StrokeStyle(lineWidth: 1.1, dash: [5, 4]))
+                }
+                .frame(height: 1.5)
+                .padding(.horizontal, 15)
+
+                HStack(alignment: .center, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L10n.ticketCategory(category))
+                            .font(.system(size: 10, weight: .heavy, design: .rounded))
+                            .foregroundStyle(spec.stampTint.opacity(0.88))
+                        Text(title.isEmpty ? L10n.homeTickets : title)
+                            .font(.system(size: 15, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Color(hex: "#3E3028"))
+                            .lineLimit(1)
+                        Text(EXIFDate.dayString(date))
+                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                            .foregroundStyle(Color(hex: "#7A6A5E"))
+                    }
+                    Spacer(minLength: 6)
+                    TicketCornerStamp(date: date, tint: spec.stampTint, style: borderStyle)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 9)
+                .padding(.bottom, 13)
+            }
+            .background(shape.fill(spec.paperColor))
+            .overlay(
+                shape.stroke(
+                    spec.outerStroke.opacity(0.92),
+                    style: spec.isDashedBorder
+                        ? StrokeStyle(lineWidth: 1.5, dash: [5, 3])
+                        : StrokeStyle(lineWidth: 1.45)
+                )
+            )
+            .overlay {
+                if spec.hasDoubleFrame {
+                    shape
+                        .inset(by: 5)
+                        .stroke(spec.innerStroke.opacity(0.75), lineWidth: 1)
+                }
+            }
+            .overlay {
+                if spec.hasCornerDots {
+                    VStack {
+                        HStack {
+                            Circle().fill(spec.innerStroke).frame(width: 6.5, height: 6.5)
+                            Spacer()
+                            Circle().fill(spec.innerStroke).frame(width: 6.5, height: 6.5)
+                        }
+                        Spacer()
+                        HStack {
+                            Circle().fill(spec.innerStroke).frame(width: 6.5, height: 6.5)
+                            Spacer()
+                            Circle().fill(spec.innerStroke).frame(width: 6.5, height: 6.5)
+                        }
+                    }
+                    .padding(9)
+                    .allowsHitTesting(false)
+                }
+            }
+            .shadow(color: Color.black.opacity(0.14), radius: 10, y: 5)
+
+            if spec.hasTopTape {
+                WashiTapeStrip(tint: spec.tapeTint, striped: spec.isStripedTape, angle: -2.0, width: 84, height: 18)
+                    .offset(y: -8)
+            }
+        }
+        .padding(.top, 8)
+    }
+}
+
+// MARK: - Live Camera Framed Ticket Capture View
+
+struct TicketCameraCaptureView: View {
+    @EnvironmentObject private var store: LocalStore
+    @EnvironmentObject private var theme: ThemeManager
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+
+    var initialPhoto: UIImage?
+
+    @StateObject private var camera = LiveCameraController()
+    @State private var borderStyle: TicketBorderStyle = .vintageRail
+    @State private var category: TicketCategory = .train
+    @State private var title: String = ""
+    @State private var note: String = ""
+    @State private var date: Date = Date()
+
+    @State private var originalPhoto: UIImage?
+    @State private var croppedPhoto: UIImage?
+    @State private var useAutoCrop = true
+    @State private var didDetectBorder = false
+    @State private var isCropping = false
+    @State private var showLibrary = false
+    @State private var hasLoadedInitial = false
+
+    private var showsLiveCamera: Bool {
+        originalPhoto == nil
+    }
+
+    private var effectivePhoto: UIImage? {
+        if useAutoCrop, let croppedPhoto {
+            return croppedPhoto
+        }
+        return originalPhoto
+    }
+
+    var body: some View {
+        ZStack {
+            AppCanvas()
+                .allowsHitTesting(false)
+
+            VStack(spacing: 10) {
+                topBar
+
+                FramedTicketStage(
+                    borderStyle: borderStyle,
+                    category: category,
+                    title: title,
+                    date: date
+                ) {
+                    viewfinderContent
+                }
+                .frame(maxWidth: .infinity)
+                .frame(maxHeight: showsLiveCamera ? 430 : 340)
+                .animation(.spring(response: 0.28, dampingFraction: 0.85), value: borderStyle)
+
+                borderPickerStrip
+
+                if showsLiveCamera {
+                    liveCameraControls
+                } else {
+                    reviewAndSaveControls
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
+        }
+        .onAppear {
+            if !hasLoadedInitial {
+                hasLoadedInitial = true
+                if let initialPhoto {
+                    handleCapturedPhoto(initialPhoto)
+                }
+            }
+            camera.updateBeauty(.off)
+            if showsLiveCamera {
+                camera.start()
+            }
+        }
+        .onDisappear {
+            camera.stop()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                if showsLiveCamera { camera.start() }
+            } else {
+                camera.stop()
+            }
+        }
+        .onChange(of: showsLiveCamera) { live in
+            if live {
+                camera.start()
+            } else {
+                camera.stop()
+            }
+        }
+        .sheet(isPresented: $showLibrary) {
+            LibraryPicker { data in
+                showLibrary = false
+                if let imported = PhotoImportService.makeImportedPhoto(data: data) {
+                    handleCapturedPhoto(imported.image)
+                }
+            } onCancel: {
+                showLibrary = false
+            }
+            .ignoresSafeArea()
+        }
+    }
+
+    private var topBar: some View {
+        HStack {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 15, weight: .heavy))
+                    .foregroundStyle(theme.palette.textTitle)
+                    .frame(width: 38, height: 38)
+                    .background(Circle().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg))
+                    .overlay(Circle().stroke(theme.palette.cardBorder.opacity(0.7), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.commonCancel)
+
+            Spacer()
+
+            Text(L10n.ticketCameraTitle)
+                .font(.system(size: 18, weight: .heavy, design: .rounded))
+                .foregroundStyle(theme.palette.textTitle)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg.opacity(0.88)))
+                .overlay(Capsule().stroke(theme.palette.cardBorder.opacity(0.6), lineWidth: 1))
+
+            Spacer()
+
+            if showsLiveCamera && camera.canSwitchCamera && camera.status == .running {
+                Button {
+                    camera.switchCamera()
+                } label: {
+                    Image(systemName: "arrow.triangle.2.circlepath.camera")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(theme.palette.textTitle)
+                        .frame(width: 38, height: 38)
+                        .background(Circle().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg))
+                        .overlay(Circle().stroke(theme.palette.cardBorder.opacity(0.7), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.captureSwitchCamera)
+            } else if !showsLiveCamera {
+                Button {
+                    retakePhoto()
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(theme.palette.textTitle)
+                        .frame(width: 38, height: 38)
+                        .background(Circle().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg))
+                        .overlay(Circle().stroke(theme.palette.cardBorder.opacity(0.7), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.captureRetake)
+            } else {
+                Color.clear.frame(width: 38, height: 38)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var viewfinderContent: some View {
+        ZStack {
+            if let photo = effectivePhoto {
+                Color.black.opacity(0.05)
+                Image(uiImage: photo)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                switch camera.status {
+                case .running:
+                    if let live = camera.previewImage {
+                        Image(uiImage: live)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        CameraFeedView(session: camera.session)
+                    }
+                    TicketCornerBrackets()
+                    VStack {
+                        Spacer()
+                        Text(L10n.ticketAlignHint)
+                            .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(Color.black.opacity(0.45)))
+                            .padding(.bottom, 10)
+                    }
+                case .denied:
+                    unavailableView(message: L10n.captureCameraDenied, showSettings: true)
+                case .unavailable:
+                    unavailableView(message: L10n.captureNoCamera, showSettings: false)
+                case .idle:
+                    Color(hex: "#2F2924")
+                    ProgressView().tint(.white)
+                }
+            }
+
+            if isCropping {
+                HStack(spacing: 6) {
+                    ProgressView().tint(.white)
+                    Text(L10n.ticketCropping)
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(Capsule().fill(Color.black.opacity(0.55)))
+            } else if !showsLiveCamera && didDetectBorder {
+                VStack {
+                    HStack {
+                        Spacer()
+                        Button {
+                            useAutoCrop.toggle()
+                        } label: {
+                            Label(
+                                L10n.ticketAutoCrop,
+                                systemImage: useAutoCrop ? "checkmark.circle.fill" : "circle"
+                            )
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(
+                                Capsule().fill(useAutoCrop ? theme.palette.primaryButtonBottom.opacity(0.92) : Color.black.opacity(0.55))
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .padding(8)
+                    }
+                    Spacer()
+                }
+            }
+        }
+    }
+
+    private func unavailableView(message: String, showSettings: Bool) -> some View {
+        ZStack {
+            Color(hex: "#3A332C")
+            VStack(spacing: 10) {
+                Image(systemName: "ticket.fill")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.85))
+                Text(message)
+                    .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 14)
+                Button {
+                    showLibrary = true
+                } label: {
+                    Text(L10n.ticketActionLibrary)
+                        .font(.system(size: 12, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(theme.palette.primaryButtonBottom))
+                }
+                .buttonStyle(.plain)
+                if showSettings, let url = URL(string: UIApplication.openSettingsURLString) {
+                    Button {
+                        UIApplication.shared.open(url)
+                    } label: {
+                        Text(L10n.captureOpenSettings)
+                            .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white.opacity(0.9))
+                            .underline()
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var borderPickerStrip: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack {
+                Text(L10n.ticketBorderSection)
+                    .font(.system(size: 12.5, weight: .heavy, design: .rounded))
+                    .foregroundStyle(theme.palette.textPrimary)
+                Spacer()
+                Text(L10n.captureKinds(TicketBorderStyle.allCases.count))
+                    .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                    .foregroundStyle(theme.palette.textSecondary)
+            }
+            HStack(spacing: 8) {
+                ForEach(TicketBorderStyle.allCases) { style in
+                    TicketBorderThumbnail(
+                        style: style,
+                        category: category,
+                        selected: borderStyle == style
+                    ) {
+                        borderStyle = style
+                    }
+                }
+            }
+        }
+        .padding(11)
+        .themedCard(radius: 18)
+    }
+
+    private var liveCameraControls: some View {
+        HStack {
+            Button {
+                showLibrary = true
+            } label: {
+                Image(systemName: "photo.on.rectangle")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(theme.palette.textTitle)
+                    .frame(width: 48, height: 48)
+                    .background(Circle().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg))
+                    .overlay(Circle().stroke(theme.palette.cardBorder, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L10n.ticketActionLibrary)
+
+            Spacer()
+
+            Button {
+                snapTicketPhoto()
+            } label: {
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .frame(width: 62, height: 62)
+                        .overlay(Circle().stroke(Color.white, lineWidth: 3.5))
+                        .shadow(color: theme.palette.primaryButtonShadow.opacity(0.35), radius: 6, y: 3)
+                    if camera.isCapturing {
+                        ProgressView().tint(.white)
+                    } else {
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .disabled(camera.isCapturing)
+            .accessibilityLabel(L10n.ticketActionCamera)
+
+            Spacer()
+
+            Menu {
+                ForEach(TicketCategory.allCases) { item in
+                    Button {
+                        category = item
+                    } label: {
+                        Label(
+                            L10n.ticketCategory(item),
+                            systemImage: category == item ? "checkmark" : categorySymbol(item)
+                        )
+                    }
+                }
+            } label: {
+                VStack(spacing: 2) {
+                    Image(systemName: categorySymbol(category))
+                        .font(.system(size: 15, weight: .bold))
+                    Text(L10n.ticketCategory(category))
+                        .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
+                }
+                .foregroundStyle(theme.palette.textTitle)
+                .frame(width: 56, height: 48)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(theme.palette.cardBorder, lineWidth: 1)
+                )
+            }
+        }
+        .padding(.top, 2)
+    }
+
+    private var reviewAndSaveControls: some View {
+        VStack(spacing: 9) {
+            VStack(spacing: 8) {
+                TextField(L10n.ticketTitlePlaceholder, text: $title)
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(theme.palette.cardBgSecondary))
+
+                HStack(spacing: 6) {
+                    ForEach(TicketCategory.allCases) { item in
+                        let on = category == item
+                        Button {
+                            category = item
+                        } label: {
+                            Text(L10n.ticketCategory(item))
+                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .foregroundStyle(on ? .white : theme.palette.textPrimary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(on ? theme.palette.primaryButtonBottom : theme.palette.cardBgSecondary))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                TextField(L10n.ticketNotePlaceholder, text: $note)
+                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(theme.palette.cardBgSecondary))
+            }
+            .padding(10)
+            .themedCard(radius: 16)
+
+            HStack(spacing: 10) {
+                Button {
+                    retakePhoto()
+                } label: {
+                    Label(L10n.captureRetake, systemImage: "arrow.counterclockwise")
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundStyle(theme.palette.textTitle)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(theme.palette.cardBorder, lineWidth: 1.2)
+                        )
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    saveTicket()
+                } label: {
+                    Label(L10n.ticketSaveToFolder, systemImage: "checkmark.circle.fill")
+                        .font(.system(size: 14, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(
+                                    LinearGradient(
+                                        colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                                .shadow(color: theme.palette.primaryButtonShadow.opacity(0.35), radius: 5, y: 3)
+                        )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func categorySymbol(_ category: TicketCategory) -> String {
+        switch category {
+        case .train: return "tram.fill"
+        case .shrine: return "building.columns.fill"
+        case .cafe: return "cup.and.saucer.fill"
+        case .other: return "ticket.fill"
+        }
+    }
+
+    private func snapTicketPhoto() {
+        guard camera.status == .running else {
+            if camera.status == .idle { camera.start() }
+            return
+        }
+        camera.capturePhoto { image in
+            guard let image else { return }
+            let clean = PhotoImportService.downscaled(image, maxDimension: 2000)
+            handleCapturedPhoto(clean)
+        }
+    }
+
+    private func retakePhoto() {
+        originalPhoto = nil
+        croppedPhoto = nil
+        didDetectBorder = false
+        useAutoCrop = true
+        isCropping = false
+    }
+
+    private func handleCapturedPhoto(_ image: UIImage) {
+        originalPhoto = image
+        croppedPhoto = nil
+        didDetectBorder = false
+        useAutoCrop = true
+        isCropping = true
+
+        Task {
+            let result = await TicketCropper.detectAndCrop(image)
+            await MainActor.run {
+                isCropping = false
+                if result.didCrop {
+                    croppedPhoto = result.image
+                    didDetectBorder = true
+                    useAutoCrop = true
+                } else {
+                    croppedPhoto = nil
+                    didDetectBorder = false
+                    useAutoCrop = false
+                }
+            }
+        }
+    }
+
+    private func saveTicket() {
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let stub = TicketStub(
+            id: UUID(),
+            title: trimmedTitle.isEmpty ? L10n.ticketCategory(category) : trimmedTitle,
+            subtitle: "",
+            category: category,
+            date: date,
+            prefectureCode: nil,
+            amountJPY: nil,
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines),
+            photoRelativePath: nil,
+            linkedEntryID: nil,
+            iconAssetName: nil,
+            isDemo: false,
+            borderStyle: borderStyle
+        )
+        try? store.addTicket(stub, photo: effectivePhoto)
+        dismiss()
     }
 }
 
@@ -319,12 +1288,17 @@ struct DecorativeTicketCard: View {
 struct TicketFolderView: View {
     /// When shown directly as a bottom-tab root, there is nothing to go back to.
     var isRootTab: Bool = false
+
     private enum TicketSheet: String, Identifiable {
         case detail
         case editor
         case library
-        case camera
         var id: String { rawValue }
+    }
+
+    private struct CameraLaunch: Identifiable {
+        let id = UUID()
+        let initialPhoto: UIImage?
     }
 
     @EnvironmentObject private var store: LocalStore
@@ -332,9 +1306,9 @@ struct TicketFolderView: View {
     @EnvironmentObject private var language: AppLanguage
     @State private var filter: TicketCategory?
     @State private var activeSheet: TicketSheet?
+    @State private var cameraLaunch: CameraLaunch?
     @State private var viewing: TicketStub?
     @State private var editing: TicketStub?
-    @State private var pendingPhoto: UIImage?
 
     private var visible: [TicketStub] {
         store.tickets.filter { filter == nil || $0.category == filter }
@@ -369,11 +1343,7 @@ struct TicketFolderView: View {
                         }
                         HStack(spacing: 10) {
                             Button {
-                                if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                                    activeSheet = .camera
-                                } else {
-                                    activeSheet = .library
-                                }
+                                cameraLaunch = CameraLaunch(initialPhoto: nil)
                             } label: {
                                 Label(L10n.ticketActionCamera, systemImage: "camera.fill")
                                     .font(.system(size: 14, weight: .heavy, design: .rounded))
@@ -394,14 +1364,13 @@ struct TicketFolderView: View {
                                     .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityIdentifier("ticket.action.camera")
 
                             Button {
                                 activeSheet = .library
                             } label: {
-                                Label(L10n.ticketActionLibrary, systemImage: "photo.on.rectangle.angled")
+                                Label(L10n.ticketActionLibrary, systemImage: "photo.on.rectangle")
                                     .font(.system(size: 14, weight: .heavy, design: .rounded))
-                                    .foregroundStyle(theme.palette.primaryButtonBottom)
+                                    .foregroundStyle(theme.palette.textTitle)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 13)
                                     .background(
@@ -410,46 +1379,57 @@ struct TicketFolderView: View {
                                     )
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                            .stroke(theme.palette.primaryButtonBottom.opacity(0.75), lineWidth: 1.6)
+                                            .stroke(theme.palette.primaryButtonBottom.opacity(0.45), lineWidth: 1.4)
                                     )
                                     .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                             }
                             .buttonStyle(.plain)
-                            .accessibilityIdentifier("ticket.action.library")
                         }
                     }
                     .padding(14)
                     .themedCard(radius: 18)
-                    ForEach(Array(visible.enumerated()), id: \.element.id) { index, ticket in
-                        let angle = Self.tiltAngles[index % Self.tiltAngles.count]
-                        let photo = store.image(relativePath: ticket.photoRelativePath)
-                        Button {
-                            viewing = ticket
-                            activeSheet = .detail
-                        } label: {
-                            DecorativeTicketCard(
-                                ticket: ticket,
-                                photo: photo,
-                                tiltDegrees: angle,
-                                isDetail: false
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.vertical, 2)
-                    }
 
                     if visible.isEmpty {
-                        Text(L10n.ticketEmpty)
-                            .foregroundStyle(theme.palette.textSecondary)
+                        VStack(spacing: 10) {
+                            CatAvatarView(size: 64)
+                            Text(L10n.ticketEmpty)
+                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                                .foregroundStyle(theme.palette.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(30)
+                        .themedCard(radius: 20)
+                    } else {
+                        ForEach(Array(visible.enumerated()), id: \.element.id) { index, ticket in
+                            Button {
+                                viewing = ticket
+                                activeSheet = .detail
+                            } label: {
+                                DecorativeTicketCard(
+                                    ticket: ticket,
+                                    photo: store.image(relativePath: ticket.photoRelativePath),
+                                    tiltDegrees: Self.tiltAngles[index % Self.tiltAngles.count],
+                                    isDetail: false
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu {
+                                Button(L10n.ticketEdit) {
+                                    editing = ticket
+                                    activeSheet = .editor
+                                }
+                                Button(L10n.commonDelete, role: .destructive) {
+                                    try? store.deleteTicket(id: ticket.id)
+                                }
+                            }
+                        }
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+                .padding(.bottom, 30)
             }
         }
-        .navigationBarHidden(true)
-        .toolbarBackground(.hidden, for: .navigationBar)
         .sheet(item: $activeSheet) { sheet in
             Group {
                 switch sheet {
@@ -460,7 +1440,6 @@ struct TicketFolderView: View {
                             onEdit: { target in
                                 activeSheet = nil
                                 editing = target
-                                pendingPhoto = nil
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                                     activeSheet = .editor
                                 }
@@ -468,21 +1447,15 @@ struct TicketFolderView: View {
                         )
                     }
                 case .editor:
-                    TicketEditorView(existing: editing, initialPhoto: pendingPhoto)
+                    TicketEditorView(existing: editing, initialPhoto: nil)
                 case .library:
                     LibraryPicker { data in
                         activeSheet = nil
                         if let photo = PhotoImportService.makeImportedPhoto(data: data) {
-                            startTicket(photo: photo.image)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                                cameraLaunch = CameraLaunch(initialPhoto: photo.image)
+                            }
                         }
-                    } onCancel: {
-                        activeSheet = nil
-                    }
-                    .ignoresSafeArea()
-                case .camera:
-                    CameraPicker { image, _ in
-                        activeSheet = nil
-                        startTicket(photo: PhotoImportService.downscaled(PhotoImportService.upright(image), maxDimension: 2000))
                     } onCancel: {
                         activeSheet = nil
                     }
@@ -493,26 +1466,11 @@ struct TicketFolderView: View {
             .environmentObject(theme)
             .environmentObject(language)
         }
-    }
-
-    private func startTicket(photo: UIImage) {
-        editing = TicketStub(
-            id: UUID(),
-            title: "",
-            subtitle: "",
-            category: .other,
-            date: Date(),
-            prefectureCode: nil,
-            amountJPY: nil,
-            note: "",
-            photoRelativePath: nil,
-            linkedEntryID: nil,
-            iconAssetName: nil,
-            isDemo: false
-        )
-        pendingPhoto = photo
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            activeSheet = .editor
+        .fullScreenCover(item: $cameraLaunch) { launch in
+            TicketCameraCaptureView(initialPhoto: launch.initialPhoto)
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
         }
     }
 
@@ -588,7 +1546,7 @@ struct TicketDetailSheet: View {
     }
 }
 
-// MARK: - Ticket Editor with Auto-Crop
+// MARK: - Ticket Editor with Auto-Crop & Border Style Picker
 
 struct TicketEditorView: View {
     private enum EditorPhotoSheet: String, Identifiable {
@@ -606,6 +1564,7 @@ struct TicketEditorView: View {
     @State private var title = ""
     @State private var subtitle = ""
     @State private var category: TicketCategory = .train
+    @State private var borderStyle: TicketBorderStyle = .vintageRail
     @State private var date = Date()
     @State private var prefectureCode = ""
     @State private var amount = ""
@@ -613,15 +1572,15 @@ struct TicketEditorView: View {
 
     @State private var originalPhoto: UIImage?
     @State private var croppedPhoto: UIImage?
-    @State private var didDetectBorder = false
     @State private var useAutoCrop = true
+    @State private var didDetectBorder = false
     @State private var isCropping = false
     @State private var cropStatusMessage: String?
     @State private var photoSheet: EditorPhotoSheet?
     @State private var hasLoaded = false
 
     private var effectivePhoto: UIImage? {
-        if useAutoCrop, didDetectBorder, let croppedPhoto {
+        if useAutoCrop, let croppedPhoto {
             return croppedPhoto
         }
         return originalPhoto
@@ -630,17 +1589,18 @@ struct TicketEditorView: View {
     private var previewStub: TicketStub {
         TicketStub(
             id: existing?.id ?? UUID(),
-            title: title.isEmpty ? L10n.homeTickets : title,
+            title: title.isEmpty ? L10n.ticketCategory(category) : title,
             subtitle: subtitle,
             category: category,
             date: date,
             prefectureCode: prefectureCode.isEmpty ? nil : prefectureCode,
-            amountJPY: Int(amount.filter(\.isNumber)),
+            amountJPY: Int(amount),
             note: note,
             photoRelativePath: existing?.photoRelativePath,
             linkedEntryID: existing?.linkedEntryID,
             iconAssetName: existing?.iconAssetName,
-            isDemo: existing?.isDemo ?? false
+            isDemo: false,
+            borderStyle: borderStyle
         )
     }
 
@@ -653,23 +1613,26 @@ struct TicketEditorView: View {
                             Button {
                                 photoSheet = .camera
                             } label: {
-                                Label(L10n.ticketCamera, systemImage: "camera")
+                                Label(L10n.ticketCamera, systemImage: "camera.fill")
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedProminent)
+                            .tint(theme.palette.primaryButtonBottom)
                         }
                         Button {
                             photoSheet = .library
                         } label: {
                             Label(L10n.captureLibrary, systemImage: "photo.on.rectangle")
+                                .font(.system(size: 13, weight: .bold, design: .rounded))
                         }
                         .buttonStyle(.bordered)
                     }
 
                     if isCropping {
-                        HStack(spacing: 10) {
+                        HStack(spacing: 8) {
                             ProgressView()
                             Text(L10n.ticketCropping)
-                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .font(.system(size: 12, weight: .medium, design: .rounded))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -696,8 +1659,23 @@ struct TicketEditorView: View {
                     }
                 }
 
+                Section(L10n.ticketBorderSection) {
+                    HStack(spacing: 8) {
+                        ForEach(TicketBorderStyle.allCases) { style in
+                            TicketBorderThumbnail(
+                                style: style,
+                                category: category,
+                                selected: borderStyle == style
+                            ) {
+                                borderStyle = style
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+
                 Section {
-                    TextField(L10n.ticketTitle, text: $title)
+                    TextField(L10n.ticketTitlePlaceholder, text: $title)
                     TextField(L10n.editorNotes, text: $subtitle)
                     Picker(L10n.ticketAll, selection: $category) {
                         ForEach(TicketCategory.allCases) { item in
@@ -713,25 +1691,16 @@ struct TicketEditorView: View {
                     }
                     TextField(L10n.editorCost, text: $amount)
                         .keyboardType(.numberPad)
-                    TextField(L10n.editorNotes, text: $note)
+                    TextField(L10n.ticketNotePlaceholder, text: $note)
                 }
             }
-            .navigationTitle(L10n.ticketAdd)
+            .navigationTitle(existing == nil ? L10n.ticketAdd : L10n.ticketEdit)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.commonCancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.commonSave) { save() }
-                        .disabled(isCropping)
-                }
-                if existing != nil, store.tickets.contains(where: { $0.id == existing?.id }) {
-                    ToolbarItem(placement: .bottomBar) {
-                        Button(L10n.commonDelete, role: .destructive) {
-                            if let existing { store.deleteTicket(id: existing.id) }
-                            dismiss()
-                        }
-                    }
                 }
             }
             .onAppear(perform: load)
@@ -740,8 +1709,8 @@ struct TicketEditorView: View {
                 case .library:
                     LibraryPicker { data in
                         photoSheet = nil
-                        if let imported = PhotoImportService.makeImportedPhoto(data: data)?.image {
-                            handleNewPhoto(imported)
+                        if let imported = PhotoImportService.makeImportedPhoto(data: data) {
+                            handleNewPhoto(imported.image)
                         }
                     } onCancel: {
                         photoSheet = nil
@@ -768,6 +1737,7 @@ struct TicketEditorView: View {
             title = existing.title
             subtitle = existing.subtitle
             category = existing.category
+            borderStyle = existing.resolvedBorderStyle
             date = existing.date
             prefectureCode = existing.prefectureCode ?? ""
             amount = existing.amountJPY.map(String.init) ?? ""
