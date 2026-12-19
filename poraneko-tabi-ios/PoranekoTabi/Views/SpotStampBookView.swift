@@ -732,6 +732,14 @@ struct SpotCardRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .overlay(alignment: .topTrailing) {
+                if let checkIn {
+                    VermilionCatHankoStamp(date: checkIn.checkedAt, size: 56)
+                        .padding(.trailing, spot.category == .classic ? 48 : 64)
+                        .offset(y: 4)
+                        .allowsHitTesting(false)
+                }
+            }
             .contentShape(Rectangle())
             .onTapGesture {
                 onOpenDetail()
@@ -797,60 +805,85 @@ struct SpotCardRow: View {
 
     @ViewBuilder
     private var stampThumbnail: some View {
-        if let linkedEntry {
+        let userPhoto: UIImage? = linkedEntry.flatMap { SpotPhotoLoader.userThumbnail(for: $0, store: store) }
+        let scenicPhoto: UIImage? = SpotPhotoLoader.scenicPhoto(for: spot.id)
+
+        if let linkedEntry, let userPhoto {
             Button {
                 onOpenLinkedEntry(linkedEntry.id)
             } label: {
                 ZStack(alignment: .bottomTrailing) {
-                    EntryPhoto(entry: linkedEntry)
-                        .frame(width: 56, height: 56)
-                        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    Image(uiImage: userPhoto)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 62, height: 62)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                .stroke(theme.palette.primaryButtonBottom.opacity(0.75), lineWidth: 1.5)
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(Color.white.opacity(0.95), lineWidth: 2)
                         )
-                    StickerGlyph(name: spot.category == .classic ? StickerCatalog.pinkStamp : StickerCatalog.goldStamp)
-                        .frame(width: 22, height: 22)
-                        .offset(x: 4, y: 4)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(theme.palette.primaryButtonBottom.opacity(0.85), lineWidth: 1.4)
+                        )
+                        .shadow(color: .black.opacity(0.11), radius: 4, y: 2)
+
+                    ZStack {
+                        Circle()
+                            .fill(
+                                LinearGradient(
+                                    colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 19, height: 19)
+                            .overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 8.5, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+                    .offset(x: 3, y: 3)
                 }
             }
             .buttonStyle(.plain)
-        } else if checkIn != nil {
+        } else if let scenicPhoto {
             Button(action: onOpenCheckIn) {
-                ZStack {
-                    Circle()
-                        .fill(theme.palette.accentPink.opacity(0.18))
-                        .frame(width: 56, height: 56)
-                        .overlay(
-                            Circle()
-                                .stroke(theme.palette.primaryButtonBottom.opacity(0.75), lineWidth: 1.6)
-                        )
-                    VStack(spacing: 1) {
-                        StickerGlyph(name: spot.category == .classic ? StickerCatalog.pinkStamp : StickerCatalog.goldStamp)
-                            .frame(width: 28, height: 28)
-                        Text(L10n.spotsBadgeStamped)
-                            .font(.system(size: 8.5, weight: .heavy, design: .rounded))
-                            .foregroundStyle(theme.palette.primaryButtonBottom)
-                    }
-                }
+                Image(uiImage: scenicPhoto)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 62, height: 62)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(Color.white.opacity(0.95), lineWidth: 2)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .stroke(theme.palette.cardBorder.opacity(0.6), lineWidth: 1)
+                    )
+                    .shadow(color: .black.opacity(0.09), radius: 4, y: 2)
             }
             .buttonStyle(.plain)
         } else {
             Button(action: onOpenCheckIn) {
                 ZStack {
-                    Circle()
-                        .fill(theme.palette.cardBgSecondary.opacity(0.7))
-                        .frame(width: 56, height: 56)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [theme.palette.cardBgSecondary, theme.palette.cardBg],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 62, height: 62)
                         .overlay(
-                            Circle()
-                                .stroke(
-                                    theme.palette.cardBorder,
-                                    style: StrokeStyle(lineWidth: 1.4, dash: [4, 3])
-                                )
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(theme.palette.cardBorder.opacity(0.8), lineWidth: 1.2)
                         )
                     Image(systemName: "pawprint.fill")
                         .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(theme.palette.textSecondary.opacity(0.45))
+                        .foregroundStyle(theme.palette.textSecondary.opacity(0.4))
                 }
             }
             .buttonStyle(.plain)

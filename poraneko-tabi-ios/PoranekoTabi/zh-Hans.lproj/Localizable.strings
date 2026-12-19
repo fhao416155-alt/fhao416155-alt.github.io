@@ -428,3 +428,6 @@
 /* === Build 23: Home Inline Cat Omikuji Stage === */
 "home.gacha.tapHint" = "点小猫或签筒，摇一支今日旅行签";
 "home.gacha.shakingCta" = "摇签中…";
+
+/* === Build 25: Spot Scenic Photos & Vermilion Cat Hanko === */
+"spots.hanko.stamped" = "已打卡";

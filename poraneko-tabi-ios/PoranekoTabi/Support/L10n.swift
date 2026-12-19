@@ -305,6 +305,7 @@ enum L10n {
     static var spotsBadgeClassic: String { tr("spots.badge.classic", "定番") }
     static var spotsBadgeLocal: String { tr("spots.badge.local", "地元推し") }
     static var spotsBadgeStamped: String { tr("spots.badge.stamped", "済") }
+    static var spotsHankoStamped: String { tr("spots.hanko.stamped", "済") }
     static var spotsBtnAddWishlist: String { tr("spots.btn.addWishlist", "行きたい") }
     static var spotsBtnInWishlist: String { tr("spots.btn.inWishlist", "行きたい済 ✓") }
     static var spotsBtnCheckIn: String { tr("spots.btn.checkIn", "スタンプ＆写真") }

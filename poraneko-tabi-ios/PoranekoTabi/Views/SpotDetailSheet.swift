@@ -129,8 +129,9 @@ struct SpotDetailSheet: View {
     // MARK: - 1. Compact Header Card
 
     private var headerCard: some View {
-        HStack(alignment: .center, spacing: 12) {
-            statusThumbnail
+        VStack(alignment: .leading, spacing: 12) {
+            heroPhotoBanner
+
             VStack(alignment: .leading, spacing: 6) {
                 Text(currentSpot.localizedName)
                     .font(.system(size: 19, weight: .heavy, design: .rounded))
@@ -174,7 +175,6 @@ struct SpotDetailSheet: View {
                     }
                 }
             }
-            Spacer(minLength: 0)
         }
         .padding(14)
         .background(
@@ -188,49 +188,78 @@ struct SpotDetailSheet: View {
     }
 
     @ViewBuilder
-    private var statusThumbnail: some View {
-        if let entry = linkedEntry, let img = store.image(for: entry, composited: true) {
-            Button {
-                dismiss()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                    onOpenLinkedEntry(entry.id)
-                }
-            } label: {
-                Image(uiImage: img)
+    private var heroPhotoBanner: some View {
+        let userPhoto: UIImage? = linkedEntry.flatMap { SpotPhotoLoader.userThumbnail(for: $0, store: store, maxPixelSize: 640) }
+        let scenicPhoto: UIImage? = SpotPhotoLoader.scenicPhoto(for: currentSpot.id)
+        let displayPhoto = userPhoto ?? scenicPhoto
+
+        ZStack(alignment: .bottomTrailing) {
+            if let displayPhoto {
+                let imageView = Image(uiImage: displayPhoto)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 62, height: 62)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 152)
+                    .clipped()
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(theme.palette.primaryButtonBottom, lineWidth: 1.8)
+                            .stroke(Color.white.opacity(0.9), lineWidth: 1.6)
                     )
+
+                if let entry = linkedEntry, userPhoto != nil {
+                    Button {
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                            onOpenLinkedEntry(entry.id)
+                        }
+                    } label: {
+                        imageView
+                            .overlay(alignment: .topLeading) {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "camera.fill")
+                                        .font(.system(size: 10, weight: .bold))
+                                    Text(L10n.spotDetailCheckedBadge)
+                                        .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+                                }
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 4)
+                                .background(
+                                    Capsule().fill(
+                                        LinearGradient(
+                                            colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                )
+                                .padding(10)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    imageView
+                }
+            } else {
+                let leadSeason = currentSpot.seasons.first ?? .allYear
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(leadSeason.softBackground)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 112)
+                    Text(leadSeason.emoji)
+                        .font(.system(size: 36))
+                }
             }
-            .buttonStyle(.plain)
-        } else if checkIn != nil {
-            ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(theme.palette.accentPink.opacity(0.18))
-                    .frame(width: 62, height: 62)
-                StickerGlyph(name: StickerCatalog.pinkStamp)
-                    .frame(width: 44, height: 44)
-            }
-        } else {
-            let leadSeason = currentSpot.seasons.first ?? .allYear
-            ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(leadSeason.softBackground)
-                    .frame(width: 62, height: 62)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(leadSeason.tintColor.opacity(0.3), lineWidth: 1)
-                    )
-                Text(leadSeason.emoji)
-                    .font(.system(size: 28))
+
+            if let checkIn {
+                VermilionCatHankoStamp(date: checkIn.checkedAt, size: 62, overPhoto: true)
+                    .padding(10)
+                    .allowsHitTesting(false)
             }
         }
     }
-
     // MARK: - 2. Season & Best Months Card
 
     private var seasonGuideCard: some View {

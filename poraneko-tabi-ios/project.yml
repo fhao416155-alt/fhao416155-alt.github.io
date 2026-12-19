@@ -26,6 +26,10 @@ targets:
           - Info.plist
           - "*.entitlements"
           - PrivacyInfo.xcprivacy
+          - Resources/SpotPhotos
+      - path: PoranekoTabi/Resources/SpotPhotos
+        type: folder
+        buildPhase: resources
       - path: Shared
     resources:
       - path: PoranekoTabi/PrivacyInfo.xcprivacy
