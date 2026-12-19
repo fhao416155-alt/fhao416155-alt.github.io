@@ -415,7 +415,7 @@ struct HomeView: View {
         let fills = [theme.palette.accentPink.opacity(0.25), theme.palette.accentGreen.opacity(0.25), theme.palette.accentGold.opacity(0.35)]
         let inks = [theme.palette.accentPink, theme.palette.accentGreen, theme.palette.textPrimary]
         return HStack(spacing: 6) {
-            ForEach(Array(tags.prefix(2).enumerated()), id: .offset) { index, tag in
+            ForEach(Array(tags.prefix(2).enumerated()), id: \.offset) { index, tag in
                 TagChip(text: L10n.mood(tag), fill: fills[index % fills.count], textColor: inks[index % inks.count])
             }
         }
