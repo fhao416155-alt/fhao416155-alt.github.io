@@ -416,3 +416,11 @@
 "home.gacha.subtitle" = "旅先に迷ったら、ねこにおみくじを引いてもらおう";
 "home.gacha.cta" = "引く";
 "spots.shortcut.reportSub" = "旅のまとめ画像";
+
+/* === Build 22: Cat Omikuji Shake Animation === */
+"gacha.tapToShake" = "おみくじ筒をタップして振ろう";
+"gacha.shaking" = "シャカシャカ振っています…";
+"gacha.stickOut" = "おみくじが出たよ！";
+"gacha.shakeBtn" = "筒を振って引く";
+"gacha.shakeAgainBtn" = "もう一回振る";
+"gacha.shrineBadge" = "今日の旅みくじ";

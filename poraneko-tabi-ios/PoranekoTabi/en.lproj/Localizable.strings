@@ -416,3 +416,11 @@
 "home.gacha.subtitle" = "Not sure where to go? Let the cat draw a Japan spot for you";
 "home.gacha.cta" = "Draw";
 "spots.shortcut.reportSub" = "Travel Poster";
+
+/* === Build 22: Cat Omikuji Shake Animation === */
+"gacha.tapToShake" = "Tap the box to shake";
+"gacha.shaking" = "Shaking the fortune box…";
+"gacha.stickOut" = "Your fortune is out!";
+"gacha.shakeBtn" = "Shake to Draw";
+"gacha.shakeAgainBtn" = "Shake Again";
+"gacha.shrineBadge" = "Today's Travel Fortune";

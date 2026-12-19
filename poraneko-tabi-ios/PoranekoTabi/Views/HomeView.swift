@@ -903,28 +903,28 @@ struct HomeView: View {
             showCatGacha = true
         } label: {
             HStack(alignment: .center, spacing: 12) {
-                // Cute travel cat badge
+                // Cute travel cat holding omikuji shaker badge
                 ZStack {
                     Circle()
                         .fill(
                             LinearGradient(
                                 colors: isDark
                                     ? [accentPrimary.opacity(0.32), theme.palette.accentPink.opacity(0.18)]
-                                    : [Color(hex: "#FFF1F7"), Color(hex: "#FFE4D6")],
+                                    : [Color(hex: "#FFF5EC"), Color(hex: "#FFE7D4")],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .frame(width: 54, height: 54)
+                        .frame(width: 58, height: 58)
                         .overlay(
                             Circle()
                                 .stroke(accentPrimary.opacity(isDark ? 0.45 : 0.28), lineWidth: 1.3)
                         )
 
-                    Image("sticker_cat_travel")
+                    Image("cat_omikuji_holder")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 44, height: 44)
+                        .frame(width: 50, height: 50)
                         .shadow(color: Color.black.opacity(0.1), radius: 3, y: 1.5)
                 }
 
@@ -933,25 +933,22 @@ struct HomeView: View {
                         .font(.system(size: 15.5, weight: .heavy, design: .rounded))
                         .foregroundStyle(paperInk)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.78)
+                        .minimumScaleFactor(0.85)
 
                     Text(L10n.homeGachaSubtitle)
-                        .font(.system(size: 11.5, weight: .semibold, design: .rounded))
-                        .foregroundStyle(paperInkSoft)
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundStyle(paperSubInk)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.leading)
                 }
 
                 Spacer(minLength: 4)
 
-                // Vibrant capsule CTA pill
                 HStack(spacing: 4) {
                     Text(L10n.homeGachaCta)
-                        .font(.system(size: 12.5, weight: .heavy, design: .rounded))
-                        .lineLimit(1)
+                        .font(.system(size: 13, weight: .heavy, design: .rounded))
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 11, weight: .heavy))
+                        .font(.system(size: 11.5, weight: .heavy))
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 13)
@@ -960,34 +957,37 @@ struct HomeView: View {
                     Capsule()
                         .fill(
                             LinearGradient(
-                                colors: [accentTop, accentPrimary],
+                                colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .shadow(color: accentPrimary.opacity(0.32), radius: 6, y: 3)
+                        .shadow(color: theme.palette.primaryButtonBottom.opacity(0.28), radius: 6, y: 3)
                 )
                 .fixedSize(horizontal: true, vertical: false)
             }
             .padding(.horizontal, 15)
-            .padding(.vertical, 16)
+            .padding(.vertical, 15)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(
                         LinearGradient(
                             colors: isDark
-                                ? [paperCardBg.opacity(0.96), accentPrimary.opacity(0.14)]
-                                : [Color.white.opacity(0.96), theme.palette.heroBannerTop.opacity(0.55)],
+                                ? [paperCardBg.opacity(0.97), paperCardBg.opacity(0.93)]
+                                : [Color(hex: "#FFFDF9").opacity(0.97), Color(hex: "#FFF6EB").opacity(0.95)],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )
                     )
-                    .shadow(color: accentPrimary.opacity(isDark ? 0.16 : 0.14), radius: 10, y: 4)
+                    .shadow(color: Color.black.opacity(isDark ? 0.22 : 0.09), radius: 12, y: 5)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(paperBorder.opacity(0.95), lineWidth: 1.4)
+                    .stroke(
+                        isDark ? paperBorder.opacity(0.9) : Color(hex: "#EADBC8").opacity(0.95),
+                        lineWidth: 1.4
+                    )
             )
             .overlay(alignment: .topLeading) {
                 Image("tape_pink")

@@ -452,6 +452,14 @@ enum L10n {
     static var homeGachaCta: String { tr("home.gacha.cta", "引く") }
     static var spotsShortcutReportSub: String { tr("spots.shortcut.reportSub", "旅のまとめ画像") }
 
+    // MARK: - Build 22: Cat Omikuji Shake Animation
+    static var gachaTapToShake: String { tr("gacha.tapToShake", "おみくじ筒をタップして振ろう") }
+    static var gachaShaking: String { tr("gacha.shaking", "シャカシャカ振っています…") }
+    static var gachaStickOut: String { tr("gacha.stickOut", "おみくじが出たよ！") }
+    static var gachaShakeBtn: String { tr("gacha.shakeBtn", "筒を振って引く") }
+    static var gachaShakeAgainBtn: String { tr("gacha.shakeAgainBtn", "もう一回振る") }
+    static var gachaShrineBadge: String { tr("gacha.shrineBadge", "今日の旅みくじ") }
+
     /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {
         AppLanguage.localizedBundle.localizedString(forKey: key, value: fallback, table: nil)

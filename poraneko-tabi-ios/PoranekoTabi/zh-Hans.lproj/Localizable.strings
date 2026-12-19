@@ -416,3 +416,11 @@
 "home.gacha.subtitle" = "纠结去哪玩？让小猫帮你抽一张日本目的地签吧";
 "home.gacha.cta" = "去抽签";
 "spots.shortcut.reportSub" = "旅行总结海报";
+
+/* === Build 22: Cat Omikuji Shake Animation === */
+"gacha.tapToShake" = "点一点签筒摇一摇";
+"gacha.shaking" = "咔嗒咔嗒摇签中…";
+"gacha.stickOut" = "好签来啦！";
+"gacha.shakeBtn" = "摇一摇抽签";
+"gacha.shakeAgainBtn" = "再摇一签";
+"gacha.shrineBadge" = "今日旅行签";
