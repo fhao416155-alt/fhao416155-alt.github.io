@@ -14,6 +14,17 @@ enum L10n {
     static var homeArchive: String { tr("home.archive", "すべての手帖") }
     static var homeEmptyTitle: String { tr("home.emptyTitle", "まだ思い出がありません") }
     static var homeEmptyBody: String { tr("home.emptyBody", "さつえいボタンで1まい目をのこそう♪") }
+    static var homeFootprintTitle: String { tr("home.footprintTitle", "にっぽん足あと手帖") }
+    static func homeFootprintCount(_ count: Int) -> String { String(format: tr("home.footprintCount", "%d/47 県達成"), count) }
+    static var homeStampSnap: String { tr("home.stampSnap", "撮る") }
+    static var homeStampNote: String { tr("home.stampNote", "残す") }
+    static var homePlaceholderPhoto: String { tr("home.placeholderPhoto", "1まい貼ろう") }
+    static var homeEmptyTicket: String { tr("home.emptyTicket", "きっぷを貼ろう") }
+    static func homeTicketPocketSub(_ count: Int) -> String { String(format: tr("home.ticketPocketSub", "%d まい・ポケット"), count) }
+    static func homeWishlistPocketSub(_ count: Int) -> String { String(format: tr("home.wishlistPocketSub", "%d か所"), count) }
+    static var homeRecentTickets: String { tr("home.recentTickets", "さいきんのきっぷ") }
+    static var homeViewTickets: String { tr("home.viewTickets", "きっぷ帳へ →") }
+    static func homeVisitedPlace(_ name: String) -> String { String(format: tr("home.visitedPlace", "行った・%@"), name) }
 
     static var tabJournal: String { tr("tab.journal", "手帖") }
     static var tabMap: String { tr("tab.map", "地図") }

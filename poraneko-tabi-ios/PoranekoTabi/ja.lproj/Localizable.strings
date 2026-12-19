@@ -196,3 +196,14 @@
 "ticket.border.shrineStamp" = "神社和風";
 "ticket.border.cafeScrap" = "カフェ手帳";
 "ticket.border.cleanStub" = "シンプル半券";
+"home.footprintTitle" = "にっぽん足あと手帖";
+"home.footprintCount" = "%d/47 県達成";
+"home.stampSnap" = "撮る";
+"home.stampNote" = "残す";
+"home.placeholderPhoto" = "1まい貼ろう";
+"home.emptyTicket" = "きっぷを貼ろう";
+"home.ticketPocketSub" = "%d まい・ポケット";
+"home.wishlistPocketSub" = "%d か所";
+"home.recentTickets" = "さいきんのきっぷ";
+"home.viewTickets" = "きっぷ帳へ →";
+"home.visitedPlace" = "行った・%@";

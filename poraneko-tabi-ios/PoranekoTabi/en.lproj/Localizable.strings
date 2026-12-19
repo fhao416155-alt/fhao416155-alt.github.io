@@ -196,3 +196,14 @@
 "ticket.border.shrineStamp" = "Shrine Washi";
 "ticket.border.cafeScrap" = "Café Scrap";
 "ticket.border.cleanStub" = "Clean Stub";
+"home.footprintTitle" = "Japan Footprint Journal";
+"home.footprintCount" = "%d/47 Lit";
+"home.stampSnap" = "Snap";
+"home.stampNote" = "Note";
+"home.placeholderPhoto" = "Snap & stick here";
+"home.emptyTicket" = "Stick a ticket here";
+"home.ticketPocketSub" = "%d stubs · Pocket";
+"home.wishlistPocketSub" = "%d places";
+"home.recentTickets" = "Recent Tickets";
+"home.viewTickets" = "All Tickets →";
+"home.visitedPlace" = "Visited · %@";

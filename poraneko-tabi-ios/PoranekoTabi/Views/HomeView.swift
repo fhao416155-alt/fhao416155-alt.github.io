@@ -31,30 +31,79 @@ struct HomeView: View {
     var onOpenSheet: (HomeSheet) -> Void = { _ in }
     var switchTab: (AppTab) -> Void
 
+    private let polaroidAspect: CGFloat = 1170.0 / 1440.0
+
+    private var isDark: Bool { theme.palette.isDark }
+    private var paperBg: Color { isDark ? Color(hex: "#1C243D") : Color(hex: "#FCF7EC") }
+    private var paperCardBg: Color { isDark ? Color(hex: "#253052") : Color(hex: "#FFFDF7") }
+    private var paperInk: Color { isDark ? Color(hex: "#F5EFE6") : Color(hex: "#4A3528") }
+    private var paperInkSoft: Color { isDark ? Color(hex: "#C5CBE2") : Color(hex: "#8A7360") }
+    private var paperBorder: Color { isDark ? Color.white.opacity(0.16) : Color(hex: "#E6D8C0") }
+
+    private var todayPrefix: String {
+        let formatter = DateFormatter()
+        formatter.locale = language.locale
+        switch language.effective {
+        case .zhHans:
+            formatter.dateFormat = "M月d日 EEE"
+        case .ja:
+            formatter.dateFormat = "M月d日(EEE)"
+        case .en:
+            formatter.dateFormat = "MMM d, EEE"
+        }
+        return formatter.string(from: Date())
+    }
+
+    private func shortDate(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy.MM.dd"
+        return formatter.string(from: date)
+    }
+
+    /// Up to 3 distinct entries for the Nooka collage desk: featured first, followed by the next two newest.
+    private var collageEntries: [JournalEntry] {
+        var result: [JournalEntry] = []
+        if let featured = store.featuredEntry {
+            result.append(featured)
+        }
+        for entry in store.entries where !result.contains(where: { $0.id == entry.id }) {
+            result.append(entry)
+            if result.count == 3 { break }
+        }
+        return result
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
-                AppCanvas()
+                NookaGridPaperBackground(isDark: isDark)
+                    .ignoresSafeArea()
                     .allowsHitTesting(false)
+
                 VStack(spacing: 0) {
                     header
-                        .padding(.horizontal, 18)
+                        .padding(.horizontal, 16)
                         .padding(.top, 8)
-                        .padding(.bottom, 8)
+                        .padding(.bottom, 10)
+                        .background(
+                            LinearGradient(
+                                colors: [paperBg, paperBg.opacity(0.94), paperBg.opacity(0)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                            .ignoresSafeArea(edges: .top)
+                        )
                         .zIndex(10)
-                    ScrollView {
+
+                    ScrollView(.vertical, showsIndicators: false) {
                         VStack(spacing: 14) {
-                            passportStrip
-                            if let entry = store.featuredEntry {
-                                featuredDesk(entry)
-                            } else {
-                                emptyDesk
-                            }
-                            toolsRow
+                            collageCanvas
+                            footprintJournalCard
+                            recentTicketsSection
                         }
-                        .padding(.horizontal, 18)
-                        .padding(.top, 2)
-                        .padding(.bottom, 28)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 4)
+                        .padding(.bottom, 36)
                     }
                     .scrollContentBackground(.hidden)
                     .background(Color.clear)
@@ -80,18 +129,33 @@ struct HomeView: View {
         .accessibilityIdentifier("screen.home")
     }
 
+    // MARK: - Top Journal Header
+
     private var header: some View {
-        HStack(alignment: .center, spacing: 10) {
-            CatAvatarView(size: 52)
+        HStack(alignment: .center, spacing: 11) {
+            CatAvatarView(size: 48)
+                .overlay(
+                    Circle()
+                        .stroke(paperBorder, lineWidth: 1.2)
+                )
+                .shadow(color: Color.black.opacity(0.06), radius: 3, y: 1.5)
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.homeTitle)
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundStyle(theme.palette.textTitle)
-                Text(L10n.homeSubtitle)
-                    .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundStyle(theme.palette.textSecondary)
+                    .font(.system(size: 24, weight: .bold, design: .serif))
+                    .foregroundStyle(paperInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                Text("\(todayPrefix) · \(L10n.homeSubtitle)")
+                    .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                    .foregroundStyle(paperInkSoft)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
             }
-            Spacer()
+
+            Spacer(minLength: 4)
+
             headerButton("bell.fill") { onOpenSheet(.notices) }
                 .accessibilityLabel(L10n.noticesTitle)
                 .accessibilityIdentifier("home.notices")
@@ -101,171 +165,205 @@ struct HomeView: View {
     private func headerButton(_ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(theme.palette.textTitle)
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(paperInk)
                 .frame(width: 40, height: 40)
                 .background(
-                    Circle().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                    Circle()
+                        .fill(paperCardBg.opacity(0.95))
+                        .shadow(color: Color.black.opacity(0.06), radius: 4, y: 2)
                 )
-                .overlay(Circle().stroke(theme.palette.cardBorder.opacity(0.7), lineWidth: 1))
-                .frame(width: 44, height: 44)
+                .overlay(Circle().stroke(paperBorder, lineWidth: 1.1))
                 .contentShape(Circle())
         }
         .buttonStyle(HeaderIconButtonStyle())
     }
 
-    // MARK: - Build 12: 旅猫制霸护照条 (compact passport strip)
+    // MARK: - Nooka Collage Canvas
 
-    private var passportStrip: some View {
-        let visited = store.visitedPrefectureCodes
-        let latest = store.entries.first
-        let name = latest?.prefectureCode.flatMap { PrefectureCatalog.prefecture(code: $0)?.shortName } ?? ""
-        let souvenir = latest?.prefectureCode.flatMap { PrefectureCatalog.prefecture(code: $0)?.localizedSouvenir }
-        return Button {
-            switchTab(.cat)
-        } label: {
-            ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [theme.palette.heroBannerTop, theme.palette.heroBannerBottom],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .stroke(theme.palette.heroBannerBorder, lineWidth: 1.4)
-                    )
-                HStack(spacing: 6) {
-                    CatMascotView(accessoryID: nil)
-                        .frame(width: 70, height: 70)
-                        .offset(y: 4)
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(visited.isEmpty ? L10n.heroEmpty : L10n.heroProgress(prefecture: name, count: visited.count))
-                            .font(.system(size: 16, weight: .heavy, design: .rounded))
-                            .foregroundStyle(theme.palette.heroBannerTitle)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        HStack(spacing: 6) {
-                            progressBar(value: CGFloat(visited.count) / 47)
-                            if let souvenir {
-                                HStack(spacing: 4) {
-                                    Text(L10n.heroNew)
-                                        .font(.system(size: 9, weight: .heavy, design: .rounded))
-                                        .foregroundStyle(.white)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(Capsule().fill(theme.palette.primaryButtonBottom))
-                                    Text(L10n.heroSticker(souvenir))
-                                        .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                                        .foregroundStyle(theme.palette.heroBannerSub)
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.7)
-                                }
-                                .layoutPriority(1)
-                            }
+    private var collageCanvas: some View {
+        let entries = collageEntries
+        let mainEntry = entries.indices.contains(0) ? entries[0] : nil
+        let secondEntry = entries.indices.contains(1) ? entries[1] : nil
+        let thirdEntry = entries.indices.contains(2) ? entries[2] : nil
+        let latestTicket = store.tickets.first
+
+        return Color.clear
+            .aspectRatio(358.0 / 576.0, contentMode: .fit)
+            .overlay {
+                GeometryReader { geo in
+                    let s = geo.size.width / 358.0
+
+                    ZStack(alignment: .topLeading) {
+                        // 1. Secondary Polaroid #2 (top-right, +3.5 deg)
+                        collageSecondaryPolaroid(entry: secondEntry, width: 144 * s, height: 177 * s, scale: s)
+                            .rotationEffect(.degrees(3.5))
+                            .position(x: 282 * s, y: 114 * s)
+                            .zIndex(2)
+
+                        // Blue washi tape on top of Polaroid #2
+                        stickerAsset("tape_blue", width: 58 * s, height: 17 * s)
+                            .rotationEffect(.degrees(-3))
+                            .position(x: 283 * s, y: 25 * s)
+                            .zIndex(3)
+
+                        // 2. Secondary Polaroid #3 (mid-right, -3 deg)
+                        collageSecondaryPolaroid(entry: thirdEntry, width: 140 * s, height: 172 * s, scale: s)
+                            .rotationEffect(.degrees(-3.0))
+                            .position(x: 284 * s, y: 302 * s)
+                            .zIndex(4)
+
+                        // Green washi tape on Polaroid #3 top-right corner
+                        stickerAsset("tape_green", width: 52 * s, height: 15 * s)
+                            .rotationEffect(.degrees(34))
+                            .position(x: 342 * s, y: 226 * s)
+                            .zIndex(5)
+
+                        // 3. Main Polaroid "今天的一张" (left, -2.5 deg)
+                        collageMainPolaroid(entry: mainEntry, width: 202 * s, height: 249 * s, scale: s)
+                            .rotationEffect(.degrees(-2.5))
+                            .position(x: 105 * s, y: 158 * s)
+                            .zIndex(6)
+
+                        // Pink washi tape on Main Polaroid top-left corner
+                        stickerAsset("tape_pink", width: 66 * s, height: 19 * s)
+                            .rotationEffect(.degrees(-34))
+                            .position(x: 22 * s, y: 52 * s)
+                            .zIndex(7)
+
+                        // "今天的一张" paper label tag above main Polaroid
+                        todayTagBadge(scale: s)
+                            .rotationEffect(.degrees(-2.2))
+                            .position(x: 78 * s, y: 18 * s)
+                            .zIndex(8)
+
+                        // 4. Tilted Ticket Stub (bottom-left, -5.5 deg)
+                        NavigationLink(value: HomeRoute.tickets) {
+                            collageTicketView(ticket: latestTicket, width: 182 * s, scale: s)
                         }
+                        .buttonStyle(.plain)
+                        .rotationEffect(.degrees(-5.5))
+                        .position(x: 99 * s, y: 378 * s)
+                        .zIndex(5)
+
+                        // 5. Hand-drawn White-Border Stickers (tuned so zero text or cat-foot overlap)
+                        // Sakura branch in top-center open gap (completely clear of Polaroid captions)
+                        stickerAsset("sticker_sakura", width: 48 * s, height: 42 * s)
+                            .rotationEffect(.degrees(-6))
+                            .position(x: 195 * s, y: 24 * s)
+                            .zIndex(9)
+
+                        // Mt. Fuji tucked at outer right seam (clear of Polaroid #2 bottom caption)
+                        stickerAsset("sticker_fuji", width: 46 * s, height: 38 * s)
+                            .rotationEffect(.degrees(4))
+                            .position(x: 342 * s, y: 208 * s)
+                            .zIndex(9)
+
+                        // Shinkansen along seam between Main Polaroid & Ticket Stub
+                        stickerAsset("sticker_shinkansen", width: 72 * s, height: 40 * s)
+                            .rotationEffect(.degrees(-8))
+                            .position(x: 168 * s, y: 294 * s)
+                            .zIndex(9)
+
+                        // Onigiri below Polaroid #3
+                        stickerAsset("sticker_onigiri", width: 42 * s, height: 42 * s)
+                            .rotationEffect(.degrees(5))
+                            .position(x: 232 * s, y: 424 * s)
+                            .zIndex(9)
+
+                        // Red Torii below Ticket Stub left
+                        stickerAsset("sticker_torii", width: 44 * s, height: 44 * s)
+                            .rotationEffect(.degrees(-4))
+                            .position(x: 28 * s, y: 482 * s)
+                            .zIndex(9)
+
+                        // Taiyaki beside Torii
+                        stickerAsset("sticker_taiyaki", width: 44 * s, height: 36 * s)
+                            .rotationEffect(.degrees(6))
+                            .position(x: 82 * s, y: 486 * s)
+                            .zIndex(9)
+
+                        // Postmark stamp in open lower-middle grid
+                        stickerAsset("stamp_postmark_japan2026", width: 54 * s, height: 54 * s)
+                            .opacity(0.76)
+                            .rotationEffect(.degrees(-10))
+                            .position(x: 190 * s, y: 478 * s)
+                            .zIndex(3)
+
+                        // Travel Calico Cat sticker (positioned higher so feet end well above stamp button)
+                        stickerAsset("sticker_cat_travel", width: 70 * s, height: 86 * s)
+                            .rotationEffect(.degrees(2))
+                            .position(x: 314 * s, y: 432 * s)
+                            .zIndex(9)
+
+                        // 6. Circular Stamp Quick-Capture Button (clean 24pt gap below cat's feet)
+                        stampCaptureButton(scale: s)
+                            .position(x: 312 * s, y: 536 * s)
+                            .zIndex(12)
                     }
-                    Spacer(minLength: 2)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .heavy))
-                        .foregroundStyle(theme.palette.heroBannerTitle.opacity(0.85))
-                        .padding(.trailing, 12)
+                    .frame(width: geo.size.width, height: geo.size.height)
                 }
-                .padding(.leading, 6)
             }
-            .frame(height: 74)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("home.passport")
     }
 
-    private func progressBar(value: CGFloat) -> some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(theme.palette.heroBannerTitle.opacity(0.22))
-                Capsule()
-                    .fill(theme.palette.accentGold)
-                    .frame(width: max(8, geo.size.width * min(1, value)))
-            }
+    private func todayTagBadge(scale s: CGFloat) -> some View {
+        HStack(spacing: 4 * s) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 9 * s, weight: .bold))
+                .foregroundStyle(Color(hex: "#C5833B"))
+            Text(L10n.homeTodayPhoto)
+                .font(.system(size: 11 * s, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color(hex: "#6B4F39"))
+                .lineLimit(1)
         }
-        .frame(minWidth: 28)
-        .frame(height: 7)
-    }
-
-    // MARK: - Build 12: 今日拍立得手帐桌 (left tilted polaroid + right journal memo)
-
-    private let polaroidAspect: CGFloat = 1170.0 / 1440.0
-    private let deskHeight: CGFloat = 272
-    private let paperInk = Color(hex: "#4A382C")
-    private let paperInkSoft = Color(hex: "#8A7362")
-
-    private var deskIsDark: Bool { theme.palette.isDark }
-
-    private var deskFill: LinearGradient {
-        LinearGradient(
-            colors: deskIsDark
-                ? [Color(hex: "#2C3A6B").opacity(0.94), Color(hex: "#22305C").opacity(0.94)]
-                : [Color(hex: "#FFF9EE").opacity(0.94), Color(hex: "#FBEEDC").opacity(0.94)],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
+        .padding(.horizontal, 10 * s)
+        .padding(.vertical, 5 * s)
+        .background(
+            RoundedRectangle(cornerRadius: 6 * s, style: .continuous)
+                .fill(isDark ? Color(hex: "#F5E6C8") : Color(hex: "#FFF8E4"))
+                .shadow(color: Color.black.opacity(0.08), radius: 3, y: 1.5)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 6 * s, style: .continuous)
+                .stroke(Color(hex: "#D5B88B"), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
         )
     }
 
-    private var memoPaper: Color { deskIsDark ? Color(hex: "#33427A") : Color(hex: "#FFFDF7") }
-    private var memoInk: Color { deskIsDark ? Color(hex: "#F4F1FF") : paperInk }
-    private var memoInkSoft: Color { deskIsDark ? Color(hex: "#C9D0EE") : paperInkSoft }
-
-    private func deskBackground() -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(deskFill)
-            // faint journal dot grid
-            Canvas { ctx, size in
-                let step: CGFloat = 14
-                let dot = deskIsDark ? Color.white.opacity(0.07) : Color(hex: "#C9A77E").opacity(0.22)
-                var y: CGFloat = 8
-                while y < size.height {
-                    var x: CGFloat = 8
-                    while x < size.width {
-                        ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 2, height: 2)), with: .color(dot))
-                        x += step
-                    }
-                    y += step
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(deskIsDark ? Color.white.opacity(0.14) : Color(hex: "#E8D3B4"), lineWidth: 1.2)
-        }
-        .shadow(color: Color.black.opacity(0.10), radius: 10, y: 5)
-    }
-
-    private func featuredDesk(_ entry: JournalEntry) -> some View {
-        let behind = store.entries.first(where: { $0.id != entry.id })
-        return HStack(alignment: .center, spacing: 6) {
+    @ViewBuilder
+    private func collageMainPolaroid(entry: JournalEntry?, width: CGFloat, height: CGFloat, scale s: CGFloat) -> some View {
+        if let entry {
             NavigationLink(value: HomeRoute.entry(entry.id)) {
-                polaroidStack(front: entry, behind: behind)
+                polaroidCardView(entry: entry, width: width, height: height, isLarge: true, scale: s)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.featured")
-            .frame(maxWidth: .infinity)
-
-            memoCard(entry)
-                .frame(width: 132)
+        } else {
+            Button { showCapture = true } label: {
+                emptyPolaroidPlaceholder(width: width, height: height, isLarge: true, scale: s)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("home.featured")
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(height: deskHeight)
-        .background(deskBackground())
     }
 
-    /// Whole polaroid, never cropped: the saved card keeps its 1170:1440 ratio with scaledToFit.
-    private func polaroidImage(_ entry: JournalEntry) -> some View {
-        ZStack {
+    @ViewBuilder
+    private func collageSecondaryPolaroid(entry: JournalEntry?, width: CGFloat, height: CGFloat, scale s: CGFloat) -> some View {
+        if let entry {
+            NavigationLink(value: HomeRoute.entry(entry.id)) {
+                polaroidCardView(entry: entry, width: width, height: height, isLarge: false, scale: s)
+            }
+            .buttonStyle(.plain)
+        } else {
+            Button { showCapture = true } label: {
+                emptyPolaroidPlaceholder(width: width, height: height, isLarge: false, scale: s)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Whole polaroid card, never cropped: keeps the exact 1170:1440 aspect ratio via scaledToFit.
+    private func polaroidCardView(entry: JournalEntry, width: CGFloat, height: CGFloat, isLarge: Bool, scale s: CGFloat) -> some View {
+        ZStack(alignment: .bottom) {
             Color(hex: "#FFFDF8")
             if let image = store.image(for: entry) {
                 Image(uiImage: image)
@@ -278,369 +376,539 @@ struct HomeView: View {
             } else {
                 EntryPhoto(entry: entry)
             }
-        }
-        .aspectRatio(polaroidAspect, contentMode: .fit)
-    }
 
-    private func polaroidStack(front: JournalEntry, behind: JournalEntry?) -> some View {
-        GeometryReader { geo in
-            let maxH = geo.size.height - 14
-            let maxW = geo.size.width - 14
-            let h = min(maxH, maxW / polaroidAspect)
-            let w = h * polaroidAspect
-            ZStack {
-                if let behind {
-                    polaroidImage(behind)
-                        .frame(width: w, height: h)
-                        .overlay(Rectangle().stroke(Color.white.opacity(0.9), lineWidth: 1))
-                        .shadow(color: Color.black.opacity(0.14), radius: 5, y: 3)
-                        .rotationEffect(.degrees(4.5))
-                        .offset(x: 12, y: 4)
-                }
-                polaroidImage(front)
-                    .frame(width: w, height: h)
-                    .shadow(color: Color.black.opacity(0.20), radius: 7, y: 4)
-                    .overlay(alignment: .top) {
-                        WashiTape(color: theme.palette.accentPink)
-                            .frame(width: w * 0.46, height: 18)
-                            .rotationEffect(.degrees(-4))
-                            .offset(y: -8)
-                    }
-                    .rotationEffect(.degrees(-2.2))
-            }
-            .frame(width: geo.size.width, height: geo.size.height)
-        }
-        .contentShape(Rectangle())
-    }
-
-    private func memoCard(_ entry: JournalEntry) -> some View {
-        let noteText = entry.spotNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ? entry.foodNotes.trimmingCharacters(in: .whitespacesAndNewlines)
-            : entry.spotNotes.trimmingCharacters(in: .whitespacesAndNewlines)
-        return VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 4) {
-                Image(systemName: "camera.fill")
-                    .font(.system(size: 9, weight: .bold))
-                Text(L10n.homeTodayPhoto)
-                    .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+            // Subtle handwritten-feel caption strip on the bottom margin of the Polaroid
+            VStack(spacing: 1 * s) {
+                Text(entry.placeLine.isEmpty ? L10n.homeTodayPhoto : entry.placeLine)
+                    .font(.system(size: (isLarge ? 12.5 : 10) * s, weight: .semibold, design: .serif))
+                    .foregroundStyle(Color(hex: "#4A3628"))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.75)
+                Text(shortDate(entry.captureDate))
+                    .font(.system(size: (isLarge ? 9.5 : 8) * s, weight: .medium, design: .rounded))
+                    .foregroundStyle(Color(hex: "#8E7764"))
+                    .lineLimit(1)
             }
-            .foregroundStyle(deskIsDark ? Color(hex: "#FFE39A") : Color(hex: "#B5602A"))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, (isLarge ? 10 : 7) * s)
+            .padding(.vertical, (isLarge ? 3.5 : 2.5) * s)
             .background(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .fill(theme.palette.accentGold.opacity(deskIsDark ? 0.22 : 0.32))
+                Capsule()
+                    .fill(Color(hex: "#FCF6E9").opacity(0.9))
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .stroke(style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-                    .foregroundStyle((deskIsDark ? Color(hex: "#FFE39A") : Color(hex: "#C98A4B")).opacity(0.7))
-            )
-            .rotationEffect(.degrees(-2))
+            .padding(.bottom, (isLarge ? 11 : 7) * s)
+            .padding(.horizontal, 8 * s)
+        }
+        .frame(width: width, height: height)
+        .clipShape(RoundedRectangle(cornerRadius: 4 * s, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 4 * s, style: .continuous)
+                .stroke(Color.white.opacity(0.9), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.16), radius: (isLarge ? 9 : 6) * s, x: 1, y: (isLarge ? 5 : 3) * s)
+    }
 
-            Label {
-                Text(entry.placeLine.isEmpty ? L10n.homeTitle : entry.placeLine)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-            } icon: {
-                Image(systemName: "mappin.and.ellipse")
-                    .foregroundStyle(theme.palette.accentPink)
+    private func emptyPolaroidPlaceholder(width: CGFloat, height: CGFloat, isLarge: Bool, scale s: CGFloat) -> some View {
+        VStack(spacing: (isLarge ? 8 : 5) * s) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 6 * s, style: .continuous)
+                    .fill(Color(hex: "#F8F0DF"))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6 * s, style: .continuous)
+                            .stroke(Color(hex: "#D7C3A3"), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
+                    )
+                if isLarge {
+                    VStack(spacing: 4 * s) {
+                        CatMascotView(accessoryID: nil)
+                            .frame(width: 82 * s, height: 82 * s)
+                        Text(L10n.homeEmptyTitle)
+                            .font(.system(size: 12 * s, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color(hex: "#6B523E"))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 8 * s)
+                    }
+                } else {
+                    VStack(spacing: 4 * s) {
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 18 * s, weight: .semibold))
+                            .foregroundStyle(Color(hex: "#C59B6D"))
+                        Text(L10n.homePlaceholderPhoto)
+                            .font(.system(size: 10 * s, weight: .semibold, design: .rounded))
+                            .foregroundStyle(Color(hex: "#8A7360"))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 6 * s)
+                    }
+                }
             }
-            .font(.system(size: 16, weight: .heavy, design: .rounded))
-            .foregroundStyle(memoInk)
+            .padding(.top, (isLarge ? 10 : 7) * s)
+            .padding(.horizontal, (isLarge ? 10 : 7) * s)
 
-            HStack(spacing: 4) {
-                WeatherGlyph(symbol: entry.weather, size: 14)
-                Text(EXIFDate.dayString(entry.captureDate))
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundStyle(memoInkSoft)
-                    .lineLimit(1)
-            }
+            Text(isLarge ? L10n.homeEmptyBody : L10n.tabCapture)
+                .font(.system(size: (isLarge ? 10.5 : 9) * s, weight: .medium, design: .rounded))
+                .foregroundStyle(Color(hex: "#8A7360"))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 8 * s)
+                .padding(.bottom, (isLarge ? 10 : 7) * s)
+        }
+        .frame(width: width, height: height)
+        .background(Color(hex: "#FFFDF7"))
+        .clipShape(RoundedRectangle(cornerRadius: 6 * s, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 6 * s, style: .continuous)
+                .stroke(Color(hex: "#E5D5B9"), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.10), radius: 6 * s, y: 3 * s)
+    }
 
-            StarRow(rating: entry.rating, tint: theme.palette.accentGold, size: 11)
-
-            if !noteText.isEmpty {
-                Text(noteText)
-                    .font(.system(size: 11, weight: .medium, design: .rounded))
-                    .foregroundStyle(memoInkSoft)
-                    .lineLimit(2)
-            } else if !entry.moodTags.isEmpty {
-                tagRow(entry.moodTags)
-            }
-
-            Spacer(minLength: 2)
-
-            NavigationLink(value: HomeRoute.archive) {
-                HStack(spacing: 3) {
-                    Text(L10n.homeArchive)
+    private func collageTicketView(ticket: TicketStub?, width: CGFloat, scale s: CGFloat) -> some View {
+        let style = ticket?.resolvedBorderStyle ?? .vintageRail
+        return IllustratedTicketFrame(style: style) {
+            if let ticket, let image = store.image(relativePath: ticket.photoRelativePath) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else if let ticket {
+                VStack(spacing: 4 * s) {
+                    Text(ticket.title.isEmpty ? L10n.homeTickets : ticket.title)
+                        .font(.system(size: 13.5 * s, weight: .bold, design: .serif))
+                        .foregroundStyle(Color(hex: "#4B372A"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 9, weight: .heavy))
-                }
-                .font(.system(size: 11, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(theme.palette.primaryButtonBottom))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("home.archive")
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(memoPaper)
-                .shadow(color: Color.black.opacity(0.10), radius: 4, y: 2)
-        )
-        .overlay(alignment: .topTrailing) {
-            Circle()
-                .stroke(theme.palette.accentPink.opacity(0.55), style: StrokeStyle(lineWidth: 1.2, dash: [2.5, 2]))
-                .frame(width: 30, height: 30)
-                .overlay(
-                    Image(systemName: "pawprint.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(theme.palette.accentPink.opacity(0.6))
-                        .rotationEffect(.degrees(18))
-                )
-                .offset(x: 6, y: -6)
-        }
-        .rotationEffect(.degrees(1.2))
-    }
-
-    private func tagRow(_ tags: [String]) -> some View {
-        let fills = [theme.palette.accentPink.opacity(0.25), theme.palette.accentGreen.opacity(0.25), theme.palette.accentGold.opacity(0.35)]
-        let inks = [theme.palette.accentPink, theme.palette.accentGreen, theme.palette.textPrimary]
-        return HStack(spacing: 6) {
-            ForEach(Array(tags.prefix(2).enumerated()), id: \.offset) { index, tag in
-                TagChip(text: L10n.mood(tag), fill: fills[index % fills.count], textColor: inks[index % inks.count])
-            }
-        }
-    }
-
-    private var emptyDesk: some View {
-        HStack(alignment: .center, spacing: 6) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color(hex: "#FFFDF8"))
-                    .shadow(color: Color.black.opacity(0.12), radius: 5, y: 3)
-                VStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 2, style: .continuous)
-                        .fill(Color(hex: "#F6EEE0"))
-                        .overlay(
-                            CatMascotView(accessoryID: nil)
-                                .padding(8)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 2, style: .continuous)
-                                .stroke(Color(hex: "#C9A77E"), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
-                        )
-                        .padding(.horizontal, 10)
-                        .padding(.top, 10)
-                    Text(L10n.homeEmptyTitle)
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
-                        .foregroundStyle(paperInkSoft)
+                    Rectangle()
+                        .fill(Color(hex: "#CBB89B").opacity(0.7))
+                        .frame(width: 78 * s, height: 1)
+                    Text("\(L10n.homeTickets) · \(shortDate(ticket.date))")
+                        .font(.system(size: 9.5 * s, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color(hex: "#8C7561"))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .padding(.horizontal, 6)
-                        .padding(.bottom, 8)
                 }
-            }
-            .aspectRatio(polaroidAspect, contentMode: .fit)
-            .overlay(alignment: .top) {
-                WashiTape(color: theme.palette.accentPink)
-                    .frame(width: 70, height: 18)
-                    .rotationEffect(.degrees(-4))
-                    .offset(y: -8)
-            }
-            .rotationEffect(.degrees(-2.2))
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity)
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text(L10n.homeTodayPhoto)
-                    .font(.system(size: 10.5, weight: .heavy, design: .rounded))
-                    .foregroundStyle(deskIsDark ? Color(hex: "#FFE39A") : Color(hex: "#B5602A"))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(RoundedRectangle(cornerRadius: 5).fill(theme.palette.accentGold.opacity(0.32)))
-                Text(L10n.homeEmptyBody)
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundStyle(memoInk)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 2)
-                Button(action: { showCapture = true }) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "camera.fill")
-                        Text(L10n.tabCapture)
-                            .lineLimit(1)
-                    }
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(theme.palette.primaryButtonBottom))
+                .padding(.horizontal, 8 * s)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(hex: "#FBF5E8"))
+            } else {
+                VStack(spacing: 4 * s) {
+                    Image(systemName: "ticket.fill")
+                        .font(.system(size: 15 * s, weight: .semibold))
+                        .foregroundStyle(Color(hex: "#C89552"))
+                    Text(L10n.homeEmptyTicket)
+                        .font(.system(size: 10.5 * s, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color(hex: "#7D6653"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
-                .buttonStyle(.plain)
+                .padding(.horizontal, 8 * s)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(hex: "#FBF5E8"))
             }
-            .padding(10)
-            .frame(width: 132)
-            .frame(maxHeight: .infinity, alignment: .topLeading)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(memoPaper)
-                    .shadow(color: Color.black.opacity(0.10), radius: 4, y: 2)
-            )
-            .rotationEffect(.degrees(1.2))
+        } caption: {
+            if let ticket, !ticket.subtitle.isEmpty {
+                Text(ticket.subtitle)
+                    .font(.system(size: 8.5 * s, weight: .semibold, design: .rounded))
+                    .foregroundStyle(Color(hex: "#7D6653"))
+                    .lineLimit(1)
+            } else {
+                EmptyView()
+            }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(height: deskHeight)
-        .background(deskBackground())
+        .frame(width: width)
     }
 
-    // MARK: - Bottom travel journal tools
+    private func stickerAsset(_ name: String, width: CGFloat, height: CGFloat) -> some View {
+        Group {
+            if UIImage(named: name) != nil {
+                Image(name)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: width, height: height)
+                    .shadow(color: Color.black.opacity(0.14), radius: 3, y: 1.5)
+            }
+        }
+        .allowsHitTesting(false)
+    }
 
-    private var toolsRow: some View {
-        HStack(alignment: .top, spacing: 12) {
-            mapCard
-            VStack(spacing: 9) {
-                NavigationLink(value: HomeRoute.tickets) {
-                    journalToolCard(
-                        symbol: "ticket.fill",
-                        tint: Color(hex: "#C98A3C"),
-                        paper: deskIsDark ? Color(hex: "#4A3B2A") : Color(hex: "#FBEBCF"),
-                        title: L10n.homeTickets,
-                        subtitle: L10n.countMai(store.tickets.count)
-                    )
+    private func stampCaptureButton(scale s: CGFloat) -> some View {
+        Button {
+            showCapture = true
+        } label: {
+            ZStack {
+                Circle()
+                    .fill(Color(hex: "#FFF8EA"))
+                    .shadow(color: Color.black.opacity(0.14), radius: 6, y: 3)
+                Circle()
+                    .stroke(Color(hex: "#C9853F"), lineWidth: 2.2)
+                Circle()
+                    .stroke(Color(hex: "#D9A467").opacity(0.65), lineWidth: 1)
+                    .padding(4 * s)
+                VStack(spacing: 1 * s) {
+                    Text(L10n.homeStampSnap)
+                        .font(.system(size: 13 * s, weight: .bold, design: .serif))
+                        .foregroundStyle(Color(hex: "#7A4B24"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(L10n.homeStampNote)
+                        .font(.system(size: 9.5 * s, weight: .semibold, design: .rounded))
+                        .foregroundStyle(Color(hex: "#9E6C3E"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .padding(.horizontal, 4 * s)
+            }
+            .frame(width: 62 * s, height: 62 * s)
+            .rotationEffect(.degrees(-6))
+        }
+        .buttonStyle(HeaderIconButtonStyle())
+        .accessibilityLabel(L10n.tabCapture)
+    }
+
+    // MARK: - Japan 47 Prefectures Footprint Journal Card
+
+    private var footprintJournalCard: some View {
+        let visitedCodes = store.visitedPrefectureCodes
+        let recentVisitedNames: [String] = {
+            var seen: Set<String> = []
+            var names: [String] = []
+            for entry in store.entries {
+                guard let code = entry.prefectureCode, !seen.contains(code),
+                      let shortName = PrefectureCatalog.prefecture(code: code)?.shortName else { continue }
+                seen.insert(code)
+                names.append(shortName)
+                if names.count == 3 { break }
+            }
+            return names
+        }()
+        let pendingWishlistCount = store.wishlist.filter { !$0.isVisited }.count
+        let dotColors: [Color] = [
+            Color(hex: "#E47392"),
+            Color(hex: "#E9A449"),
+            Color(hex: "#70B17E")
+        ]
+
+        return VStack(alignment: .leading, spacing: 12) {
+            // Card header: title + golden count pill (never clips)
+            HStack(alignment: .center, spacing: 8) {
+                HStack(spacing: 5) {
+                    Image(systemName: "mappin.circle.fill")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(Color(hex: "#E0698B"))
+                    Text(L10n.homeFootprintTitle)
+                        .font(.system(size: 18, weight: .bold, design: .serif))
+                        .foregroundStyle(paperInk)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.78)
+                }
+
+                Spacer(minLength: 4)
+
+                Text(L10n.homeFootprintCount(visitedCodes.count))
+                    .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color(hex: "#5C4321"))
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(Color(hex: "#F4D37E")))
+            }
+
+            // Middle: Japan map on left, legend + washi-taped pockets on right
+            HStack(alignment: .top, spacing: 10) {
+                Button {
+                    switchTab(.map)
+                } label: {
+                    JapanMapCanvas(interactive: false)
+                        .frame(height: 192)
+                        .frame(maxWidth: .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                NavigationLink(value: HomeRoute.wishlist) {
-                    journalToolCard(
-                        symbol: "heart.fill",
-                        tint: Color(hex: "#E0607F"),
-                        paper: deskIsDark ? Color(hex: "#4A3048") : Color(hex: "#FDE4EC"),
-                        title: L10n.homeWishlist,
-                        subtitle: L10n.countKen(store.wishlist.filter { !$0.isVisited }.count)
-                    )
+
+                VStack(alignment: .leading, spacing: 8) {
+                    // Legend
+                    VStack(alignment: .leading, spacing: 5) {
+                        if recentVisitedNames.isEmpty {
+                            legendDot(theme.palette.mapVisitedPrimary, L10n.homeVisited)
+                        } else {
+                            ForEach(Array(recentVisitedNames.enumerated()), id: \.offset) { idx, name in
+                                legendDot(dotColors[idx % dotColors.count], L10n.homeVisitedPlace(name))
+                            }
+                        }
+                        legendDot(theme.palette.mapUnvisited, L10n.homeNotYet)
+                    }
+                    .padding(.bottom, 2)
+
+                    // Ticket pocket
+                    NavigationLink(value: HomeRoute.tickets) {
+                        pocketCard(
+                            symbol: "ticket.fill",
+                            iconColor: Color(hex: "#C8873A"),
+                            bgColor: isDark ? Color(hex: "#4A3C29") : Color(hex: "#FBEED7"),
+                            borderColor: Color(hex: "#E5C99A"),
+                            tapeAsset: "tape_yellow",
+                            title: L10n.homeTickets,
+                            subtitle: L10n.homeTicketPocketSub(store.tickets.count)
+                        )
+                    }
+                    .buttonStyle(.plain)
+
+                    // Wishlist pocket
+                    NavigationLink(value: HomeRoute.wishlist) {
+                        pocketCard(
+                            symbol: "heart.fill",
+                            iconColor: Color(hex: "#DF6286"),
+                            bgColor: isDark ? Color(hex: "#4A2E44") : Color(hex: "#FCE4EC"),
+                            borderColor: Color(hex: "#F0B9CB"),
+                            tapeAsset: "tape_pink",
+                            title: L10n.homeWishlist,
+                            subtitle: L10n.homeWishlistPocketSub(pendingWishlistCount)
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                .frame(width: 132)
+            }
+
+            // Bottom action buttons: Long Image Export + Full Journal Archive
+            HStack(spacing: 10) {
                 Button {
                     onOpenSheet(.export)
                 } label: {
-                    journalToolCard(
-                        symbol: "photo.on.rectangle.angled",
-                        tint: Color(hex: "#4E9A78"),
-                        paper: deskIsDark ? Color(hex: "#27443F") : Color(hex: "#DFF2E6"),
-                        title: L10n.homeLongImage,
-                        subtitle: L10n.homeLongSub
+                    HStack(spacing: 5) {
+                        Image(systemName: "photo.on.rectangle.angled")
+                            .font(.system(size: 11.5, weight: .bold))
+                            .foregroundStyle(Color(hex: "#3E8E6E"))
+                        Text(L10n.homeLongImage)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(paperInk)
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(
+                        Capsule()
+                            .fill(isDark ? Color.white.opacity(0.08) : Color(hex: "#FFFDF8"))
+                    )
+                    .overlay(
+                        Capsule()
+                            .stroke(paperBorder, lineWidth: 1.1)
                     )
                 }
                 .buttonStyle(.plain)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
 
-    private var mapCard: some View {
-        Button {
-            switchTab(.map)
-        } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Label(L10n.homeMap, systemImage: "mappin.circle.fill")
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
-                        .foregroundStyle(theme.palette.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Spacer(minLength: 4)
-                    Text(L10n.countKen(store.visitedPrefectureCodes.count))
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(theme.palette.isDark ? Color(hex: "#3A2A10") : theme.palette.textPrimary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(theme.palette.accentGold.opacity(0.55)))
+                Spacer(minLength: 4)
+
+                NavigationLink(value: HomeRoute.archive) {
+                    HStack(spacing: 4) {
+                        Text(L10n.homeArchive)
+                            .lineLimit(1)
+                        Image(systemName: "arrow.right")
+                            .font(.system(size: 10.5, weight: .heavy))
+                    }
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7.5)
+                    .background(Capsule().fill(Color(hex: "#C57C2E")))
+                    .shadow(color: Color(hex: "#C57C2E").opacity(0.25), radius: 4, y: 2)
                 }
-                JapanMapCanvas(interactive: false)
-                    .frame(height: 142)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                HStack(spacing: 10) {
-                    legendDot(theme.palette.mapVisitedPrimary, L10n.homeVisited)
-                    legendDot(theme.palette.mapUnvisited, L10n.homeNotYet)
-                }
-                .padding(.top, 2)
-                .padding(.bottom, 2)
+                .buttonStyle(.plain)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .themedCard()
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, 14)
+        .padding(.top, 16)
+        .padding(.bottom, 14)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(paperCardBg)
+                .shadow(color: Color.black.opacity(0.08), radius: 10, y: 4)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(paperBorder, lineWidth: 1.2)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(paperBorder.opacity(0.9), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                .padding(4)
+        )
+        .overlay(alignment: .top) {
+            if UIImage(named: "tape_kraft") != nil {
+                Image("tape_kraft")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 72, height: 22)
+                    .rotationEffect(.degrees(-1.5))
+                    .offset(y: -11)
+                    .allowsHitTesting(false)
+            }
+        }
+        .padding(.top, 8)
     }
 
     private func legendDot(_ color: Color, _ title: String) -> some View {
-        HStack(spacing: 4) {
-            Circle().fill(color).frame(width: 8, height: 8)
+        HStack(spacing: 6) {
+            Circle()
+                .fill(color)
+                .frame(width: 9, height: 9)
+                .overlay(Circle().stroke(Color.black.opacity(0.12), lineWidth: 0.5))
             Text(title)
-                .font(.system(size: 10, weight: .medium, design: .rounded))
-                .foregroundStyle(theme.palette.textSecondary)
+                .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                .foregroundStyle(paperInk)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
     }
 
-    private func journalToolCard(symbol: String, tint: Color, paper: Color, title: String, subtitle: String) -> some View {
-        let ink = theme.palette.isDark ? Color.white : Color(hex: "#4A382C")
-        let inkSoft = theme.palette.isDark ? Color.white.opacity(0.78) : Color(hex: "#7A6454")
-        return HStack(spacing: 8) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(theme.palette.isDark ? Color.white : tint)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(theme.palette.isDark ? tint.opacity(0.55) : Color.white.opacity(0.75)))
-            VStack(alignment: .leading, spacing: 2) {
+    private func pocketCard(
+        symbol: String,
+        iconColor: Color,
+        bgColor: Color,
+        borderColor: Color,
+        tapeAsset: String,
+        title: String,
+        subtitle: String
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 5) {
+                Image(systemName: symbol)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(iconColor)
                 Text(title)
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
-                    .foregroundStyle(ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(subtitle)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundStyle(inkSoft)
+                    .foregroundStyle(paperInk)
                     .lineLimit(1)
             }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 11, weight: .heavy))
-                .foregroundStyle(inkSoft)
+            Text(subtitle)
+                .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                .foregroundStyle(paperInkSoft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 9)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(paper)
-                .shadow(color: Color.black.opacity(0.08), radius: 4, y: 2)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(bgColor)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(tint.opacity(0.35), lineWidth: 1.2)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(borderColor.opacity(0.85), lineWidth: 1)
         )
-        // washi tape corner
         .overlay(alignment: .topLeading) {
-            WashiTape(color: tint)
-                .frame(width: 26, height: 9)
-                .rotationEffect(.degrees(-38))
-                .offset(x: -5, y: 3)
-                .opacity(0.85)
+            if UIImage(named: tapeAsset) != nil {
+                Image(tapeAsset)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 30, height: 10)
+                    .rotationEffect(.degrees(-34))
+                    .offset(x: -7, y: 1)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+
+    // MARK: - Recent Tickets Strip
+
+    private var recentTicketsSection: some View {
+        let recent = Array(store.tickets.prefix(6))
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(L10n.homeRecentTickets)
+                    .font(.system(size: 17, weight: .bold, design: .serif))
+                    .foregroundStyle(paperInk)
+                Spacer()
+                NavigationLink(value: HomeRoute.tickets) {
+                    Text(L10n.homeViewTickets)
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .foregroundStyle(paperInkSoft)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 2)
+
+            if recent.isEmpty {
+                NavigationLink(value: HomeRoute.tickets) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "ticket.fill")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(Color(hex: "#C8873A"))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.homeEmptyTicket)
+                                .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                                .foregroundStyle(paperInk)
+                            Text(L10n.ticketCapture)
+                                .font(.system(size: 11, weight: .medium, design: .rounded))
+                                .foregroundStyle(paperInkSoft)
+                                .lineLimit(1)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(paperInkSoft)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(paperCardBg.opacity(0.85))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(paperBorder, style: StrokeStyle(lineWidth: 1.2, dash: [5, 3]))
+                    )
+                }
+                .buttonStyle(.plain)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(Array(recent.enumerated()), id: \.element.id) { idx, ticket in
+                            NavigationLink(value: HomeRoute.tickets) {
+                                collageTicketView(ticket: ticket, width: 164, scale: 0.92)
+                                    .rotationEffect(.degrees(idx.isMultiple(of: 2) ? -2.0 : 2.2))
+                                    .padding(.vertical, 8)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 4)
+                }
+            }
+        }
+        .padding(.top, 4)
+    }
+}
+
+/// Warm cream grid-paper journal canvas (Nooka collage notebook style).
+private struct NookaGridPaperBackground: View {
+    var isDark: Bool
+
+    var body: some View {
+        ZStack {
+            (isDark ? Color(hex: "#1C243D") : Color(hex: "#FCF7EC"))
+            Canvas { ctx, size in
+                let step: CGFloat = 18
+                let lineColor = isDark
+                    ? Color.white.opacity(0.06)
+                    : Color(hex: "#E6DAC6").opacity(0.62)
+                var path = Path()
+                var x: CGFloat = step
+                while x < size.width {
+                    path.move(to: CGPoint(x: x, y: 0))
+                    path.addLine(to: CGPoint(x: x, y: size.height))
+                    x += step
+                }
+                var y: CGFloat = step
+                while y < size.height {
+                    path.move(to: CGPoint(x: 0, y: y))
+                    path.addLine(to: CGPoint(x: size.width, y: y))
+                    y += step
+                }
+                ctx.stroke(path, with: .color(lineColor), lineWidth: 0.8)
+            }
         }
     }
 }
 
-/// Semi-transparent striped washi tape used on the home journal desk.
+/// Semi-transparent striped washi tape kept for reuse across journal views.
 struct WashiTape: View {
     var color: Color
 

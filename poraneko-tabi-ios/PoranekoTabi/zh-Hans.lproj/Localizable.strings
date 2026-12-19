@@ -196,3 +196,14 @@
 "ticket.border.shrineStamp" = "神社和风";
 "ticket.border.cafeScrap" = "咖啡手帐";
 "ticket.border.cleanStub" = "简约撕口";
+"home.footprintTitle" = "日本足迹手帐";
+"home.footprintCount" = "已点亮 %d/47 县";
+"home.stampSnap" = "拍一张";
+"home.stampNote" = "记一笔";
+"home.placeholderPhoto" = "拍一张贴这里";
+"home.emptyTicket" = "拍张票根贴这里";
+"home.ticketPocketSub" = "%d 张 · 小口袋";
+"home.wishlistPocketSub" = "%d 个地方";
+"home.recentTickets" = "近期票根";
+"home.viewTickets" = "查看票夹 →";
+"home.visitedPlace" = "去过 · %@";
