@@ -981,6 +981,10 @@ private struct HomeCatOmikujiStageCard: View {
         phase != .idle
     }
 
+    /// Build 24 排版：左侧小猫舞台放大倍数与占位宽度
+    private let stageScale: CGFloat = 1.26
+    private let stageLayoutWidth: CGFloat = 158
+
     private var statusHintText: String {
         switch phase {
         case .idle:
@@ -1107,17 +1111,21 @@ private struct HomeCatOmikujiStageCard: View {
                     .zIndex(2)
                 }
                 .frame(width: 126, height: 118)
+                // Build 24: 小猫+签筒整体放大 ~26%（小猫静止、签筒独立晃动的双层关系不变），舞台占位加宽把右侧文字推向右边
+                .scaleEffect(stageScale)
+                .frame(width: stageLayoutWidth, height: 118)
+                .offset(y: -2)
 
                 // RIGHT: Title, live status hint & bright capsule CTA
                 VStack(alignment: .leading, spacing: 6) {
                     Text(L10n.homeGachaTitle)
-                        .font(.system(size: 15.5, weight: .heavy, design: .rounded))
+                        .font(.system(size: 14.5, weight: .heavy, design: .rounded))
                         .foregroundStyle(paperInk)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.82)
+                        .minimumScaleFactor(0.72)
 
                     Text(statusHintText)
-                        .font(.system(size: 12, weight: phase == .idle ? .medium : .bold, design: .rounded))
+                        .font(.system(size: 11.5, weight: phase == .idle ? .medium : .bold, design: .rounded))
                         .foregroundStyle(
                             phase == .stickOut
                                 ? Color(hex: "#C26B00")
@@ -1128,15 +1136,17 @@ private struct HomeCatOmikujiStageCard: View {
 
                     HStack(spacing: 5) {
                         Image(systemName: phase == .stickOut ? "star.fill" : "sparkles")
-                            .font(.system(size: 11.5, weight: .bold))
+                            .font(.system(size: 11, weight: .bold))
                         Text(ctaTitle)
-                            .font(.system(size: 12.5, weight: .heavy, design: .rounded))
+                            .font(.system(size: 12.5, weight: .semibold, design: .rounded))
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                     }
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    // Build 24: 按钮铺满右侧文字列宽度，消掉按钮右侧的大块空白
+                    .frame(maxWidth: .infinity)
                     .background(
                         Capsule()
                             .fill(
