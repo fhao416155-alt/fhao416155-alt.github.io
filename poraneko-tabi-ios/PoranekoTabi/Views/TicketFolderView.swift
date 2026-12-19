@@ -295,6 +295,89 @@ struct TicketCornerStamp: View {
     }
 }
 
+// MARK: - Illustrated ticket frame art (Build 9 hand-painted PNG frames)
+
+struct TicketFrameArt {
+    let assetName: String
+    /// width / height of the PNG
+    let aspect: CGFloat
+    /// photo window rect, normalized to the PNG size
+    let holeX: CGFloat
+    let holeY: CGFloat
+    let holeW: CGFloat
+    let holeH: CGFloat
+
+    var holeBottom: CGFloat { holeY + holeH }
+}
+
+extension TicketBorderStyle {
+    var frameArt: TicketFrameArt {
+        switch self {
+        case .vintageRail:
+            return TicketFrameArt(assetName: "ticket_frame_vintage_rail", aspect: 860.0 / 1200.0,
+                                  holeX: 0.0826, holeY: 0.0850, holeW: 0.8349, holeH: 0.6583)
+        case .shrineStamp:
+            return TicketFrameArt(assetName: "ticket_frame_shrine_stamp", aspect: 900.0 / 1200.0,
+                                  holeX: 0.1467, holeY: 0.0950, holeW: 0.7078, holeH: 0.6517)
+        case .cafeScrap:
+            return TicketFrameArt(assetName: "ticket_frame_cafe_scrap", aspect: 904.0 / 1200.0,
+                                  holeX: 0.0973, holeY: 0.0708, holeW: 0.8097, holeH: 0.7442)
+        case .cleanStub:
+            return TicketFrameArt(assetName: "ticket_frame_clean_stub", aspect: 875.0 / 1200.0,
+                                  holeX: 0.0823, holeY: 0.0717, holeW: 0.8366, holeH: 0.7175)
+        }
+    }
+}
+
+/// Lays out the photo/camera content inside the transparent window of an illustrated
+/// ticket frame PNG, draws the frame on top, and puts the caption on the paper strip
+/// below the window. The view keeps the PNG aspect ratio.
+struct IllustratedTicketFrame<WindowContent: View, Caption: View>: View {
+    let style: TicketBorderStyle
+    @ViewBuilder let windowContent: () -> WindowContent
+    @ViewBuilder let caption: () -> Caption
+
+    var body: some View {
+        let art = style.frameArt
+        Color.clear
+            .aspectRatio(art.aspect, contentMode: .fit)
+            .overlay {
+                GeometryReader { geo in
+                    let w = geo.size.width
+                    let h = geo.size.height
+                    let holeW = w * art.holeW
+                    let holeH = h * art.holeH
+                    let stripTop = h * art.holeBottom
+                    let stripH = max(h - stripTop, 1)
+                    ZStack(alignment: .topLeading) {
+                        // Paper backing behind the window (visible around scaledToFit photos)
+                        Rectangle()
+                            .fill(Color(hex: "#FBF6EC"))
+                            .frame(width: holeW + 2, height: holeH + 2)
+                            .offset(x: w * art.holeX - 1, y: h * art.holeY - 1)
+
+                        windowContent()
+                            .frame(width: holeW, height: holeH)
+                            .clipped()
+                            .offset(x: w * art.holeX, y: h * art.holeY)
+
+                        Image(art.assetName)
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: w, height: h)
+                            .allowsHitTesting(false)
+
+                        caption()
+                            .frame(width: holeW * 0.96, height: stripH * 0.84)
+                            .position(x: w * (art.holeX + art.holeW / 2), y: stripTop + stripH * 0.50)
+                    }
+                    .frame(width: w, height: h, alignment: .topLeading)
+                }
+            }
+            .shadow(color: Color.black.opacity(0.14), radius: 8, y: 4)
+    }
+}
+
 // MARK: - Ticket Border Style Thumbnail (for 4-style picker)
 
 struct TicketBorderThumbnail: View {
@@ -305,102 +388,36 @@ struct TicketBorderThumbnail: View {
     let action: () -> Void
 
     var body: some View {
-        let spec = TicketBorderVisual.spec(for: style, category: category, palette: theme.palette)
-        let shape = TicketStubShape(
-            cornerRadius: 9,
-            notchRadius: spec.hasNotches ? 4.5 : 0,
-            notchRatio: 0.68
-        )
         Button(action: action) {
             VStack(spacing: 5) {
-                ZStack(alignment: .top) {
-                    VStack(spacing: 4) {
-                        RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color(hex: "#E6EEF5"), Color(hex: "#F6E5D4")],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
-                            .overlay(
-                                Image(systemName: spec.accentSymbol)
-                                    .font(.system(size: 13, weight: .bold))
-                                    .foregroundStyle(spec.stampTint.opacity(0.75))
-                            )
-                            .frame(height: 36)
-                        if spec.hasNotches {
-                            Path { path in
-                                path.move(to: CGPoint(x: 0, y: 0.5))
-                                path.addLine(to: CGPoint(x: 54, y: 0.5))
-                            }
-                            .stroke(spec.outerStroke.opacity(0.55), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-                            .frame(height: 1)
-                        }
-                        HStack(spacing: 3) {
-                            RoundedRectangle(cornerRadius: 1.5)
-                                .fill(spec.outerStroke.opacity(0.45))
-                                .frame(width: 24, height: 3.5)
-                            Spacer(minLength: 2)
-                            Circle()
-                                .stroke(spec.stampTint.opacity(0.75), lineWidth: 1.1)
-                                .frame(width: 9, height: 9)
-                        }
-                    }
-                    .padding(.horizontal, 7)
-                    .padding(.top, 9)
-                    .padding(.bottom, 6)
-                    .background(shape.fill(spec.paperColor))
-                    .overlay(
-                        shape.stroke(
-                            spec.outerStroke,
-                            style: spec.isDashedBorder
-                                ? StrokeStyle(lineWidth: 1.2, dash: [3, 2])
-                                : StrokeStyle(lineWidth: 1.2)
-                        )
+                Image(style.frameArt.assetName)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 84)
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 3)
+                    .background(
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(selected ? theme.palette.cardBg : theme.palette.cardBgSecondary.opacity(0.85))
                     )
-                    .overlay {
-                        if spec.hasDoubleFrame {
-                            shape.inset(by: 3).stroke(spec.innerStroke.opacity(0.8), lineWidth: 0.8)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .stroke(
+                                selected ? theme.palette.primaryButtonBottom : theme.palette.cardBorder.opacity(0.75),
+                                lineWidth: selected ? 2.4 : 1
+                            )
+                    )
+                    .overlay(alignment: .topTrailing) {
+                        if selected {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(theme.palette.primaryButtonBottom)
+                                .background(Circle().fill(Color.white))
+                                .offset(x: 3, y: -3)
                         }
                     }
-                    .overlay {
-                        if spec.hasCornerDots {
-                            VStack {
-                                HStack {
-                                    Circle().fill(spec.innerStroke).frame(width: 4, height: 4)
-                                    Spacer()
-                                    Circle().fill(spec.innerStroke).frame(width: 4, height: 4)
-                                }
-                                Spacer()
-                                HStack {
-                                    Circle().fill(spec.innerStroke).frame(width: 4, height: 4)
-                                    Spacer()
-                                    Circle().fill(spec.innerStroke).frame(width: 4, height: 4)
-                                }
-                            }
-                            .padding(4.5)
-                        }
-                    }
-
-                    if spec.hasTopTape {
-                        WashiTapeStrip(tint: spec.tapeTint, striped: spec.isStripedTape, angle: -2, width: 26, height: 7)
-                            .offset(y: -3)
-                    }
-                }
-                .frame(height: 62)
-                .padding(3)
-                .background(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(selected ? theme.palette.cardBg : theme.palette.cardBgSecondary.opacity(0.85))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .stroke(
-                            selected ? theme.palette.primaryButtonBottom : theme.palette.cardBorder.opacity(0.75),
-                            lineWidth: selected ? 2.4 : 1
-                        )
-                )
 
                 Text(L10n.ticketBorderStyle(style))
                     .font(.system(size: 10.5, weight: selected ? .heavy : .bold, design: .rounded))
@@ -435,6 +452,56 @@ struct DecorativeTicketCard: View {
             notchRatio: notchRatio
         )
 
+        if let photo {
+            illustratedPhotoCard(photo: photo, spec: spec)
+        } else {
+            legacyCard(photo: nil, spec: spec, shape: shape)
+        }
+    }
+
+    /// Saved photo ticket rendered with the hand-painted PNG ticket frame.
+    private func illustratedPhotoCard(photo: UIImage, spec: TicketBorderVisual) -> some View {
+        IllustratedTicketFrame(style: borderStyle) {
+            GeometryReader { geo in
+                ZStack {
+                    Color.black.opacity(0.04)
+                    Image(uiImage: photo)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+                .clipped()
+            }
+        } caption: {
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(categoryHeader)
+                        .font(.system(size: 9.5, weight: .heavy, design: .rounded))
+                        .foregroundStyle(spec.stampTint.opacity(0.85))
+                        .lineLimit(1)
+                    Text(ticket.title.isEmpty ? L10n.homeTickets : ticket.title)
+                        .font(.system(size: isDetail ? 18 : 15, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(hex: "#3E3028"))
+                        .lineLimit(isDetail ? 2 : 1)
+                        .minimumScaleFactor(0.7)
+                    Text(detailLine)
+                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color(hex: "#7A6A5E"))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                TicketCornerStamp(date: ticket.date, tint: spec.stampTint, style: borderStyle)
+            }
+            .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: isDetail ? 360 : 300)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 4)
+        .rotationEffect(.degrees(tiltDegrees))
+    }
+
+    private func legacyCard(photo: UIImage?, spec: TicketBorderVisual, shape: TicketStubShape) -> some View {
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
                 if let photo {
@@ -641,98 +708,28 @@ private struct FramedTicketStage<WindowContent: View>: View {
 
     var body: some View {
         let spec = TicketBorderVisual.spec(for: borderStyle, category: category, palette: theme.palette)
-        let shape = TicketStubShape(
-            cornerRadius: 18,
-            notchRadius: spec.hasNotches ? 10 : 0,
-            notchRatio: 0.74
-        )
-
-        ZStack(alignment: .top) {
-            VStack(spacing: 0) {
-                windowContent()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .stroke(spec.outerStroke.opacity(0.4), lineWidth: 1)
-                    )
-                    .padding(.horizontal, 15)
-                    .padding(.top, 18)
-                    .padding(.bottom, 11)
-
-                GeometryReader { geo in
-                    Path { path in
-                        path.move(to: CGPoint(x: 0, y: 0.5))
-                        path.addLine(to: CGPoint(x: geo.size.width, y: 0.5))
-                    }
-                    .stroke(spec.outerStroke.opacity(0.55), style: StrokeStyle(lineWidth: 1.1, dash: [5, 4]))
+        IllustratedTicketFrame(style: borderStyle) {
+            windowContent()
+        } caption: {
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.ticketCategory(category))
+                        .font(.system(size: 10, weight: .heavy, design: .rounded))
+                        .foregroundStyle(spec.stampTint.opacity(0.88))
+                    Text(title.isEmpty ? L10n.homeTickets : title)
+                        .font(.system(size: 15, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(hex: "#3E3028"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(EXIFDate.dayString(date))
+                        .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                        .foregroundStyle(Color(hex: "#7A6A5E"))
                 }
-                .frame(height: 1.5)
-                .padding(.horizontal, 15)
-
-                HStack(alignment: .center, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.ticketCategory(category))
-                            .font(.system(size: 10, weight: .heavy, design: .rounded))
-                            .foregroundStyle(spec.stampTint.opacity(0.88))
-                        Text(title.isEmpty ? L10n.homeTickets : title)
-                            .font(.system(size: 15, weight: .heavy, design: .rounded))
-                            .foregroundStyle(Color(hex: "#3E3028"))
-                            .lineLimit(1)
-                        Text(EXIFDate.dayString(date))
-                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
-                            .foregroundStyle(Color(hex: "#7A6A5E"))
-                    }
-                    Spacer(minLength: 6)
-                    TicketCornerStamp(date: date, tint: spec.stampTint, style: borderStyle)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 9)
-                .padding(.bottom, 13)
+                Spacer(minLength: 4)
+                TicketCornerStamp(date: date, tint: spec.stampTint, style: borderStyle)
             }
-            .background(shape.fill(spec.paperColor))
-            .overlay(
-                shape.stroke(
-                    spec.outerStroke.opacity(0.92),
-                    style: spec.isDashedBorder
-                        ? StrokeStyle(lineWidth: 1.5, dash: [5, 3])
-                        : StrokeStyle(lineWidth: 1.45)
-                )
-            )
-            .overlay {
-                if spec.hasDoubleFrame {
-                    shape
-                        .inset(by: 5)
-                        .stroke(spec.innerStroke.opacity(0.75), lineWidth: 1)
-                }
-            }
-            .overlay {
-                if spec.hasCornerDots {
-                    VStack {
-                        HStack {
-                            Circle().fill(spec.innerStroke).frame(width: 6.5, height: 6.5)
-                            Spacer()
-                            Circle().fill(spec.innerStroke).frame(width: 6.5, height: 6.5)
-                        }
-                        Spacer()
-                        HStack {
-                            Circle().fill(spec.innerStroke).frame(width: 6.5, height: 6.5)
-                            Spacer()
-                            Circle().fill(spec.innerStroke).frame(width: 6.5, height: 6.5)
-                        }
-                    }
-                    .padding(9)
-                    .allowsHitTesting(false)
-                }
-            }
-            .shadow(color: Color.black.opacity(0.14), radius: 10, y: 5)
-
-            if spec.hasTopTape {
-                WashiTapeStrip(tint: spec.tapeTint, striped: spec.isStripedTape, angle: -2.0, width: 84, height: 18)
-                    .offset(y: -8)
-            }
+            .minimumScaleFactor(0.7)
         }
-        .padding(.top, 8)
     }
 }
 
@@ -875,6 +872,7 @@ struct TicketCameraCaptureView: View {
         ) {
             viewfinderContent
         }
+        // Fit the illustrated frame (fixed PNG aspect) inside the allotted box.
         .frame(width: width, height: height)
         .animation(.spring(response: 0.28, dampingFraction: 0.85), value: borderStyle)
     }
