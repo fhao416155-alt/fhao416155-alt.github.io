@@ -10,15 +10,23 @@ struct EntryEditorView: View {
     @State private var draft: ImportDraft
     var mode: Mode
     var onSaved: () -> Void
+    var onSavedEntry: ((JournalEntry) -> Void)?
     var onBack: () -> Void
     @State private var companionDraft = ""
     @State private var costText = ""
     @State private var showPrefectures = false
 
-    init(draft: ImportDraft, mode: Mode, onSaved: @escaping () -> Void = {}, onBack: @escaping () -> Void = {}) {
+    init(
+        draft: ImportDraft,
+        mode: Mode,
+        onSaved: @escaping () -> Void = {},
+        onSavedEntry: ((JournalEntry) -> Void)? = nil,
+        onBack: @escaping () -> Void = {}
+    ) {
         _draft = State(initialValue: draft)
         self.mode = mode
         self.onSaved = onSaved
+        self.onSavedEntry = onSavedEntry
         self.onBack = onBack
         _costText = State(initialValue: draft.costJPY.map(String.init) ?? "")
     }
@@ -197,6 +205,7 @@ struct EntryEditorView: View {
             } else {
                 try store.updateEntry(entry)
             }
+            onSavedEntry?(entry)
             onSaved()
             if mode == .edit {
                 dismiss()

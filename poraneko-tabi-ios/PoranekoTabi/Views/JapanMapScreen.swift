@@ -177,18 +177,42 @@ struct JapanMapScreen: View {
     var openCat: () -> Void
 
     @State private var selectedCode: String?
+    @State private var showStampBook = false
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack {
+            HStack(spacing: 8) {
                 Text(L10n.mapTitle)
                     .font(.system(size: 22, weight: .heavy, design: .rounded))
                     .foregroundStyle(theme.palette.textTitle)
-                Spacer()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                Button {
+                    showStampBook = true
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "seal.fill")
+                            .font(.system(size: 11.5, weight: .bold))
+                        Text(L10n.spotsBookTitle)
+                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(theme.palette.textTitle)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 7)
+                    .background(
+                        Capsule().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                    )
+                    .overlay(Capsule().stroke(theme.palette.primaryButtonBottom.opacity(0.55), lineWidth: 1.2))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("map.stampBook")
+
                 Text(L10n.mapCount(store.visitedPrefectureCodes.count))
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 12.5, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 11)
                     .padding(.vertical, 7)
                     .background(Capsule().fill(theme.palette.primaryButtonBottom))
             }
@@ -202,6 +226,12 @@ struct JapanMapScreen: View {
         .accessibilityIdentifier("screen.map")
         .sheet(item: selectedBinding) { box in
             PrefectureDetailSheet(code: box.code)
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
+        }
+        .sheet(isPresented: $showStampBook) {
+            SpotStampBookView()
                 .environmentObject(store)
                 .environmentObject(theme)
                 .environmentObject(language)
@@ -332,6 +362,8 @@ struct PrefectureDetailSheet: View {
                     if let prefecture {
                         headerCard(prefecture, photoCount: photos.count)
                     }
+
+                    PrefectureSpotsSection(prefectureCode: code)
 
                     addButton
 

@@ -195,6 +195,9 @@ struct CaptureFlowView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     @Environment(\.dismiss) private var dismiss
+    var presetPrefectureCode: String? = nil
+    var presetSpotName: String? = nil
+    var onSavedEntry: ((JournalEntry) -> Void)? = nil
     @State private var draft = ImportDraft.blank
     @State private var originalImage: UIImage?
     @State private var detectedFaces: [FaceBeautyLandmarks] = []
@@ -250,11 +253,19 @@ struct CaptureFlowView: View {
                         }
                     }
                 case .details:
-                    EntryEditorView(draft: draft, mode: draft.existingID == nil ? .create : .edit) {
-                        dismiss()
-                    } onBack: {
-                        step = .stickers
-                    }
+                    EntryEditorView(
+                        draft: draft,
+                        mode: draft.existingID == nil ? .create : .edit,
+                        onSaved: {
+                            dismiss()
+                        },
+                        onSavedEntry: { saved in
+                            onSavedEntry?(saved)
+                        },
+                        onBack: {
+                            step = .stickers
+                        }
+                    )
                 }
             }
             .padding(.horizontal, 16)
@@ -790,6 +801,12 @@ struct CaptureFlowView: View {
         isComparingOriginal = false
         draft = ImportDraft(photo: photo)
         draft.frameID = keptFrame
+        if let presetPrefectureCode, !presetPrefectureCode.isEmpty {
+            draft.prefectureCode = presetPrefectureCode
+        }
+        if let presetSpotName, !presetSpotName.isEmpty {
+            draft.spotName = presetSpotName
+        }
         resolvePlace()
         scanFacesAndProcess()
     }
@@ -896,11 +913,21 @@ struct CaptureFlowView: View {
 
     private func resolvePlace() {
         guard let latitude = draft.latitude, let longitude = draft.longitude else { return }
+        let lockedPrefecture = presetPrefectureCode
+        let lockedSpot = presetSpotName
         Task {
             let place = await GeocodingService.resolve(latitude: latitude, longitude: longitude)
-            draft.prefectureCode = place.prefectureCode ?? draft.prefectureCode
+            if let lockedPrefecture, !lockedPrefecture.isEmpty {
+                draft.prefectureCode = lockedPrefecture
+            } else {
+                draft.prefectureCode = place.prefectureCode ?? draft.prefectureCode
+            }
             if draft.city.isEmpty { draft.city = place.city }
-            if draft.spotName.isEmpty { draft.spotName = place.spotName }
+            if let lockedSpot, !lockedSpot.isEmpty {
+                draft.spotName = lockedSpot
+            } else if draft.spotName.isEmpty {
+                draft.spotName = place.spotName
+            }
         }
     }
 

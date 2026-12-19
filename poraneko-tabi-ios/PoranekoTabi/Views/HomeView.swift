@@ -11,6 +11,7 @@ enum HomeSheet: String, Identifiable {
     case theme
     case notices
     case export
+    case stampBook
     var id: String { rawValue }
 }
 
@@ -152,6 +153,7 @@ struct HomeView: View {
                     ScrollView(.vertical, showsIndicators: false) {
                         VStack(spacing: 12) {
                             quickFeatureBar
+                            stampBookQuickBanner
                             collageCanvas
                             footprintJournalCard
                             recentTicketsSection
@@ -364,6 +366,70 @@ struct HomeView: View {
     }
 
     // MARK: - Vibrant Anime Shoujo Nooka Collage Canvas
+
+    private var stampBookQuickBanner: some View {
+        Button {
+            onOpenSheet(.stampBook)
+        } label: {
+            HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(hex: "#FFB347"), Color(hex: "#FF7B54")],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 34, height: 34)
+                        .shadow(color: Color(hex: "#FF7B54").opacity(0.28), radius: 4, y: 2)
+                    Image(systemName: "seal.fill")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+
+                VStack(alignment: .leading, spacing: 1.5) {
+                    Text(L10n.spotsHomeEntryTitle)
+                        .font(.system(size: 13.5, weight: .heavy, design: .rounded))
+                        .foregroundStyle(paperInk)
+                        .lineLimit(1)
+                    Text(L10n.spotsHomeEntrySub(store.totalCheckedInSpotsCount, SpotCatalog.all.count))
+                        .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                        .foregroundStyle(paperInkSoft)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+
+                Spacer(minLength: 4)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(accentPrimary.opacity(0.85))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: isDark
+                                ? [paperCardBg.opacity(0.95), Color(hex: "#FF9F43").opacity(0.16)]
+                                : [Color.white.opacity(0.96), Color(hex: "#FFF1E0").opacity(0.9)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .shadow(color: accentPrimary.opacity(0.12), radius: 6, y: 3)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(paperBorder, lineWidth: 1.2)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.stampBook")
+    }
 
     private var collageCanvas: some View {
         let entries = collageEntries

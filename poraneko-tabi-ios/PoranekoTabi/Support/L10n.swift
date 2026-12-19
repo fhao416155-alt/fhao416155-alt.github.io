@@ -287,6 +287,44 @@ enum L10n {
     static var archiveGoCollageFiltered: String { tr("archive.goCollageFiltered", "この写真で作る") }
     static var archiveNoMatches: String { tr("archive.noMatches", "条件に合う写真が見つかりません") }
 
+    // MARK: - Japan 47-Prefecture Spot Stamp Book
+    static var spotsBookTitle: String { tr("spots.bookTitle", "名所スタンプ帳") }
+    static var spotsBookSubtitle: String { tr("spots.bookSubtitle", "47都道府県・定番＆地元推しスポット") }
+    static var spotsHomeEntryTitle: String { tr("spots.homeEntryTitle", "日本47都道府県スタンプ帳") }
+    static func spotsHomeEntrySub(_ done: Int, _ total: Int) -> String { String(format: tr("spots.homeEntrySub", "達成 %d / %d ヶ所・映えスポット巡り"), done, total) }
+    static func spotsProgressSummary(_ done: Int, _ total: Int) -> String { String(format: tr("spots.progressSummary", "スタンプ %d / %d ヶ所・47都道府県収録"), done, total) }
+    static var spotsPrefectureSectionTitle: String { tr("spots.prefectureSectionTitle", "この都道府県のスポット") }
+    static func spotsPrefectureProgress(_ done: Int, _ total: Int) -> String { String(format: tr("spots.prefectureProgress", "達成 %d / %d"), done, total) }
+    static var spotsSearchPlaceholder: String { tr("spots.searchPlaceholder", "スポット名・県名・見どころを検索") }
+    static var spotsRegionAll: String { tr("spots.region.all", "すべて") }
+    static var spotsRegionKyushuOkinawa: String { tr("spots.region.kyushuOkinawa", "九州・沖縄") }
+    static var spotsFilterAll: String { tr("spots.filter.all", "すべて") }
+    static var spotsFilterClassic: String { tr("spots.filter.classic", "定番スポット") }
+    static var spotsFilterLocal: String { tr("spots.filter.local", "地元推し・映え") }
+    static var spotsFilterChecked: String { tr("spots.filter.checked", "スタンプ済") }
+    static var spotsBadgeClassic: String { tr("spots.badge.classic", "定番") }
+    static var spotsBadgeLocal: String { tr("spots.badge.local", "地元推し") }
+    static var spotsBadgeStamped: String { tr("spots.badge.stamped", "済") }
+    static var spotsBtnAddWishlist: String { tr("spots.btn.addWishlist", "行きたい") }
+    static var spotsBtnInWishlist: String { tr("spots.btn.inWishlist", "行きたい済 ✓") }
+    static var spotsBtnCheckIn: String { tr("spots.btn.checkIn", "スタンプ＆写真") }
+    static var spotsBtnCheckedManage: String { tr("spots.btn.checkedManage", "写真変更") }
+    static var spotsSheetTitle: String { tr("spots.sheet.title", "スポットをスタンプ") }
+    static var spotsSheetShootOrPick: String { tr("spots.sheet.shootOrPick", "撮る・アルバムから選ぶ") }
+    static var spotsSheetShootOrPickSub: String { tr("spots.sheet.shootOrPickSub", "場所を自動入力して手帳に保存＆スタンプ") }
+    static var spotsSheetPickExisting: String { tr("spots.sheet.pickExisting", "手帳の写真から選ぶ") }
+    static var spotsSheetPickExistingSub: String { tr("spots.sheet.pickExistingSub", "保存済みの手帳写真をこの名所に紐づけ") }
+    static var spotsSheetStampOnly: String { tr("spots.sheet.stampOnly", "まずはスタンプだけ押す") }
+    static var spotsSheetStampOnlySub: String { tr("spots.sheet.stampOnlySub", "行った記録だけ先にねこスタンプ、写真は後から") }
+    static var spotsSheetViewEntry: String { tr("spots.sheet.viewEntry", "紐づけた手帳を見る") }
+    static var spotsSheetRemoveCheckIn: String { tr("spots.sheet.removeCheckIn", "スタンプを取り消す") }
+    static var spotsPickerTitle: String { tr("spots.picker.title", "手帳の写真を選ぶ") }
+    static var spotsPickerThisPrefecture: String { tr("spots.picker.thisPrefecture", "この都道府県の写真") }
+    static var spotsPickerOtherPhotos: String { tr("spots.picker.otherPhotos", "その他の手帳写真") }
+    static var spotsPickerEmpty: String { tr("spots.picker.empty", "まだ手帳写真がありません。撮るかスタンプだけ押せます") }
+    static var spotsEmptyMatches: String { tr("spots.emptyMatches", "条件に合うスポットが見つかりません") }
+    static var spotsDone: String { tr("spots.done", "閉じる") }
+
     /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {
         AppLanguage.localizedBundle.localizedString(forKey: key, value: fallback, table: nil)

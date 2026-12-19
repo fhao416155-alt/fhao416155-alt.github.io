@@ -173,19 +173,59 @@ struct CatCompanionState: Codable, Hashable {
     static let empty = CatCompanionState(unlocks: [], equippedAccessoryID: nil)
 }
 
+struct SpotCheckIn: Codable, Hashable, Identifiable {
+    var spotID: String
+    var entryID: UUID?
+    var checkedAt: Date
+
+    var id: String { spotID }
+}
+
 struct StoreSnapshot: Codable, Equatable {
     var schemaVersion: Int
     var entries: [JournalEntry]
     var tickets: [TicketStub]
     var wishlist: [WishlistItem]
     var companion: CatCompanionState
+    var spotCheckIns: [String: SpotCheckIn]
+
+    init(
+        schemaVersion: Int,
+        entries: [JournalEntry],
+        tickets: [TicketStub],
+        wishlist: [WishlistItem],
+        companion: CatCompanionState,
+        spotCheckIns: [String: SpotCheckIn] = [:]
+    ) {
+        self.schemaVersion = schemaVersion
+        self.entries = entries
+        self.tickets = tickets
+        self.wishlist = wishlist
+        self.companion = companion
+        self.spotCheckIns = spotCheckIns
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case schemaVersion, entries, tickets, wishlist, companion, spotCheckIns
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
+        entries = try container.decodeIfPresent([JournalEntry].self, forKey: .entries) ?? []
+        tickets = try container.decodeIfPresent([TicketStub].self, forKey: .tickets) ?? []
+        wishlist = try container.decodeIfPresent([WishlistItem].self, forKey: .wishlist) ?? []
+        companion = try container.decodeIfPresent(CatCompanionState.self, forKey: .companion) ?? .empty
+        spotCheckIns = try container.decodeIfPresent([String: SpotCheckIn].self, forKey: .spotCheckIns) ?? [:]
+    }
 
     static let empty = StoreSnapshot(
         schemaVersion: 1,
         entries: [],
         tickets: [],
         wishlist: [],
-        companion: .empty
+        companion: .empty,
+        spotCheckIns: [:]
     )
 }
 

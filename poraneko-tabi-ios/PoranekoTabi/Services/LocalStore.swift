@@ -142,6 +142,11 @@ final class LocalStore: ObservableObject {
             removeFile(flat)
         }
         snapshot.entries.removeAll { $0.id == id }
+        for (spotID, checkIn) in snapshot.spotCheckIns where checkIn.entryID == id {
+            var updated = checkIn
+            updated.entryID = nil
+            snapshot.spotCheckIns[spotID] = updated
+        }
         commit()
     }
 
@@ -194,6 +199,81 @@ final class LocalStore: ObservableObject {
     func equipAccessory(_ accessoryID: String?) {
         snapshot.companion.equippedAccessoryID = accessoryID
         commit(sync: false)
+    }
+
+    // MARK: - Japan 47-Prefecture Spot Stamp Book
+
+    var spotCheckIns: [String: SpotCheckIn] {
+        snapshot.spotCheckIns
+    }
+
+    func checkIn(for spotID: String) -> SpotCheckIn? {
+        snapshot.spotCheckIns[spotID]
+    }
+
+    func isSpotCheckedIn(_ spotID: String) -> Bool {
+        snapshot.spotCheckIns[spotID] != nil
+    }
+
+    func checkedInCount(forPrefecture code: String) -> Int {
+        SpotCatalog.spots(forPrefecture: code).filter { snapshot.spotCheckIns[$0.id] != nil }.count
+    }
+
+    var totalCheckedInSpotsCount: Int {
+        SpotCatalog.all.filter { snapshot.spotCheckIns[$0.id] != nil }.count
+    }
+
+    func checkInSpot(_ spotID: String, entryID: UUID? = nil) {
+        let now = Date()
+        if var existing = snapshot.spotCheckIns[spotID] {
+            if let entryID {
+                existing.entryID = entryID
+            }
+            existing.checkedAt = now
+            snapshot.spotCheckIns[spotID] = existing
+        } else {
+            snapshot.spotCheckIns[spotID] = SpotCheckIn(
+                spotID: spotID,
+                entryID: entryID,
+                checkedAt: now
+            )
+        }
+        commit()
+    }
+
+    func removeSpotCheckIn(_ spotID: String) {
+        guard snapshot.spotCheckIns.removeValue(forKey: spotID) != nil else { return }
+        commit()
+    }
+
+    func wishlistItem(for spot: TravelSpot) -> WishlistItem? {
+        let names = Set([spot.nameZH, spot.nameJA, spot.nameEN].map { $0.lowercased() })
+        return snapshot.wishlist.first {
+            $0.prefectureCode == spot.prefectureCode && names.contains($0.spotName.lowercased())
+        }
+    }
+
+    func isSpotInWishlist(_ spot: TravelSpot) -> Bool {
+        wishlistItem(for: spot) != nil
+    }
+
+    func toggleSpotWishlist(_ spot: TravelSpot) {
+        if let existing = wishlistItem(for: spot) {
+            deleteWishlist(id: existing.id)
+        } else {
+            let item = WishlistItem(
+                id: UUID(),
+                prefectureCode: spot.prefectureCode,
+                spotName: spot.localizedName,
+                note: spot.localizedTip,
+                createdAt: Date(),
+                isVisited: visitedPrefectureCodes.contains(spot.prefectureCode),
+                completedAt: nil,
+                completedEntryID: nil,
+                isDemo: false
+            )
+            addWishlist(item)
+        }
     }
 
     private func applyDemoMode() {

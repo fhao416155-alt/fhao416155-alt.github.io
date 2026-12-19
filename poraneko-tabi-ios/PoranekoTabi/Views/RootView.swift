@@ -60,6 +60,8 @@ struct RootView: View {
                     })
                 case .export:
                     TravelCollageStudioView()
+                case .stampBook:
+                    SpotStampBookView()
                 }
             }
             .environmentObject(store)
