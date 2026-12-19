@@ -498,3 +498,92 @@ struct SpotDetailSheet: View {
                         .fill(Color(hex: "#3DA8A4").opacity(0.16))
                         .overlay(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(Color(hex: "#3DA8A4").opacity(0.4), lineWidth: 1)
+                        )
+                )
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                store.toggleSpotWishlist(currentSpot)
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: inWishlist ? "heart.fill" : "heart")
+                        .font(.system(size: 12.5, weight: .bold))
+                    Text(inWishlist ? L10n.spotsBtnInWishlist : L10n.spotsBtnAddWishlist)
+                        .font(.system(size: 12.5, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.78)
+                }
+                .foregroundStyle(inWishlist ? theme.palette.primaryButtonBottom : theme.palette.textPrimary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(inWishlist ? theme.palette.accentPink.opacity(0.22) : theme.palette.cardBgSecondary)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(
+                                    inWishlist ? theme.palette.primaryButtonBottom.opacity(0.45) : theme.palette.cardBorder.opacity(0.7),
+                                    lineWidth: 1
+                                )
+                        )
+                )
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                let target = currentSpot
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                    onOpenCheckIn(target)
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: checkIn != nil ? "photo.on.rectangle.angled" : "camera.fill")
+                        .font(.system(size: 12.5, weight: .bold))
+                    Text(checkIn != nil ? L10n.spotsBtnCheckedManage : L10n.spotsBtnCheckIn)
+                        .font(.system(size: 12.5, weight: .heavy, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.78)
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                )
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
+        .padding(.bottom, 10)
+        .background(
+            theme.palette.cardBg
+                .opacity(0.96)
+                .ignoresSafeArea(edges: .bottom)
+        )
+        .overlay(alignment: .top) {
+            Divider().opacity(0.45)
+        }
+    }
+
+    private func showToast(_ text: String) {
+        withAnimation(.easeOut(duration: 0.2)) {
+            toastMessage = text
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+            withAnimation(.easeIn(duration: 0.25)) {
+                toastMessage = nil
+            }
+        }
+    }
+}
