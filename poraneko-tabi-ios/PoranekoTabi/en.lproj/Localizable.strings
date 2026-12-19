@@ -172,6 +172,7 @@
 "language.title" = "Language";
 "language.system" = "Follow system";
 "ticket.autoCrop" = "Auto-crop ticket";
+"ticket.rotate" = "Rotate";
 "ticket.cropping" = "Detecting ticket edges…";
 "ticket.cropNotFound" = "No ticket edges detected — kept original photo";
 "ticket.cropApplied" = "Edges detected and straightened";

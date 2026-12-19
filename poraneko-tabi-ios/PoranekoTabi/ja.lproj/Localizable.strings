@@ -172,6 +172,7 @@
 "language.title" = "言語";
 "language.system" = "システムに合わせる";
 "ticket.autoCrop" = "チケット自動切り抜き";
+"ticket.rotate" = "回転";
 "ticket.cropping" = "チケットの枠を検出中…";
 "ticket.cropNotFound" = "チケットの枠が見つからなかったため元の写真を残しました";
 "ticket.cropApplied" = "枠を検出してまっすぐ切り抜きました";

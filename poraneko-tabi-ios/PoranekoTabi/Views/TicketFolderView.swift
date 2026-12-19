@@ -295,6 +295,58 @@ struct TicketCornerStamp: View {
     }
 }
 
+// MARK: - Ticket photo rotation (Build 10)
+
+extension UIImage {
+    /// Returns a new bitmap rotated clockwise by quarterTurns x 90 degrees, with real pixels
+    /// rewritten (so imageOrientation == .up). Saving it keeps the chosen direction
+    /// everywhere: ticket list, detail sheet and long-image export.
+    func rotatedClockwise(quarterTurns: Int) -> UIImage {
+        let turns = ((quarterTurns % 4) + 4) % 4
+        let uprightImage = PhotoImportService.upright(self)
+        guard turns != 0, let cgImage = uprightImage.cgImage else { return uprightImage }
+        // .right = rotated 90 clockwise when drawn, .down = 180, .left = 270 clockwise.
+        let orientation: UIImage.Orientation = turns == 1 ? .right : (turns == 2 ? .down : .left)
+        let oriented = UIImage(cgImage: cgImage, scale: uprightImage.scale, orientation: orientation)
+        let targetSize = oriented.size
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = uprightImage.scale
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: targetSize, format: format).image { _ in
+            oriented.draw(in: CGRect(origin: .zero, size: targetSize))
+        }
+    }
+}
+
+enum TicketPhotoFit {
+    /// Real width / height of the illustrated frame's photo window, in pixels.
+    static func holeAspect(for style: TicketBorderStyle) -> CGFloat {
+        let art = style.frameArt
+        guard art.holeH > 0 else { return 1 }
+        return (art.holeW * art.aspect) / art.holeH
+    }
+
+    /// How much of the window a scaledToFit image covers (0...1).
+    private static func coverage(imageAspect: CGFloat, holeAspect: CGFloat) -> CGFloat {
+        guard imageAspect > 0, holeAspect > 0 else { return 0 }
+        return min(imageAspect / holeAspect, holeAspect / imageAspect)
+    }
+
+    /// Picks 0 or 1 quarter turn so the ticket fills as much of the photo window as possible.
+    /// Build 9 windows are portrait (aspect about 0.82-0.91), so a landscape ticket is turned
+    /// upright; with a landscape window a portrait ticket would be turned sideways.
+    static func autoQuarterTurns(for image: UIImage, style: TicketBorderStyle) -> Int {
+        let size = image.size
+        guard size.width > 1, size.height > 1 else { return 0 }
+        let hole = holeAspect(for: style)
+        let aspect = size.width / size.height
+        let keep = coverage(imageAspect: aspect, holeAspect: hole)
+        let turned = coverage(imageAspect: 1 / aspect, holeAspect: hole)
+        // Only turn when it clearly fills more (near-square photos stay as they are).
+        return turned > keep + 0.03 ? 1 : 0
+    }
+}
+
 // MARK: - Illustrated ticket frame art (Build 9 hand-painted PNG frames)
 
 struct TicketFrameArt {
@@ -757,16 +809,47 @@ struct TicketCameraCaptureView: View {
     @State private var isCropping = false
     @State private var showLibrary = false
     @State private var hasLoadedInitial = false
+    @State private var rotationQuarterTurns = 0
+    @State private var userAdjustedRotation = false
 
     private var showsLiveCamera: Bool {
         originalPhoto == nil
     }
 
-    private var effectivePhoto: UIImage? {
+    /// Cropped or original photo, before rotation.
+    private var basePhoto: UIImage? {
         if useAutoCrop, let croppedPhoto {
             return croppedPhoto
         }
         return originalPhoto
+    }
+
+    /// Photo actually shown and saved, rotated by the chosen quarter turns.
+    private var effectivePhoto: UIImage? {
+        guard let base = basePhoto else { return nil }
+        let turns = ((rotationQuarterTurns % 4) + 4) % 4
+        if turns == 0 { return base }
+        return base.rotatedClockwise(quarterTurns: turns)
+    }
+
+    /// Re-applies the automatic best-fit direction unless the user rotated manually.
+    private func refreshAutoRotation() {
+        guard !userAdjustedRotation else { return }
+        guard let base = basePhoto else {
+            rotationQuarterTurns = 0
+            return
+        }
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) {
+            rotationQuarterTurns = TicketPhotoFit.autoQuarterTurns(for: base, style: borderStyle)
+        }
+    }
+
+    private func rotateTicketClockwise() {
+        userAdjustedRotation = true
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+            rotationQuarterTurns = (rotationQuarterTurns + 1) % 4
+        }
     }
 
     var body: some View {
@@ -798,9 +881,7 @@ struct TicketCameraCaptureView: View {
                         ScrollView(showsIndicators: false) {
                             VStack(spacing: 10) {
                                 ticketStage(width: stageW, height: reviewStageH)
-                                if isCropping || didDetectBorder {
-                                    autoCropControlRow
-                                }
+                                reviewToolRow
                                 borderPickerStrip
                                 reviewAndSaveControls
                             }
@@ -875,11 +956,14 @@ struct TicketCameraCaptureView: View {
         // Fit the illustrated frame (fixed PNG aspect) inside the allotted box.
         .frame(width: width, height: height)
         .animation(.spring(response: 0.28, dampingFraction: 0.85), value: borderStyle)
+        .onChange(of: borderStyle) { _ in
+            refreshAutoRotation()
+        }
     }
 
-    /// Auto-crop toggle shown in its own row under the ticket preview (review state).
-    private var autoCropControlRow: some View {
-        HStack {
+    /// Tool row under the ticket preview (review state): auto-crop toggle + rotate button.
+    private var reviewToolRow: some View {
+        HStack(spacing: 10) {
             Spacer(minLength: 0)
             if isCropping {
                 HStack(spacing: 6) {
@@ -892,15 +976,18 @@ struct TicketCameraCaptureView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(Capsule().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg))
-            } else {
+            } else if didDetectBorder {
                 Button {
                     useAutoCrop.toggle()
+                    refreshAutoRotation()
                 } label: {
                     Label(
                         L10n.ticketAutoCrop,
                         systemImage: useAutoCrop ? "checkmark.circle.fill" : "circle"
                     )
                     .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .foregroundStyle(useAutoCrop ? Color.white : theme.palette.textPrimary)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
@@ -914,8 +1001,31 @@ struct TicketCameraCaptureView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("ticket.autoCropToggle")
             }
+
+            if !isCropping, basePhoto != nil {
+                Button {
+                    rotateTicketClockwise()
+                } label: {
+                    Label(L10n.ticketRotate, systemImage: "rotate.right")
+                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .foregroundStyle(theme.palette.textPrimary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(
+                            Capsule().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                        )
+                        .overlay(
+                            Capsule().stroke(theme.palette.cardBorder.opacity(0.8), lineWidth: 1)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("ticket.rotateButton")
+            }
             Spacer(minLength: 0)
         }
+        .animation(.easeInOut(duration: 0.18), value: isCropping)
     }
 
     private var topBar: some View {
@@ -991,6 +1101,8 @@ struct TicketCameraCaptureView: View {
                             .scaledToFit()
                             .frame(width: geo.size.width, height: geo.size.height)
                             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .id(rotationQuarterTurns)
+                            .transition(.opacity)
                     }
                     .frame(width: geo.size.width, height: geo.size.height)
                     .clipped()
@@ -1291,6 +1403,8 @@ struct TicketCameraCaptureView: View {
         didDetectBorder = false
         useAutoCrop = true
         isCropping = false
+        rotationQuarterTurns = 0
+        userAdjustedRotation = false
     }
 
     private func handleCapturedPhoto(_ image: UIImage) {
@@ -1299,6 +1413,9 @@ struct TicketCameraCaptureView: View {
         didDetectBorder = false
         useAutoCrop = true
         isCropping = true
+        rotationQuarterTurns = 0
+        userAdjustedRotation = false
+        refreshAutoRotation()
 
         Task {
             let result = await TicketCropper.detectAndCrop(image)
@@ -1313,6 +1430,7 @@ struct TicketCameraCaptureView: View {
                     didDetectBorder = false
                     useAutoCrop = false
                 }
+                refreshAutoRotation()
             }
         }
     }
@@ -1634,12 +1752,42 @@ struct TicketEditorView: View {
     @State private var cropStatusMessage: String?
     @State private var photoSheet: EditorPhotoSheet?
     @State private var hasLoaded = false
+    @State private var rotationQuarterTurns = 0
+    @State private var userAdjustedRotation = false
+    /// True when editing a ticket that was already saved: keep its stored direction.
+    @State private var keepsSavedDirection = false
 
-    private var effectivePhoto: UIImage? {
+    private var basePhoto: UIImage? {
         if useAutoCrop, let croppedPhoto {
             return croppedPhoto
         }
         return originalPhoto
+    }
+
+    private var effectivePhoto: UIImage? {
+        guard let base = basePhoto else { return nil }
+        let turns = ((rotationQuarterTurns % 4) + 4) % 4
+        if turns == 0 { return base }
+        return base.rotatedClockwise(quarterTurns: turns)
+    }
+
+    private func refreshAutoRotation() {
+        guard !userAdjustedRotation, !keepsSavedDirection else { return }
+        guard let base = basePhoto else {
+            rotationQuarterTurns = 0
+            return
+        }
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.85)) {
+            rotationQuarterTurns = TicketPhotoFit.autoQuarterTurns(for: base, style: borderStyle)
+        }
+    }
+
+    private func rotateTicketClockwise() {
+        userAdjustedRotation = true
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+            rotationQuarterTurns = (rotationQuarterTurns + 1) % 4
+        }
     }
 
     private var previewStub: TicketStub {
@@ -1695,6 +1843,9 @@ struct TicketEditorView: View {
 
                     if didDetectBorder {
                         Toggle(L10n.ticketAutoCrop, isOn: $useAutoCrop)
+                            .onChange(of: useAutoCrop) { _ in
+                                refreshAutoRotation()
+                            }
                     }
 
                     if let cropStatusMessage {
@@ -1710,7 +1861,23 @@ struct TicketEditorView: View {
                             tiltDegrees: 0,
                             isDetail: false
                         )
-                        .listRowInsets(EdgeInsets(top: 10, leading: 10, bottom: 14, trailing: 10))
+                        .listRowInsets(EdgeInsets(top: 10, leading: 10, bottom: 6, trailing: 10))
+                        .listRowBackground(Color.clear)
+
+                        HStack {
+                            Spacer(minLength: 0)
+                            Button {
+                                rotateTicketClockwise()
+                            } label: {
+                                Label(L10n.ticketRotate, systemImage: "rotate.right")
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(theme.palette.primaryButtonBottom)
+                            .disabled(isCropping)
+                            .accessibilityIdentifier("ticket.editorRotateButton")
+                            Spacer(minLength: 0)
+                        }
                         .listRowBackground(Color.clear)
                     }
                 }
@@ -1800,6 +1967,9 @@ struct TicketEditorView: View {
             note = existing.note
             if let saved = store.image(relativePath: existing.photoRelativePath) {
                 originalPhoto = saved
+                keepsSavedDirection = true
+                rotationQuarterTurns = 0
+                userAdjustedRotation = false
                 return
             }
         }
@@ -1815,6 +1985,10 @@ struct TicketEditorView: View {
         useAutoCrop = true
         cropStatusMessage = nil
         isCropping = true
+        keepsSavedDirection = false
+        rotationQuarterTurns = 0
+        userAdjustedRotation = false
+        refreshAutoRotation()
 
         Task {
             let result = await TicketCropper.detectAndCrop(image)
@@ -1831,6 +2005,7 @@ struct TicketEditorView: View {
                     useAutoCrop = false
                     cropStatusMessage = L10n.ticketCropNotFound
                 }
+                refreshAutoRotation()
             }
         }
     }

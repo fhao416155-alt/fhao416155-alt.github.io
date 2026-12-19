@@ -187,6 +187,7 @@ enum L10n {
     static var languageSystem: String { tr("language.system", "システムに合わせる") }
 
     static var ticketAutoCrop: String { tr("ticket.autoCrop", "チケット自動切り抜き") }
+    static var ticketRotate: String { tr("ticket.rotate", "回転") }
     static var ticketCropping: String { tr("ticket.cropping", "チケットの枠を検出中…") }
     static var ticketCropNotFound: String { tr("ticket.cropNotFound", "チケットの枠が見つからなかったため元の写真を残しました") }
     static var ticketCropApplied: String { tr("ticket.cropApplied", "枠を検出してまっすぐ切り抜きました") }
