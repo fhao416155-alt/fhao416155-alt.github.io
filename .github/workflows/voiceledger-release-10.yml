@@ -1,0 +1,30 @@
+name: voiceledger-release-10
+# Manually release 喵喵爱记账 iOS 1.0 (build 16) only. Script aborts unless all guards pass.
+# Only write: POST /v1/appStoreVersionReleaseRequests. Never touches price, subscription, territories, screenshots, text.
+on:
+  workflow_dispatch:
+concurrency:
+  group: voiceledger-asc-listing
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install App Store Connect API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+      - run: pip install -q pyjwt cryptography
+      - working-directory: voiceledger
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 ci/asc_release_10.py
