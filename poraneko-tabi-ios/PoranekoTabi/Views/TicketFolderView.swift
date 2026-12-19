@@ -174,12 +174,9 @@ struct DecorativeTicketCard: View {
 
     private var paperFill: Color {
         if theme.isCustomPhoto {
-            return Color.white.opacity(0.86)
+            return theme.palette.frostCardFill
         }
-        if theme.palette.isDark {
-            return theme.palette.cardBg
-        }
-        return Color(hex: "#FFFDF7")
+        return theme.palette.cardBg
     }
 
     var body: some View {
@@ -409,7 +406,7 @@ struct TicketFolderView: View {
                                     .padding(.vertical, 13)
                                     .background(
                                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                            .fill(Color.white.opacity(theme.palette.isDark ? 0.14 : 0.94))
+                                            .fill(theme.palette.cardBgSecondary)
                                     )
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 14, style: .continuous)

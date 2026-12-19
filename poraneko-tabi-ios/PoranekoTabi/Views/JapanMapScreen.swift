@@ -277,7 +277,7 @@ struct JapanMapScreen: View {
                         .padding(8)
                         .background(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(theme.isCustomPhoto ? Color.white.opacity(0.55) : theme.palette.cardBgSecondary)
+                                .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBgSecondary)
                         )
                     }
                 }
@@ -379,7 +379,14 @@ struct PrefectureDetailSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(theme.palette.bgTop.ignoresSafeArea())
+            // Sheet shows the same themed background image as every other page.
+            .background {
+                ZStack {
+                    theme.palette.bgTop
+                    AppCanvas()
+                }
+                .ignoresSafeArea()
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.commonClose) { dismiss() }

@@ -249,7 +249,7 @@ struct ScreenHeader: View {
                         .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(theme.palette.textTitle)
                         .frame(width: 36, height: 36)
-                        .background(Circle().fill(theme.isCustomPhoto ? Color.white.opacity(0.72) : theme.palette.cardBg))
+                        .background(Circle().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg))
                 }
                 .buttonStyle(.plain)
             }

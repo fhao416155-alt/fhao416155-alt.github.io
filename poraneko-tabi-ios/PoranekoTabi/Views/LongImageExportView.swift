@@ -69,7 +69,7 @@ struct LongImageExportView: View {
                 }
                 .padding(18)
             }
-            .background(theme.palette.bgTop.ignoresSafeArea())
+            .background(AppCanvas().ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L10n.commonClose) { dismiss() }

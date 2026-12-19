@@ -184,7 +184,7 @@ struct CatCompanionView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(theme.isCustomPhoto ? Color.white.opacity(0.66) : theme.palette.cardBg)
+                    .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)

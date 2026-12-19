@@ -87,7 +87,7 @@ struct HomeView: View {
                                     } label: {
                                         actionCard(
                                             symbol: "photo.on.rectangle.angled",
-                                            tint: Color(hex: "#7EB6E8"),
+                                            tint: theme.palette.accentGreen,
                                             title: L10n.homeLongImage,
                                             subtitle: L10n.homeLongSub
                                         )
@@ -152,7 +152,7 @@ struct HomeView: View {
                 .foregroundStyle(theme.palette.textTitle)
                 .frame(width: 40, height: 40)
                 .background(
-                    Circle().fill(theme.isCustomPhoto ? Color.white.opacity(0.72) : theme.palette.cardBg)
+                    Circle().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
                 )
                 .overlay(Circle().stroke(theme.palette.cardBorder.opacity(0.7), lineWidth: 1))
                 .frame(width: 44, height: 44)

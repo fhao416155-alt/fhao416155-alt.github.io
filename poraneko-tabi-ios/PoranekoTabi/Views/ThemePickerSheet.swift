@@ -27,7 +27,7 @@ struct ThemePickerSheet: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("theme.picker")
-            .background(theme.palette.bgTop.ignoresSafeArea())
+            .background(AppCanvas().ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.commonClose) { dismiss() }
@@ -280,7 +280,7 @@ struct NoticesSheet: View {
         } label: {
             HStack {
                 Text(title)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(theme.palette.textPrimary)
                 Spacer()
                 if language.choice == choice {
                     Image(systemName: "checkmark")
@@ -305,32 +305,44 @@ struct NoticesSheet: View {
                     }
                 }
                 .accessibilityIdentifier("settings.language")
+                .listRowBackground(theme.palette.cardBg)
 
                 Button(action: openTheme) {
                     Label(L10n.themeTitle, systemImage: "paintpalette.fill")
+                        .foregroundStyle(theme.palette.textPrimary)
                 }
+                .listRowBackground(theme.palette.cardBg)
                 Section(L10n.noticesTitle) {
                     if store.snapshot.companion.unlocks.isEmpty {
                         Text(L10n.noticesEmpty)
+                            .foregroundStyle(theme.palette.textSecondary)
                     }
                     ForEach(store.snapshot.companion.unlocks) { unlock in
                         if let prefecture = PrefectureCatalog.prefecture(code: unlock.prefectureCode) {
                             VStack(alignment: .leading) {
                                 Text(prefecture.localizedName)
+                                    .foregroundStyle(theme.palette.textPrimary)
                                 Text(L10n.heroSticker(prefecture.localizedSouvenir))
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(theme.palette.textSecondary)
                             }
                         }
                     }
                 }
+                .listRowBackground(theme.palette.cardBg)
                 Section {
                     Toggle(L10n.noticesDemo, isOn: $store.demoMode)
+                        .foregroundStyle(theme.palette.textPrimary)
+                        .tint(theme.palette.accentGreen)
                     Text(L10n.noticesAbout)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.palette.textSecondary)
                 }
+                .listRowBackground(theme.palette.cardBg)
             }
+            .scrollContentBackground(.hidden)
+            .background(AppCanvas().ignoresSafeArea())
+            .tint(theme.palette.primaryButtonBottom)
             .navigationTitle(L10n.noticesTitle)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
