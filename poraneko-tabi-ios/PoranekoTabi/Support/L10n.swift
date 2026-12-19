@@ -369,6 +369,8 @@ enum L10n {
         ]
     }
     static var gachaEmptyPool: String { tr("gacha.emptyPool", "この条件のスポットがないよ。季節やエリアを変えてみてね") }
+    static var gachaTagNearbyUnvisited: String { tr("gacha.tagNearbyUnvisited", "📍 近場の未開拓") }
+    static var gachaTagFarUnvisited: String { tr("gacha.tagFarUnvisited", "✨ まだ行ったことのない場所") }
 
     static var planTitle: String { tr("plan.title", "手帖の旅プラン") }
     static var planDefaultTripTitle: String { tr("plan.defaultTripTitle", "わたしの日本旅プラン") }

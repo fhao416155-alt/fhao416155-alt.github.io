@@ -336,6 +336,8 @@
 "gacha.catCheer2" = "喵呜～小猫为你挑了私藏机位，记得拍拍立得哦！";
 "gacha.catCheer3" = "出发前别忘了先加入想去，再排进手帐行程单！";
 "gacha.emptyPool" = "当前条件下暂时没有景点，换个季节或地区试试吧";
+"gacha.tagNearbyUnvisited" = "📍 周边未去 · 说走就走";
+"gacha.tagFarUnvisited" = "✨ 还没去过的新地方";
 "plan.title" = "手帐行程单";
 "plan.defaultTripTitle" = "我的日本旅拍行程";
 "plan.tripTitlePlaceholder" = "给这趟旅行起个名字…";

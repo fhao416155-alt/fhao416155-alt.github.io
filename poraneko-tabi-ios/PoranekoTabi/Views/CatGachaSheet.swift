@@ -17,6 +17,8 @@ struct CatGachaSheet: View {
     @State private var cheerIndex = 0
     @State private var catBounce = false
     @State private var cardFlipScale: CGFloat = 1.0
+    @StateObject private var locator = CatGachaNearbyLocator()
+    @State private var didInitialDraw = false
 
     private var candidatePool: [TravelSpot] {
         SpotCatalog.all.filter { spot in
@@ -61,8 +63,19 @@ struct CatGachaSheet: View {
                 }
             }
             .onAppear {
-                if drawnSpot == nil {
-                    drawRandomSpot(withHaptic: false)
+                locator.startIfAlreadyAuthorized()
+                if locator.isResolved {
+                    performInitialDrawIfNeeded()
+                } else {
+                    // 定位判断最多等一会儿，超时就按兜底规则先抽。
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) {
+                        performInitialDrawIfNeeded()
+                    }
+                }
+            }
+            .onChange(of: locator.isResolved) { resolved in
+                if resolved {
+                    performInitialDrawIfNeeded()
                 }
             }
         }
@@ -224,6 +237,13 @@ struct CatGachaSheet: View {
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
 
+            if let drawnTag {
+                HStack(spacing: 6) {
+                    tagCapsule(drawnTag)
+                    Spacer(minLength: 0)
+                }
+            }
+
             HStack(spacing: 6) {
                 ForEach(spot.seasons) { season in
                     Text(season.pillTitle)
@@ -282,6 +302,34 @@ struct CatGachaSheet: View {
                 .offset(y: -11)
         }
         .padding(.top, 8)
+    }
+
+    /// 抽中结果的贴心小标签（只在能判断周边参考县、且景点没去过时显示）。
+    private var drawnTag: CatGachaEngine.Tag? {
+        guard let spot = drawnSpot else { return nil }
+        return CatGachaEngine.tag(for: spot, context: gachaContext)
+    }
+
+    private func tagCapsule(_ tag: CatGachaEngine.Tag) -> some View {
+        let isNearby = tag == .nearbyUnvisited
+        return Text(isNearby ? L10n.gachaTagNearbyUnvisited : L10n.gachaTagFarUnvisited)
+            .font(.system(size: 10.5, weight: .heavy, design: .rounded))
+            .foregroundStyle(isNearby ? theme.palette.primaryButtonBottom : theme.palette.textPrimary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(
+                Capsule()
+                    .fill(isNearby ? theme.palette.accentPink.opacity(0.22) : theme.palette.cardBgSecondary)
+                    .overlay(
+                        Capsule().stroke(
+                            isNearby ? theme.palette.primaryButtonBottom.opacity(0.35) : theme.palette.cardBorder,
+                            lineWidth: 1
+                        )
+                    )
+            )
+            .layoutPriority(1)
     }
 
     // MARK: - Bottom Button Group
@@ -377,6 +425,55 @@ struct CatGachaSheet: View {
         }
     }
 
+    /// 周边参考县：本机定位（已授权且在日本境内）→ 最近一条手帐所在县 → 无。
+    private var basePrefectureCode: String? {
+        if let device = locator.devicePrefectureCode {
+            return device
+        }
+        return store.entries.first(where: { $0.prefectureCode != nil })?.prefectureCode
+    }
+
+    private var visitedSpotIDs: Set<String> {
+        var visited = Set(store.spotCheckIns.keys)
+        let entries = store.entries
+        for spot in SpotCatalog.all where !visited.contains(spot.id) {
+            let names = Set([spot.nameZH, spot.nameJA, spot.nameEN].map { $0.lowercased() })
+            let hitEntry = entries.contains { entry in
+                guard entry.prefectureCode == spot.prefectureCode else { return false }
+                let name = entry.spotName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                guard !name.isEmpty else { return false }
+                return names.contains(name) || names.contains(where: { $0.count >= 2 && name.contains($0) })
+            }
+            if hitEntry {
+                visited.insert(spot.id)
+                continue
+            }
+            if let item = store.wishlistItem(for: spot), item.isVisited {
+                visited.insert(spot.id)
+            }
+        }
+        return visited
+    }
+
+    private var gachaContext: CatGachaEngine.Context {
+        var lit = store.visitedPrefectureCodes
+        for spot in SpotCatalog.all where store.isSpotCheckedIn(spot.id) {
+            lit.insert(spot.prefectureCode)
+        }
+        return CatGachaEngine.Context(
+            basePrefectureCode: basePrefectureCode,
+            regionFiltered: selectedRegion != nil,
+            visitedSpotIDs: visitedSpotIDs,
+            litPrefectureCodes: lit
+        )
+    }
+
+    private func performInitialDrawIfNeeded() {
+        guard !didInitialDraw else { return }
+        didInitialDraw = true
+        drawRandomSpot(withHaptic: false)
+    }
+
     private func drawRandomSpot(withHaptic: Bool) {
         let pool = candidatePool
         guard !pool.isEmpty else {
@@ -387,8 +484,8 @@ struct CatGachaSheet: View {
             let gen = UIImpactFeedbackGenerator(style: .medium)
             gen.impactOccurred()
         }
-        let filteredPool = pool.count > 1 ? pool.filter { $0.id != drawnSpot?.id } : pool
-        let next = filteredPool.randomElement() ?? pool.first
+        didInitialDraw = true
+        let next = CatGachaEngine.draw(from: pool, previousID: drawnSpot?.id, context: gachaContext) ?? pool.first
         withAnimation(.spring(response: 0.24, dampingFraction: 0.5)) {
             catBounce = true
             cardFlipScale = 0.94

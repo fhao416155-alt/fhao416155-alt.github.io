@@ -336,6 +336,8 @@
 "gacha.catCheer2" = "Purr! A hidden gem for your Polaroid journal!";
 "gacha.catCheer3" = "Save it to Wishlist or drop it into your trip plan!";
 "gacha.emptyPool" = "No spots match this filter—try another season or region";
+"gacha.tagNearbyUnvisited" = "📍 Nearby · Unvisited";
+"gacha.tagFarUnvisited" = "✨ New Place to Explore";
 "plan.title" = "Journal Trip Plan";
 "plan.defaultTripTitle" = "My Japan Photo Trip";
 "plan.tripTitlePlaceholder" = "Name your trip…";

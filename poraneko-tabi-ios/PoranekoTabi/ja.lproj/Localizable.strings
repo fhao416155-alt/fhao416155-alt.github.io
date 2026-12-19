@@ -336,6 +336,8 @@
 "gacha.catCheer2" = "にゃん♪ とっておきの映えスポットを引いたよ！";
 "gacha.catCheer3" = "行きたいリストに入れて、旅プランに並べようね！";
 "gacha.emptyPool" = "この条件のスポットがないよ。季節やエリアを変えてみてね";
+"gacha.tagNearbyUnvisited" = "📍 近場の未開拓";
+"gacha.tagFarUnvisited" = "✨ まだ行ったことのない場所";
 "plan.title" = "手帖の旅プラン";
 "plan.defaultTripTitle" = "わたしの日本旅プラン";
 "plan.tripTitlePlaceholder" = "旅のタイトルを入力…";
