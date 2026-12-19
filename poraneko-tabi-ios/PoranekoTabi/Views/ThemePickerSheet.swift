@@ -46,17 +46,16 @@ struct ThemePickerSheet: View {
         }
     }
 
-    /// Cute Japanese/Chinese subtitle shown instead of the raw internal theme id.
+    /// Cute Japanese/Chinese/English subtitle shown instead of the raw internal theme id.
     static func cuteSubtitle(for id: String) -> String {
-        let zh = Locale.preferredLanguages.first?.hasPrefix("zh") == true
         switch id {
-        case "sakura_sweet": return zh ? "樱花纷飞＆和服猫" : "桜ふぶき＆着物ねこ"
-        case "dreamy_lavender": return zh ? "星落云海＆皇冠猫" : "星降る雲海＆おうかんねこ"
-        case "strawberry_milk": return zh ? "草莓蕾丝＆围裙猫" : "いちごレース＆エプロンねこ"
-        case "warm_jp": return zh ? "和纸灯笼＆旅行猫" : "和紙ちょうちん＆たびねこ"
-        case "matcha_forest": return zh ? "森林露营＆散步猫" : "森キャンプ＆おさんぽねこ"
-        case "midnight_sky": return zh ? "满天星空＆宇航员猫" : "満天の星＆うちゅうねこ"
-        case "custom_photo": return zh ? "用喜欢的照片做背景" : "お気に入りの1枚を背景に"
+        case "sakura_sweet": return AppLanguage.pick(zh: "樱花纷飞＆和服猫", en: "Falling cherry blossoms & kimono cat", ja: "桜ふぶき＆着物ねこ")
+        case "dreamy_lavender": return AppLanguage.pick(zh: "星落云海＆皇冠猫", en: "Starry sea of clouds & crown cat", ja: "星降る雲海＆おうかんねこ")
+        case "strawberry_milk": return AppLanguage.pick(zh: "草莓蕾丝＆围裙猫", en: "Strawberry lace & apron cat", ja: "いちごレース＆エプロンねこ")
+        case "warm_jp": return AppLanguage.pick(zh: "和纸灯笼＆旅行猫", en: "Washi lanterns & travel cat", ja: "和紙ちょうちん＆たびねこ")
+        case "matcha_forest": return AppLanguage.pick(zh: "森林露营＆散步猫", en: "Forest camping & strolling cat", ja: "森キャンプ＆おさんぽねこ")
+        case "midnight_sky": return AppLanguage.pick(zh: "满天星空＆宇航员猫", en: "Starry sky & astronaut cat", ja: "満天の星＆うちゅうねこ")
+        case "custom_photo": return AppLanguage.pick(zh: "用喜欢的照片做背景", en: "Use a favorite photo as the background", ja: "お気に入りの1枚を背景に")
         default: return ""
         }
     }
@@ -212,12 +211,42 @@ struct ThemePickerSheet: View {
 struct NoticesSheet: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var language: AppLanguage
     @Environment(\.dismiss) private var dismiss
     var openTheme: () -> Void
+
+    private func languageRow(_ choice: AppLanguageChoice, title: String) -> some View {
+        Button {
+            language.select(choice)
+        } label: {
+            HStack {
+                Text(title)
+                    .foregroundStyle(.primary)
+                Spacer()
+                if language.choice == choice {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(theme.palette.accentGreen)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("language.\(choice.rawValue)")
+        .accessibilityAddTraits(language.choice == choice ? .isSelected : [])
+    }
 
     var body: some View {
         NavigationStack {
             List {
+                Section(L10n.languageTitle) {
+                    languageRow(.system, title: L10n.languageSystem)
+                    ForEach([AppLanguageCode.zhHans, .en, .ja], id: \.self) { code in
+                        languageRow(AppLanguageChoice(rawValue: code.rawValue) ?? .system, title: code.nativeName)
+                    }
+                }
+                .accessibilityIdentifier("settings.language")
+
                 Button(action: openTheme) {
                     Label(L10n.themeTitle, systemImage: "paintpalette.fill")
                 }

@@ -164,6 +164,7 @@ struct CatCompanionView: View {
                     .font(.system(size: 11, weight: .bold, design: .rounded))
                     .foregroundStyle(theme.palette.textPrimary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                 // Locked cells show no status word. Keep the line's height so every cell stays the same height.
                 Text(unlocked ? (equipped ? L10n.catEquipped : L10n.catEquip) : " ")
                     .font(.system(size: 10, weight: .medium, design: .rounded))

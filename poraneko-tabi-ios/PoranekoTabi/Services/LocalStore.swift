@@ -16,6 +16,7 @@ final class LocalStore: ObservableObject {
     private let defaults: UserDefaults
     private let demoKey = "poraneko.demoMode"
     private var isApplyingDemo = false
+    private var languageObserver: NSObjectProtocol?
 
     init(directory: URL? = nil, defaults: UserDefaults = .standard, loadDemo: Bool = false) {
         let folder = directory ?? AppGroup.storeDirectory()
@@ -43,6 +44,22 @@ final class LocalStore: ObservableObject {
             isApplyingDemo = false
         }
         refreshWidgetSnapshot()
+        // The widget text follows the in-app language, so rewrite its snapshot when the language changes.
+        languageObserver = NotificationCenter.default.addObserver(
+            forName: AppLanguage.didChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.refreshWidgetSnapshot()
+            }
+        }
+    }
+
+    deinit {
+        if let languageObserver {
+            NotificationCenter.default.removeObserver(languageObserver)
+        }
     }
 
     static func preview() -> LocalStore {
@@ -243,10 +260,10 @@ final class LocalStore: ObservableObject {
         if pool.isEmpty {
             snapshotModel = WidgetSnapshot(
                 hasMemory: false,
-                location: "ぽらねこ旅",
+                location: AppLanguage.pick(zh: "喵拍旅账", en: "Poraneko Tabi", ja: "ぽらねこ旅"),
                 dateText: "",
                 progressText: "\(visited)/47",
-                subtitle: "きょうの思い出",
+                subtitle: AppLanguage.pick(zh: "今天的回忆", en: "Today's memories", ja: "きょうの思い出"),
                 hasPhoto: false
             )
         } else {

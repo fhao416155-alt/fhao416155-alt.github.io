@@ -66,8 +66,8 @@ struct PoranekoWidget: Widget {
         StaticConfiguration(kind: kind, provider: MemoryProvider()) { entry in
             MemoryWidgetView(entry: entry)
         }
-        .configurationDisplayName("ぽらねこ旅")
-        .description("きょうの思い出")
+        .configurationDisplayName(AppLanguage.pick(zh: "喵拍旅账", en: "Poraneko Tabi", ja: "ぽらねこ旅"))
+        .description(AppLanguage.pick(zh: "今天的回忆", en: "Today's memories", ja: "きょうの思い出"))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

@@ -12,6 +12,7 @@ enum PrefectureCatalog {
             longitude: $0.6,
             souvenirJA: $0.7,
             souvenirZH: $0.8,
+            souvenirEN: souvenirEnglish[$0.0] ?? $0.3,
             accessoryID: $0.9,
             souvenirAsset: $0.10
         )
@@ -28,6 +29,57 @@ enum PrefectureCatalog {
     static func inRegion(_ region: JapanRegion) -> [Prefecture] {
         all.filter { $0.region == region }
     }
+
+    /// English local-item names, keyed by prefecture code.
+    private static let souvenirEnglish: [String: String] = [
+        "JP-01": "Snow earmuffs",
+        "JP-02": "Apples",
+        "JP-03": "Wanko soba",
+        "JP-04": "Zunda mochi",
+        "JP-05": "Namahage",
+        "JP-06": "Cherries",
+        "JP-07": "Akabeko cow",
+        "JP-08": "Natto",
+        "JP-09": "Strawberries",
+        "JP-10": "Daruma doll",
+        "JP-11": "Soka rice crackers",
+        "JP-12": "Peanuts",
+        "JP-13": "Strawberry tower",
+        "JP-14": "Shumai dumplings",
+        "JP-15": "Sasa dango",
+        "JP-16": "Trout sushi",
+        "JP-17": "Gold leaf",
+        "JP-18": "Dinosaurs",
+        "JP-19": "Mt. Fuji bandana",
+        "JP-20": "Oyaki dumplings",
+        "JP-21": "Sarubobo doll",
+        "JP-22": "Green tea",
+        "JP-23": "Lucky cat",
+        "JP-24": "Akafuku mochi",
+        "JP-25": "Shigaraki raccoon",
+        "JP-26": "Fox mask",
+        "JP-27": "Takoyaki",
+        "JP-28": "Kobe pudding",
+        "JP-29": "Deer crackers",
+        "JP-30": "Mandarins",
+        "JP-31": "Nijusseiki pears",
+        "JP-32": "Izumo soba",
+        "JP-33": "Millet dumplings",
+        "JP-34": "Maple leaf cakes",
+        "JP-35": "Pufferfish",
+        "JP-36": "Awa Odori dance",
+        "JP-37": "Udon noodles",
+        "JP-38": "Jako-ten fritters",
+        "JP-39": "Bonito",
+        "JP-40": "Mentaiko",
+        "JP-41": "Arita porcelain",
+        "JP-42": "Castella cake",
+        "JP-43": "Kumamon bear",
+        "JP-44": "Chicken tempura",
+        "JP-45": "Mangoes",
+        "JP-46": "Sweet potatoes",
+        "JP-47": "Hibiscus",
+    ]
 
     /// code, ja, zh, en, region, lat, lon, souvenir ja, souvenir zh, accessory, souvenir asset
     private static let rows: [(String, String, String, String, JapanRegion, Double, Double, String, String, String?, String?)] = [

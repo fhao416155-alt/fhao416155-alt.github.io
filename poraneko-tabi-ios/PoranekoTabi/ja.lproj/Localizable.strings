@@ -160,3 +160,14 @@
 "ticket.category.shrine" = "神社・お寺";
 "ticket.category.cafe" = "カフェ";
 "ticket.category.other" = "そのほか";
+"capture.liveHint" = "カメラの画面で美肌やフレームをえらんで、下の丸ボタンでさつえい";
+"capture.cameraDenied" = "カメラが許可されていません。設定で許可するか、ライブラリから写真をえらんでね";
+"capture.pickFromLibrary" = "ライブラリからえらぶ";
+"capture.openSettings" = "設定をひらく";
+"capture.retake" = "とりなおす";
+"capture.switchCamera" = "カメラを切り替える";
+"prefecture.addPhoto" = "写真を追加";
+"prefecture.noPhotos" = "まだ写真がないよ。「追加」でライブラリから写真をえらんでね";
+"prefecture.addFailed" = "写真を保存できなかったよ。もう一度ためしてね";
+"language.title" = "言語";
+"language.system" = "システムに合わせる";

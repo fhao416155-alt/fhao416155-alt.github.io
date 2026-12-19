@@ -5,6 +5,7 @@
     "girl": {
       "nameZh": "女生向（少女/甜美风）",
       "nameJa": "ガーリー",
+      "nameEn": "Girly (cute & sweet)",
       "order": [
         "sakura_sweet",
         "dreamy_lavender",
@@ -14,6 +15,7 @@
     "boy": {
       "nameZh": "男生向（清爽/质感风）",
       "nameJa": "ボーイ",
+      "nameEn": "Boyish (fresh & stylish)",
       "order": [
         "warm_jp",
         "matcha_forest",
@@ -26,6 +28,7 @@
       "id": "sakura_sweet",
       "group": "girl",
       "nameJa": "さくらスイーツ",
+      "nameEn": "Sakura Sweets",
       "nameZh": "樱花甜粉",
       "isDefault": false,
       "isDark": false,
@@ -79,6 +82,7 @@
       "id": "dreamy_lavender",
       "group": "girl",
       "nameJa": "ゆめかわラベンダー",
+      "nameEn": "Dreamy Lavender",
       "nameZh": "梦幻淡紫少女风",
       "isDefault": false,
       "isDark": false,
@@ -132,6 +136,7 @@
       "id": "strawberry_milk",
       "group": "girl",
       "nameJa": "いちごミルク",
+      "nameEn": "Strawberry Milk",
       "nameZh": "草莓牛奶甜心风",
       "isDefault": false,
       "isDark": false,
@@ -190,6 +195,7 @@
       "id": "warm_jp",
       "group": "boy",
       "nameJa": "ぽかぽか和風",
+      "nameEn": "Cozy Japanese",
       "nameZh": "和风深蓝金（默认）",
       "isDefault": true,
       "isDark": false,
@@ -243,6 +249,7 @@
       "id": "matcha_forest",
       "group": "boy",
       "nameJa": "まっちゃの森",
+      "nameEn": "Matcha Forest",
       "nameZh": "抹茶森系",
       "isDefault": false,
       "isDark": false,
@@ -296,6 +303,7 @@
       "id": "midnight_sky",
       "group": "boy",
       "nameJa": "よぞらネイビー",
+      "nameEn": "Midnight Navy",
       "nameZh": "星空暗夜蓝",
       "isDefault": false,
       "isDark": true,
@@ -353,6 +361,7 @@
     "id": "custom_photo",
     "nameZh": "自选照片背景",
     "nameJa": "じぶんの写真背景",
+    "nameEn": "My Photo Background",
     "description": "用户从相册选择一张喜欢的照片（或本 App 里的旅行照片）作为整屏背景，叠加可调柔雾磨砂遮罩与半透明磨砂卡片。",
     "background": {
       "source": "userPhotoLibrary | inAppTravelPhoto",

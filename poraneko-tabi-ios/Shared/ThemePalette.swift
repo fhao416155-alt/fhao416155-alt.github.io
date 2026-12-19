@@ -4,6 +4,7 @@ struct ThemePalette: Equatable {
     var id: String
     var nameJa: String
     var nameZh: String
+    var nameEn: String? = nil
     var group: ThemeGroup
     var isDark: Bool
     var isCustomPhoto: Bool
@@ -48,7 +49,27 @@ struct ThemePalette: Equatable {
     var mapVisitedSecondary: Color
 
     var localizedName: String {
-        Locale.preferredLanguages.first?.hasPrefix("zh") == true ? nameZh : nameJa
+        switch AppLanguage.current {
+        case .zhHans: return nameZh
+        case .ja: return nameJa
+        case .en:
+            if let nameEn, !nameEn.isEmpty { return nameEn }
+            return ThemeEnglishNames.name(for: id) ?? nameJa
+        }
+    }
+
+    /// English names used when themes.json has no `nameEn`.
+    enum ThemeEnglishNames {
+        static let names = [
+            "sakura_sweet": "Sakura Sweets",
+            "dreamy_lavender": "Dreamy Lavender",
+            "strawberry_milk": "Strawberry Milk",
+            "warm_jp": "Cozy Japanese",
+            "matcha_forest": "Matcha Forest",
+            "midnight_sky": "Midnight Navy",
+            "custom_photo": "My Photo Background"
+        ]
+        static func name(for id: String) -> String? { names[id] }
     }
 
     /// `isDark` from themes.json. よぞらネイビー and any future night theme use light text.
@@ -61,6 +82,7 @@ struct ThemePalette: Equatable {
             id: record.id,
             nameJa: record.nameJa,
             nameZh: record.nameZh,
+            nameEn: record.nameEn,
             group: record.group,
             isDark: record.isDark,
             isCustomPhoto: customPhoto,
@@ -130,6 +152,7 @@ enum ThemeLibrary {
         guard let spec = document.customPhotoBackground else { return }
         palette.nameJa = spec.nameJa
         palette.nameZh = spec.nameZh
+        palette.nameEn = spec.nameEn
         palette.backgroundAsset = ThemeFile.assetName(spec.backgroundImage) ?? palette.backgroundAsset
         palette.mascotAsset = ThemeFile.assetName(spec.mascotImage) ?? palette.mascotAsset
         palette.avatarAsset = ThemeFile.assetName(spec.avatarImage) ?? palette.avatarAsset

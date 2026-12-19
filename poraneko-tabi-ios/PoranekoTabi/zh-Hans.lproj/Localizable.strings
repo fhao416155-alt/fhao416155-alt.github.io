@@ -160,3 +160,14 @@
 "ticket.category.shrine" = "神社寺院";
 "ticket.category.cafe" = "咖啡店";
 "ticket.category.other" = "其他";
+"capture.liveHint" = "相机画面里可以直接调美颜和相框，点下面的圆按钮拍照";
+"capture.cameraDenied" = "没有相机权限，可以在设置里允许使用相机，或从相册选照片";
+"capture.pickFromLibrary" = "从相册选照片";
+"capture.openSettings" = "打开设置";
+"capture.retake" = "重拍";
+"capture.switchCamera" = "切换前后摄像头";
+"prefecture.addPhoto" = "添加照片";
+"prefecture.noPhotos" = "还没有照片，点「添加」从相册选照片放进这个县";
+"prefecture.addFailed" = "照片没能保存，请再试一次";
+"language.title" = "语言";
+"language.system" = "跟随系统";

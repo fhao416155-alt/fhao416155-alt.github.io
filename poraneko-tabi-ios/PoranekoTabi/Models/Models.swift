@@ -85,7 +85,7 @@ struct JournalEntry: Identifiable, Codable, Hashable {
         let prefecture = prefectureCode.flatMap { PrefectureCatalog.prefecture(code: $0)?.shortName } ?? ""
         if prefecture.isEmpty { return spotName }
         if spotName.isEmpty { return prefecture }
-        return "\(prefecture)・\(spotName)"
+        return "\(prefecture)\(AppLanguage.placeSeparator)\(spotName)"
     }
 }
 
@@ -160,20 +160,33 @@ struct Prefecture: Identifiable, Hashable {
     let longitude: Double
     let souvenirJA: String
     let souvenirZH: String
+    let souvenirEN: String
     let accessoryID: String?
     let souvenirAsset: String?
 
     var id: String { code }
 
     var localizedName: String {
-        Locale.preferredLanguages.first?.hasPrefix("zh") == true ? nameZH : nameJA
+        AppLanguage.pick(zh: nameZH, en: nameEN, ja: nameJA)
     }
 
     var localizedSouvenir: String {
-        Locale.preferredLanguages.first?.hasPrefix("zh") == true ? souvenirZH : souvenirJA
+        AppLanguage.pick(zh: souvenirZH, en: souvenirEN, ja: souvenirJA)
     }
 
+    /// Short name for tight spots (map grid, badges). Japanese/Chinese drop 県/府/县; English uses the English name.
     var shortName: String {
-        PrefectureMatcher.shortJapaneseName(nameJA)
+        switch AppLanguage.current {
+        case .ja:
+            return PrefectureMatcher.shortJapaneseName(nameJA)
+        case .zhHans:
+            var value = nameZH
+            if value.hasSuffix("县") || value.hasSuffix("府") || value.hasSuffix("市") || value.hasSuffix("都") {
+                value = String(value.dropLast())
+            }
+            return value
+        case .en:
+            return nameEN
+        }
     }
 }

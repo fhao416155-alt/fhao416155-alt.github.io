@@ -209,8 +209,14 @@ struct CaptureFlowView: View {
 
     @State private var step: CaptureStep = .frame
     @State private var showLibrary = false
-    @State private var showCamera = false
-    @State private var cameraMessage = false
+    @StateObject private var camera = LiveCameraController()
+    @Environment(\.scenePhase) private var scenePhase
+    /// True after the user chooses to shoot again while a photo is shown.
+    @State private var wantsLiveCamera = true
+
+    private var showsLiveCamera: Bool {
+        wantsLiveCamera && originalImage == nil && step == .frame && !didLoadUITestSample
+    }
 
     private var frames: [PolaroidFrame] { FrameCatalog.load() }
     private var selectedFrame: PolaroidFrame? {
@@ -256,6 +262,29 @@ struct CaptureFlowView: View {
         }
         .onAppear {
             loadUITestSampleIfNeeded()
+            if showsLiveCamera {
+                camera.start()
+            }
+        }
+        .onDisappear {
+            camera.stop()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                if showsLiveCamera { camera.start() }
+            } else {
+                camera.stop()
+            }
+        }
+        .onChange(of: showsLiveCamera) { live in
+            if live {
+                camera.start()
+            } else {
+                camera.stop()
+            }
+        }
+        .onChange(of: beautySettings) { settings in
+            camera.updateBeauty(settings)
         }
         .onChange(of: beautySettings) { _ in
             isComparingOriginal = false
@@ -276,18 +305,6 @@ struct CaptureFlowView: View {
             }
             .ignoresSafeArea()
         }
-        .sheet(isPresented: $showCamera) {
-            CameraPicker { image, metadata in
-                showCamera = false
-                adoptCamera(image, metadata: metadata)
-            } onCancel: {
-                showCamera = false
-            }
-            .ignoresSafeArea()
-        }
-        .alert(L10n.captureNoCamera, isPresented: $cameraMessage) {
-            Button(L10n.commonClose, role: .cancel) {}
-        }
     }
 
     private var frameStep: some View {
@@ -297,16 +314,31 @@ struct CaptureFlowView: View {
                 commitFullResolutionAndProceed()
             }
             if let frame = selectedFrame {
-                CapturePolaroidPreview(
-                    frameID: frame.id,
-                    image: displayedImage,
-                    isProcessing: isProcessing
-                )
+                FramedPhoto(frame: frame) {
+                    previewWindowContent
+                }
                 .frame(maxWidth: .infinity)
-                .frame(maxHeight: activeTool == .beauty ? 355 : 405)
+                .frame(maxHeight: activeTool == .beauty ? 330 : 405)
+                .overlay(alignment: .topTrailing) {
+                    if showsLiveCamera && camera.canSwitchCamera && camera.status == .running {
+                        Button {
+                            camera.switchCamera()
+                        } label: {
+                            Image(systemName: "arrow.triangle.2.circlepath.camera")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 38, height: 38)
+                                .background(Circle().fill(Color.black.opacity(0.38)))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(14)
+                        .accessibilityLabel(L10n.captureSwitchCamera)
+                        .accessibilityIdentifier("capture.switchCamera")
+                    }
+                }
             }
-            if draft.image == nil {
-                Text(L10n.captureNeedPhoto)
+            if originalImage == nil {
+                Text(showsLiveCamera ? L10n.captureLiveHint : L10n.captureNeedPhoto)
                     .font(.system(size: 13, weight: .medium, design: .rounded))
                     .foregroundStyle(theme.palette.textSecondary)
             } else {
@@ -355,26 +387,43 @@ struct CaptureFlowView: View {
             toolPanel
             HStack {
                 sourceButton("photo.on.rectangle") { showLibrary = true }
+                    .accessibilityLabel(L10n.captureLibrary)
                 Spacer()
                 Button {
-                    openCamera()
+                    shutterTapped()
                 } label: {
-                    Circle()
-                        .fill(
-                            LinearGradient(
-                                colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
-                                startPoint: .top,
-                                endPoint: .bottom
+                    ZStack {
+                        Circle()
+                            .fill(
+                                LinearGradient(
+                                    colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
                             )
-                        )
-                        .frame(width: 58, height: 58)
-                        .overlay(Circle().stroke(Color.white, lineWidth: 3.5))
-                        .shadow(color: theme.palette.primaryButtonShadow.opacity(0.35), radius: 6, y: 3)
+                            .frame(width: 58, height: 58)
+                            .overlay(Circle().stroke(Color.white, lineWidth: 3.5))
+                            .shadow(color: theme.palette.primaryButtonShadow.opacity(0.35), radius: 6, y: 3)
+                        if !showsLiveCamera && originalImage != nil {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 22, weight: .heavy))
+                                .foregroundStyle(.white)
+                        }
+                        if camera.isCapturing {
+                            ProgressView().tint(.white)
+                        }
+                    }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(L10n.captureCamera)
+                .disabled(camera.isCapturing)
+                .accessibilityLabel(!showsLiveCamera && originalImage != nil ? L10n.captureRetake : L10n.captureCamera)
+                .accessibilityIdentifier("capture.shutter")
                 Spacer()
-                sourceButton("camera") { openCamera() }
+                // Same width as the album button on the left, so the shutter stays centered
+                // after removing the duplicate camera button on the right.
+                Color.clear
+                    .frame(width: 48, height: 48)
+                    .accessibilityHidden(true)
             }
             .padding(.bottom, 4)
         }
@@ -449,12 +498,23 @@ struct CaptureFlowView: View {
                         draft.frameID = frame.id
                     } label: {
                         VStack(spacing: 4) {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(draft.frameID == frame.id ? theme.palette.primaryButtonBottom : theme.palette.cardBorder, lineWidth: draft.frameID == frame.id ? 2 : 1)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 8).fill(theme.palette.cardBgSecondary)
+                            FramedPhoto(frame: frame) {
+                                LinearGradient(
+                                    colors: [Color(hex: "#DCEBF5"), Color(hex: "#F7E3D3")],
+                                    startPoint: .top,
+                                    endPoint: .bottom
                                 )
-                                .frame(height: 58)
+                            }
+                            .frame(height: 62)
+                            .padding(3)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(draft.frameID == frame.id ? theme.palette.cardBg : theme.palette.cardBgSecondary)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .stroke(draft.frameID == frame.id ? theme.palette.primaryButtonBottom : theme.palette.cardBorder, lineWidth: draft.frameID == frame.id ? 2.5 : 1)
+                            )
                             Text(frame.localizedName)
                                 .font(.system(size: 10, weight: .bold, design: .rounded))
                                 .foregroundStyle(theme.palette.textSecondary)
@@ -462,6 +522,7 @@ struct CaptureFlowView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("capture.frame.\(frame.id)")
                 }
             }
         }
@@ -596,34 +657,125 @@ struct CaptureFlowView: View {
         .buttonStyle(.plain)
     }
 
-    private func openCamera() {
-        if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            showCamera = true
-        } else {
-            cameraMessage = true
+    /// Content of the photo window inside the selected frame art.
+    @ViewBuilder
+    private var previewWindowContent: some View {
+        ZStack {
+            if let image = displayedImage, !showsLiveCamera {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else if showsLiveCamera {
+                switch camera.status {
+                case .running:
+                    if let live = camera.previewImage {
+                        Image(uiImage: live)
+                            .resizable()
+                            .scaledToFill()
+                    } else {
+                        CameraFeedView(session: camera.session)
+                    }
+                case .denied:
+                    cameraUnavailableView(message: L10n.captureCameraDenied, showSettings: true)
+                case .unavailable:
+                    cameraUnavailableView(message: L10n.captureNoCamera, showSettings: false)
+                case .idle:
+                    Color.black
+                    ProgressView().tint(.white)
+                }
+            } else {
+                ToriiIllustration()
+            }
+            if isProcessing {
+                ProgressView()
+                    .tint(.white)
+                    .padding(10)
+                    .background(Circle().fill(Color.black.opacity(0.45)))
+            }
+        }
+    }
+
+    private func cameraUnavailableView(message: String, showSettings: Bool) -> some View {
+        ZStack {
+            Color(hex: "#3A332C")
+            VStack(spacing: 10) {
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.85))
+                Text(message)
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                Button {
+                    showLibrary = true
+                } label: {
+                    Text(L10n.capturePickFromLibrary)
+                        .font(.system(size: 12, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(theme.palette.primaryButtonBottom))
+                }
+                .buttonStyle(.plain)
+                if showSettings, let url = URL(string: UIApplication.openSettingsURLString) {
+                    Button {
+                        UIApplication.shared.open(url)
+                    } label: {
+                        Text(L10n.captureOpenSettings)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white.opacity(0.9))
+                            .underline()
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func shutterTapped() {
+        if !showsLiveCamera && originalImage != nil {
+            // Back to the live camera to shoot again.
+            processingTask?.cancel()
+            originalImage = nil
+            draft.image = nil
+            detectedFaces = []
+            hasCompletedFaceScan = false
+            isComparingOriginal = false
+            isProcessing = false
+            wantsLiveCamera = true
+            return
+        }
+        guard showsLiveCamera, camera.status == .running else {
+            if camera.status == .idle { camera.start() }
+            return
+        }
+        let chosenFrame = draft.frameID
+        camera.capturePhoto { image in
+            guard let image else { return }
+            let upright = PhotoImportService.downscaled(image, maxDimension: 2400)
+            let meta = EXIFParser.PhotoMetadata(
+                dateTimeOriginal: Date(),
+                latitude: nil,
+                longitude: nil,
+                orientation: .up
+            )
+            adopt(ImportedPhoto(image: upright, metadata: meta))
+            draft.frameID = chosenFrame
         }
     }
 
     private func adopt(_ photo: ImportedPhoto) {
+        let keptFrame = draft.frameID
+        wantsLiveCamera = false
         originalImage = photo.image
         detectedFaces = []
         hasCompletedFaceScan = false
         isComparingOriginal = false
         draft = ImportDraft(photo: photo)
+        draft.frameID = keptFrame
         resolvePlace()
         scanFacesAndProcess()
-    }
-
-    private func adoptCamera(_ image: UIImage, metadata: [String: Any]?) {
-        let parsed = metadata.map { EXIFParser.parse(properties: $0) }
-        let upright = PhotoImportService.downscaled(PhotoImportService.upright(image), maxDimension: 2400)
-        let meta = parsed ?? EXIFParser.PhotoMetadata(
-            dateTimeOriginal: Date(),
-            latitude: nil,
-            longitude: nil,
-            orientation: .up
-        )
-        adopt(ImportedPhoto(image: upright, metadata: meta))
     }
 
     private func scanFacesAndProcess() {
@@ -767,114 +919,6 @@ private extension ImportDraft {
         let prefecture = prefectureCode.flatMap { PrefectureCatalog.prefecture(code: $0)?.shortName } ?? ""
         if prefecture.isEmpty { return spotName }
         if spotName.isEmpty { return prefecture }
-        return "\(prefecture)・\(spotName)"
-    }
-}
-
-/// Large-format Polaroid preview tailored for the capture screen:
-/// slim side/top margins, a modest classic Polaroid bottom strip (no huge empty gap),
-/// and aspect-adaptive photo window so portraits and landscapes are both large and uncropped.
-private struct CapturePolaroidPreview: View {
-    var frameID: String
-    var image: UIImage?
-    var isProcessing: Bool
-
-    private var paperColor: Color {
-        switch frameID {
-        case "frame_sakura_washi": return Color(hex: "#FFF4F7")
-        case "frame_ticket_kraft": return Color(hex: "#F6E7CF")
-        case "frame_cat_ears": return Color(hex: "#FFF9F2")
-        default: return Color(hex: "#FFFDF7")
-        }
-    }
-
-    private var borderColor: Color {
-        switch frameID {
-        case "frame_sakura_washi": return Color(hex: "#F2B8C9")
-        case "frame_ticket_kraft": return Color(hex: "#C99F6D")
-        case "frame_cat_ears": return Color(hex: "#EAB48A")
-        default: return Color(hex: "#E7CFA9")
-        }
-    }
-
-    private var accentColor: Color {
-        switch frameID {
-        case "frame_sakura_washi": return Color(hex: "#F39CB7")
-        case "frame_ticket_kraft": return Color(hex: "#C48852")
-        case "frame_cat_ears": return Color(hex: "#F09B6B")
-        default: return Color(hex: "#A5D6A7")
-        }
-    }
-
-    private var photoAspect: CGFloat {
-        guard let image, image.size.height > 0 else { return 1.0 }
-        let raw = image.size.width / image.size.height
-        return min(max(raw, 0.5), 1.8)
-    }
-
-    var body: some View {
-        let sidePad: CGFloat = 7
-        let topPad: CGFloat = 7
-        let bottomPad: CGFloat = 22
-
-        // The card hugs the photo: the photo window keeps the photo's own aspect ratio,
-        // so portrait photos fill the card width with only the slim side margins.
-        GeometryReader { geo in
-            let aspect = photoAspect
-            let maxPhotoW = max(geo.size.width - sidePad * 2, 1)
-            let maxPhotoH = max(geo.size.height - topPad - bottomPad - 4, 1)
-            let photoW = min(maxPhotoW, maxPhotoH * aspect)
-            let photoH = photoW / aspect
-
-            VStack(spacing: 0) {
-                ZStack {
-                    if let image {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        ToriiIllustration()
-                    }
-                    if isProcessing {
-                        ProgressView()
-                            .tint(.white)
-                            .padding(10)
-                            .background(Circle().fill(Color.black.opacity(0.45)))
-                    }
-                }
-                .frame(width: photoW, height: photoH)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .padding(.top, topPad)
-                .padding(.horizontal, sidePad)
-
-                HStack {
-                    Rectangle()
-                        .fill(borderColor.opacity(0.45))
-                        .frame(height: 1)
-                    Image(systemName: frameID == "frame_sakura_washi" ? "camera.macro" : "pawprint.fill")
-                        .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(accentColor.opacity(0.9))
-                }
-                .padding(.horizontal, 12)
-                .frame(width: photoW + sidePad * 2, height: bottomPad)
-            }
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(paperColor)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(borderColor, lineWidth: 1.5)
-            )
-            .overlay(alignment: .top) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(accentColor.opacity(0.82))
-                    .frame(width: 58, height: 10)
-                    .offset(y: -4)
-            }
-            .shadow(color: Color.black.opacity(0.10), radius: 8, y: 4)
-            .padding(.top, 4)
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
-        }
+        return "\(prefecture)\(AppLanguage.placeSeparator)\(spotName)"
     }
 }

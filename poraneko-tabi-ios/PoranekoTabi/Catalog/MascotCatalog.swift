@@ -8,9 +8,10 @@ struct MascotAccessory: Identifiable, Equatable {
     var prefectureCode: String
     var nameJa: String
     var nameZh: String
+    var nameEn: String
 
     var localizedName: String {
-        Locale.preferredLanguages.first?.hasPrefix("zh") == true ? nameZh : nameJa
+        AppLanguage.pick(zh: nameZh, en: nameEn, ja: nameJa)
     }
 }
 
@@ -26,6 +27,15 @@ enum MascotCatalog {
         "acc_hokkaido_snow": "北海道雪绒耳罩",
         "acc_okinawa_hibiscus": "冲绳扶桑花帽",
         "acc_fuji_bandana": "富士山头巾"
+    ]
+
+    private static let englishNames = [
+        "acc_kyoto_foxmask": "Kyoto fox beret",
+        "acc_tokyo_tower": "Tokyo strawberry tower",
+        "acc_osaka_takoyaki": "Osaka takoyaki hat",
+        "acc_hokkaido_snow": "Hokkaido snow earmuffs",
+        "acc_okinawa_hibiscus": "Okinawa hibiscus hat",
+        "acc_fuji_bandana": "Mt. Fuji bandana"
     ]
 
     static func load(bundle: Bundle = .main) -> [MascotAccessory] {
@@ -45,7 +55,8 @@ enum MascotCatalog {
                 slot: item.slot,
                 prefectureCode: item.prefectureId,
                 nameJa: item.nameJa,
-                nameZh: chineseNames[item.id] ?? item.nameJa
+                nameZh: chineseNames[item.id] ?? item.nameJa,
+                nameEn: englishNames[item.id] ?? item.nameJa
             )
         }
     }
@@ -59,7 +70,7 @@ enum MascotCatalog {
     }
 
     private static let fallback: [MascotAccessory] = [
-        MascotAccessory(id: "acc_kyoto_foxmask", assetName: "acc_kyoto_foxmask", souvenirAsset: "souvenir_kyoto_foxmask", slot: "hat", prefectureCode: "JP-26", nameJa: "京都きつねベレー", nameZh: "京都狐狸贝雷")
+        MascotAccessory(id: "acc_kyoto_foxmask", assetName: "acc_kyoto_foxmask", souvenirAsset: "souvenir_kyoto_foxmask", slot: "hat", prefectureCode: "JP-26", nameJa: "京都きつねベレー", nameZh: "京都狐狸贝雷", nameEn: "Kyoto fox beret")
     ]
 }
 

@@ -111,6 +111,15 @@ enum L10n {
     static var beautyCompareOriginal: String { tr("beauty.compareOriginal", "元画像と比較") }
     static var beautyShowingOriginal: String { tr("beauty.showingOriginal", "元画像") }
     static var beautyShowingEdited: String { tr("beauty.showingEdited", "加工後") }
+    static var captureLiveHint: String { tr("capture.liveHint", "カメラの画面で美肌やフレームをえらんで、下の丸ボタンでさつえい") }
+    static var captureCameraDenied: String { tr("capture.cameraDenied", "カメラが許可されていません。設定で許可するか、ライブラリから写真をえらんでね") }
+    static var capturePickFromLibrary: String { tr("capture.pickFromLibrary", "ライブラリからえらぶ") }
+    static var captureOpenSettings: String { tr("capture.openSettings", "設定をひらく") }
+    static var captureRetake: String { tr("capture.retake", "とりなおす") }
+    static var captureSwitchCamera: String { tr("capture.switchCamera", "カメラを切り替える") }
+    static var prefectureAddPhoto: String { tr("prefecture.addPhoto", "写真を追加") }
+    static var prefectureNoPhotos: String { tr("prefecture.noPhotos", "まだ写真がないよ。「追加」でライブラリから写真をえらんでね") }
+    static var prefectureAddFailed: String { tr("prefecture.addFailed", "写真を保存できなかったよ。もう一度ためしてね") }
     static var styleTitle: String { tr("style.title", "写真のスタイル（端末内で変換）") }
     static var styleOriginal: String { tr("style.original", "オリジナル") }
     static var styleHandDrawnAnime: String { tr("style.handDrawnAnime", "手描きアニメ") }
@@ -174,8 +183,12 @@ enum L10n {
         tr("ticket.category.\(category.rawValue)", categoryFallback(category))
     }
 
+    static var languageTitle: String { tr("language.title", "言語") }
+    static var languageSystem: String { tr("language.system", "システムに合わせる") }
+
+    /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {
-        NSLocalizedString(key, tableName: nil, bundle: .main, value: fallback, comment: "")
+        AppLanguage.localizedBundle.localizedString(forKey: key, value: fallback, table: nil)
     }
 
     private static func regionFallback(_ region: JapanRegion) -> String {

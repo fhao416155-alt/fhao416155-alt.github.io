@@ -232,7 +232,7 @@ struct WishlistView: View {
         let name = PrefectureCatalog.prefecture(code: item.prefectureCode)?.localizedName ?? item.prefectureCode
         return HStack {
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.spotName.isEmpty ? name : "\(name)・\(item.spotName)")
+                Text(item.spotName.isEmpty ? name : "\(name)\(AppLanguage.placeSeparator)\(item.spotName)")
                     .font(.system(size: 16, weight: .heavy, design: .rounded))
                     .foregroundStyle(theme.palette.textPrimary)
                 Text(item.isVisited ? L10n.wishlistDone : L10n.wishlistPending)

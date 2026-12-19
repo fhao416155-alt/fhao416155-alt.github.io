@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Poraneko Tabi";
+"NSCameraUsageDescription" = "Uses the camera to capture photos of your trip on the spot.";
+"NSPhotoLibraryUsageDescription" = "Choose photos from your library to keep in your journal. Photos are stored only on this iPhone.";
+"NSPhotoLibraryAddUsageDescription" = "Saves your memory collage to your photo library.";
+"NSLocationWhenInUseUsageDescription" = "Uses your location only while the app is in use to find the prefecture from a photo's location.";

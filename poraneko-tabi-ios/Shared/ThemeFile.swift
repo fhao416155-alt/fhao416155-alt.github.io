@@ -87,6 +87,7 @@ enum ThemeColorParser {
 struct ThemeGroupInfo: Codable, Equatable {
     var nameZh: String
     var nameJa: String
+    var nameEn: String?
     var order: [String]
 }
 
@@ -105,14 +106,17 @@ struct ThemeGroupCatalog: Codable, Equatable {
 extension ThemeDocument {
     func localizedGroupName(_ group: ThemeGroup) -> String {
         let info = group == .girl ? groups?.girl : groups?.boy
-        let chinese = Locale.preferredLanguages.first?.hasPrefix("zh") == true
-        if let info {
-            return chinese ? info.nameZh : info.nameJa
-        }
-        if chinese {
+        switch AppLanguage.current {
+        case .zhHans:
+            if let info { return info.nameZh }
             return group == .girl ? "女生向" : "男生向"
+        case .en:
+            if let nameEn = info?.nameEn, !nameEn.isEmpty { return nameEn }
+            return group == .girl ? "Girly" : "Boyish"
+        case .ja:
+            if let info { return info.nameJa }
+            return group == .girl ? "ガーリー" : "ボーイ"
         }
-        return group == .girl ? "ガーリー" : "ボーイ"
     }
 }
 
@@ -138,6 +142,7 @@ struct CustomPhotoSpec: Codable, Equatable {
     var id: String
     var nameZh: String
     var nameJa: String
+    var nameEn: String?
     var background: CustomPhotoSource
     var frostedOverlay: CustomPhotoFrost
     var cards: CustomPhotoCards
@@ -193,6 +198,7 @@ struct ThemeRecord: Codable, Equatable, Identifiable {
     var id: String
     var nameJa: String
     var nameZh: String
+    var nameEn: String?
     var isDefault: Bool
     var isDark: Bool
     var group: ThemeGroup
@@ -208,7 +214,7 @@ struct ThemeRecord: Codable, Equatable, Identifiable {
     var avatarAsset: String? { ThemeFile.assetName(avatarImage) }
 
     enum CodingKeys: String, CodingKey {
-        case id, nameJa, nameZh, isDefault, isDark, group, paperTexture, pattern
+        case id, nameJa, nameZh, nameEn, isDefault, isDark, group, paperTexture, pattern
         case backgroundImage, mascotImage, avatarImage, colors
     }
 
@@ -216,6 +222,7 @@ struct ThemeRecord: Codable, Equatable, Identifiable {
         id: String,
         nameJa: String,
         nameZh: String,
+        nameEn: String? = nil,
         isDefault: Bool,
         isDark: Bool,
         group: ThemeGroup,
@@ -229,6 +236,7 @@ struct ThemeRecord: Codable, Equatable, Identifiable {
         self.id = id
         self.nameJa = nameJa
         self.nameZh = nameZh
+        self.nameEn = nameEn
         self.isDefault = isDefault
         self.isDark = isDark
         self.group = group
@@ -245,6 +253,7 @@ struct ThemeRecord: Codable, Equatable, Identifiable {
         id = try container.decode(String.self, forKey: .id)
         nameJa = try container.decode(String.self, forKey: .nameJa)
         nameZh = try container.decode(String.self, forKey: .nameZh)
+        nameEn = try container.decodeIfPresent(String.self, forKey: .nameEn)
         isDefault = try container.decodeIfPresent(Bool.self, forKey: .isDefault) ?? false
         paperTexture = try container.decodeIfPresent(String.self, forKey: .paperTexture)
         pattern = try container.decodeIfPresent(ThemePattern.self, forKey: .pattern)
@@ -261,6 +270,7 @@ struct ThemeRecord: Codable, Equatable, Identifiable {
         try container.encode(id, forKey: .id)
         try container.encode(nameJa, forKey: .nameJa)
         try container.encode(nameZh, forKey: .nameZh)
+        try container.encodeIfPresent(nameEn, forKey: .nameEn)
         try container.encode(isDefault, forKey: .isDefault)
         try container.encode(isDark, forKey: .isDark)
         try container.encode(group, forKey: .group)
@@ -392,6 +402,7 @@ enum ThemeFile {
     "girl": {
       "nameZh": "女生向（少女/甜美风）",
       "nameJa": "ガーリー",
+      "nameEn": "Girly (cute & sweet)",
       "order": [
         "sakura_sweet",
         "dreamy_lavender",
@@ -401,6 +412,7 @@ enum ThemeFile {
     "boy": {
       "nameZh": "男生向（清爽/质感风）",
       "nameJa": "ボーイ",
+      "nameEn": "Boyish (fresh & stylish)",
       "order": [
         "warm_jp",
         "matcha_forest",
@@ -413,6 +425,7 @@ enum ThemeFile {
       "id": "sakura_sweet",
       "group": "girl",
       "nameJa": "さくらスイーツ",
+      "nameEn": "Sakura Sweets",
       "nameZh": "樱花甜粉",
       "isDefault": false,
       "isDark": false,
@@ -466,6 +479,7 @@ enum ThemeFile {
       "id": "dreamy_lavender",
       "group": "girl",
       "nameJa": "ゆめかわラベンダー",
+      "nameEn": "Dreamy Lavender",
       "nameZh": "梦幻淡紫少女风",
       "isDefault": false,
       "isDark": false,
@@ -519,6 +533,7 @@ enum ThemeFile {
       "id": "strawberry_milk",
       "group": "girl",
       "nameJa": "いちごミルク",
+      "nameEn": "Strawberry Milk",
       "nameZh": "草莓牛奶甜心风",
       "isDefault": false,
       "isDark": false,
@@ -577,6 +592,7 @@ enum ThemeFile {
       "id": "warm_jp",
       "group": "boy",
       "nameJa": "ぽかぽか和風",
+      "nameEn": "Cozy Japanese",
       "nameZh": "和风深蓝金（默认）",
       "isDefault": true,
       "isDark": false,
@@ -630,6 +646,7 @@ enum ThemeFile {
       "id": "matcha_forest",
       "group": "boy",
       "nameJa": "まっちゃの森",
+      "nameEn": "Matcha Forest",
       "nameZh": "抹茶森系",
       "isDefault": false,
       "isDark": false,
@@ -683,6 +700,7 @@ enum ThemeFile {
       "id": "midnight_sky",
       "group": "boy",
       "nameJa": "よぞらネイビー",
+      "nameEn": "Midnight Navy",
       "nameZh": "星空暗夜蓝",
       "isDefault": false,
       "isDark": true,
@@ -740,6 +758,7 @@ enum ThemeFile {
     "id": "custom_photo",
     "nameZh": "自选照片背景",
     "nameJa": "じぶんの写真背景",
+    "nameEn": "My Photo Background",
     "description": "用户从相册选择一张喜欢的照片（或本 App 里的旅行照片）作为整屏背景，叠加可调柔雾磨砂遮罩与半透明磨砂卡片。",
     "background": {
       "source": "userPhotoLibrary | inAppTravelPhoto",

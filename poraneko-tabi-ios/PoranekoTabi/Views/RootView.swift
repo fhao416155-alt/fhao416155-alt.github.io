@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var language: AppLanguage
     @State private var tab: AppTab = .journal
     @State private var showCapture = false
 
@@ -35,5 +36,7 @@ struct RootView: View {
                 .environmentObject(theme)
         }
         .preferredColorScheme(theme.palette.prefersDarkChrome ? .dark : .light)
+        // Re-reading the language here makes the whole screen tree refresh when the in-app language changes.
+        .environment(\.locale, language.locale)
     }
 }

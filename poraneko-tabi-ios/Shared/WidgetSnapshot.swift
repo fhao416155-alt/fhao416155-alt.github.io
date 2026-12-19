@@ -8,12 +8,14 @@ struct WidgetSnapshot: Codable, Equatable {
     var subtitle: String
     var hasPhoto: Bool
 
-    static let empty = WidgetSnapshot(
+    // Computed so the placeholder follows the current in-app language.
+    static var empty: WidgetSnapshot { WidgetSnapshot(
         hasMemory: false,
-        location: "ぽらねこ旅",
+        location: AppLanguage.pick(zh: "喵拍旅账", en: "Poraneko Tabi", ja: "ぽらねこ旅"),
         dateText: "",
         progressText: "0/47",
-        subtitle: "きょうの思い出",
+        subtitle: AppLanguage.pick(zh: "今天的回忆", en: "Today's memories", ja: "きょうの思い出"),
         hasPhoto: false
     )
+    }
 }

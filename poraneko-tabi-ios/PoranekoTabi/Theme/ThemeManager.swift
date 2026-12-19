@@ -5,21 +5,32 @@ import WidgetKit
 
 @MainActor
 final class ThemeManager: ObservableObject {
-    @AppStorage(ThemeStorage.id, store: ThemeStorage.defaults)
-    var themeID: String = ThemeFile.defaultThemeID
+    // Stored as @Published values (not @AppStorage): @AppStorage inside an ObservableObject
+    // does not reliably tell SwiftUI that the object changed, so picking another skin saved
+    // the choice but the check mark and the screens kept showing the old skin.
+    // Every change is written to the App Group defaults so it survives relaunch and the widget sees it.
+    @Published var themeID: String {
+        didSet { defaults.set(themeID, forKey: ThemeStorage.id) }
+    }
 
     /// Built-in theme whose hero, tab bar, and buttons stay in place under a custom photo.
-    @AppStorage(ThemeStorage.baseID, store: ThemeStorage.defaults)
-    var baseThemeID: String = ThemeFile.defaultThemeID
+    @Published var baseThemeID: String {
+        didSet { defaults.set(baseThemeID, forKey: ThemeStorage.baseID) }
+    }
 
-    @AppStorage(ThemeStorage.blur, store: ThemeStorage.defaults)
-    var blurRadius: Double = ThemeStorage.defaultBlur
+    @Published var blurRadius: Double {
+        didSet { defaults.set(blurRadius, forKey: ThemeStorage.blur) }
+    }
 
-    @AppStorage(ThemeStorage.veil, store: ThemeStorage.defaults)
-    var overlayOpacity: Double = ThemeStorage.defaultVeil
+    @Published var overlayOpacity: Double {
+        didSet { defaults.set(overlayOpacity, forKey: ThemeStorage.veil) }
+    }
 
-    @AppStorage(ThemeStorage.backgroundPath, store: ThemeStorage.defaults)
-    var customBackgroundPath: String = ""
+    @Published var customBackgroundPath: String {
+        didSet { defaults.set(customBackgroundPath, forKey: ThemeStorage.backgroundPath) }
+    }
+
+    private let defaults: UserDefaults
 
     @Published private(set) var customBackgroundImage: UIImage?
 
@@ -27,16 +38,22 @@ final class ThemeManager: ObservableObject {
     private var observer: NSObjectProtocol?
     private var loadedPath: String?
 
-    init(bundle: Bundle = .main) {
+    init(bundle: Bundle = .main, defaults: UserDefaults = ThemeStorage.defaults) {
         document = ThemeFile.load(bundle: bundle)
+        self.defaults = defaults
+        themeID = defaults.string(forKey: ThemeStorage.id) ?? ThemeFile.defaultThemeID
+        baseThemeID = defaults.string(forKey: ThemeStorage.baseID) ?? ThemeFile.defaultThemeID
+        blurRadius = (defaults.object(forKey: ThemeStorage.blur) as? Double) ?? ThemeStorage.defaultBlur
+        overlayOpacity = (defaults.object(forKey: ThemeStorage.veil) as? Double) ?? ThemeStorage.defaultVeil
+        customBackgroundPath = defaults.string(forKey: ThemeStorage.backgroundPath) ?? ""
         reloadBackgroundIfNeeded()
         observer = NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification,
-            object: ThemeStorage.defaults,
+            object: defaults,
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor in
-                self?.objectWillChange.send()
+                self?.syncFromDefaults()
                 self?.reloadBackgroundIfNeeded()
                 WidgetCenter.shared.reloadAllTimelines()
             }
@@ -112,6 +129,25 @@ final class ThemeManager: ObservableObject {
 
     func useJournalPhoto(_ image: UIImage) {
         setCustomBackground(image)
+    }
+
+    /// Picks up changes written to the shared defaults from outside this object (e.g. another process).
+    private func syncFromDefaults() {
+        if let stored = defaults.string(forKey: ThemeStorage.id), stored != themeID {
+            themeID = stored
+        }
+        if let stored = defaults.string(forKey: ThemeStorage.baseID), stored != baseThemeID {
+            baseThemeID = stored
+        }
+        if let stored = defaults.object(forKey: ThemeStorage.blur) as? Double, stored != blurRadius {
+            blurRadius = stored
+        }
+        if let stored = defaults.object(forKey: ThemeStorage.veil) as? Double, stored != overlayOpacity {
+            overlayOpacity = stored
+        }
+        if let stored = defaults.string(forKey: ThemeStorage.backgroundPath), stored != customBackgroundPath {
+            customBackgroundPath = stored
+        }
     }
 
     private func reloadBackgroundIfNeeded() {

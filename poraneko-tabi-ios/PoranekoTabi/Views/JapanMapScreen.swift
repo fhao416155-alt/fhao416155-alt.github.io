@@ -121,6 +121,9 @@ struct JapanMapCanvas: View {
                 let visited = store.visitedPrefectureCodes.contains(prefecture.code)
                 Text(prefecture.shortName)
                     .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.horizontal, 1)
                     .foregroundStyle(visited ? Color.white : theme.palette.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 22)
                     .background(
@@ -285,63 +288,72 @@ struct PrefectureDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     var code: String
 
+    @State private var showLibrary = false
+    @State private var isSavingPhoto = false
+    @State private var saveFailed = false
+
+    private let columns = [
+        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 12)
+    ]
+
     var body: some View {
         let prefecture = PrefectureCatalog.prefecture(code: code)
         let photos = store.entries.filter { $0.prefectureCode == code }
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 16) {
                     if let prefecture {
-                        Text(prefecture.localizedName)
-                            .font(.system(size: 28, weight: .heavy, design: .rounded))
-                            .foregroundStyle(theme.palette.textTitle)
-                        Text(prefecture.localizedSouvenir)
-                            .font(.system(size: 16, weight: .semibold, design: .rounded))
-                            .foregroundStyle(theme.palette.textSecondary)
-                        if let asset = prefecture.souvenirAsset {
-                            StickerGlyph(name: asset).frame(width: 96, height: 96)
-                        }
-                        Text(L10n.photoCount(photos.count))
+                        headerCard(prefecture, photoCount: photos.count)
+                    }
+
+                    addButton
+
+                    if saveFailed {
+                        Text(L10n.prefectureAddFailed)
+                            .font(.system(size: 13, weight: .medium, design: .rounded))
                             .foregroundStyle(theme.palette.textSecondary)
                     }
-                    ForEach(photos) { entry in
-                        HStack {
-                            EntryPhoto(entry: entry)
-                                .frame(width: 72, height: 72)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            VStack(alignment: .leading) {
-                                Text(entry.placeLine)
-                                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                                    .foregroundStyle(theme.palette.textPrimary)
-                                Text(EXIFDate.dayString(entry.captureDate))
-                                    .font(.system(size: 12, design: .rounded))
-                                    .foregroundStyle(theme.palette.textSecondary)
+
+                    if photos.isEmpty {
+                        Text(L10n.prefectureNoPhotos)
+                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .foregroundStyle(theme.palette.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                            .themedCard()
+                    } else {
+                        LazyVGrid(columns: columns, spacing: 12) {
+                            ForEach(photos) { entry in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Color.clear
+                                        .aspectRatio(1, contentMode: .fit)
+                                        .overlay { EntryPhoto(entry: entry) }
+                                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                                .stroke(theme.palette.cardBorder, lineWidth: 1)
+                                        )
+                                    Text(entry.spotName.isEmpty ? entry.placeLine : entry.spotName)
+                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .foregroundStyle(theme.palette.textPrimary)
+                                        .lineLimit(1)
+                                    Text(EXIFDate.dayString(entry.captureDate))
+                                        .font(.system(size: 11, design: .rounded))
+                                        .foregroundStyle(theme.palette.textSecondary)
+                                        .lineLimit(1)
+                                }
                             }
-                            Spacer()
                         }
-                    }
-                    if !store.wishlist.contains(where: { $0.prefectureCode == code }) {
-                        Button(L10n.wishlistAdd) {
-                            store.addWishlist(
-                                WishlistItem(
-                                    id: UUID(),
-                                    prefectureCode: code,
-                                    spotName: "",
-                                    note: "",
-                                    createdAt: Date(),
-                                    isVisited: false,
-                                    completedAt: nil,
-                                    completedEntryID: nil,
-                                    isDemo: false
-                                )
-                            )
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(theme.palette.primaryButtonBottom)
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 18)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(theme.palette.bgTop.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -350,5 +362,133 @@ struct PrefectureDetailSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .modifier(PrefectureSheetBackground(color: theme.palette.bgTop))
+        .sheet(isPresented: $showLibrary) {
+            LibraryPicker { data in
+                showLibrary = false
+                addPhoto(data: data)
+            } onCancel: {
+                showLibrary = false
+            }
+            .ignoresSafeArea()
+        }
+    }
+
+    private func headerCard(_ prefecture: Prefecture, photoCount: Int) -> some View {
+        HStack(spacing: 14) {
+            if let asset = prefecture.souvenirAsset {
+                StickerGlyph(name: asset)
+                    .frame(width: 84, height: 84)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(prefecture.localizedName)
+                    .font(.system(size: 28, weight: .heavy, design: .rounded))
+                    .foregroundStyle(theme.palette.textTitle)
+                Text(prefecture.localizedSouvenir)
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundStyle(theme.palette.textSecondary)
+                Text(L10n.photoCount(photoCount))
+                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(theme.palette.primaryButtonBottom))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .themedCard()
+    }
+
+    private var addButton: some View {
+        Button {
+            saveFailed = false
+            showLibrary = true
+        } label: {
+            HStack(spacing: 8) {
+                if isSavingPhoto {
+                    ProgressView().tint(.white)
+                } else {
+                    Image(systemName: "photo.badge.plus")
+                        .font(.system(size: 16, weight: .bold))
+                }
+                Text(L10n.wishlistAdd)
+                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+            }
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 13)
+            .background(
+                Capsule().fill(
+                    LinearGradient(
+                        colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(isSavingPhoto)
+        .accessibilityLabel(L10n.prefectureAddPhoto)
+        .accessibilityIdentifier("prefecture.addPhoto")
+    }
+
+    /// Saves a library photo into this prefecture. The prefecture is the one whose page is open,
+    /// regardless of the photo's own location; the automatic location matching used elsewhere is unchanged.
+    private func addPhoto(data: Data) {
+        guard let photo = PhotoImportService.makeImportedPhoto(data: data) else {
+            saveFailed = true
+            return
+        }
+        isSavingPhoto = true
+        let image = PhotoImportService.downscaled(PhotoImportService.upright(photo.image), maxDimension: 2400)
+        let entry = JournalEntry(
+            id: UUID(),
+            createdAt: Date(),
+            updatedAt: Date(),
+            photoRelativePath: "",
+            compositedRelativePath: nil,
+            captureDate: photo.metadata.dateTimeOriginal ?? Date(),
+            latitude: photo.metadata.latitude,
+            longitude: photo.metadata.longitude,
+            prefectureCode: code,
+            city: "",
+            spotName: "",
+            weather: .sunny,
+            companions: [],
+            moodTags: [],
+            foodNotes: "",
+            spotNotes: "",
+            costJPY: nil,
+            rating: 0,
+            stickers: [],
+            frameID: "frame_polaroid_cream",
+            isFavorite: false,
+            linkedTicketID: nil,
+            isDemo: false
+        )
+        do {
+            try store.addEntry(entry, original: image, composited: image)
+            saveFailed = false
+        } catch {
+            saveFailed = true
+        }
+        isSavingPhoto = false
+    }
+}
+
+/// Opaque sheet background across the full sheet width (iOS 16.4+).
+/// Without it the system sheet background is see-through and only the content drew the paper colour.
+private struct PrefectureSheetBackground: ViewModifier {
+    var color: Color
+
+    func body(content: Content) -> some View {
+        if #available(iOS 16.4, *) {
+            content.presentationBackground(color)
+        } else {
+            content
+        }
     }
 }
