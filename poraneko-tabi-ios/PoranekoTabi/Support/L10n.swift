@@ -402,6 +402,48 @@ enum L10n {
     static var planWishlistBannerTitle: String { tr("plan.wishlistBannerTitle", "行きたい場所を1〜3日プランに並べる") }
     static var planWishlistBannerSub: String { tr("plan.wishlistBannerSub", "順番を整理して可愛いプラン画像に書き出せるよ") }
 
+
+    // MARK: - Travel Report Card (Build 19)
+    static var reportNavTitle: String { tr("report.navTitle", "わたしの日本旅成績表") }
+    static var reportEntryShort: String { tr("report.entryShort", "成績表") }
+    static var reportGeneratePill: String { tr("report.generatePill", "成績表を作る") }
+    static var reportCardTitle: String { tr("report.cardTitle", "わたしの日本旅成績表") }
+    static var reportCardSubtitle: String { tr("report.cardSubtitle", "ぽらねこ旅・旅のあしあと") }
+    static var reportStyleSakura: String { tr("report.styleSakura", "さくら手帳") }
+    static var reportStyleSky: String { tr("report.styleSky", "晴空サマー") }
+    static var reportStyleTheme: String { tr("report.styleTheme", "今のテーマ") }
+    static var reportPrefecturesProgress: String { tr("report.prefecturesProgress", "めぐった都道府県") }
+    static func reportPrefecturesFraction(_ count: Int) -> String { String(format: tr("report.prefecturesFraction", "%d / 47 都道府県"), count) }
+    static var reportStatPolaroids: String { tr("report.statPolaroids", "ポラロイド") }
+    static var reportStatTickets: String { tr("report.statTickets", "チケット") }
+    static var reportStatSpots: String { tr("report.statSpots", "スタンプ") }
+    static var reportStatWishlist: String { tr("report.statWishlist", "行きたい") }
+    static var reportFavoriteSeason: String { tr("report.favoriteSeason", "よく旅する季節") }
+    static var reportTopPrefectures: String { tr("report.topPrefectures", "よく訪れた県 TOP 3") }
+    static var reportTopEmpty: String { tr("report.topEmpty", "最初の旅を待ってるよ") }
+    static func reportTimesUnit(_ count: Int) -> String { String(format: tr("report.timesUnit", "%d回"), count) }
+    static var reportPhotoWallTitle: String { tr("report.photoWallTitle", "お気に入りポラロイド") }
+    static var reportEmptyTitle: String { tr("report.emptyTitle", "はじめての旅人エディション") }
+    static var reportEmptySubtitle: String { tr("report.emptySubtitle", "最初の日本旅ポラロイドを撮ると、ここに思い出がならぶよ") }
+    static var reportSaveButton: String { tr("report.saveButton", "写真に保存") }
+    static var reportShareButton: String { tr("report.shareButton", "友だちに送る") }
+    static var reportSavedToast: String { tr("report.savedToast", "旅の成績表を写真に保存したよ！") }
+    static var reportSaveFailed: String { tr("report.saveFailed", "保存できませんでした。写真への許可を確認してね") }
+    static var reportWatermark: String { tr("report.watermark", "ぽらねこ旅 · すべての出発を残す") }
+    static var reportDone: String { tr("report.done", "完了") }
+    static var reportRank0Title: String { tr("report.rank0Title", "たびだち子猫") }
+    static var reportRank0Sub: String { tr("report.rank0Sub", "リュックを背負って、さあ出発！") }
+    static var reportRank1Title: String { tr("report.rank1Title", "さくら見習い猫") }
+    static var reportRank1Sub: String { tr("report.rank1Sub", "日本の景色あつめ、はじめの一歩") }
+    static var reportRank2Title: String { tr("report.rank2Title", "電車ぶらり猫") }
+    static var reportRank2Sub: String { tr("report.rank2Sub", "電車にゆられて街も海もぶらり") }
+    static var reportRank3Title: String { tr("report.rank3Title", "日本ツウ旅猫") }
+    static var reportRank3Sub: String { tr("report.rank3Sub", "北から南まで詳しいベテラン旅猫") }
+    static var reportRank4Title: String { tr("report.rank4Title", "列島じゅうだん猫") }
+    static var reportRank4Sub: String { tr("report.rank4Sub", "47都道府県制覇まであと少し！") }
+    static var reportRank5Title: String { tr("report.rank5Title", "47都道府県制覇ねこ") }
+    static var reportRank5Sub: String { tr("report.rank5Sub", "全県コンプリート！伝説の旅マスター") }
+
     /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {
         AppLanguage.localizedBundle.localizedString(forKey: key, value: fallback, table: nil)

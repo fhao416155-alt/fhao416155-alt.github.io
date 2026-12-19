@@ -10,7 +10,9 @@ struct JournalArchiveView: View {
     @State private var activeFilter: ArchiveFilter = .all
     @State private var isSelectingForCollage: Bool = false
     @State private var selectedEntryIDs: [UUID] = []
+    @Environment(\.dismiss) private var dismiss
     @State private var collageLaunchIDs: CollageLaunchBox?
+    @State private var showReportCard = false
 
     enum ArchiveViewMode: String, CaseIterable {
         case grid, list
@@ -144,19 +146,78 @@ struct JournalArchiveView: View {
             AppCanvas()
 
             VStack(spacing: 0) {
-                ScreenHeader(
-                    title: L10n.archiveTitle,
-                    showsBack: true,
-                    trailing: isSelectingForCollage ? L10n.archiveCancelSelect : L10n.archiveMakeCollage
-                ) {
-                    withAnimation(.easeInOut(duration: 0.18)) {
-                        if isSelectingForCollage {
-                            isSelectingForCollage = false
-                            selectedEntryIDs.removeAll()
-                        } else {
-                            isSelectingForCollage = true
-                        }
+                HStack(spacing: 8) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(theme.palette.textTitle)
+                            .frame(width: 36, height: 36)
+                            .background(Circle().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg))
                     }
+                    .buttonStyle(.plain)
+
+                    Text(L10n.archiveTitle)
+                        .font(.system(size: 20, weight: .heavy, design: .rounded))
+                        .foregroundStyle(theme.palette.textTitle)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+
+                    Spacer(minLength: 4)
+
+                    if !isSelectingForCollage {
+                        Button {
+                            showReportCard = true
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text("🏆")
+                                    .font(.system(size: 11.5))
+                                Text(L10n.reportEntryShort)
+                                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                    .lineLimit(1)
+                            }
+                            .foregroundStyle(theme.palette.textTitle)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6.5)
+                            .background(
+                                Capsule()
+                                    .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                                    .overlay(
+                                        Capsule().stroke(theme.palette.cardBorder, lineWidth: 1.1)
+                                    )
+                            )
+                            .fixedSize(horizontal: true, vertical: false)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.18)) {
+                            if isSelectingForCollage {
+                                isSelectingForCollage = false
+                                selectedEntryIDs.removeAll()
+                            } else {
+                                isSelectingForCollage = true
+                            }
+                        }
+                    } label: {
+                        Text(isSelectingForCollage ? L10n.archiveCancelSelect : L10n.archiveMakeCollage)
+                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 6.5)
+                            .background(
+                                Capsule().fill(
+                                    LinearGradient(
+                                        colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                            )
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
+                    .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 8)
@@ -343,6 +404,12 @@ struct JournalArchiveView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .sheet(item: $collageLaunchIDs) { box in
             TravelCollageStudioView(initialEntryIDs: box.entryIDs)
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
+        }
+        .sheet(isPresented: $showReportCard) {
+            TravelReportCardView()
                 .environmentObject(store)
                 .environmentObject(theme)
                 .environmentObject(language)

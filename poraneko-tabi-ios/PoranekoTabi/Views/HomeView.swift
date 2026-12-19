@@ -12,6 +12,7 @@ enum HomeSheet: String, Identifiable {
     case notices
     case export
     case stampBook
+    case reportCard
     var id: String { rawValue }
 }
 
@@ -879,10 +880,17 @@ struct HomeView: View {
 
                 Spacer(minLength: 4)
 
-                Text(L10n.homeFootprintCount(visitedCodes.count))
-                    .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                Button {
+                    onOpenSheet(.reportCard)
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "trophy.fill")
+                            .font(.system(size: 10, weight: .bold))
+                        Text(L10n.homeFootprintCount(visitedCodes.count))
+                            .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
                     .foregroundStyle(Color(hex: "#6B2E0E"))
-                    .fixedSize(horizontal: true, vertical: false)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 5)
                     .background(
@@ -895,6 +903,8 @@ struct HomeView: View {
                         )
                     )
                     .shadow(color: Color(hex: "#FFB347").opacity(0.3), radius: 4, y: 1.5)
+                }
+                .buttonStyle(.plain)
             }
 
             // Middle: Japan map on left, vibrant legend + candy pockets on right

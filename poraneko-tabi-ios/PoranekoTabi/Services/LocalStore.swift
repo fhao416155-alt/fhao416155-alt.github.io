@@ -478,7 +478,82 @@ final class LocalStore: ObservableObject {
             )
         }
         try? SnapshotStore.write(snapshotModel, directory: directory)
+        syncWidgetMemories()
         WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    private func syncWidgetMemories() {
+        let thumbsDir = WidgetMemoryStore.thumbsDirectory(in: directory)
+        try? FileManager.default.createDirectory(at: thumbsDir, withIntermediateDirectories: true)
+
+        let fm = FileManager.default
+        var activeThumbFiles = Set<String>()
+        var memoryItems: [WidgetMemoryItem] = []
+
+        // Sync up to 120 photo entries (prioritizing newest while preserving On-This-Day variety)
+        let candidateEntries = Array(entries.prefix(120))
+        for entry in candidateEntries {
+            let thumbFile = "\(entry.id.uuidString).jpg"
+            let relativeThumb = "\(WidgetMemoryStore.thumbsFolderName)/\(thumbFile)"
+            let thumbURL = thumbsDir.appendingPathComponent(thumbFile)
+
+            var needsWrite = !fm.fileExists(atPath: thumbURL.path)
+            if !needsWrite,
+               let attrs = try? fm.attributesOfItem(atPath: thumbURL.path),
+               let modDate = attrs[.modificationDate] as? Date,
+               modDate < entry.updatedAt {
+                needsWrite = true
+            }
+
+            if needsWrite {
+                guard let sourceImage = image(for: entry, composited: true) else { continue }
+                let downscaled = PhotoImportService.downscaled(sourceImage, maxDimension: 600)
+                guard let jpegData = downscaled.jpegData(compressionQuality: 0.78) else { continue }
+                try? jpegData.write(to: thumbURL, options: .atomic)
+            }
+
+            guard fm.fileExists(atPath: thumbURL.path) else { continue }
+            activeThumbFiles.insert(thumbFile)
+
+            let pref = entry.prefectureCode.flatMap { PrefectureCatalog.prefecture(code: $0) }
+            let rawNote = entry.spotNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? entry.foodNotes.trimmingCharacters(in: .whitespacesAndNewlines)
+                : entry.spotNotes.trimmingCharacters(in: .whitespacesAndNewlines)
+            let clippedNote = rawNote.count > 72 ? String(rawNote.prefix(72)) + "…" : rawNote
+
+            let title = entry.spotName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ? entry.city.trimmingCharacters(in: .whitespacesAndNewlines)
+                : entry.spotName.trimmingCharacters(in: .whitespacesAndNewlines)
+
+            memoryItems.append(
+                WidgetMemoryItem(
+                    id: entry.id.uuidString,
+                    title: title,
+                    prefectureCode: entry.prefectureCode,
+                    prefectureNameZH: pref?.nameZH ?? "",
+                    prefectureNameJA: pref?.nameJA ?? "",
+                    prefectureNameEN: pref?.nameEN ?? "",
+                    createdAt: entry.captureDate,
+                    note: clippedNote,
+                    thumbnailFilename: relativeThumb
+                )
+            )
+        }
+
+        // Clean up thumbnails for deleted entries
+        if let existing = try? fm.contentsOfDirectory(at: thumbsDir, includingPropertiesForKeys: nil) {
+            for fileURL in existing where !activeThumbFiles.contains(fileURL.lastPathComponent) {
+                try? fm.removeItem(at: fileURL)
+            }
+        }
+
+        let memoryIndex = WidgetMemoryIndex(
+            updatedAt: Date(),
+            visitedPrefectureCount: visitedPrefectureCodes.count,
+            totalEntriesCount: entries.count,
+            items: memoryItems
+        )
+        try? WidgetMemoryStore.writeIndex(memoryIndex, directory: directory)
     }
 
     private func writeJPEG(_ image: UIImage, relativePath: String) throws {

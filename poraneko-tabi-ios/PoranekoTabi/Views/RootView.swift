@@ -1,5 +1,9 @@
 import SwiftUI
 
+private struct DeepLinkedEntryBox: Identifiable {
+    let id: UUID
+}
+
 struct RootView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
@@ -7,6 +11,7 @@ struct RootView: View {
     @State private var tab: AppTab = .journal
     @State private var showCapture = false
     @State private var activeHomeSheet: HomeSheet?
+    @State private var deepLinkedEntryBox: DeepLinkedEntryBox?
 
     var body: some View {
         ZStack {
@@ -62,14 +67,56 @@ struct RootView: View {
                     TravelCollageStudioView()
                 case .stampBook:
                     SpotStampBookView()
+                case .reportCard:
+                    TravelReportCardView()
                 }
             }
             .environmentObject(store)
             .environmentObject(theme)
             .environmentObject(language)
         }
+        .sheet(item: $deepLinkedEntryBox) { box in
+            NavigationStack {
+                EntryDetailView(entryID: box.id)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button(L10n.reportDone) { deepLinkedEntryBox = nil }
+                                .font(.system(size: 14, weight: .bold, design: .rounded))
+                        }
+                    }
+            }
+            .environmentObject(store)
+            .environmentObject(theme)
+            .environmentObject(language)
+        }
+        .onOpenURL { url in
+            handleDeepLink(url)
+        }
         .preferredColorScheme(theme.palette.prefersDarkChrome ? .dark : .light)
         // Re-reading the language here makes the whole screen tree refresh when the in-app language changes.
         .environment(\.locale, language.locale)
+    }
+
+    private func handleDeepLink(_ url: URL) {
+        guard url.scheme?.lowercased() == "poranekotabi" else { return }
+        let host = url.host?.lowercased() ?? ""
+        if host == "entry" {
+            let rawID = url.pathComponents.last(where: { $0 != "/" }) ?? url.lastPathComponent
+            guard let uuid = UUID(uuidString: rawID), store.entry(id: uuid) != nil else {
+                tab = .journal
+                return
+            }
+            tab = .journal
+            activeHomeSheet = nil
+            showCapture = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                deepLinkedEntryBox = DeepLinkedEntryBox(id: uuid)
+            }
+        } else if host == "report" {
+            tab = .journal
+            activeHomeSheet = .reportCard
+        } else {
+            tab = .journal
+        }
     }
 }

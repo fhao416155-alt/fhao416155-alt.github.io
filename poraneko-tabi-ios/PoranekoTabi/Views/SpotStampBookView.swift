@@ -39,6 +39,7 @@ struct SpotStampBookView: View {
     @State private var viewingEntryBox: SpotEntryBox?
     @State private var showCatGacha = false
     @State private var showItineraryPlanner = false
+    @State private var showReportCard = false
 
     private var totalCount: Int { SpotCatalog.all.count }
     private var checkedCount: Int { store.totalCheckedInSpotsCount }
@@ -136,6 +137,12 @@ struct SpotStampBookView: View {
                     .environmentObject(theme)
                     .environmentObject(language)
             }
+            .sheet(isPresented: $showReportCard) {
+                TravelReportCardView()
+                    .environmentObject(store)
+                    .environmentObject(theme)
+                    .environmentObject(language)
+            }
             .sheet(item: $activeCheckInSpot) { spot in
                 SpotCheckInSheet(spot: spot) { entryID in
                     activeCheckInSpot = nil
@@ -180,17 +187,43 @@ struct SpotStampBookView: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L10n.spotsProgressSummary(checkedCount, totalCount))
-                        .font(.system(size: 16, weight: .heavy, design: .rounded))
+                        .font(.system(size: 15.5, weight: .heavy, design: .rounded))
                         .foregroundStyle(theme.palette.heroBannerTitle)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.76)
                     Text(L10n.spotsBookSubtitle)
-                        .font(.system(size: 11.5, weight: .semibold, design: .rounded))
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
                         .foregroundStyle(theme.palette.heroBannerSub)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.82)
+                        .minimumScaleFactor(0.78)
                 }
-                Spacer(minLength: 0)
+
+                Spacer(minLength: 4)
+
+                Button {
+                    showReportCard = true
+                } label: {
+                    HStack(spacing: 3.5) {
+                        Text("🏆")
+                            .font(.system(size: 11))
+                        Text(L10n.reportGeneratePill)
+                            .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(theme.palette.textTitle)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6.5)
+                    .background(
+                        Capsule()
+                            .fill(theme.palette.cardBg.opacity(0.95))
+                            .overlay(
+                                Capsule().stroke(theme.palette.heroBannerBorder, lineWidth: 1.1)
+                            )
+                    )
+                    .shadow(color: Color.black.opacity(0.06), radius: 3, y: 1.5)
+                    .fixedSize(horizontal: true, vertical: false)
+                }
+                .buttonStyle(.plain)
             }
 
             GeometryReader { geo in
