@@ -1,17 +1,18 @@
-# TEMPORARY read-only query (T-43): App Store Connect / TestFlight status for ぽらねこ旅.
-# GET requests only. Restored to the upload workflow after the query.
+# TEMPORARY: internal TestFlight group for ぽらねこ旅. Previous content to be restored after the run.
+# Add ぽらねこ旅 build 1 to an internal TestFlight group for the account holder.
+# Manual trigger only. Does not submit for App Store review or external TestFlight review.
 name: 小猫大乱斗 TestFlight 状态（不打包、不提交审核）
 
 on:
   workflow_dispatch:
 
 jobs:
-  query:
+  internal_group:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Read-only ASC query
+      - name: Add internal TestFlight group and tester
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -23,4 +24,4 @@ jobs:
           if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
-          ASC_KEY_PATH="$KEY" "$RUNNER_TEMP/venv/bin/python" poraneko-tabi-ios/ci/asc_tf_query_readonly.py
+          ASC_KEY_PATH="$KEY" "$RUNNER_TEMP/venv/bin/python" poraneko-tabi-ios/ci/asc_tf_internal_group.py
