@@ -179,3 +179,5 @@
 "ticket.detailTitle" = "チケット詳細";
 "ticket.edit" = "編集";
 "ticket.camera" = "チケットを撮る";
+"ticket.action.camera" = "きっぷを撮影";
+"ticket.action.library" = "アルバムから選ぶ";

@@ -194,6 +194,8 @@ enum L10n {
     static var ticketDetailTitle: String { tr("ticket.detailTitle", "チケット詳細") }
     static var ticketEdit: String { tr("ticket.edit", "編集") }
     static var ticketCamera: String { tr("ticket.camera", "チケットを撮る") }
+    static var ticketActionCamera: String { tr("ticket.action.camera", "きっぷを撮影") }
+    static var ticketActionLibrary: String { tr("ticket.action.library", "アルバムから選ぶ") }
 
     /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {

@@ -179,3 +179,5 @@
 "ticket.detailTitle" = "Ticket Detail";
 "ticket.edit" = "Edit";
 "ticket.camera" = "Take Photo";
+"ticket.action.camera" = "Snap Ticket";
+"ticket.action.library" = "From Photos";

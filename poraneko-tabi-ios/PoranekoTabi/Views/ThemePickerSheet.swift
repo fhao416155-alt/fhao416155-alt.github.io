@@ -1,4 +1,3 @@
-import PhotosUI
 import SwiftUI
 import UIKit
 
@@ -6,7 +5,8 @@ struct ThemePickerSheet: View {
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var store: LocalStore
     @Environment(\.dismiss) private var dismiss
-    @State private var pickerItem: PhotosPickerItem?
+    @State private var showingLibrary = false
+    @State private var selectedJournalEntryID: UUID?
 
     var body: some View {
         NavigationStack {
@@ -35,14 +35,20 @@ struct ThemePickerSheet: View {
                 }
             }
         }
-        .onChange(of: pickerItem) { item in
-            guard let item else { return }
-            Task {
-                if let data = try? await item.loadTransferable(type: Data.self),
-                   let image = UIImage(data: data) {
+        .sheet(isPresented: $showingLibrary) {
+            LibraryPicker { data in
+                showingLibrary = false
+                if let imported = PhotoImportService.makeImportedPhoto(data: data) {
+                    selectedJournalEntryID = nil
+                    theme.setCustomBackground(imported.image)
+                } else if let image = UIImage(data: data) {
+                    selectedJournalEntryID = nil
                     theme.setCustomBackground(image)
                 }
+            } onCancel: {
+                showingLibrary = false
             }
+            .ignoresSafeArea()
         }
     }
 
@@ -60,21 +66,24 @@ struct ThemePickerSheet: View {
         }
     }
 
-    private func themeRow(_ palette: ThemePalette, selected: Bool, action: @escaping () -> Void) -> some View {
+    private func themeRow(_ palette: ThemePalette, selected: Bool, customImage: UIImage? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             ZStack(alignment: .bottomLeading) {
-                previewBackdrop(palette)
+                previewBackdrop(palette, customImage: customImage)
+                    .allowsHitTesting(false)
                 LinearGradient(
                     colors: [palette.cardBg.opacity(0.05), palette.cardBg.opacity(0.92)],
                     startPoint: .top,
                     endPoint: .bottom
                 )
+                .allowsHitTesting(false)
                 HStack(alignment: .bottom, spacing: 10) {
                     if let mascot = palette.mascotAsset, UIImage(named: mascot) != nil {
                         Image(mascot)
                             .resizable()
                             .scaledToFit()
                             .frame(width: 78, height: 78)
+                            .allowsHitTesting(false)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(palette.localizedName)
@@ -97,6 +106,7 @@ struct ThemePickerSheet: View {
             .frame(height: 148)
             .frame(maxWidth: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(selected ? palette.accentGold : palette.cardBorder, lineWidth: selected ? 2.5 : 1)
@@ -107,16 +117,26 @@ struct ThemePickerSheet: View {
     }
 
     @ViewBuilder
-    private func previewBackdrop(_ palette: ThemePalette) -> some View {
-        if let name = palette.backgroundAsset, UIImage(named: name) != nil {
+    private func previewBackdrop(_ palette: ThemePalette, customImage: UIImage? = nil) -> some View {
+        if let customImage {
+            Image(uiImage: customImage)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity)
+                .frame(height: 148)
+                .clipped()
+                .allowsHitTesting(false)
+        } else if let name = palette.backgroundAsset, UIImage(named: name) != nil {
             Image(name)
                 .resizable()
                 .scaledToFill()
                 .frame(maxWidth: .infinity)
                 .frame(height: 148)
                 .clipped()
+                .allowsHitTesting(false)
         } else {
             LinearGradient(colors: [palette.bgTop, palette.bgBottom], startPoint: .top, endPoint: .bottom)
+                .allowsHitTesting(false)
         }
     }
 
@@ -139,7 +159,7 @@ struct ThemePickerSheet: View {
     }
 
     private var customRow: some View {
-        themeRow(theme.customPalette, selected: theme.isCustomPhoto) {
+        themeRow(theme.customPalette, selected: theme.isCustomPhoto, customImage: theme.customBackgroundImage) {
             theme.selectTheme(ThemeFile.customPhotoID)
         }
     }
@@ -155,33 +175,72 @@ struct ThemePickerSheet: View {
                     .scaledToFill()
                     .frame(height: 120)
                     .frame(maxWidth: .infinity)
+                    .clipped()
                     .blur(radius: theme.blurRadius / 2)
                     .overlay(theme.palette.frostVeil.opacity(theme.overlayOpacity))
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .allowsHitTesting(false)
             }
-            PhotosPicker(selection: $pickerItem, matching: .images) {
-                Label(L10n.themeLibrary, systemImage: "photo")
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+            Button {
+                showingLibrary = true
+            } label: {
+                Label(L10n.themeLibrary, systemImage: "photo.on.rectangle.angled")
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .shadow(color: theme.palette.primaryButtonShadow.opacity(0.28), radius: 4, y: 2)
+                    )
+                    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("theme.chooseLibrary")
+
             if !store.entries.isEmpty {
                 Text(L10n.themeJournal)
                     .font(.system(size: 13, weight: .bold, design: .rounded))
                     .foregroundStyle(theme.palette.textPrimary)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack {
+                    HStack(spacing: 10) {
                         ForEach(store.entries) { entry in
+                            let isPicked = selectedJournalEntryID == entry.id
                             Button {
-                                if let image = store.image(for: entry) {
+                                if let image = store.image(for: entry) ?? DemoData.bundledPhoto(for: entry) {
+                                    selectedJournalEntryID = entry.id
                                     theme.useJournalPhoto(image)
                                 }
                             } label: {
                                 EntryPhoto(entry: entry)
                                     .frame(width: 72, height: 72)
                                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .stroke(isPicked ? theme.palette.accentGold : theme.palette.cardBorder, lineWidth: isPicked ? 2.5 : 1)
+                                    )
+                                    .overlay(alignment: .topTrailing) {
+                                        if isPicked {
+                                            Image(systemName: "checkmark.circle.fill")
+                                                .font(.system(size: 16))
+                                                .foregroundStyle(theme.palette.accentGreen)
+                                                .background(Circle().fill(Color.white).padding(2))
+                                                .padding(4)
+                                        }
+                                    }
+                                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             }
                             .buttonStyle(.plain)
                         }
                     }
+                    .padding(.vertical, 2)
                 }
             }
             slider(L10n.themeBlur, value: Binding(

@@ -179,3 +179,5 @@
 "ticket.detailTitle" = "票据详情";
 "ticket.edit" = "编辑";
 "ticket.camera" = "拍票据";
+"ticket.action.camera" = "拍照录票";
+"ticket.action.library" = "从相册选票";

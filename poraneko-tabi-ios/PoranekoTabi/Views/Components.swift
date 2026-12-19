@@ -7,14 +7,30 @@ struct AppCanvas: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                if theme.isCustomPhoto, let image = theme.customBackgroundImage {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .blur(radius: theme.blurRadius)
-                    theme.palette.frostVeil.opacity(theme.overlayOpacity)
-                } else if !theme.isCustomPhoto, let name = theme.palette.backgroundAsset, UIImage(named: name) != nil {
+                if theme.isCustomPhoto {
+                    if let image = theme.customBackgroundImage {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .blur(radius: theme.blurRadius)
+                        theme.palette.frostVeil.opacity(theme.overlayOpacity)
+                    } else if let name = theme.customPalette.backgroundAsset ?? theme.palette.backgroundAsset,
+                              UIImage(named: name) != nil {
+                        Image(name)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .blur(radius: theme.blurRadius)
+                        theme.palette.frostVeil.opacity(theme.overlayOpacity)
+                    } else {
+                        LinearGradient(
+                            colors: [theme.palette.bgTop, theme.palette.bgBottom],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    }
+                } else if let name = theme.palette.backgroundAsset, UIImage(named: name) != nil {
                     Image(name)
                         .resizable()
                         .scaledToFill()

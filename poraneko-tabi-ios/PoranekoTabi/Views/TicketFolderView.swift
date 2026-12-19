@@ -351,11 +351,7 @@ struct TicketFolderView: View {
                 .allowsHitTesting(false)
             ScrollView {
                 VStack(spacing: 14) {
-                    ScreenHeader(title: L10n.ticketTitle, showsBack: !isRootTab, trailing: L10n.ticketAdd) {
-                        editing = nil
-                        pendingPhoto = nil
-                        activeSheet = .editor
-                    }
+                    ScreenHeader(title: L10n.ticketTitle, showsBack: !isRootTab)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             filterChip(nil, L10n.ticketAll + " (\(store.tickets.count))")
@@ -364,6 +360,69 @@ struct TicketFolderView: View {
                             }
                         }
                     }
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "ticket.fill")
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundStyle(theme.palette.primaryButtonBottom)
+                            Text(L10n.ticketCapture)
+                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .foregroundStyle(theme.palette.textPrimary)
+                                .lineLimit(2)
+                        }
+                        HStack(spacing: 10) {
+                            Button {
+                                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                                    activeSheet = .camera
+                                } else {
+                                    activeSheet = .library
+                                }
+                            } label: {
+                                Label(L10n.ticketActionCamera, systemImage: "camera.fill")
+                                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 13)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .fill(
+                                                LinearGradient(
+                                                    colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                                                    startPoint: .top,
+                                                    endPoint: .bottom
+                                                )
+                                            )
+                                            .shadow(color: theme.palette.primaryButtonShadow.opacity(0.32), radius: 5, y: 3)
+                                    )
+                                    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("ticket.action.camera")
+
+                            Button {
+                                activeSheet = .library
+                            } label: {
+                                Label(L10n.ticketActionLibrary, systemImage: "photo.on.rectangle.angled")
+                                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(theme.palette.primaryButtonBottom)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 13)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .fill(Color.white.opacity(theme.palette.isDark ? 0.14 : 0.94))
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .stroke(theme.palette.primaryButtonBottom.opacity(0.75), lineWidth: 1.6)
+                                    )
+                                    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("ticket.action.library")
+                        }
+                    }
+                    .padding(14)
+                    .themedCard(radius: 18)
                     ForEach(Array(visible.enumerated()), id: \.element.id) { index, ticket in
                         let angle = Self.tiltAngles[index % Self.tiltAngles.count]
                         let photo = store.image(relativePath: ticket.photoRelativePath)
@@ -381,24 +440,7 @@ struct TicketFolderView: View {
                         .buttonStyle(.plain)
                         .padding(.vertical, 2)
                     }
-                    Button {
-                        if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                            activeSheet = .camera
-                        } else {
-                            activeSheet = .library
-                        }
-                    } label: {
-                        Label(L10n.ticketCapture, systemImage: "camera")
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundStyle(theme.palette.textTitle)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .stroke(theme.palette.cardBorder, style: StrokeStyle(lineWidth: 1.4, dash: [6, 4]))
-                            )
-                    }
-                    .buttonStyle(.plain)
+
                     if visible.isEmpty {
                         Text(L10n.ticketEmpty)
                             .foregroundStyle(theme.palette.textSecondary)

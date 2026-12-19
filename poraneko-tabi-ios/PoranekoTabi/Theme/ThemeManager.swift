@@ -10,24 +10,39 @@ final class ThemeManager: ObservableObject {
     // the choice but the check mark and the screens kept showing the old skin.
     // Every change is written to the App Group defaults so it survives relaunch and the widget sees it.
     @Published var themeID: String {
-        didSet { defaults.set(themeID, forKey: ThemeStorage.id) }
+        didSet {
+            guard oldValue != themeID, !isSyncingFromDefaults else { return }
+            writeDefault { defaults.set(themeID, forKey: ThemeStorage.id) }
+        }
     }
 
     /// Built-in theme whose hero, tab bar, and buttons stay in place under a custom photo.
     @Published var baseThemeID: String {
-        didSet { defaults.set(baseThemeID, forKey: ThemeStorage.baseID) }
+        didSet {
+            guard oldValue != baseThemeID, !isSyncingFromDefaults else { return }
+            writeDefault { defaults.set(baseThemeID, forKey: ThemeStorage.baseID) }
+        }
     }
 
     @Published var blurRadius: Double {
-        didSet { defaults.set(blurRadius, forKey: ThemeStorage.blur) }
+        didSet {
+            guard oldValue != blurRadius, !isSyncingFromDefaults else { return }
+            writeDefault { defaults.set(blurRadius, forKey: ThemeStorage.blur) }
+        }
     }
 
     @Published var overlayOpacity: Double {
-        didSet { defaults.set(overlayOpacity, forKey: ThemeStorage.veil) }
+        didSet {
+            guard oldValue != overlayOpacity, !isSyncingFromDefaults else { return }
+            writeDefault { defaults.set(overlayOpacity, forKey: ThemeStorage.veil) }
+        }
     }
 
     @Published var customBackgroundPath: String {
-        didSet { defaults.set(customBackgroundPath, forKey: ThemeStorage.backgroundPath) }
+        didSet {
+            guard oldValue != customBackgroundPath, !isSyncingFromDefaults else { return }
+            writeDefault { defaults.set(customBackgroundPath, forKey: ThemeStorage.backgroundPath) }
+        }
     }
 
     private let defaults: UserDefaults
@@ -37,6 +52,8 @@ final class ThemeManager: ObservableObject {
     private let document: ThemeDocument
     private var observer: NSObjectProtocol?
     private var loadedPath: String?
+    private var lastLocalWrite: Date = .distantPast
+    private var isSyncingFromDefaults = false
 
     init(bundle: Bundle = .main, defaults: UserDefaults = ThemeStorage.defaults) {
         document = ThemeFile.load(bundle: bundle)
@@ -52,9 +69,11 @@ final class ThemeManager: ObservableObject {
             object: defaults,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in
-                self?.syncFromDefaults()
-                self?.reloadBackgroundIfNeeded()
+            guard let self else { return }
+            Task { @MainActor [weak self] in
+                guard let self, Date().timeIntervalSince(self.lastLocalWrite) > 0.25 else { return }
+                self.syncFromDefaults()
+                self.reloadBackgroundIfNeeded()
                 WidgetCenter.shared.reloadAllTimelines()
             }
         }
@@ -64,6 +83,12 @@ final class ThemeManager: ObservableObject {
         if let observer {
             NotificationCenter.default.removeObserver(observer)
         }
+    }
+
+    private func writeDefault(_ block: () -> Void) {
+        lastLocalWrite = Date()
+        block()
+        lastLocalWrite = Date()
     }
 
     var palette: ThemePalette {
@@ -104,26 +129,50 @@ final class ThemeManager: ObservableObject {
     }
 
     func selectTheme(_ id: String) {
+        // Update themeID first, then baseThemeID, inside a single guarded defaults write so
+        // UserDefaults.didChangeNotification can never race and roll themeID back to custom_photo.
+        lastLocalWrite = Date()
+        themeID = id
+        defaults.set(id, forKey: ThemeStorage.id)
         if id != ThemeFile.customPhotoID {
             baseThemeID = id
+            defaults.set(id, forKey: ThemeStorage.baseID)
         }
-        themeID = id
+        lastLocalWrite = Date()
         WidgetCenter.shared.reloadAllTimelines()
     }
 
     func setCustomBackground(_ image: UIImage) {
-        let prepared = PhotoImportService.downscaled(image, maxDimension: 1600)
-        let filename = "custom-background.jpg"
-        let url = AppGroup.storeDirectory().appendingPathComponent(filename)
+        let prepared = PhotoImportService.downscaled(PhotoImportService.upright(image), maxDimension: 1600)
+        let dir = AppGroup.storeDirectory()
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let timestamp = Int(Date().timeIntervalSince1970 * 1000)
+        let filename = "custom-background-\(timestamp).jpg"
+        let url = dir.appendingPathComponent(filename)
         guard let data = prepared.jpegData(compressionQuality: 0.86) else { return }
-        try? data.write(to: url, options: .atomic)
+        do {
+            try data.write(to: url, options: .atomic)
+        } catch {
+            return
+        }
+        // Clean up older custom-background files so storage stays tidy
+        if let existing = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+            for item in existing where item.lastPathComponent.hasPrefix("custom-background") && item.lastPathComponent != filename {
+                try? FileManager.default.removeItem(at: item)
+            }
+        }
+        lastLocalWrite = Date()
         customBackgroundImage = prepared
         loadedPath = filename
         customBackgroundPath = filename
+        defaults.set(filename, forKey: ThemeStorage.backgroundPath)
         if themeID != ThemeFile.customPhotoID {
             baseThemeID = themeID
+            defaults.set(baseThemeID, forKey: ThemeStorage.baseID)
         }
         themeID = ThemeFile.customPhotoID
+        defaults.set(ThemeFile.customPhotoID, forKey: ThemeStorage.id)
+        lastLocalWrite = Date()
         WidgetCenter.shared.reloadAllTimelines()
     }
 
@@ -133,6 +182,8 @@ final class ThemeManager: ObservableObject {
 
     /// Picks up changes written to the shared defaults from outside this object (e.g. another process).
     private func syncFromDefaults() {
+        isSyncingFromDefaults = true
+        defer { isSyncingFromDefaults = false }
         if let stored = defaults.string(forKey: ThemeStorage.id), stored != themeID {
             themeID = stored
         }
@@ -152,7 +203,7 @@ final class ThemeManager: ObservableObject {
 
     private func reloadBackgroundIfNeeded() {
         let path = customBackgroundPath
-        guard path != loadedPath else { return }
+        guard path != loadedPath || (customBackgroundImage == nil && !path.isEmpty) else { return }
         loadedPath = path
         guard !path.isEmpty else {
             customBackgroundImage = nil
