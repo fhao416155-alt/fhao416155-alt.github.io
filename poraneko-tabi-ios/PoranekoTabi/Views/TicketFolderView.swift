@@ -4,13 +4,19 @@ import UIKit
 struct TicketFolderView: View {
     /// When shown directly as a bottom-tab root, there is nothing to go back to.
     var isRootTab: Bool = false
+    private enum TicketSheet: String, Identifiable {
+        case editor
+        case library
+        case camera
+        var id: String { rawValue }
+    }
+
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var language: AppLanguage
     @State private var filter: TicketCategory?
-    @State private var showEditor = false
+    @State private var activeSheet: TicketSheet?
     @State private var editing: TicketStub?
-    @State private var showLibrary = false
-    @State private var showCamera = false
 
     private var visible: [TicketStub] {
         store.tickets.filter { filter == nil || $0.category == filter }
@@ -24,7 +30,7 @@ struct TicketFolderView: View {
                 ScreenHeader(title: L10n.ticketTitle, showsBack: !isRootTab, trailing: L10n.ticketAdd) {
                     editing = nil
                     pendingPhoto = nil
-                    showEditor = true
+                    activeSheet = .editor
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -38,7 +44,7 @@ struct TicketFolderView: View {
                     Button {
                         editing = ticket
                         pendingPhoto = nil
-                        showEditor = true
+                        activeSheet = .editor
                     } label: {
                         ticketRow(ticket)
                     }
@@ -46,9 +52,9 @@ struct TicketFolderView: View {
                 }
                 Button {
                     if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                        showCamera = true
+                        activeSheet = .camera
                     } else {
-                        showLibrary = true
+                        activeSheet = .library
                     }
                 } label: {
                     Label(L10n.ticketCapture, systemImage: "camera")
@@ -73,28 +79,34 @@ struct TicketFolderView: View {
         }
         .navigationBarHidden(true)
         .toolbarBackground(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showEditor) {
-            TicketEditorView(existing: editing, initialPhoto: pendingPhoto)
-        }
-        .sheet(isPresented: $showLibrary) {
-            LibraryPicker { data in
-                showLibrary = false
-                if let photo = PhotoImportService.makeImportedPhoto(data: data) {
-                    startTicket(photo: photo.image)
+        .sheet(item: $activeSheet) { sheet in
+            Group {
+                switch sheet {
+                case .editor:
+                    TicketEditorView(existing: editing, initialPhoto: pendingPhoto)
+                case .library:
+                    LibraryPicker { data in
+                        activeSheet = nil
+                        if let photo = PhotoImportService.makeImportedPhoto(data: data) {
+                            startTicket(photo: photo.image)
+                        }
+                    } onCancel: {
+                        activeSheet = nil
+                    }
+                    .ignoresSafeArea()
+                case .camera:
+                    CameraPicker { image, _ in
+                        activeSheet = nil
+                        startTicket(photo: PhotoImportService.downscaled(PhotoImportService.upright(image), maxDimension: 2000))
+                    } onCancel: {
+                        activeSheet = nil
+                    }
+                    .ignoresSafeArea()
                 }
-            } onCancel: {
-                showLibrary = false
             }
-            .ignoresSafeArea()
-        }
-        .sheet(isPresented: $showCamera) {
-            CameraPicker { image, _ in
-                showCamera = false
-                startTicket(photo: PhotoImportService.downscaled(PhotoImportService.upright(image), maxDimension: 2000))
-            } onCancel: {
-                showCamera = false
-            }
-            .ignoresSafeArea()
+            .environmentObject(store)
+            .environmentObject(theme)
+            .environmentObject(language)
         }
     }
 
@@ -114,7 +126,9 @@ struct TicketFolderView: View {
             isDemo: false
         )
         pendingPhoto = photo
-        showEditor = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            activeSheet = .editor
+        }
     }
 
     @State private var pendingPhoto: UIImage?

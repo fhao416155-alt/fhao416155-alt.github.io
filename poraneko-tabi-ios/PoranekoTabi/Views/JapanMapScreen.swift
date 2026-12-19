@@ -3,6 +3,7 @@ import SwiftUI
 struct JapanMapCanvas: View {
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var store: LocalStore
+    @EnvironmentObject private var language: AppLanguage
     var interactive: Bool = true
     var onSelect: ((String) -> Void)?
 
@@ -20,20 +21,37 @@ struct JapanMapCanvas: View {
                     fallbackGrid
                 } else {
                     Canvas { context, size in
+                        let _ = language.effective
                         let live = MapViewport(viewSize: size, zoom: interactive ? zoom : 1, pan: interactive ? pan : .zero)
                         let inset = SVGMapParser.okinawaInset.applying(live.transform)
-                        let insetPath = Path(roundedRect: inset, cornerRadius: 14)
+                        let corner = min(14, max(4, inset.width * 0.12))
+                        let insetPath = Path(roundedRect: inset, cornerRadius: corner)
+                        context.fill(insetPath, with: .color(theme.palette.cardBgSecondary.opacity(0.28)))
                         context.stroke(
                             insetPath,
                             with: .color(theme.palette.mapStroke),
-                            style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])
+                            style: StrokeStyle(lineWidth: interactive ? 1.2 : 0.9, dash: interactive ? [5, 4] : [3, 2.5])
                         )
+                        if interactive {
+                            let okinawaLabel = PrefectureCatalog.prefecture(code: "JP-47")?.shortName
+                                ?? AppLanguage.pick(zh: "冲绳", en: "Okinawa", ja: "沖縄")
+                            let fontSize = min(14, max(10, inset.width * 0.13))
+                            let labelText = Text(okinawaLabel)
+                                .font(.system(size: fontSize, weight: .bold, design: .rounded))
+                                .foregroundColor(theme.palette.textSecondary)
+                            let labelPoint = CGPoint(
+                                x: inset.minX + max(6, inset.width * 0.08),
+                                y: inset.minY + max(5, inset.height * 0.07)
+                            )
+                            context.draw(context.resolve(labelText), at: labelPoint, anchor: .topLeading)
+                        }
                         for shape in shapes {
                             let path = shape.path.applying(live.transform)
                             let visited = store.visitedPrefectureCodes.contains(shape.id)
                             let fill = visited ? theme.palette.mapVisitedPrimary.opacity(0.92) : theme.palette.mapUnvisited
                             context.fill(path, with: .color(fill))
-                            context.stroke(path, with: .color(theme.palette.mapStroke), lineWidth: visited ? 1.3 : 0.7)
+                            let baseLine: CGFloat = shape.id == "JP-47" ? 1.0 : 0.7
+                            context.stroke(path, with: .color(theme.palette.mapStroke), lineWidth: visited ? 1.35 : baseLine)
                         }
                     }
                     ForEach(shapes.filter { store.visitedPrefectureCodes.contains($0.id) }) { shape in
@@ -103,6 +121,8 @@ struct JapanMapCanvas: View {
                 let point = viewport.viewBoxPoint(from: value.location)
                 if let hit = shapes.last(where: { $0.path.contains(point) }) {
                     onSelect?(hit.id)
+                } else if SVGMapParser.okinawaInset.contains(point) {
+                    onSelect?("JP-47")
                 }
             }
     }
@@ -153,6 +173,7 @@ struct JapanMapCanvas: View {
 struct JapanMapScreen: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var language: AppLanguage
     var openCat: () -> Void
 
     @State private var selectedCode: String?
@@ -175,12 +196,15 @@ struct JapanMapScreen: View {
             mapCard
             souvenirRow
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 14)
         .padding(.top, 8)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.map")
         .sheet(item: selectedBinding) { box in
             PrefectureDetailSheet(code: box.code)
+                .environmentObject(store)
+                .environmentObject(theme)
+                .environmentObject(language)
         }
     }
 
@@ -223,7 +247,8 @@ struct JapanMapScreen: View {
         JapanMapCanvas { code in
             selectedCode = code
         }
-        .padding(8)
+        .padding(2)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .themedCard()
     }

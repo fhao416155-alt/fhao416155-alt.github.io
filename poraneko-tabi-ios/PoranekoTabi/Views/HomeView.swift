@@ -7,15 +7,21 @@ enum HomeRoute: Hashable {
     case entry(UUID)
 }
 
+enum HomeSheet: String, Identifiable {
+    case theme
+    case notices
+    case export
+    var id: String { rawValue }
+}
+
 struct HomeView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var language: AppLanguage
     @Binding var showCapture: Bool
     var switchTab: (AppTab) -> Void
 
-    @State private var showTheme = false
-    @State private var showNotices = false
-    @State private var showExport = false
+    @State private var activeSheet: HomeSheet?
 
     var body: some View {
         NavigationStack {
@@ -63,7 +69,7 @@ struct HomeView: View {
                             }
                             .buttonStyle(.plain)
                             Button {
-                                showExport = true
+                                activeSheet = .export
                             } label: {
                                 actionCard(
                                     symbol: "photo.on.rectangle.angled",
@@ -100,17 +106,25 @@ struct HomeView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.home")
-        .sheet(isPresented: $showTheme) {
-            ThemePickerSheet()
-        }
-        .sheet(isPresented: $showNotices) {
-            NoticesSheet(openTheme: {
-                showNotices = false
-                showTheme = true
-            })
-        }
-        .sheet(isPresented: $showExport) {
-            LongImageExportView()
+        .sheet(item: $activeSheet) { sheet in
+            Group {
+                switch sheet {
+                case .theme:
+                    ThemePickerSheet()
+                case .notices:
+                    NoticesSheet(openTheme: {
+                        activeSheet = nil
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            activeSheet = .theme
+                        }
+                    })
+                case .export:
+                    LongImageExportView()
+                }
+            }
+            .environmentObject(store)
+            .environmentObject(theme)
+            .environmentObject(language)
         }
     }
 
@@ -126,11 +140,12 @@ struct HomeView: View {
                     .foregroundStyle(theme.palette.textSecondary)
             }
             Spacer()
-            headerButton("paintpalette.fill") { showTheme = true }
+            headerButton("paintpalette.fill") { activeSheet = .theme }
                 .accessibilityLabel(L10n.themeTitle)
                 .accessibilityIdentifier("home.theme")
-            headerButton("bell.fill") { showNotices = true }
+            headerButton("bell.fill") { activeSheet = .notices }
                 .accessibilityLabel(L10n.noticesTitle)
+                .accessibilityIdentifier("home.notices")
         }
     }
 
@@ -144,6 +159,8 @@ struct HomeView: View {
                     Circle().fill(theme.isCustomPhoto ? Color.white.opacity(0.72) : theme.palette.cardBg)
                 )
                 .overlay(Circle().stroke(theme.palette.cardBorder.opacity(0.7), lineWidth: 1))
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
     }

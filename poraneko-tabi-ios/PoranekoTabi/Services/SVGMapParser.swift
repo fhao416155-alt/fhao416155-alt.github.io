@@ -10,6 +10,8 @@ struct PrefectureShape: Identifiable {
 
 enum SVGMapParser {
     static let viewBox = CGRect(x: 0, y: 0, width: 1000, height: 1100)
+    /// Tight bounding rect of all 47 prefectures + Okinawa inset, removing excess outer whitespace.
+    static let contentRect = CGRect(x: 15, y: 44, width: 979, height: 1024)
     /// Dashed Okinawa inset drawn in the artist SVG, in viewBox coordinates.
     static let okinawaInset = CGRect(x: 46, y: 72, width: 240, height: 205)
 
@@ -36,12 +38,26 @@ enum SVGMapParser {
                   let dRange = Range(match.range(at: 3), in: svg) else {
                 return nil
             }
-            let path = path(from: String(svg[dRange]))
+            let id = String(svg[idRange])
+            var parsedPath = path(from: String(svg[dRange]))
+            if id == "JP-47" {
+                // Slightly enlarge Okinawa islands inside the inset box for visibility & tap ease,
+                // shifted down slightly to leave the top-left corner clear for the trilingual label.
+                let box = parsedPath.boundingRect
+                let cx = box.midX
+                let cy = box.midY
+                let scale: CGFloat = 1.24
+                let dy: CGFloat = 14
+                let transform = CGAffineTransform(translationX: cx, y: cy + dy)
+                    .scaledBy(x: scale, y: scale)
+                    .translatedBy(x: -cx, y: -cy)
+                parsedPath = parsedPath.applying(transform)
+            }
             return PrefectureShape(
-                id: String(svg[idRange]),
+                id: id,
                 nameJA: String(svg[nameRange]),
-                path: path,
-                boundingBox: path.boundingRect
+                path: parsedPath,
+                boundingBox: parsedPath.boundingRect
             )
         }
     }
@@ -147,12 +163,13 @@ struct MapViewport: Equatable {
     var pan: CGSize
 
     var transform: CGAffineTransform {
-        let base = min(viewSize.width / SVGMapParser.viewBox.width, viewSize.height / SVGMapParser.viewBox.height)
+        let rect = SVGMapParser.contentRect
+        let base = min(viewSize.width / rect.width, viewSize.height / rect.height)
         let scale = base * zoom
-        let contentWidth = SVGMapParser.viewBox.width * scale
-        let contentHeight = SVGMapParser.viewBox.height * scale
-        let originX = (viewSize.width - contentWidth) / 2 + pan.width
-        let originY = (viewSize.height - contentHeight) / 2 + pan.height
+        let contentWidth = rect.width * scale
+        let contentHeight = rect.height * scale
+        let originX = (viewSize.width - contentWidth) / 2 - rect.minX * scale + pan.width
+        let originY = (viewSize.height - contentHeight) / 2 - rect.minY * scale + pan.height
         return CGAffineTransform(a: scale, b: 0, c: 0, d: scale, tx: originX, ty: originY)
     }
 

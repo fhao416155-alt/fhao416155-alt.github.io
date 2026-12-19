@@ -34,6 +34,7 @@ struct RootView: View {
             CaptureFlowView()
                 .environmentObject(store)
                 .environmentObject(theme)
+                .environmentObject(language)
         }
         .preferredColorScheme(theme.palette.prefersDarkChrome ? .dark : .light)
         // Re-reading the language here makes the whole screen tree refresh when the in-app language changes.
