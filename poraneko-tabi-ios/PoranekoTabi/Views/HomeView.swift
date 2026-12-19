@@ -937,7 +937,7 @@ struct HomeView: View {
 
                     Text(L10n.homeGachaSubtitle)
                         .font(.system(size: 12, weight: .medium, design: .rounded))
-                        .foregroundStyle(paperSubInk)
+                        .foregroundStyle(paperInkSoft)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
