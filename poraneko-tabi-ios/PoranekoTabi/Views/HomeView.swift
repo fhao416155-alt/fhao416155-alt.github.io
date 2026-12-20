@@ -101,6 +101,13 @@ private enum HomeSkinFrameArt {
         return UIImage(named: name) != nil ? name : style.assetName
     }
 
+    /// Washi tapes on the collage follow the skin too; spring and custom photo keep the original tapes.
+    static func tape(_ role: String, backdrop: HomeBackdrop?) -> String {
+        guard let backdrop, backdrop != .spring else { return "tape_" + role }
+        let name = "tape_" + role + "_" + backdrop.rawValue
+        return UIImage(named: name) != nil ? name : "tape_" + role
+    }
+
     /// Home-only ticket art (vintage rail shape). Ticket photo screens keep the shared ticket_frame_* art.
     static func ticketAsset(backdrop: HomeBackdrop?) -> String? {
         guard let backdrop else { return nil }
@@ -560,7 +567,7 @@ struct HomeView: View {
                         .zIndex(2)
 
                         // Vibrant sky-blue washi tape on Polaroid #2
-                        stickerAsset("tape_blue", width: 58 * s, height: 17 * s)
+                        stickerAsset(HomeSkinFrameArt.tape("blue", backdrop: HomeSkinFrameArt.backdrop(theme)), width: 58 * s, height: 17 * s)
                             .rotationEffect(.degrees(-3))
                             .position(x: 283 * s, y: 25 * s)
                             .zIndex(3)
@@ -577,7 +584,7 @@ struct HomeView: View {
                         .zIndex(4)
 
                         // Vibrant mint-green washi tape on Polaroid #3 top-right corner
-                        stickerAsset("tape_green", width: 52 * s, height: 15 * s)
+                        stickerAsset(HomeSkinFrameArt.tape("green", backdrop: HomeSkinFrameArt.backdrop(theme)), width: 52 * s, height: 15 * s)
                             .rotationEffect(.degrees(34))
                             .position(x: 342 * s, y: 232 * s)
                             .zIndex(5)
@@ -594,7 +601,7 @@ struct HomeView: View {
                         .zIndex(6)
 
                         // Vibrant sakura-pink washi tape on Main Polaroid top-left corner
-                        stickerAsset("tape_pink", width: 66 * s, height: 19 * s)
+                        stickerAsset(HomeSkinFrameArt.tape("pink", backdrop: HomeSkinFrameArt.backdrop(theme)), width: 66 * s, height: 19 * s)
                             .rotationEffect(.degrees(-34))
                             .position(x: 22 * s, y: 46 * s)
                             .zIndex(7)
