@@ -83,6 +83,7 @@ private enum HomePolaroidFrameStyle {
 /// T-71 sample: home collage frames follow the chosen skin (four seasons, anime girl, anime boy).
 /// Same PNG size, alpha silhouette and photo window as the original frames; only colors and motifs change.
 /// Custom photo keeps the original frames.
+@MainActor
 private enum HomeSkinFrameArt {
     static func backdrop(_ theme: ThemeManager) -> HomeBackdrop? {
         if theme.isCustomPhoto { return nil }
