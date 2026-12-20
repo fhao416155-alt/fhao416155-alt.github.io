@@ -6,6 +6,26 @@
 <title>喵喵爱记账</title>
 <meta name="theme-color" content="#2B1B3D">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
+<script>
+/* 主题皮肤：尽早挂上 data 属性，避免打开时先闪一下原色 */
+(function () {
+  try {
+    var skins = ['cream', 'sakura', 'matcha', 'sky', 'caramel', 'night'];
+    var t = localStorage.getItem('vl_theme') || 'cream';
+    if (skins.indexOf(t) < 0 && t !== 'photo') t = 'cream';
+    var skin = t;
+    if (t === 'photo') {
+      skin = localStorage.getItem('vl_skin') || 'cream';
+      if (skins.indexOf(skin) < 0) skin = 'cream';
+      var p = localStorage.getItem('vl_theme_photo');
+      if (p) document.documentElement.style.setProperty('--photo-bg', 'url("' + p + '")'); else t = skin;
+    }
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.setAttribute('data-skin', skin);
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -420,5 +440,6 @@ window.LedgerInviteConfig = {
 <script src="voice.js"></script>
 <script src="memo.js"></script>
 <script src="app.js"></script>
+<script src="themes.js"></script>
 </body>
 </html>

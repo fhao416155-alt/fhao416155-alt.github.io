@@ -111,6 +111,18 @@
     inv_err_used: '你已经填过邀请码了', inv_err_locked: '付费订阅后才能使用', inv_err_net: '没有成功，请稍后再试',
     // 分类
     cat_food: '吃饭', cat_transport: '交通', cat_shopping: '购物', cat_water: '水费', cat_electricity: '电费', cat_internet: '网费',
-    cat_gas: '煤气费', cat_phone: '电话费', cat_entertainment: '娱乐', cat_medical: '医疗', cat_other: '其他'
+    cat_gas: '煤气费', cat_phone: '电话费', cat_entertainment: '娱乐', cat_medical: '医疗', cat_other: '其他',
+
+    // 主题皮肤
+    theme_title: '主题皮肤', theme_sub: '点一下，背景、小猫、卡片和按钮整套一起换', theme_btn_aria: '更换主题皮肤', theme_close: '关闭',
+    theme_cream: '奶油原色', theme_cream_mood: '经典温暖',
+    theme_sakura: '樱花奶昔', theme_sakura_mood: '软萌粉嫩',
+    theme_matcha: '抹茶竹林', theme_matcha_mood: '清新护眼',
+    theme_sky: '晴空海盐', theme_sky_mood: '干净明亮',
+    theme_caramel: '焦糖布丁', theme_caramel_mood: '复古手帐',
+    theme_night: '星夜紫芋', theme_night_mood: '夜间护眼',
+    theme_photo: '自选照片', theme_photo_mood: '用自己的照片',
+    theme_photo_change: '换一张照片', theme_photo_remove: '移除照片',
+    theme_photo_note: '照片只保存在这台手机上，不会上传。', theme_photo_fail: '这张照片读取失败，请换一张试试',
   });
 })(typeof window !== 'undefined' ? window : globalThis);

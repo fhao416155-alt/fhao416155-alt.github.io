@@ -101,6 +101,18 @@
     inv_err_invalid: "That code isn't right. Check and retry", inv_err_own: "You can't enter your own code", inv_err_full: 'This code is full. Try another one', inv_err_window: 'The 48 hours are over. You can no longer enter a code',
     inv_err_used: "You've already entered a code", inv_err_locked: 'Available after you subscribe', inv_err_net: "Didn't work. Please try again later",
     cat_food: 'Food', cat_transport: 'Transport', cat_shopping: 'Shopping', cat_water: 'Water', cat_electricity: 'Electricity', cat_internet: 'Internet',
-    cat_gas: 'Gas', cat_phone: 'Phone', cat_entertainment: 'Entertainment', cat_medical: 'Medical', cat_other: 'Other'
+    cat_gas: 'Gas', cat_phone: 'Phone', cat_entertainment: 'Entertainment', cat_medical: 'Medical', cat_other: 'Other',
+
+    // Theme skins
+    theme_title: 'Themes', theme_sub: 'Tap once to switch background, kitty, cards and buttons together', theme_btn_aria: 'Change theme', theme_close: 'Close',
+    theme_cream: 'Cream', theme_cream_mood: 'Classic & warm',
+    theme_sakura: 'Sakura Milk', theme_sakura_mood: 'Soft & sweet',
+    theme_matcha: 'Matcha Forest', theme_matcha_mood: 'Fresh & calm',
+    theme_sky: 'Sky Soda', theme_sky_mood: 'Clean & bright',
+    theme_caramel: 'Caramel Pudding', theme_caramel_mood: 'Retro journal',
+    theme_night: 'Starry Night', theme_night_mood: 'Easy on eyes at night',
+    theme_photo: 'My Photo', theme_photo_mood: 'Use your own photo',
+    theme_photo_change: 'Change photo', theme_photo_remove: 'Remove photo',
+    theme_photo_note: 'Your photo stays on this phone only and is never uploaded.', theme_photo_fail: 'Could not read this photo. Please try another one.',
   });
 })(typeof window !== 'undefined' ? window : globalThis);

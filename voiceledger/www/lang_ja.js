@@ -101,6 +101,18 @@
     inv_err_invalid: '招待コードが違います。もう一度確認してください', inv_err_own: '自分の招待コードは入力できません', inv_err_full: 'このコードは上限に達しています。別のコードをお試しください', inv_err_window: '48時間を過ぎたため入力できません',
     inv_err_used: 'すでに招待コードを入力済みです', inv_err_locked: '有料登録後に使えます', inv_err_net: '失敗しました。あとでもう一度お試しください',
     cat_food: '食費', cat_transport: '交通費', cat_shopping: '買い物', cat_water: '水道代', cat_electricity: '電気代', cat_internet: 'ネット代',
-    cat_gas: 'ガス代', cat_phone: '電話代', cat_entertainment: '娯楽', cat_medical: '医療', cat_other: 'その他'
+    cat_gas: 'ガス代', cat_phone: '電話代', cat_entertainment: '娯楽', cat_medical: '医療', cat_other: 'その他',
+
+    // テーマスキン
+    theme_title: '着せかえ', theme_sub: 'タップで背景・ねこ・カード・ボタンをまとめて着せかえ', theme_btn_aria: '着せかえを変更', theme_close: '閉じる',
+    theme_cream: 'ミルククリーム', theme_cream_mood: 'いつもの温かさ',
+    theme_sakura: 'さくらミルク', theme_sakura_mood: 'ふんわりピンク',
+    theme_matcha: '抹茶フォレスト', theme_matcha_mood: 'やさしい緑',
+    theme_sky: 'そらソーダ', theme_sky_mood: 'すっきり爽やか',
+    theme_caramel: 'キャラメルプリン', theme_caramel_mood: 'レトロな手帳',
+    theme_night: 'ほしぞらナイト', theme_night_mood: '夜にやさしい',
+    theme_photo: 'じぶんの写真', theme_photo_mood: '好きな写真で',
+    theme_photo_change: '写真を変える', theme_photo_remove: '写真を外す',
+    theme_photo_note: '写真はこの端末の中だけに保存され、アップロードされません。', theme_photo_fail: 'この写真を読み込めませんでした。別の写真をお試しください',
   });
 })(typeof window !== 'undefined' ? window : globalThis);
