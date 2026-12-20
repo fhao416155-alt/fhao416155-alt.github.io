@@ -70,14 +70,14 @@ final class ThemeManager: ObservableObject {
         seasonChoice = defaults.string(forKey: ThemeStorage.seasonChoice) ?? ""
         themeID = ThemeManager.normalizedThemeID(defaults.string(forKey: ThemeStorage.id) ?? ThemeFile.defaultThemeID)
         baseThemeID = defaults.string(forKey: ThemeStorage.baseID) ?? ThemeFile.defaultThemeID
-        // Persist the fallback so a retired skin does not come back.
-        if let stored = defaults.string(forKey: ThemeStorage.id), stored != themeID {
-            defaults.set(themeID, forKey: ThemeStorage.id)
-        }
         blurRadius = (defaults.object(forKey: ThemeStorage.blur) as? Double) ?? ThemeStorage.defaultBlur
         overlayOpacity = (defaults.object(forKey: ThemeStorage.veil) as? Double) ?? ThemeStorage.defaultVeil
         customBackgroundPath = defaults.string(forKey: ThemeStorage.backgroundPath) ?? ""
         reloadBackgroundIfNeeded()
+        // Persist the fallback so a retired skin does not come back.
+        if let stored = defaults.string(forKey: ThemeStorage.id), stored != themeID {
+            defaults.set(themeID, forKey: ThemeStorage.id)
+        }
         observer = NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification,
             object: defaults,
