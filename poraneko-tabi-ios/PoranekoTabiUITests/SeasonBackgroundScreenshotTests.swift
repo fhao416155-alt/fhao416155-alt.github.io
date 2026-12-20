@@ -139,12 +139,14 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
             app = launch()
             chooseSeason(season, in: app)
             shot("02_home_season_\(season)")
+            burst("season_\(season)")
             app.terminate()
         }
 
         app = launch()
         chooseTheme("anime_girl", in: app)
         shot("06_home_anime_girl")
+        burst("anime_girl")
         picker = openPicker(app)
         for _ in 0..<3 { picker.swipeUp(); wait(0.5) }
         shot("07_skin_list_anime_girl_selected")
@@ -155,6 +157,7 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
         app = launch()
         chooseTheme("anime_boy", in: app)
         shot("08_home_anime_boy")
+        burst("anime_boy")
         picker = openPicker(app)
         for _ in 0..<3 { picker.swipeUp(); wait(0.5) }
         shot("09_skin_list_anime_boy_selected")
@@ -175,6 +178,14 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
         shot("10_home_default_again")
     }
 
+    /// Several screenshots about 1 s apart on the home screen, to check the drifting motion.
+    private func burst(_ name: String) {
+        for i in 0..<5 {
+            shot(String(format: "burst_%@_f%d", name, i))
+            wait(1.0)
+        }
+    }
+
     // MARK: Recordings (marker-driven)
 
     private func recordHold(_ name: String, seconds: Double) {
@@ -187,36 +198,36 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
     func testRecordWinter() throws {
         let app = launch()
         chooseSeason("winter", in: app)
-        recordHold("winter", seconds: 62)
+        recordHold("winter", seconds: 12)
     }
 
     func testRecordSpring() throws {
         let app = launch()
         chooseSeason("spring", in: app)
-        recordHold("spring", seconds: 62)
+        recordHold("spring", seconds: 12)
     }
 
     func testRecordSummer() throws {
         let app = launch()
         chooseSeason("summer", in: app)
-        recordHold("summer", seconds: 62)
+        recordHold("summer", seconds: 12)
     }
 
     func testRecordAutumn() throws {
         let app = launch()
         chooseSeason("autumn", in: app)
-        recordHold("autumn", seconds: 62)
+        recordHold("autumn", seconds: 12)
     }
 
     func testRecordAnimeGirl() throws {
         let app = launch()
         chooseTheme("anime_girl", in: app)
-        recordHold("anime_girl", seconds: 62)
+        recordHold("anime_girl", seconds: 12)
     }
 
     func testRecordAnimeBoy() throws {
         let app = launch()
         chooseTheme("anime_boy", in: app)
-        recordHold("anime_boy", seconds: 70)
+        recordHold("anime_boy", seconds: 12)
     }
 }
