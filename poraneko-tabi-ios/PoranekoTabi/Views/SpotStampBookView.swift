@@ -814,9 +814,9 @@ struct SpotCardRow: View {
             } label: {
                 ZStack(alignment: .bottomTrailing) {
                     Image(uiImage: userPhoto)
+                        .interpolation(.high)
                         .resizable()
                         .scaledToFill()
-                        .interpolation(.high)
                         .frame(width: 62, height: 62)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .overlay(
@@ -851,9 +851,9 @@ struct SpotCardRow: View {
         } else if let scenicPhoto {
             Button(action: onOpenCheckIn) {
                 Image(uiImage: scenicPhoto)
+                    .interpolation(.high)
                     .resizable()
                     .scaledToFill()
-                    .interpolation(.high)
                     .frame(width: 62, height: 62)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(

@@ -196,9 +196,9 @@ struct SpotDetailSheet: View {
         ZStack(alignment: .bottomTrailing) {
             if let displayPhoto {
                 let imageView = Image(uiImage: displayPhoto)
+                    .interpolation(.high)
                     .resizable()
                     .scaledToFill()
-                    .interpolation(.high)
                     .frame(maxWidth: .infinity)
                     .frame(height: 152)
                     .clipped()
