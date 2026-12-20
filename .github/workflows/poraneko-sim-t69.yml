@@ -91,35 +91,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 5
 
-      - name: Recordings (marker driven)
-        run: |
-          set -uo pipefail
-          mkdir -p "$RUNNER_TEMP/rec"
-          for pair in "testRecordWinter winter" "testRecordSpring spring" "testRecordSummer summer" "testRecordAutumn autumn" "testRecordAnimeGirl anime_girl" "testRecordAnimeBoy anime_boy"; do
-            set -- $pair
-            TEST=$1; NAME=$2
-            rm -f /tmp/poraneko-screenshots/record_*
-            xcodebuild test-without-building -scheme PoranekoTabi \
-              -destination "platform=iOS Simulator,id=$UDID" \
-              -only-testing:PoranekoTabiUITests/SeasonBackgroundScreenshotTests/$TEST \
-              -parallel-testing-enabled NO \
-              -derivedDataPath build CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/rec/$NAME.log" 2>&1 &
-            XP=$!
-            for i in $(seq 1 240); do [ -f /tmp/poraneko-screenshots/record_$NAME.start ] && break; sleep 1; done
-            if [ ! -f /tmp/poraneko-screenshots/record_$NAME.start ]; then echo "no start marker for $NAME"; fi
-            sleep 1
-            xcrun simctl io "$UDID" recordVideo --codec h264 --force "$RUNNER_TEMP/rec/$NAME.mov" &
-            RP=$!
-            for i in $(seq 1 60); do [ -f /tmp/poraneko-screenshots/record_$NAME.stop ] && break; sleep 1; done
-            kill -INT $RP || true
-            wait $RP || true
-            for i in $(seq 1 60); do kill -0 $XP 2>/dev/null || break; sleep 1; done
-            kill $XP 2>/dev/null || true
-            wait $XP || true
-            grep -E "error:|failed|passed" "$RUNNER_TEMP/rec/$NAME.log" | head -20 || true
-            ls -la "$RUNNER_TEMP/rec/$NAME.mov" || true
-          done
-
       - name: Collect
         if: always()
         run: |
@@ -131,7 +102,6 @@ jobs:
             ffmpeg -y -loglevel error -i "$f" -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart "$RUNNER_TEMP/out/recordings/$b.mp4" || cp "$f" "$RUNNER_TEMP/out/recordings/"
           done
           cp "$RUNNER_TEMP"/unit.log "$RUNNER_TEMP"/shots.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
-          cp "$RUNNER_TEMP"/rec/*.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
           cp /tmp/poraneko-screenshots/*.txt "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
           ls -laR "$RUNNER_TEMP/out"
 

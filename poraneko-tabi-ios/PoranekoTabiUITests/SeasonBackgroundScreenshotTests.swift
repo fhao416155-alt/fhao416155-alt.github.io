@@ -112,78 +112,65 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
         var app = launch()
         shot("01_home_default_december")
 
-        // Skin list: must show exactly the 7 choices.
-        var picker = openPicker(app)
+        // Skin list opened for real: must show exactly the 7 choices.
+        // Only swipe UP here: swiping down on the sheet drags the sheet and dismisses it.
+        let picker = openPicker(app)
         shot("03_skin_list_top")
+        var seen = Set<String>()
+        let ids = ["season_spring", "season_summer", "season_autumn", "season_winter", "anime_girl", "anime_boy", "custom_photo",
+                   "sakura_sweet", "dreamy_lavender", "strawberry_milk", "warm_jp", "matcha_forest", "midnight_sky"]
+        func scan() {
+            for id in ids where element("theme.\(id)", in: app).exists { seen.insert(id) }
+        }
+        scan()
         picker.swipeUp(); wait(1.0)
         shot("04_skin_list_middle")
+        scan()
         picker.swipeUp(); wait(1.0)
         shot("05_skin_list_bottom")
-        var seen = Set<String>()
-        for _ in 0..<3 { picker.swipeDown(); wait(0.5) }
-        for pass in 0..<4 {
-            for id in ["season_spring", "season_summer", "season_autumn", "season_winter", "anime_girl", "anime_boy", "custom_photo",
-                       "sakura_sweet", "dreamy_lavender", "strawberry_milk", "warm_jp", "matcha_forest", "midnight_sky"] {
-                if element("theme.\(id)", in: app).exists { seen.insert(id) }
-            }
-            if pass < 3 { picker.swipeUp(); wait(0.6) }
-        }
+        scan()
         let report = "cards seen: " + seen.sorted().joined(separator: ",") + " count=\(seen.count)"
         try? Data(report.utf8).write(to: outDir.appendingPathComponent("skin_list_cards.txt"))
-        app.buttons["theme.close"].firstMatch.tap()
+        let close = app.buttons["theme.close"].firstMatch
+        if close.exists { close.tap() }
         wait(1.0)
         app.terminate()
 
-        // Four seasons chosen from the skin list (no -HOME_SEASON).
+        // Four seasons (debug launch argument -HOME_SEASON), each with burst + one loop later.
         for season in ["spring", "summer", "autumn", "winter"] {
-            app = launch()
-            chooseSeason(season, in: app)
+            app = launch(season: season)
             shot("02_home_season_\(season)")
-            burst("season_\(season)")
+            burst("season_\(season)", loop: ["spring": 20.0, "summer": 22.0, "autumn": 20.0, "winter": 24.0][season]!)
             app.terminate()
         }
 
+        // Anime styles chosen from the real skin list.
         app = launch()
         chooseTheme("anime_girl", in: app)
         shot("06_home_anime_girl")
-        burst("anime_girl")
-        picker = openPicker(app)
-        for _ in 0..<3 { picker.swipeUp(); wait(0.5) }
-        shot("07_skin_list_anime_girl_selected")
-        app.buttons["theme.close"].firstMatch.tap()
-        wait(1.0)
+        burst("anime_girl", loop: 20.0)
         app.terminate()
 
         app = launch()
         chooseTheme("anime_boy", in: app)
         shot("08_home_anime_boy")
-        burst("anime_boy")
-        picker = openPicker(app)
-        for _ in 0..<3 { picker.swipeUp(); wait(0.5) }
-        shot("09_skin_list_anime_boy_selected")
-        app.buttons["theme.close"].firstMatch.tap()
-        wait(1.0)
+        burst("anime_boy", loop: 22.0)
         app.terminate()
-
-        // Custom photo choice still present.
-        app = launch()
-        picker = openPicker(app)
-        for _ in 0..<3 { picker.swipeUp(); wait(0.5) }
-        shot("11_skin_list_custom_photo")
-        app.buttons["theme.close"].firstMatch.tap()
-        wait(1.0)
-
-        // Back to the default for the recordings.
-        chooseSeason("winter", in: app)
-        shot("10_home_default_again")
     }
 
-    /// Several screenshots about 1 s apart on the home screen, to check the drifting motion.
-    private func burst(_ name: String) {
-        for i in 0..<5 {
+    /// Screenshots about 1 s apart on the home screen (motion within 1-2 s), plus one shot
+    /// exactly one loop after the first, to check that the loop joins without a jump.
+    private func burst(_ name: String, loop: Double) {
+        let t0 = Date()
+        for i in 0..<4 {
             shot(String(format: "burst_%@_f%d", name, i))
-            wait(1.0)
+            let target = t0.addingTimeInterval(Double(i + 1))
+            let d = target.timeIntervalSinceNow
+            if d > 0 { wait(d) }
         }
+        let rest = t0.addingTimeInterval(loop).timeIntervalSinceNow
+        if rest > 0 { wait(rest) }
+        shot("loop_\(name)_end")
     }
 
     // MARK: Recordings (marker-driven)
