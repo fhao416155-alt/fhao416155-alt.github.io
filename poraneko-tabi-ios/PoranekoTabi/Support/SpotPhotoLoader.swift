@@ -7,19 +7,20 @@ import UIKit
 enum SpotPhotoLoader {
     private static let scenicCache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
-        cache.countLimit = 140
-        cache.totalCostLimit = 20 * 1024 * 1024
+        cache.countLimit = 90
+        cache.totalCostLimit = 96 * 1024 * 1024
         return cache
     }()
 
     private static let userThumbCache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
-        cache.countLimit = 80
-        cache.totalCostLimit = 16 * 1024 * 1024
+        cache.countLimit = 60
+        cache.totalCostLimit = 64 * 1024 * 1024
         return cache
     }()
 
-    /// Loads bundled offline scenic photo for a spot ID (checks both SpotPhotos/ folder ref and flat bundle root).
+    /// Loads bundled offline scenic photo (800×800 HD) for a spot ID at full resolution — never downscaled.
+    /// Checks both SpotPhotos/ folder reference and flat bundle root.
     static func scenicPhoto(for spotID: String) -> UIImage? {
         let key = spotID as NSString
         if let cached = scenicCache.object(forKey: key) {
@@ -37,7 +38,7 @@ enum SpotPhotoLoader {
 
     /// Loads a lightweight, scroll-safe thumbnail of the user's linked journal entry photo.
     @MainActor
-    static func userThumbnail(for entry: JournalEntry, store: LocalStore, maxPixelSize: CGFloat = 260) -> UIImage? {
+    static func userThumbnail(for entry: JournalEntry, store: LocalStore, maxPixelSize: CGFloat = 360) -> UIImage? {
         let relativePath = entry.compositedRelativePath ?? entry.photoRelativePath
         if !relativePath.isEmpty {
             let fileURL = store.directory.appendingPathComponent(relativePath)

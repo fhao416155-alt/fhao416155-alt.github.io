@@ -189,7 +189,7 @@ struct SpotDetailSheet: View {
 
     @ViewBuilder
     private var heroPhotoBanner: some View {
-        let userPhoto: UIImage? = linkedEntry.flatMap { SpotPhotoLoader.userThumbnail(for: $0, store: store, maxPixelSize: 640) }
+        let userPhoto: UIImage? = linkedEntry.flatMap { SpotPhotoLoader.userThumbnail(for: $0, store: store, maxPixelSize: 1200) }
         let scenicPhoto: UIImage? = SpotPhotoLoader.scenicPhoto(for: currentSpot.id)
         let displayPhoto = userPhoto ?? scenicPhoto
 
@@ -198,6 +198,7 @@ struct SpotDetailSheet: View {
                 let imageView = Image(uiImage: displayPhoto)
                     .resizable()
                     .scaledToFill()
+                    .interpolation(.high)
                     .frame(maxWidth: .infinity)
                     .frame(height: 152)
                     .clipped()

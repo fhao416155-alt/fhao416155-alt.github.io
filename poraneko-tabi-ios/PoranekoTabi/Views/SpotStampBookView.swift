@@ -805,7 +805,7 @@ struct SpotCardRow: View {
 
     @ViewBuilder
     private var stampThumbnail: some View {
-        let userPhoto: UIImage? = linkedEntry.flatMap { SpotPhotoLoader.userThumbnail(for: $0, store: store) }
+        let userPhoto: UIImage? = linkedEntry.flatMap { SpotPhotoLoader.userThumbnail(for: $0, store: store, maxPixelSize: 360) }
         let scenicPhoto: UIImage? = SpotPhotoLoader.scenicPhoto(for: spot.id)
 
         if let linkedEntry, let userPhoto {
@@ -816,6 +816,7 @@ struct SpotCardRow: View {
                     Image(uiImage: userPhoto)
                         .resizable()
                         .scaledToFill()
+                        .interpolation(.high)
                         .frame(width: 62, height: 62)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .overlay(
@@ -852,6 +853,7 @@ struct SpotCardRow: View {
                 Image(uiImage: scenicPhoto)
                     .resizable()
                     .scaledToFill()
+                    .interpolation(.high)
                     .frame(width: 62, height: 62)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(
