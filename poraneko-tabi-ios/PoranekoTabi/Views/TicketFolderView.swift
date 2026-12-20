@@ -370,13 +370,13 @@ extension TicketBorderStyle {
                                   holeX: 0.0877, holeY: 0.1944, holeW: 0.8255, holeH: 0.5961)
         case .shrineStamp:
             return TicketFrameArt(assetName: "ticket_frame_shrine_stamp", aspect: 1152.0 / 864.0,
-                                  holeX: 0.0911, holeY: 0.2153, holeW: 0.8194, holeH: 0.5590)
+                                  holeX: 0.0877, holeY: 0.1944, holeW: 0.8255, holeH: 0.5961)
         case .cafeScrap:
             return TicketFrameArt(assetName: "ticket_frame_cafe_scrap", aspect: 1152.0 / 864.0,
-                                  holeX: 0.0920, holeY: 0.2106, holeW: 0.8186, holeH: 0.5752)
+                                  holeX: 0.0877, holeY: 0.1944, holeW: 0.8255, holeH: 0.5961)
         case .cleanStub:
             return TicketFrameArt(assetName: "ticket_frame_clean_stub", aspect: 1152.0 / 864.0,
-                                  holeX: 0.1319, holeY: 0.2025, holeW: 0.7431, holeH: 0.5694)
+                                  holeX: 0.0877, holeY: 0.1944, holeW: 0.8255, holeH: 0.5961)
         }
     }
 }
@@ -984,6 +984,11 @@ struct TicketCameraCaptureView: View {
                 hasLoadedInitial = true
                 if let initialPhoto {
                     handleCapturedPhoto(initialPhoto)
+                } else if ProcessInfo.processInfo.arguments.contains("-UITEST_TICKET_PREVIEW"),
+                          let sample = UIImage(named: "demo_tokyo") {
+                    // Simulator has no camera, so screenshot tests open the post-capture preview
+                    // with a bundled sample photo. Only active when the test passes this argument.
+                    handleCapturedPhoto(sample)
                 }
             }
             camera.updateBeauty(.off)
