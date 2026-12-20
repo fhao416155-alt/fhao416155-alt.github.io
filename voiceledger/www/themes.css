@@ -10,8 +10,10 @@
 #theme-bg { z-index: -2; background-position: center; background-size: cover; background-repeat: no-repeat; }
 #theme-deco { z-index: -1; overflow: hidden; }
 #theme-photo { z-index: -2; overflow: hidden; }
-#theme-photo i { position: absolute; inset: -30px; display: block; background-image: var(--photo-bg, none); background-position: center; background-size: cover; filter: blur(12px) saturate(1.05); transform: scale(1.04); }
-#theme-photo b { position: absolute; inset: 0; display: block; background: var(--photo-veil, rgba(255, 250, 244, .62)); }
+#theme-photo i { position: absolute; inset: 0; display: block; background-image: var(--photo-bg, none); background-position: center; background-size: cover; }
+/* 照片保持原样清晰：不再模糊、不再盖厚白纱；只在顶部/底部文字所在处轻轻压一点，保证标题可读 */
+#theme-photo b { position: absolute; inset: 0; display: block; background: linear-gradient(180deg, rgba(255,255,255,.22) 0, rgba(255,255,255,.06) 16%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 78%, rgba(255,255,255,.10) 100%); }
+html[data-theme="photo"][data-skin="night"] #theme-photo b, html[data-theme="photo"][data-skin="cream"] #theme-photo b { background: linear-gradient(180deg, rgba(10,6,30,.30) 0, rgba(10,6,30,.10) 16%, rgba(10,6,30,0) 30%, rgba(10,6,30,0) 80%, rgba(10,6,30,.14) 100%); }
 html[data-theme="photo"] #theme-photo { display: block; }
 
 html[data-skin]:not([data-skin="cream"]) body::before,
@@ -24,6 +26,9 @@ html[data-skin="caramel"]:not([data-skin="cream"]) #theme-bg { display: block; b
 html[data-skin="night"]:not([data-skin="cream"]) #theme-bg { display: block; background-color: #2A2566; background-image: url(assets/themes/bg_night.webp); }
 html[data-skin]:not([data-skin="cream"]) #theme-deco { display: block; }
 html[data-theme="photo"][data-skin="cream"] #theme-deco { display: none; }
+/* 照片背景时：皮肤自己的背景图和飘动装饰都不显示，免得盖住照片 */
+html[data-theme="photo"][data-skin] #theme-bg,
+html[data-theme="photo"][data-skin] #theme-deco { display: none; }
 
 /* 飘动小装饰（CSS 动画，轻量） */
 .td { position: absolute; display: block; background-repeat: no-repeat; background-size: contain; opacity: var(--td-o, .8); will-change: transform; }
@@ -105,7 +110,8 @@ html[data-theme="photo"][data-skin="cream"] #theme-deco { display: none; }
 .theme-card[data-theme-id="night"] .tp-btn { background: linear-gradient(#D9C2FF, #9C7BEA); border-radius: 999px; }
 .theme-card[data-theme-id="night"] .tp-deco { background-image: radial-gradient(circle at 80% 22%, #FFE9A8 0 2.5px, transparent 3.5px), radial-gradient(circle at 66% 66%, #FFF6D6 0 2px, transparent 3px), radial-gradient(circle at 90% 58%, #FFE9A8 0 2px, transparent 3px); }
 .theme-card[data-theme-id="photo"] .theme-prev { background: linear-gradient(135deg, #FFE3EF, #E3F1FF 50%, #FFF1D6); }
-.theme-card[data-theme-id="photo"] .theme-prev.has-photo { background-image: var(--photo-bg); }
+.theme-card[data-theme-id="photo"] .theme-prev.has-photo { background-image: var(--photo-bg); background-size: cover; background-position: center; background-repeat: no-repeat; }
+.theme-card[data-theme-id="photo"] .theme-prev.has-photo .tp-card { background: rgba(255,255,255,.42); }
 .theme-card[data-theme-id="photo"] .tp-card { background: rgba(255,255,255,.8); border: 2px solid rgba(255,255,255,.95); border-radius: 12px; }
 .theme-card[data-theme-id="photo"] .tp-btn { background: linear-gradient(#FFC24A, #E8832A); border-radius: 999px; }
 .theme-photo-icon { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 30px; line-height: 1; }
@@ -593,7 +599,13 @@ html[data-skin="night"]:not([data-skin="cream"]) .invite-box.inv-gray { color: #
 html[data-skin="night"]:not([data-skin="cream"]) .pw-price-note { color: #FFF1C9; }
 
 /* ---------- 照片背景：文字在照片上也清楚 ---------- */
-html[data-theme="photo"][data-skin="cream"] .list-title { text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+/* 照片背景：直接落在照片上的文字加一圈描边光晕，亮照片、暗照片上都看得清 */
+html[data-theme="photo"][data-skin]:not([data-skin="night"]):not([data-skin="cream"]) :is(.app-title, .list-title, .empty-tip) {
+  text-shadow: -1.5px -1.5px 0 rgba(255,255,255,.95), 1.5px -1.5px 0 rgba(255,255,255,.95), -1.5px 1.5px 0 rgba(255,255,255,.95), 1.5px 1.5px 0 rgba(255,255,255,.95), 0 0 4px #fff, 0 0 9px rgba(255,255,255,.95), 0 0 14px rgba(255,255,255,.8);
+}
+html[data-theme="photo"]:is([data-skin="night"], [data-skin="cream"]) :is(.app-title, .list-title, .empty-tip) {
+  text-shadow: -1.5px -1.5px 0 rgba(12,8,34,.9), 1.5px -1.5px 0 rgba(12,8,34,.9), -1.5px 1.5px 0 rgba(12,8,34,.9), 1.5px 1.5px 0 rgba(12,8,34,.9), 0 0 4px rgba(12,8,34,.95), 0 0 9px rgba(12,8,34,.85), 0 2px 3px rgba(0,0,0,.7);
+}
 
 
 /* =====================================================================
@@ -870,3 +882,11 @@ html[data-skin="night"]:not([data-skin="cream"]) .budget-edit-btn {
   border-width: 8px 14px; border-image: url(assets/themes/btn2_night.webp) 40 fill / 8px 14px stretch; padding: 0 2px;
   filter: drop-shadow(0 2px 2px rgba(40, 20, 50, .28));
 }
+
+/* ---------- 照片背景：中间「按住说话 / 拍小票」卡片稍微透明，照片能从后面透出来（纸纹、边框保留，卡片不透明度约 74%） ---------- */
+html[data-theme="photo"][data-skin="cream"] #app .record-panel { border-image-source: url(assets/themes/card_photo_cream.webp); }
+html[data-theme="photo"][data-skin="sakura"]:not([data-skin="cream"]) #app .record-panel { border-image-source: url(assets/themes/card_photo_sakura.webp); }
+html[data-theme="photo"][data-skin="matcha"]:not([data-skin="cream"]) #app .record-panel { border-image-source: url(assets/themes/card_photo_matcha.webp); }
+html[data-theme="photo"][data-skin="sky"]:not([data-skin="cream"]) #app .record-panel { border-image-source: url(assets/themes/card_photo_sky.webp); }
+html[data-theme="photo"][data-skin="caramel"]:not([data-skin="cream"]) #app .record-panel { border-image-source: url(assets/themes/card_photo_caramel.webp); }
+html[data-theme="photo"][data-skin="night"]:not([data-skin="cream"]) #app .record-panel { border-image-source: url(assets/themes/card_photo_night.webp); }
