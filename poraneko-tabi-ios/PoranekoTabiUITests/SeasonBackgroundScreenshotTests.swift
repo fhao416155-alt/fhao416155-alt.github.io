@@ -44,7 +44,12 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
     }
 
     private func openPicker(_ app: XCUIApplication) -> XCUIElement {
-        element("home.theme", in: app).tap()
+        // Build 26 has no theme button on the home header; the skin list opens from
+        // the bell (notices/settings) sheet -> "着せ替え" row.
+        element("home.notices", in: app).tap()
+        let themeRow = app.buttons["着せ替え"].firstMatch
+        XCTAssertTrue(themeRow.waitForExistence(timeout: 10), "Theme row did not appear in notices sheet")
+        themeRow.tap()
         let picker = element("theme.picker", in: app)
         XCTAssertTrue(picker.waitForExistence(timeout: 10), "Theme picker did not open")
         wait(1.2)
