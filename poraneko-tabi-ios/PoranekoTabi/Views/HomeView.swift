@@ -1340,7 +1340,7 @@ private struct HomeCatOmikujiStageCard: View {
     }
 }
 
-/// Theme-reactive Nooka grid-paper journal canvas (extends full screen including behind TabBar).
+/// Theme-reactive Nooka journal canvas (grid lines removed) (extends full screen including behind TabBar).
 private struct NookaGridPaperBackground: View {
     @EnvironmentObject private var theme: ThemeManager
 
@@ -1369,6 +1369,11 @@ private struct NookaGridPaperBackground: View {
                         )
                     }
                     theme.palette.frostVeil.opacity(max(0.28, theme.overlayOpacity))
+                } else if let backdrop = HomeBackdrop.forTheme(theme.themeID) {
+                    // Default background: four seasons by month. anime_girl / anime_boy skins: their own
+                    // animated style background. Other skins and custom photos keep their own background.
+                    HomeBackdropBackground(backdrop: backdrop)
+                    HomeBackdropAnimationLayer(backdrop: backdrop)
                 } else {
                     LinearGradient(
                         colors: [theme.palette.bgTop, theme.palette.bgBottom],
@@ -1390,27 +1395,6 @@ private struct NookaGridPaperBackground: View {
                             endPoint: .bottom
                         )
                     }
-                }
-
-                Canvas { ctx, size in
-                    let step: CGFloat = 18
-                    let lineColor: Color = theme.isCustomPhoto
-                        ? Color.white.opacity(theme.palette.isDark ? 0.16 : 0.35)
-                        : theme.palette.cardBorder.opacity(theme.palette.isDark ? 0.22 : 0.46)
-                    var path = Path()
-                    var x: CGFloat = step
-                    while x < size.width {
-                        path.move(to: CGPoint(x: x, y: 0))
-                        path.addLine(to: CGPoint(x: x, y: size.height))
-                        x += step
-                    }
-                    var y: CGFloat = step
-                    while y < size.height {
-                        path.move(to: CGPoint(x: 0, y: y))
-                        path.addLine(to: CGPoint(x: size.width, y: y))
-                        y += step
-                    }
-                    ctx.stroke(path, with: .color(lineColor), lineWidth: 0.85)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
