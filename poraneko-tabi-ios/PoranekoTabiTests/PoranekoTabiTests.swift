@@ -98,7 +98,7 @@ final class ThemeFileTests: XCTestCase {
         let parsed = try ThemeFile.decode(data)
         XCTAssertEqual(parsed.themes[0].group, .girl)
         let merged = ThemeFile.merge(base: ThemeFile.embeddedDocument, override: parsed)
-        XCTAssertEqual(merged.themes.count, 6)
+        XCTAssertEqual(merged.themes.count, ThemeFile.embeddedDocument.themes.count)
         XCTAssertEqual(merged.themes.first { $0.id == "sakura_sweet" }?.nameJa, "artist")
         XCTAssertEqual(merged.themes.first { $0.id == "midnight_sky" }?.group, .boy)
         XCTAssertEqual(merged.defaultThemeId, "sakura_sweet")
