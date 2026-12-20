@@ -3,10 +3,6 @@ name: voiceledger-release-10
 # Only write: POST /v1/appStoreVersionReleaseRequests. Never touches price, subscription, territories, screenshots, text.
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: 'status (GET only) / prepare (no submit) / submit'
-        default: 'status'
 concurrency:
   group: voiceledger-asc-listing
   cancel-in-progress: false
@@ -31,7 +27,4 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_REVIEW_PHONE: ${{ secrets.ASC_REVIEW_PHONE }}
-          ASC_REVIEW_EMAIL: ${{ secrets.ASC_REVIEW_EMAIL }}
-          MODE: ${{ inputs.mode }}
-        run: python3 ci/asc_vl_101.py
+        run: python3 ci/asc_release_10.py
