@@ -1696,6 +1696,7 @@ struct TicketFolderView: View {
                                 )
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("ticket.card.\(index)")
                             .contextMenu {
                                 Button(L10n.ticketEdit) {
                                     editing = ticket

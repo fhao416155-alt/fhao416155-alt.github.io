@@ -100,6 +100,26 @@ final class TicketFrameScreenshotTests: XCTestCase {
         element("tab.tickets", in: app).tap()
         wait(1.5)
         shot("folder_list")
+        // Newest saved ticket is first: cleanStub, cafeScrap, shrineStamp, vintageRail.
+        let order = ["cleanStub", "cafeScrap", "shrineStamp", "vintageRail"]
+        for (i, style) in order.enumerated() {
+            let card = element("ticket.card.\(i)", in: app)
+            for _ in 0..<6 {
+                if card.exists && card.isHittable { break }
+                app.swipeUp()
+                wait(0.6)
+            }
+            if card.exists && card.isHittable {
+                card.tap()
+                wait(1.4)
+                shot("saved_detail_\(style)")
+                let close = app.buttons["キャンセル"].firstMatch
+                if close.exists { close.tap() } else { app.swipeDown() }
+                wait(1.0)
+            } else {
+                shot("saved_detail_\(style)_missing")
+            }
+        }
         app.terminate()
     }
 }
