@@ -7,6 +7,7 @@ enum ThemeStorage {
     static let blur = "theme.blurRadius"
     static let veil = "theme.overlayOpacity"
     static let backgroundPath = "theme.customBackgroundPath"
+    static let seasonChoice = "theme.seasonChoice"
 
     static let `defaults`: UserDefaults = UserDefaults(suiteName: AppGroup.suiteName) ?? .standard
 

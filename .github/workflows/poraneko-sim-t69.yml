@@ -121,6 +121,7 @@ jobs:
           done
           cp "$RUNNER_TEMP"/unit.log "$RUNNER_TEMP"/shots.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
           cp "$RUNNER_TEMP"/rec/*.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
+          cp /tmp/poraneko-screenshots/*.txt "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
           ls -laR "$RUNNER_TEMP/out"
 
       - name: Upload artifact

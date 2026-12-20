@@ -9,6 +9,15 @@ final class ThemeManager: ObservableObject {
     // does not reliably tell SwiftUI that the object changed, so picking another skin saved
     // the choice but the check mark and the screens kept showing the old skin.
     // Every change is written to the App Group defaults so it survives relaunch and the widget sees it.
+    /// Season picked in the skin list: "spring" | "summer" | "autumn" | "winter".
+    /// Empty = never picked, so the season of the current month is used.
+    @Published var seasonChoice: String {
+        didSet {
+            guard oldValue != seasonChoice, !isSyncingFromDefaults else { return }
+            writeDefault { defaults.set(seasonChoice, forKey: ThemeStorage.seasonChoice) }
+        }
+    }
+
     @Published var themeID: String {
         didSet {
             guard oldValue != themeID, !isSyncingFromDefaults else { return }
@@ -58,8 +67,13 @@ final class ThemeManager: ObservableObject {
     init(bundle: Bundle = .main, defaults: UserDefaults = ThemeStorage.defaults) {
         document = ThemeFile.load(bundle: bundle)
         self.defaults = defaults
-        themeID = defaults.string(forKey: ThemeStorage.id) ?? ThemeFile.defaultThemeID
+        seasonChoice = defaults.string(forKey: ThemeStorage.seasonChoice) ?? ""
+        themeID = ThemeManager.normalizedThemeID(defaults.string(forKey: ThemeStorage.id) ?? ThemeFile.defaultThemeID)
         baseThemeID = defaults.string(forKey: ThemeStorage.baseID) ?? ThemeFile.defaultThemeID
+        // Persist the fallback so a retired skin does not come back.
+        if let stored = defaults.string(forKey: ThemeStorage.id), stored != themeID {
+            defaults.set(themeID, forKey: ThemeStorage.id)
+        }
         blurRadius = (defaults.object(forKey: ThemeStorage.blur) as? Double) ?? ThemeStorage.defaultBlur
         overlayOpacity = (defaults.object(forKey: ThemeStorage.veil) as? Double) ?? ThemeStorage.defaultVeil
         customBackgroundPath = defaults.string(forKey: ThemeStorage.backgroundPath) ?? ""
@@ -89,6 +103,44 @@ final class ThemeManager: ObservableObject {
         lastLocalWrite = Date()
         block()
         lastLocalWrite = Date()
+    }
+
+    /// Skins that can be shown now: the seasonal default, the two anime styles and the custom photo.
+    /// The retired skins (sakura_sweet, dreamy_lavender, strawberry_milk, matcha_forest, midnight_sky)
+    /// and anything unknown fall back to the seasonal default (= season of the current month
+    /// unless a season was picked).
+    static let selectableThemeIDs: Set<String> = [
+        ThemeFile.defaultThemeID, HomeBackdrop.animeGirlThemeID, HomeBackdrop.animeBoyThemeID, ThemeFile.customPhotoID
+    ]
+
+    static func normalizedThemeID(_ id: String) -> String {
+        selectableThemeIDs.contains(id) ? id : ThemeFile.defaultThemeID
+    }
+
+    /// Season shown on the default background.
+    var effectiveSeason: HomeSeason {
+        #if DEBUG
+        // Screenshot helper: -HOME_SEASON still forces a season.
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-HOME_SEASON"), i + 1 < args.count,
+           let forced = HomeSeason(rawValue: args[i + 1]) {
+            return forced
+        }
+        #endif
+        return HomeSeason(rawValue: seasonChoice) ?? HomeSeason.current()
+    }
+
+    /// Pick one of the four seasons from the skin list.
+    func selectSeason(_ season: HomeSeason) {
+        lastLocalWrite = Date()
+        seasonChoice = season.rawValue
+        defaults.set(season.rawValue, forKey: ThemeStorage.seasonChoice)
+        themeID = ThemeFile.defaultThemeID
+        defaults.set(themeID, forKey: ThemeStorage.id)
+        baseThemeID = ThemeFile.defaultThemeID
+        defaults.set(baseThemeID, forKey: ThemeStorage.baseID)
+        lastLocalWrite = Date()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     var palette: ThemePalette {
@@ -128,7 +180,8 @@ final class ThemeManager: ObservableObject {
         themeID == ThemeFile.customPhotoID
     }
 
-    func selectTheme(_ id: String) {
+    func selectTheme(_ rawID: String) {
+        let id = ThemeManager.normalizedThemeID(rawID)
         // Update themeID first, then baseThemeID, inside a single guarded defaults write so
         // UserDefaults.didChangeNotification can never race and roll themeID back to custom_photo.
         lastLocalWrite = Date()
@@ -184,8 +237,12 @@ final class ThemeManager: ObservableObject {
     private func syncFromDefaults() {
         isSyncingFromDefaults = true
         defer { isSyncingFromDefaults = false }
-        if let stored = defaults.string(forKey: ThemeStorage.id), stored != themeID {
-            themeID = stored
+        if let stored = defaults.string(forKey: ThemeStorage.id) {
+            let normalized = ThemeManager.normalizedThemeID(stored)
+            if normalized != themeID { themeID = normalized }
+        }
+        if let stored = defaults.string(forKey: ThemeStorage.seasonChoice), stored != seasonChoice {
+            seasonChoice = stored
         }
         if let stored = defaults.string(forKey: ThemeStorage.baseID), stored != baseThemeID {
             baseThemeID = stored

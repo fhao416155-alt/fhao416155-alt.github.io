@@ -15,8 +15,18 @@ struct ThemePickerSheet: View {
                     Text(L10n.themeTitle)
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
                         .foregroundStyle(theme.palette.textTitle)
-                    themeSection(theme.groupTitle(.girl), theme.palettes(in: .girl))
-                    themeSection(theme.groupTitle(.boy), theme.palettes(in: .boy))
+                    // Boss 2026-12-20: exactly 7 choices - spring, summer, autumn, winter,
+                    // anime girl, anime boy, and custom photo. The older skins are not offered.
+                    ForEach(HomeSeason.allCases, id: \.self) { season in
+                        seasonRow(season)
+                    }
+                    ForEach(["anime_girl", "anime_boy"], id: \.self) { id in
+                        if let palette = theme.builtinPalettes.first(where: { $0.id == id }) {
+                            themeRow(palette, selected: theme.themeID == id) {
+                                theme.selectTheme(id)
+                            }
+                        }
+                    }
                     sectionLabel(L10n.themeCustom)
                     customRow
                     if theme.isCustomPhoto {
@@ -63,6 +73,10 @@ struct ThemePickerSheet: View {
         case "midnight_sky": return AppLanguage.pick(zh: "夜空斗篷提灯小猫", en: "Night-sky cloak lantern cat", ja: "夜空マント＆ランタンねこ")
         case "anime_girl": return AppLanguage.pick(zh: "彩虹蝴蝶结＆飘落樱花爱心星星", en: "Rainbow, bows & floating petals, hearts and stars", ja: "虹とリボン＆舞う桜・ハート・星")
         case "anime_boy": return AppLanguage.pick(zh: "鸟居远山＆星光枫叶", en: "Torii, mountains & starlight maple leaves", ja: "鳥居と遠山＆星明かりともみじ")
+        case "season_spring": return AppLanguage.pick(zh: "飘落樱花花瓣", en: "Drifting cherry blossom petals", ja: "桜の花びらが舞う")
+        case "season_summer": return AppLanguage.pick(zh: "飘落绿色树叶", en: "Drifting green leaves", ja: "緑の葉が舞う")
+        case "season_autumn": return AppLanguage.pick(zh: "飘落红色枫叶", en: "Drifting autumn leaves", ja: "紅葉が舞う")
+        case "season_winter": return AppLanguage.pick(zh: "飘落雪花", en: "Falling snowflakes", ja: "雪が舞う")
         case "custom_photo": return AppLanguage.pick(zh: "用喜欢的照片做背景", en: "Use a favorite photo as the background", ja: "お気に入りの1枚を背景に")
         default: return ""
         }
@@ -139,6 +153,29 @@ struct ThemePickerSheet: View {
         } else {
             LinearGradient(colors: [palette.bgTop, palette.bgBottom], startPoint: .top, endPoint: .bottom)
                 .allowsHitTesting(false)
+        }
+    }
+
+    static func seasonName(_ season: HomeSeason) -> String {
+        switch season {
+        case .spring: return AppLanguage.pick(zh: "春", en: "Spring", ja: "春")
+        case .summer: return AppLanguage.pick(zh: "夏", en: "Summer", ja: "夏")
+        case .autumn: return AppLanguage.pick(zh: "秋", en: "Autumn", ja: "秋")
+        case .winter: return AppLanguage.pick(zh: "冬", en: "Winter", ja: "冬")
+        }
+    }
+
+    private func seasonRow(_ season: HomeSeason) -> some View {
+        var palette = theme.builtinPalettes.first(where: { $0.id == ThemeFile.defaultThemeID }) ?? theme.palette
+        palette.id = "season_" + season.rawValue
+        let name = Self.seasonName(season)
+        palette.nameJa = name
+        palette.nameZh = name
+        palette.nameEn = name
+        palette.backgroundAsset = season.backgroundAsset
+        let selected = theme.themeID == ThemeFile.defaultThemeID && theme.effectiveSeason == season
+        return themeRow(palette, selected: selected) {
+            theme.selectSeason(season)
         }
     }
 

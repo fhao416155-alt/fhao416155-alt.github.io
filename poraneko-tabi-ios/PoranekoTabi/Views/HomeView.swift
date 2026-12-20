@@ -1369,7 +1369,7 @@ private struct NookaGridPaperBackground: View {
                         )
                     }
                     theme.palette.frostVeil.opacity(max(0.28, theme.overlayOpacity))
-                } else if let backdrop = HomeBackdrop.forTheme(theme.themeID) {
+                } else if let backdrop = HomeBackdrop.forTheme(theme.themeID, season: theme.effectiveSeason) {
                     // Default background: four seasons by month. anime_girl / anime_boy skins: their own
                     // animated style background. Other skins and custom photos keep their own background.
                     HomeBackdropBackground(backdrop: backdrop)

@@ -7,14 +7,6 @@ enum HomeSeason: String, CaseIterable {
     case spring, summer, autumn, winter
 
     static func current(date: Date = Date(), calendar: Calendar = .current) -> HomeSeason {
-        #if DEBUG
-        // Screenshot / preview helper only: launch argument -HOME_SEASON spring|summer|autumn|winter
-        let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "-HOME_SEASON"), i + 1 < args.count,
-           let forced = HomeSeason(rawValue: args[i + 1]) {
-            return forced
-        }
-        #endif
         switch calendar.component(.month, from: date) {
         case 3...5: return .spring
         case 6...8: return .summer
@@ -83,8 +75,8 @@ enum HomeBackdrop: String, CaseIterable {
     }
 
     /// Backdrop for a theme id, or nil when the theme keeps its own skin / photo background.
-    static func forTheme(_ themeID: String) -> HomeBackdrop? {
-        if themeID == ThemeFile.defaultThemeID { return HomeBackdrop(season: HomeSeason.current()) }
+    static func forTheme(_ themeID: String, season: HomeSeason? = nil) -> HomeBackdrop? {
+        if themeID == ThemeFile.defaultThemeID { return HomeBackdrop(season: season ?? HomeSeason.current()) }
         if themeID == animeGirlThemeID { return .animeGirl }
         if themeID == animeBoyThemeID { return .animeBoy }
         return nil

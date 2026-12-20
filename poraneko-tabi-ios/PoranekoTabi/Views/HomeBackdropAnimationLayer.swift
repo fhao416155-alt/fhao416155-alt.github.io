@@ -30,15 +30,15 @@ struct HomeBackdropAnimationLayer: View {
 enum HomeBackdropMotion {
     static let tau = 2 * Double.pi
 
-    /// Loop length per backdrop, chosen for a slow, calm drift.
+    /// Loop length per backdrop. Every item crosses the screen a whole number of times per loop.
     static func loopSeconds(_ b: HomeBackdrop) -> Double {
         switch b {
-        case .spring: return 24
-        case .summer: return 24
-        case .autumn: return 24
-        case .winter: return 30
-        case .animeGirl: return 24
-        case .animeBoy: return 28
+        case .spring: return 20
+        case .summer: return 22
+        case .autumn: return 20
+        case .winter: return 24
+        case .animeGirl: return 20
+        case .animeBoy: return 22
         }
     }
 
@@ -58,22 +58,46 @@ enum HomeBackdropMotion {
         var alpha: Double
     }
 
-    static let items: [Item] = [
-        Item(x: 0.06, phase: 0.05, passes: 1, size: 15, sway: 16, swayCycles: 5, spinTurns: 2, tilt: 0.4, flutterCycles: 7, variant: 0, alpha: 0.82),
-        Item(x: 0.17, phase: 0.62, passes: 1, size: 11, sway: 12, swayCycles: 6, spinTurns: -3, tilt: 1.9, flutterCycles: 8, variant: 1, alpha: 0.74),
-        Item(x: 0.27, phase: 0.33, passes: 1, size: 13, sway: 18, swayCycles: 4, spinTurns: 2, tilt: 2.6, flutterCycles: 6, variant: 2, alpha: 0.78),
-        Item(x: 0.38, phase: 0.84, passes: 1, size: 10, sway: 10, swayCycles: 6, spinTurns: -2, tilt: 0.9, flutterCycles: 9, variant: 1, alpha: 0.70),
-        Item(x: 0.47, phase: 0.18, passes: 1, size: 14, sway: 15, swayCycles: 5, spinTurns: 3, tilt: 3.4, flutterCycles: 7, variant: 0, alpha: 0.80),
-        Item(x: 0.56, phase: 0.50, passes: 1, size: 10, sway: 12, swayCycles: 5, spinTurns: -2, tilt: 1.2, flutterCycles: 8, variant: 2, alpha: 0.74),
-        Item(x: 0.66, phase: 0.74, passes: 1, size: 16, sway: 18, swayCycles: 4, spinTurns: 2, tilt: 2.1, flutterCycles: 6, variant: 0, alpha: 0.82),
-        Item(x: 0.74, phase: 0.11, passes: 1, size: 11, sway: 13, swayCycles: 5, spinTurns: -3, tilt: 0.2, flutterCycles: 8, variant: 1, alpha: 0.74),
-        Item(x: 0.83, phase: 0.41, passes: 1, size: 13, sway: 16, swayCycles: 5, spinTurns: 2, tilt: 2.9, flutterCycles: 7, variant: 2, alpha: 0.78),
-        Item(x: 0.91, phase: 0.90, passes: 1, size: 10, sway: 10, swayCycles: 6, spinTurns: 3, tilt: 1.5, flutterCycles: 9, variant: 1, alpha: 0.70),
-        Item(x: 0.96, phase: 0.27, passes: 1, size: 12, sway: 12, swayCycles: 6, spinTurns: -2, tilt: 3.8, flutterCycles: 7, variant: 0, alpha: 0.76),
-        Item(x: 0.33, phase: 0.70, passes: 1, size: 9, sway: 9, swayCycles: 7, spinTurns: 3, tilt: 0.7, flutterCycles: 8, variant: 2, alpha: 0.66),
-        Item(x: 0.12, phase: 0.47, passes: 1, size: 12, sway: 14, swayCycles: 4, spinTurns: -2, tilt: 1.1, flutterCycles: 6, variant: 1, alpha: 0.72),
-        Item(x: 0.61, phase: 0.05, passes: 1, size: 11, sway: 13, swayCycles: 6, spinTurns: 2, tilt: 2.3, flutterCycles: 8, variant: 2, alpha: 0.70)
-    ]
+    /// Big, clearly visible drifting items (boss 2026-12-20: the motion must be obvious).
+    /// Generated deterministically with the golden-ratio sequence so the layout is stable.
+    static func rnd(_ i: Int, _ salt: Double) -> Double { frac(Double(i) * 0.7548776662 + salt * 0.5698402909 + 0.137) }
+
+    static func makeItems(count: Int, sizeLo: Double, sizeHi: Double, passes: [Int], swayLo: Double, swayHi: Double, salt: Double) -> [Item] {
+        (0..<count).map { i in
+            let f = Double(i)
+            let size = sizeLo + rnd(i, salt + 1) * (sizeHi - sizeLo)
+            return Item(
+                x: frac(f / Double(count) + (rnd(i, salt + 2) - 0.5) * 0.6 / Double(count) + 0.02),
+                phase: frac(f * 0.6180339887 + rnd(i, salt + 3) * 0.2),
+                passes: passes[i % passes.count],
+                size: size,
+                sway: swayLo + rnd(i, salt + 4) * (swayHi - swayLo),
+                swayCycles: 3 + (i % 3),
+                spinTurns: (i % 2 == 0 ? 1 : -1) * (1 + i % 2),
+                tilt: rnd(i, salt + 5) * tau,
+                flutterCycles: 4 + (i % 3),
+                variant: i % 3,
+                alpha: 0.88 + rnd(i, salt + 6) * 0.10
+            )
+        }
+    }
+
+    /// Foreground items: large and quick.
+    static func frontItems(_ b: HomeBackdrop) -> [Item] {
+        switch b {
+        case .winter: return makeItems(count: 30, sizeLo: 20, sizeHi: 34, passes: [2, 3, 2], swayLo: 22, swayHi: 40, salt: 1)
+        case .summer: return makeItems(count: 24, sizeLo: 26, sizeHi: 40, passes: [2, 2, 3], swayLo: 30, swayHi: 52, salt: 2)
+        default: return makeItems(count: 26, sizeLo: 26, sizeHi: 40, passes: [2, 3, 2], swayLo: 30, swayHi: 52, salt: 3)
+        }
+    }
+
+    /// Background items: a bit smaller and slower, for depth.
+    static func backItems(_ b: HomeBackdrop) -> [Item] {
+        switch b {
+        case .winter: return makeItems(count: 26, sizeLo: 12, sizeHi: 18, passes: [1, 2, 1], swayLo: 14, swayHi: 26, salt: 4)
+        default: return makeItems(count: 16, sizeLo: 15, sizeHi: 22, passes: [1, 1, 2], swayLo: 18, swayHi: 34, salt: 5)
+        }
+    }
 
     struct Mote { var x: Double; var y: Double; var r: Double; var cycles: Int; var phase: Double; var rise: Int }
     static let motes: [Mote] = (0..<16).map { i in
@@ -177,29 +201,34 @@ enum HomeBackdropMotion {
     // MARK: - Drifting items
 
     static func drawItems(_ b: HomeBackdrop, _ ctx: inout GraphicsContext, size: CGSize, u: Double) {
+        drawItemLayer(b, backItems(b), depth: 0.0, &ctx, size: size, u: u)
+        drawItemLayer(b, frontItems(b), depth: 1.0, &ctx, size: size, u: u)
+    }
+
+    /// depth 0 = far layer (softer), 1 = near layer (crisp, with a soft shadow so it stands out on the painting).
+    static func drawItemLayer(_ b: HomeBackdrop, _ layer: [Item], depth: Double, _ ctx: inout GraphicsContext, size: CGSize, u: Double) {
         let w = Double(size.width), h = Double(size.height)
-        let margin = 30.0
-        let count: Int
-        switch b {
-        case .winter: count = 14
-        case .summer: count = 10
-        case .animeBoy: count = 11
-        default: count = 12
-        }
-        for f in items.prefix(count) {
+        let margin = 60.0
+        for f in layer {
             let p = frac(f.phase + Double(f.passes) * u)
             let y = -margin + p * (h + margin * 2)
             let swayPhase = tau * Double(f.swayCycles) * u + f.tilt * 3
             let swayAmp = b == .winter ? f.sway * 0.7 : f.sway
-            let x = f.x * w + sin(swayPhase) * swayAmp
+            // sideways drift: one slow sweep back and forth per loop plus the sway
+            let drift = sin(tau * u + f.tilt) * (b == .winter ? 10 : 22)
+            let x = f.x * w + sin(swayPhase) * swayAmp + drift
             let spinTurns = b == .winter ? Double(f.spinTurns > 0 ? 1 : -1) : Double(f.spinTurns)
-            let angle = f.tilt + tau * spinTurns * u + sin(tau * Double(max(1, f.swayCycles / 2)) * u + f.tilt) * 0.3
-            let flip = b == .winter ? 1.0 : 0.55 + 0.45 * abs(cos(tau * Double(f.flutterCycles) * u + f.tilt * 2))
-            let edge = min(1.0, min(p / 0.07, (1 - p) / 0.07))
-            let alpha = f.alpha * max(0, edge)
+            let angle = f.tilt + tau * spinTurns * u + sin(tau * Double(max(1, f.swayCycles / 2)) * u + f.tilt) * 0.45
+            let flip = b == .winter ? 1.0 : 0.35 + 0.65 * abs(cos(tau * Double(f.flutterCycles) * u + f.tilt * 2))
+            let edge = min(1.0, min(p / 0.06, (1 - p) / 0.06))
+            var alpha = f.alpha * max(0, edge)
+            if depth < 0.5 { alpha *= 0.72 }
             guard alpha > 0.01 else { continue }
 
             var c = ctx
+            if depth >= 0.5 {
+                c.addFilter(.shadow(color: Color.black.opacity(0.22 * alpha), radius: 2.5, x: 1.0, y: 2.0))
+            }
             c.translateBy(x: CGFloat(x), y: CGFloat(y))
             c.rotate(by: .radians(angle))
             c.scaleBy(x: CGFloat(flip), y: 1)
@@ -207,33 +236,33 @@ enum HomeBackdropMotion {
             switch b {
             case .spring:
                 if f.variant == 1 {
-                    drawPetal(&c, length: s, base: Color(red: 1.0, green: 0.70, blue: 0.82), tip: Color(red: 0.92, green: 0.45, blue: 0.66), alpha: alpha)
+                    drawPetal(&c, length: s, base: Color(red: 1.0, green: 0.66, blue: 0.80), tip: Color(red: 0.90, green: 0.38, blue: 0.62), alpha: alpha)
                 } else {
-                    drawPetal(&c, length: s, base: Color(red: 1.0, green: 0.78, blue: 0.87), tip: Color(red: 0.97, green: 0.56, blue: 0.74), alpha: alpha)
+                    drawPetal(&c, length: s, base: Color(red: 1.0, green: 0.74, blue: 0.85), tip: Color(red: 0.96, green: 0.50, blue: 0.70), alpha: alpha)
                 }
             case .summer:
-                drawLeaf(&c, length: s * 1.2, base: Color(red: 0.30, green: 0.62, blue: 0.28), tip: Color(red: 0.52, green: 0.78, blue: 0.36), alpha: min(1, alpha + 0.05))
+                drawLeaf(&c, length: s * 1.2, base: Color(red: 0.22, green: 0.56, blue: 0.22), tip: Color(red: 0.48, green: 0.76, blue: 0.32), alpha: min(1, alpha + 0.05))
             case .autumn:
                 let cols: [(Color, Color)] = [
-                    (Color(red: 0.86, green: 0.28, blue: 0.22), Color(red: 0.95, green: 0.46, blue: 0.30)),
-                    (Color(red: 0.93, green: 0.50, blue: 0.18), Color(red: 0.98, green: 0.66, blue: 0.30)),
-                    (Color(red: 0.93, green: 0.70, blue: 0.22), Color(red: 0.99, green: 0.83, blue: 0.40))
+                    (Color(red: 0.84, green: 0.24, blue: 0.18), Color(red: 0.95, green: 0.44, blue: 0.28)),
+                    (Color(red: 0.92, green: 0.46, blue: 0.14), Color(red: 0.98, green: 0.64, blue: 0.28)),
+                    (Color(red: 0.92, green: 0.66, blue: 0.16), Color(red: 0.99, green: 0.82, blue: 0.36))
                 ]
                 let cc = cols[f.variant % 3]
-                drawMaple(&c, length: s * 1.2, base: cc.0, tip: cc.1, alpha: alpha * 0.92)
+                drawMaple(&c, length: s * 1.2, base: cc.0, tip: cc.1, alpha: min(1, alpha + 0.04))
             case .winter:
                 drawSnowflake(&c, radius: s * 0.55, alpha: min(1, alpha + 0.1))
             case .animeGirl:
                 switch f.variant % 3 {
-                case 0: drawPetal(&c, length: s, base: Color(red: 1.0, green: 0.76, blue: 0.86), tip: Color(red: 0.98, green: 0.52, blue: 0.72), alpha: alpha)
-                case 1: drawHeart(&c, size: s * 0.9, color: Color(red: 1.0, green: 0.48, blue: 0.68), alpha: alpha * 0.9)
-                default: drawStar(&c, radius: s * 0.55, color: Color(red: 1.0, green: 0.84, blue: 0.36), alpha: alpha)
+                case 0: drawPetal(&c, length: s, base: Color(red: 1.0, green: 0.72, blue: 0.84), tip: Color(red: 0.97, green: 0.46, blue: 0.68), alpha: alpha)
+                case 1: drawHeart(&c, size: s * 0.9, color: Color(red: 1.0, green: 0.40, blue: 0.62), alpha: min(1, alpha + 0.04))
+                default: drawStar(&c, radius: s * 0.55, color: Color(red: 1.0, green: 0.80, blue: 0.26), alpha: alpha)
                 }
             case .animeBoy:
                 switch f.variant % 3 {
-                case 0: drawStar(&c, radius: s * 0.5, color: Color(red: 1.0, green: 0.82, blue: 0.32), alpha: alpha * 0.9)
-                case 1: drawMaple(&c, length: s * 1.15, base: Color(red: 0.84, green: 0.26, blue: 0.20), tip: Color(red: 0.94, green: 0.44, blue: 0.28), alpha: alpha * 0.88)
-                default: drawSpark(&c, radius: s * 0.45, alpha: alpha)
+                case 0: drawStar(&c, radius: s * 0.52, color: Color(red: 1.0, green: 0.80, blue: 0.24), alpha: min(1, alpha + 0.04))
+                case 1: drawMaple(&c, length: s * 1.15, base: Color(red: 0.82, green: 0.22, blue: 0.17), tip: Color(red: 0.94, green: 0.42, blue: 0.26), alpha: min(1, alpha + 0.04))
+                default: drawSpark(&c, radius: s * 0.5, alpha: alpha)
                 }
             }
         }
@@ -313,7 +342,7 @@ enum HomeBackdropMotion {
 
     static func drawSnowflake(_ c: inout GraphicsContext, radius R: CGFloat, alpha: Double) {
         c.fill(Path(ellipseIn: CGRect(x: -R * 1.25, y: -R * 1.25, width: R * 2.5, height: R * 2.5)),
-               with: .color(Color(red: 0.62, green: 0.74, blue: 0.92).opacity(0.22 * alpha)))
+               with: .color(Color(red: 0.55, green: 0.70, blue: 0.92).opacity(0.38 * alpha)))
         var p = Path()
         for i in 0..<6 {
             let a = CGFloat(i) * .pi / 3
@@ -329,6 +358,7 @@ enum HomeBackdropMotion {
                 }
             }
         }
+        c.stroke(p, with: .color(Color(red: 0.36, green: 0.55, blue: 0.84).opacity(0.85 * alpha)), style: StrokeStyle(lineWidth: max(2.0, R * 0.36), lineCap: .round))
         c.stroke(p, with: .color(Color.white.opacity(0.98 * alpha)), style: StrokeStyle(lineWidth: max(1.0, R * 0.20), lineCap: .round))
         c.stroke(p, with: .color(Color(red: 0.66, green: 0.78, blue: 0.95).opacity(0.55 * alpha)), style: StrokeStyle(lineWidth: max(0.4, R * 0.07), lineCap: .round))
     }
