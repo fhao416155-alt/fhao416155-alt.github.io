@@ -386,6 +386,8 @@ extension TicketBorderStyle {
 /// below the window. The view keeps the PNG aspect ratio.
 struct IllustratedTicketFrame<WindowContent: View, Caption: View>: View {
     let style: TicketBorderStyle
+    /// Optional replacement frame PNG with the same size, alpha and photo window (home collage skin frames).
+    var frameAssetOverride: String? = nil
     @ViewBuilder let windowContent: () -> WindowContent
     @ViewBuilder let caption: () -> Caption
 
@@ -413,7 +415,7 @@ struct IllustratedTicketFrame<WindowContent: View, Caption: View>: View {
                             .clipped()
                             .offset(x: w * art.holeX, y: h * art.holeY)
 
-                        Image(art.assetName)
+                        Image(frameAssetOverride ?? art.assetName)
                             .resizable()
                             .interpolation(.high)
                             .frame(width: w, height: h)

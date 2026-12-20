@@ -80,6 +80,34 @@ private enum HomePolaroidFrameStyle {
     }
 }
 
+/// T-71 sample: home collage frames follow the chosen skin (four seasons, anime girl, anime boy).
+/// Same PNG size, alpha silhouette and photo window as the original frames; only colors and motifs change.
+/// Custom photo keeps the original frames.
+private enum HomeSkinFrameArt {
+    static func backdrop(_ theme: ThemeManager) -> HomeBackdrop? {
+        if theme.isCustomPhoto { return nil }
+        return HomeBackdrop.forTheme(theme.themeID, season: theme.effectiveSeason)
+    }
+
+    static func polaroidAsset(_ style: HomePolaroidFrameStyle, backdrop: HomeBackdrop?) -> String {
+        guard let backdrop else { return style.assetName }
+        let kind: String
+        switch style {
+        case .sakuraRibbon: kind = "home_ribbon_"
+        case .skyPastel: kind = "home_sky_"
+        }
+        let name = kind + backdrop.rawValue
+        return UIImage(named: name) != nil ? name : style.assetName
+    }
+
+    /// Home-only ticket art (vintage rail shape). Ticket photo screens keep the shared ticket_frame_* art.
+    static func ticketAsset(backdrop: HomeBackdrop?) -> String? {
+        guard let backdrop else { return nil }
+        let name = "home_ticket_" + backdrop.rawValue
+        return UIImage(named: name) != nil ? name : nil
+    }
+}
+
 private struct HomeEntryBox: Identifiable {
     let id: UUID
 }
@@ -771,8 +799,9 @@ struct HomeView: View {
             .offset(x: holeX, y: holeY)
 
             // 2. Illustrated anime shoujo Polaroid frame PNG overlaid cleanly over the photo window
-            if UIImage(named: style.assetName) != nil {
-                Image(style.assetName)
+            let frameAsset = HomeSkinFrameArt.polaroidAsset(style, backdrop: HomeSkinFrameArt.backdrop(theme))
+            if UIImage(named: frameAsset) != nil {
+                Image(frameAsset)
                     .resizable()
                     .interpolation(.high)
                     .frame(width: width, height: height)
@@ -809,7 +838,9 @@ struct HomeView: View {
 
     private func collageTicketView(ticket: TicketStub?, width: CGFloat, scale s: CGFloat) -> some View {
         let style = ticket?.resolvedBorderStyle ?? .vintageRail
-        return IllustratedTicketFrame(style: style) {
+        // T-71 sample: home-only seasonal / anime art for the vintage-rail ticket; shared ticket art is untouched.
+        let homeArt = style == .vintageRail ? HomeSkinFrameArt.ticketAsset(backdrop: HomeSkinFrameArt.backdrop(theme)) : nil
+        return IllustratedTicketFrame(style: style, frameAssetOverride: homeArt) {
             if let ticket, let image = store.image(relativePath: ticket.photoRelativePath) {
                 Image(uiImage: image)
                     .resizable()

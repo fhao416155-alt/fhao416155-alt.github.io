@@ -138,7 +138,9 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
 
         // Four seasons (debug launch argument -HOME_SEASON), each with burst + one loop later.
         for season in ["spring", "summer", "autumn", "winter"] {
-            app = launch(season: season)
+            // T-71: choose the season from the real skin list (normal launch, no debug argument).
+            app = launch()
+            chooseSeason(season, in: app)
             shot("02_home_season_\(season)")
             burst("season_\(season)", loop: ["spring": 20.0, "summer": 22.0, "autumn": 20.0, "winter": 24.0][season]!)
             app.terminate()
