@@ -461,3 +461,6 @@
 "camps.distanceM" = "%d m";
 "camps.rv" = "汽车露营";
 "camps.detailTitle" = "露营地";
+"camps.mapHint" = "双指缩放，拖动移动地图，点标记查看营地";
+"camps.mapCluster" = "%d 个营地";
+"camps.mapAttribution" = "© OpenStreetMap contributors";

@@ -461,3 +461,6 @@
 "camps.distanceM" = "%d m";
 "camps.rv" = "Caravan / auto camp";
 "camps.detailTitle" = "Campsite";
+"camps.mapHint" = "Pinch to zoom, drag to move, tap a marker";
+"camps.mapCluster" = "%d campsites";
+"camps.mapAttribution" = "© OpenStreetMap contributors";

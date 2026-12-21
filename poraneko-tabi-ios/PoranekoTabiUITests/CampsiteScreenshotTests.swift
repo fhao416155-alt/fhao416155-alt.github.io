@@ -98,13 +98,47 @@ final class CampsiteScreenshotTests: XCTestCase {
         wait(1.2)
         shot("camp_\(tag)_07_detail_photo")
 
+        if !full {
+            app.navigationBars.buttons.firstMatch.tap()
+            wait(1.0)
+            element("camps.mode.nearby", in: app).tap()
+            wait(2.5)
+            shot("camp_\(tag)_08_nearby_map")
+        }
+
         if full {
             app.navigationBars.buttons.firstMatch.tap()
             wait(1.0)
             // Nearby
             element("camps.mode.nearby", in: app).tap()
-            wait(2.0)
+            wait(2.5)
+            // Nearby is now a big map: zoomed out it shows counted clusters.
             shot("camp_\(tag)_08_nearby")
+            let zoomIn = element("camps.map.zoomIn", in: app)
+            if zoomIn.waitForExistence(timeout: 5) {
+                for _ in 0..<6 {
+                    zoomIn.tap()
+                    wait(0.7)
+                }
+                wait(1.0)
+                shot("camp_\(tag)_08b_map_zoomed")
+                let pins = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'camps.map.pin.'"))
+                var tapped = false
+                for i in 0..<pins.count {
+                    let pin = pins.element(boundBy: i)
+                    if pin.exists && pin.frame.midY > 220 && pin.frame.midY < 700 && pin.frame.midX > 30 && pin.frame.midX < 360 {
+                        pin.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+                        tapped = true
+                        break
+                    }
+                }
+                if tapped, element("screen.campDetail", in: app).waitForExistence(timeout: 8) {
+                    wait(1.2)
+                    shot("camp_\(tag)_08c_map_pin_detail")
+                    app.navigationBars.buttons.firstMatch.tap()
+                    wait(1.0)
+                }
+            }
 
         }
     }

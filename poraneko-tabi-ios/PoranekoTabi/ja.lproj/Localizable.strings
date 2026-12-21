@@ -461,3 +461,6 @@
 "camps.distanceM" = "%d m";
 "camps.rv" = "オートキャンプ";
 "camps.detailTitle" = "キャンプ場";
+"camps.mapHint" = "ピンチで拡大・縮小、ドラッグで移動。マークをタップ";
+"camps.mapCluster" = "%d か所のキャンプ場";
+"camps.mapAttribution" = "© OpenStreetMap contributors";

@@ -100,6 +100,7 @@ struct CampsiteSearchView: View {
     @State private var mode: Mode = .prefecture
     @State private var selectedPref: String?
     @State private var query = ""
+    @State private var mapSelection: Campsite?
 
     private var ink: Color { theme.palette.textTitle }
     private var inkSoft: Color { theme.palette.textSecondary }
@@ -129,6 +130,14 @@ struct CampsiteSearchView: View {
             }
             .navigationDestination(for: Campsite.self) { camp in
                 CampsiteDetailView(camp: camp)
+            }
+            .navigationDestination(isPresented: Binding(
+                get: { mapSelection != nil },
+                set: { if !$0 { mapSelection = nil } }
+            )) {
+                if let camp = mapSelection {
+                    CampsiteDetailView(camp: camp)
+                }
             }
         }
         .accessibilityIdentifier("screen.camps")
@@ -172,7 +181,7 @@ struct CampsiteSearchView: View {
                 prefecturePicker
             }
         case .nearby:
-            nearbyList
+            nearbyMap
         }
     }
 
@@ -261,6 +270,17 @@ struct CampsiteSearchView: View {
             searchField
             campList(list.map { ($0, nil) }, id: "camps.list.pref")
         }
+    }
+
+    /// Nearby tab: big zoomable illustrated map with every campsite marked (clusters when zoomed out).
+    private var nearbyMap: some View {
+        CampsiteMapView(userLocation: locator.state == .located ? locator.location : nil) { camp in
+            mapSelection = camp
+        }
+        .padding(.horizontal, 10)
+        .padding(.bottom, 10)
+        .onAppear { if locator.state == .idle { locator.start() } }
+        .accessibilityIdentifier("camps.map.container")
     }
 
     @ViewBuilder
