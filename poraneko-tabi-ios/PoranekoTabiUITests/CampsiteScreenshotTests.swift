@@ -106,10 +106,16 @@ final class CampsiteScreenshotTests: XCTestCase {
             wait(2.0)
             shot("camp_\(tag)_08_nearby")
 
-            // Book button -> external link. Done last so the "< Safari" back-link that iOS shows
-            // after returning from Safari does not appear on the list / nearby screenshots.
-            app.terminate()
-            wait(1.0)
+        }
+    }
+
+    func testCampsitesJA() { run(lang: "ja", locale: "ja_JP", tag: "ja", full: true) }
+    /// Booking link-out, captured last (separate test) so no later screenshot carries "< Safari".
+    func testCampsitesZZBookJA() {
+        let lang = "ja", locale = "ja_JP", tag = "ja"
+            // Book button -> external link. Runs in its own test after all languages,
+            // so the "< Safari" back-link that iOS shows after opening Safari does not appear on any
+            // list / detail / nearby screenshot.
             let fresh = launch(lang: lang, locale: locale)
             openCamps(fresh)
             let tokyo2 = element("camps.pref.JP-13", in: fresh)
@@ -136,18 +142,21 @@ final class CampsiteScreenshotTests: XCTestCase {
             book.tap()
             wait(8.0)
             let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-            // Safari may show its "Start Page" tip on first launch; close it so the opened page is visible.
-            for label in ["Close", "閉じる", "Dismiss"] {
-                let b = safari.buttons[label].firstMatch
-                if b.exists && b.isHittable { b.tap(); wait(2.0); break }
-            }
+            // Do NOT tap any "Close" button here: on the previous run XCUITest resolved
+            // buttons["Close"] to Safari's StopButton and stopped the page load, leaving the Start Page.
+            // The "Start Page" tip card has its own small close button labelled "close" (lowercase).
             wait(12.0)
+            let tip = safari.buttons["close"].firstMatch
+            // Only the tip card's small "x" (top area of the card); never a toolbar button.
+            if tip.exists && tip.identifier != "StopButton" && tip.frame.minY < 200 && tip.frame.width < 60 && tip.isHittable {
+                tip.tap()
+                wait(3.0)
+            }
+            wait(8.0)
             shot("camp_\(tag)_10_book_opened_site")
             try? safari.debugDescription.write(to: outDir.appendingPathComponent("safari_hierarchy_site.txt"), atomically: true, encoding: .utf8)
-        }
     }
 
-    func testCampsitesJA() { run(lang: "ja", locale: "ja_JP", tag: "ja", full: true) }
     func testCampsitesZH() { run(lang: "zh-Hans", locale: "zh_CN", tag: "zh", full: false) }
     func testCampsitesEN() { run(lang: "en", locale: "en_US", tag: "en", full: false) }
 }
