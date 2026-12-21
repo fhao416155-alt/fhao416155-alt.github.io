@@ -114,6 +114,19 @@ final class CampsiteScreenshotTests: XCTestCase {
             wait(2.5)
             // Nearby is now a big map: zoomed out it shows counted clusters.
             shot("camp_\(tag)_08_nearby")
+            // Back to your location (demo location: central Tokyo), zoomed in so the blue dot and its label show.
+            let locate = element("camps.map.myLocation", in: app)
+            if locate.waitForExistence(timeout: 5) {
+                locate.tap()
+                wait(1.5)
+                shot("camp_\(tag)_08a_map_my_location")
+                let zoomOut = element("camps.map.zoomOut", in: app)
+                for _ in 0..<4 {
+                    zoomOut.tap()
+                    wait(0.6)
+                }
+                wait(0.8)
+            }
             let zoomIn = element("camps.map.zoomIn", in: app)
             if zoomIn.waitForExistence(timeout: 5) {
                 for _ in 0..<6 {

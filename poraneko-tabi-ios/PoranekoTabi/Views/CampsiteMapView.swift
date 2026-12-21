@@ -189,6 +189,8 @@ struct CampsiteMapView: View {
                     let liveMarkers = CampMapClusterer.markers(camps: Self.campPoints, viewport: live)
                     drawMarkers(context: &context, markers: liveMarkers, viewport: live)
                     drawLabels(context: &context, size: canvasSize, markers: liveMarkers, viewport: live)
+                    // Your location is drawn last so clusters never hide it.
+                    drawUserLocation(context: &context, viewport: live)
                 }
                 // Accessibility / UI-test targets for each visible marker.
                 ForEach(markers) { marker in
@@ -305,7 +307,10 @@ struct CampsiteMapView: View {
             context.stroke(path, with: .color(theme.palette.mapStroke), lineWidth: 0.8 * lineScale)
         }
 
-        if let userLocation {
+    }
+
+    private func drawUserLocation(context: inout GraphicsContext, viewport: CampMapViewport) {
+        guard let userLocation else { return }
             let pref = ""
             let mp = CampMapProjection.point(lon: userLocation.coordinate.longitude, lat: userLocation.coordinate.latitude, pref: pref)
             let p = viewport.viewPoint(mp)
@@ -316,7 +321,6 @@ struct CampsiteMapView: View {
                          with: .color(Color.white))
             context.fill(Path(ellipseIn: CGRect(x: p.x - r + 2.5, y: p.y - r + 2.5, width: (r - 2.5) * 2, height: (r - 2.5) * 2)),
                          with: .color(Color(hex: "#3B82F6")))
-        }
     }
 
     private func drawMarkers(context: inout GraphicsContext, markers: [CampMapMarker], viewport: CampMapViewport) {
