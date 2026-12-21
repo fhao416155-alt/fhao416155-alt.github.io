@@ -454,9 +454,31 @@ struct CampsiteMapView: View {
             let resolved = context.resolve(text)
             let m = resolved.measure(in: CGSize(width: 200, height: 40))
             let box = CGSize(width: m.width + 12, height: m.height + 5)
-            let offsets = [CGSize(width: 0, height: -27), CGSize(width: 0, height: 26),
+            var offsets = [CGSize(width: 0, height: -27), CGSize(width: 0, height: 26),
                            CGSize(width: box.width / 2 + 16, height: 0), CGSize(width: -(box.width / 2 + 16), height: 0)]
-            if let r = placer.place(anchor: p, offsets: offsets, size: box) {
+            for rad in [CGFloat(34), 42, 52, 62, 74] {
+                for i in 0..<16 {
+                    let ang = Double(i) * 2 * Double.pi / 16
+                    offsets.append(CGSize(width: rad * CGFloat(cos(ang)), height: rad * CGFloat(sin(ang))))
+                }
+            }
+            var spot = placer.place(anchor: p, offsets: offsets, size: box)
+            if spot == nil {
+                // Never drop the "you are here" label: use the candidate that covers the least.
+                var bestScore = CGFloat.greatestFiniteMagnitude
+                for off in offsets {
+                    let r = CGRect(x: p.x + off.width - box.width / 2, y: p.y + off.height - box.height / 2, width: box.width, height: box.height)
+                    guard placer.bounds.contains(r) else { continue }
+                    var score: CGFloat = 0
+                    for o in placer.obstacles + placer.placed where CampMapLabelPlacer.overlaps(r, o, pad: 0) {
+                        let i = r.intersection(o)
+                        score += i.width * i.height
+                    }
+                    if score < bestScore { bestScore = score; spot = r }
+                }
+                if let spot { placer.placed.append(spot) }
+            }
+            if let r = spot {
                 let rect = Path(roundedRect: r, cornerRadius: r.height / 2)
                 context.fill(rect, with: .color(Color.white.opacity(0.95)))
                 context.stroke(rect, with: .color(Color(hex: "#3B82F6")), lineWidth: 1.2)
@@ -465,30 +487,75 @@ struct CampsiteMapView: View {
         }
 
         let zoom = viewport.zoom
-        // 2. Prefecture names when zoomed out
+        // 2. Prefecture names when zoomed out. If the spot is covered by a cluster, the name moves to the
+        // nearest free spot and gets a thin leader line; if still tight, the type gets slightly smaller.
         if zoom < 4.5 {
-            let fontSize: CGFloat = zoom < 1.5 ? 10 : 11
-            var areas: [String: CGFloat] = [:]
-            for shape in shapes {
-                areas[shape.id] = shape.boundingBox.width * shape.boundingBox.height
+            let baseSize: CGFloat = zoom < 1.5 ? 10 : 11
+            struct PrefItem {
+                var name: String
+                var anchor: CGPoint
+                var crowd: Int
             }
-            let order = PrefectureCatalog.all
-                .filter { $0.code != "JP-47" }
-                .sorted { (areas[$0.code] ?? 0) > (areas[$1.code] ?? 0) }
-            for pref in order {
+            var items: [PrefItem] = []
+            for pref in PrefectureCatalog.all where pref.code != "JP-47" {
                 guard let anchor = CampMapPrefLabels.points[pref.code] else { continue }
                 let p = viewport.viewPoint(anchor)
                 guard CGRect(origin: .zero, size: size).insetBy(dx: -30, dy: -30).contains(p) else { continue }
-                let name = pref.shortName
-                let text = Text(name).font(.system(size: fontSize, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#6B4A2B"))
-                let halo = Text(name).font(.system(size: fontSize, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#FFFAF0"))
-                let resolved = context.resolve(text)
-                let m = resolved.measure(in: CGSize(width: 300, height: 40))
-                var offsets = [CGSize.zero]
-                offsets += ringOffsets(radii: [10, 18, 26, 36, 48])
-                if let r = placer.place(anchor: p, offsets: offsets, size: CGSize(width: m.width + 2, height: m.height)) {
-                    drawHalo(&context, resolved, at: CGPoint(x: r.midX, y: r.midY), halo: context.resolve(halo))
+                let crowd = placer.obstacles.filter { $0.insetBy(dx: -60, dy: -60).contains(p) }.count
+                items.append(PrefItem(name: pref.shortName, anchor: p, crowd: crowd))
+            }
+            // Crowded prefectures choose first so they still get a nearby spot.
+            items.sort { $0.crowd > $1.crowd }
+            for item in items {
+                var chosen: (CGRect, CGFloat)?
+                var fontSizes: [CGFloat] = [baseSize, baseSize - 1, baseSize - 2, baseSize - 3]
+                for fs in fontSizes {
+                    let text = Text(item.name).font(.system(size: fs, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#6B4A2B"))
+                    let m = context.resolve(text).measure(in: CGSize(width: 300, height: 40))
+                    let labelSize = CGSize(width: m.width + 2, height: m.height)
+                    var best: (CGFloat, CGRect)?
+                    var radii: [CGFloat] = [0]
+                    var rr: CGFloat = 6
+                    while rr <= 130 { radii.append(rr); rr += 4 }
+                    for rad in radii {
+                        let steps = rad == 0 ? 1 : 36
+                        for i in 0..<steps {
+                            let ang = Double(i) * 2 * Double.pi / Double(steps)
+                            let dx = rad * CGFloat(cos(ang))
+                            let dy = rad * CGFloat(sin(ang))
+                            let r = CGRect(x: item.anchor.x + dx - labelSize.width / 2,
+                                           y: item.anchor.y + dy - labelSize.height / 2,
+                                           width: labelSize.width, height: labelSize.height)
+                            guard placer.bounds.contains(r) else { continue }
+                            if placer.obstacles.contains(where: { CampMapLabelPlacer.overlaps(r, $0, pad: 2) }) { continue }
+                            if placer.placed.contains(where: { CampMapLabelPlacer.overlaps(r, $0, pad: 2) }) { continue }
+                            let ddx = max(r.minX - item.anchor.x, 0, item.anchor.x - r.maxX)
+                            let ddy = max(r.minY - item.anchor.y, 0, item.anchor.y - r.maxY)
+                            let dist = hypot(ddx, ddy) + (baseSize - fs) * 6
+                            if best == nil || dist < best!.0 { best = (dist, r) }
+                        }
+                    }
+                    if let best {
+                        chosen = (best.1, fs)
+                        break
+                    }
                 }
+                guard let (r, fs) = chosen else { continue }
+                placer.placed.append(r)
+                // leader line from the prefecture point to the nearest edge of a displaced label
+                let ddx = max(r.minX - item.anchor.x, 0, item.anchor.x - r.maxX)
+                let ddy = max(r.minY - item.anchor.y, 0, item.anchor.y - r.maxY)
+                if hypot(ddx, ddy) > 12 {
+                    let ex = min(max(item.anchor.x, r.minX), r.maxX)
+                    let ey = min(max(item.anchor.y, r.minY), r.maxY)
+                    var line = Path()
+                    line.move(to: item.anchor)
+                    line.addLine(to: CGPoint(x: ex, y: ey))
+                    context.stroke(line, with: .color(Color(hex: "#9A7A55").opacity(0.85)), lineWidth: 0.9)
+                }
+                let text = Text(item.name).font(.system(size: fs, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#6B4A2B"))
+                let halo = Text(item.name).font(.system(size: fs, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#FFFAF0"))
+                drawHalo(&context, context.resolve(text), at: CGPoint(x: r.midX, y: r.midY), halo: context.resolve(halo))
             }
         }
 

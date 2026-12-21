@@ -104,6 +104,12 @@ final class CampsiteScreenshotTests: XCTestCase {
             element("camps.mode.nearby", in: app).tap()
             wait(2.5)
             shot("camp_\(tag)_08_nearby_map")
+            let locate = element("camps.map.myLocation", in: app)
+            if locate.waitForExistence(timeout: 5) {
+                locate.tap()
+                wait(1.5)
+                shot("camp_\(tag)_08a_map_my_location")
+            }
         }
 
         if full {
