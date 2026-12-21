@@ -508,7 +508,7 @@ struct CampsiteMapView: View {
             items.sort { $0.crowd > $1.crowd }
             for item in items {
                 var chosen: (CGRect, CGFloat)?
-                var fontSizes: [CGFloat] = [baseSize, baseSize - 1, baseSize - 2, baseSize - 3]
+                var fontSizes: [CGFloat] = [baseSize, baseSize - 1, baseSize - 2, baseSize - 3, baseSize - 4]
                 for fs in fontSizes {
                     let text = Text(item.name).font(.system(size: fs, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#6B4A2B"))
                     let m = context.resolve(text).measure(in: CGSize(width: 300, height: 40))
@@ -516,7 +516,7 @@ struct CampsiteMapView: View {
                     var best: (CGFloat, CGRect)?
                     var radii: [CGFloat] = [0]
                     var rr: CGFloat = 6
-                    while rr <= 130 { radii.append(rr); rr += 4 }
+                    while rr <= 190 { radii.append(rr); rr += 4 }
                     for rad in radii {
                         let steps = rad == 0 ? 1 : 36
                         for i in 0..<steps {
@@ -539,6 +539,37 @@ struct CampsiteMapView: View {
                         chosen = (best.1, fs)
                         break
                     }
+                }
+                if chosen == nil {
+                    // Last resort: never drop a prefecture name. Use the spot that covers the least,
+                    // strongly preferring not to cover other names.
+                    let fs: CGFloat = baseSize - 4
+                    let text = Text(item.name).font(.system(size: fs, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#6B4A2B"))
+                    let m = context.resolve(text).measure(in: CGSize(width: 300, height: 40))
+                    let labelSize = CGSize(width: m.width + 2, height: m.height)
+                    var bestScore = CGFloat.greatestFiniteMagnitude
+                    var bestRect: CGRect?
+                    var rr: CGFloat = 0
+                    while rr <= 220 {
+                        let steps = rr == 0 ? 1 : 48
+                        for i in 0..<steps {
+                            let ang = Double(i) * 2 * Double.pi / Double(steps)
+                            let r = CGRect(x: item.anchor.x + rr * CGFloat(cos(ang)) - labelSize.width / 2,
+                                           y: item.anchor.y + rr * CGFloat(sin(ang)) - labelSize.height / 2,
+                                           width: labelSize.width, height: labelSize.height)
+                            guard placer.bounds.contains(r) else { continue }
+                            var score = rr * 0.5
+                            for o in placer.obstacles where CampMapLabelPlacer.overlaps(r, o, pad: 1) {
+                                let x = r.intersection(o); score += x.width * x.height
+                            }
+                            for o in placer.placed where CampMapLabelPlacer.overlaps(r, o, pad: 1) {
+                                let x = r.intersection(o); score += x.width * x.height * 20
+                            }
+                            if score < bestScore { bestScore = score; bestRect = r }
+                        }
+                        rr += 4
+                    }
+                    if let bestRect { chosen = (bestRect, fs); }
                 }
                 guard let (r, fs) = chosen else { continue }
                 placer.placed.append(r)
