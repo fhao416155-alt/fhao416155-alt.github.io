@@ -71,22 +71,6 @@ final class CampsiteScreenshotTests: XCTestCase {
         wait(1.2)
         shot("camp_\(tag)_04_detail_placeholder")
 
-        if full {
-            // Book button -> external link
-            let book = element("camp.book", in: app)
-            XCTAssertTrue(book.waitForExistence(timeout: 5), "Book button missing")
-            book.tap()
-            wait(6.0)
-            // Safari may show its "Start Page" tip on first launch; close it so the opened page is visible.
-            let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-            let tipClose = safari.buttons["Close"].firstMatch
-            if tipClose.waitForExistence(timeout: 3) { tipClose.tap(); wait(3.0) }
-            wait(4.0)
-            shot("camp_\(tag)_05_book_opened")
-            app.activate()
-            wait(1.5)
-        }
-
         app.navigationBars.buttons.firstMatch.tap()
         wait(1.0)
 
@@ -121,6 +105,45 @@ final class CampsiteScreenshotTests: XCTestCase {
             element("camps.mode.nearby", in: app).tap()
             wait(2.0)
             shot("camp_\(tag)_08_nearby")
+
+            // Book button -> external link. Done last so the "< Safari" back-link that iOS shows
+            // after returning from Safari does not appear on the list / nearby screenshots.
+            app.terminate()
+            wait(1.0)
+            let fresh = launch(lang: lang, locale: locale)
+            openCamps(fresh)
+            let tokyo2 = element("camps.pref.JP-13", in: fresh)
+            for _ in 0..<6 where !(tokyo2.exists && tokyo2.isHittable) {
+                fresh.swipeUp()
+                wait(0.6)
+            }
+            tokyo2.tap()
+            XCTAssertTrue(element("camps.list.pref", in: fresh).waitForExistence(timeout: 10))
+            wait(1.2)
+            // 若洲キャンプ場 (Koto) lists its official site, so Book opens that page.
+            let wakasu = element("camps.row.w306251564", in: fresh)
+            for _ in 0..<12 where !(wakasu.exists && wakasu.isHittable) {
+                fresh.swipeUp()
+                wait(0.6)
+            }
+            XCTAssertTrue(wakasu.exists, "Wakasu row missing")
+            wakasu.tap()
+            XCTAssertTrue(element("screen.campDetail", in: fresh).waitForExistence(timeout: 10))
+            wait(1.2)
+            shot("camp_\(tag)_09_detail_before_book")
+            let book = element("camp.book", in: fresh)
+            XCTAssertTrue(book.waitForExistence(timeout: 5), "Book button missing")
+            book.tap()
+            wait(8.0)
+            let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+            // Safari may show its "Start Page" tip on first launch; close it so the opened page is visible.
+            for label in ["Close", "閉じる", "Dismiss"] {
+                let b = safari.buttons[label].firstMatch
+                if b.exists && b.isHittable { b.tap(); wait(2.0); break }
+            }
+            wait(12.0)
+            shot("camp_\(tag)_10_book_opened_site")
+            try? safari.debugDescription.write(to: outDir.appendingPathComponent("safari_hierarchy_site.txt"), atomically: true, encoding: .utf8)
         }
     }
 
