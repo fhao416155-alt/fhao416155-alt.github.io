@@ -464,3 +464,6 @@
 "camps.mapHint" = "Pinch to zoom, drag to move, tap a marker";
 "camps.mapCluster" = "%d campsites";
 "camps.mapAttribution" = "© OpenStreetMap contributors";
+"camps.mapYouAreHere" = "You are here";
+"camps.mapLocationOff" = "Location is off, so your position is not shown";
+"camps.mapLocationFailed" = "Could not get your location";

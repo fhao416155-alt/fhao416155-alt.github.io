@@ -1,5 +1,6 @@
 import CoreLocation
 import SwiftUI
+import UIKit
 
 // MARK: - T-72 nearby tab: big illustrated Japan map with campsite markers and clusters
 
@@ -106,10 +107,50 @@ enum CampMapClusterer {
     }
 }
 
+/// Label anchor inside each prefecture (pole-of-inaccessibility style point of the drawn shape), in map units.
+enum CampMapPrefLabels {
+    static let points: [String: CGPoint] = {
+        guard let url = Bundle.main.url(forResource: "camp_map_pref_labels", withExtension: "json")
+            ?? Bundle.main.url(forResource: "camp_map_pref_labels", withExtension: "json", subdirectory: "Resources"),
+              let data = try? Data(contentsOf: url),
+              let raw = try? JSONDecoder().decode([String: [Double]].self, from: data) else { return [:] }
+        var out: [String: CGPoint] = [:]
+        for (code, xy) in raw where xy.count == 2 { out[code] = CGPoint(x: xy[0], y: xy[1]) }
+        return out
+    }()
+}
+
+struct CampMapLabelPlacer {
+    var placed: [CGRect] = []
+    var obstacles: [CGRect] = []
+    var bounds: CGRect
+
+    static func overlaps(_ a: CGRect, _ b: CGRect, pad: CGFloat) -> Bool {
+        !(a.maxX + pad <= b.minX || b.maxX + pad <= a.minX || a.maxY + pad <= b.minY || b.maxY + pad <= a.minY)
+    }
+
+    /// Returns the first candidate rect (same size as `size`, centred at anchor + offset) that hits nothing.
+    mutating func place(anchor: CGPoint, offsets: [CGSize], size: CGSize, pad: CGFloat = 2) -> CGRect? {
+        for off in offsets {
+            let r = CGRect(x: anchor.x + off.width - size.width / 2,
+                           y: anchor.y + off.height - size.height / 2,
+                           width: size.width, height: size.height)
+            if !bounds.contains(r) { continue }
+            if obstacles.contains(where: { Self.overlaps(r, $0, pad: pad) }) { continue }
+            if placed.contains(where: { Self.overlaps(r, $0, pad: pad) }) { continue }
+            placed.append(r)
+            return r
+        }
+        return nil
+    }
+}
+
 struct CampsiteMapView: View {
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
     var userLocation: CLLocation?
+    var locationState: CampsiteLocator.State = .located
+    var onLocate: () -> Void = {}
     var onOpen: (Campsite) -> Void
 
     @State private var shapes: [PrefectureShape] = []
@@ -126,6 +167,15 @@ struct CampsiteMapView: View {
 
     private var ink: Color { theme.palette.textTitle }
 
+    private var locationMessage: String? {
+        switch locationState {
+        case .denied: return L10n.campsMapLocationOff
+        case .failed: return L10n.campsMapLocationFailed
+        case .located: return userLocation == nil ? L10n.campsMapLocationFailed : nil
+        default: return L10n.campsLocating
+        }
+    }
+
     var body: some View {
         GeometryReader { geo in
             let size = geo.size
@@ -136,7 +186,9 @@ struct CampsiteMapView: View {
                     let _ = language.effective
                     let live = CampMapViewport(viewSize: canvasSize, zoom: zoom, pan: pan)
                     drawMap(context: &context, size: canvasSize, viewport: live)
-                    drawMarkers(context: &context, markers: CampMapClusterer.markers(camps: Self.campPoints, viewport: live), viewport: live)
+                    let liveMarkers = CampMapClusterer.markers(camps: Self.campPoints, viewport: live)
+                    drawMarkers(context: &context, markers: liveMarkers, viewport: live)
+                    drawLabels(context: &context, size: canvasSize, markers: liveMarkers, viewport: live)
                 }
                 // Accessibility / UI-test targets for each visible marker.
                 ForEach(markers) { marker in
@@ -158,8 +210,8 @@ struct CampsiteMapView: View {
                 VStack(spacing: 8) {
                     zoomButton("plus", id: "camps.map.zoomIn") { setZoom(zoom * 1.7, anchor: anchorPoint(in: size), in: size) }
                     zoomButton("minus", id: "camps.map.zoomOut") { setZoom(zoom / 1.7, anchor: anchorPoint(in: size), in: size) }
-                    if userLocation != nil {
-                        zoomButton("location.fill", id: "camps.map.myLocation") { centerOnUser(in: size) }
+                    zoomButton("location.fill", id: "camps.map.myLocation") {
+                        if userLocation != nil { centerOnUser(in: size) } else { onLocate() }
                     }
                 }
                 .padding(12)
@@ -173,6 +225,32 @@ struct CampsiteMapView: View {
                     .background(Capsule().fill(theme.palette.cardBg.opacity(0.9)))
                     .padding(.top, 8)
                     .allowsHitTesting(false)
+            }
+            .overlay(alignment: .bottom) {
+                if userLocation == nil, let message = locationMessage {
+                    HStack(spacing: 8) {
+                        Image(systemName: "location.slash.fill")
+                            .font(.system(size: 12, weight: .bold))
+                        Text(message)
+                            .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                            .multilineTextAlignment(.leading)
+                        if locationState == .denied, let url = URL(string: UIApplication.openSettingsURLString) {
+                            Link(L10n.campsOpenSettings, destination: url)
+                                .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                        } else if locationState == .failed {
+                            Button(L10n.campsRetry) { onLocate() }
+                                .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                        }
+                    }
+                    .foregroundStyle(ink)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(theme.palette.cardBg.opacity(0.95)))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(theme.palette.cardBorder, lineWidth: 1.1))
+                    .padding(.horizontal, 56)
+                    .padding(.bottom, 12)
+                    .accessibilityIdentifier("camps.map.locationStatus")
+                }
             }
             .overlay(alignment: .bottomLeading) {
                 Text(L10n.campsMapAttribution)
@@ -282,6 +360,181 @@ struct CampsiteMapView: View {
             tent.closeSubpath()
             context.fill(tent, with: .color(orange))
             context.stroke(tent, with: .color(Color(hex: "#8A5A33")), lineWidth: 1.1)
+        }
+    }
+
+    // MARK: Labels (prefecture names zoomed out, municipality + campsite names zoomed in)
+
+    private struct CityAnchor {
+        var key: String
+        var nameJA: String
+        var nameEN: String
+        var point: CGPoint
+        var count: Int
+    }
+
+    private static let cityAnchors: [CityAnchor] = {
+        var groups: [String: (String, String, String, CGFloat, CGFloat, Int)] = [:]
+        for camp in CampsiteCatalog.all {
+            guard let city = camp.city, !city.isEmpty else { continue }
+            let key = camp.pref + "|" + city
+            let p = CampMapProjection.point(lon: camp.lon, lat: camp.lat, pref: camp.pref)
+            if let g = groups[key] {
+                groups[key] = (g.0, g.1, g.2, g.3 + p.x, g.4 + p.y, g.5 + 1)
+            } else {
+                groups[key] = (camp.pref, city, camp.cityEN ?? city, p.x, p.y, 1)
+            }
+        }
+        return groups.map { key, g in
+            CityAnchor(key: key, nameJA: g.1, nameEN: g.2.isEmpty ? g.1 : g.2,
+                       point: CGPoint(x: g.3 / CGFloat(g.5), y: g.4 / CGFloat(g.5)), count: g.5)
+        }
+        .sorted { $0.count != $1.count ? $0.count > $1.count : $0.key < $1.key }
+    }()
+
+    private func haloText(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, halo: Color) -> Text {
+        // Canvas cannot stroke text directly; a halo is drawn by the caller with offsets.
+        Text(text).font(.system(size: size, weight: weight, design: .rounded)).foregroundColor(color)
+    }
+
+    private func drawHalo(_ context: inout GraphicsContext, _ resolved: GraphicsContext.ResolvedText, at center: CGPoint, halo: GraphicsContext.ResolvedText) {
+        let o: CGFloat = 1.1
+        for dx in [-o, 0, o] {
+            for dy in [-o, 0, o] where !(dx == 0 && dy == 0) {
+                context.draw(halo, at: CGPoint(x: center.x + dx, y: center.y + dy), anchor: .center)
+            }
+        }
+        context.draw(resolved, at: center, anchor: .center)
+    }
+
+    private func drawLabels(context: inout GraphicsContext, size: CGSize, markers: [CampMapMarker], viewport: CampMapViewport) {
+        var placer = CampMapLabelPlacer(bounds: CGRect(origin: .zero, size: size).insetBy(dx: 3, dy: 3))
+        // keep clear of the zoom buttons (bottom trailing) and the hint (top)
+        placer.obstacles.append(CGRect(x: size.width - 62, y: size.height - 160, width: 62, height: 160))
+        placer.obstacles.append(CGRect(x: 0, y: 0, width: size.width, height: 40))
+        for marker in markers {
+            let c = marker.point
+            if marker.isCluster {
+                let n = marker.camps.count
+                let r: CGFloat = (n >= 100 ? 21 : (n >= 10 ? 18 : 15)) + 3
+                placer.obstacles.append(CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+            } else {
+                let r: CGFloat = 11
+                placer.obstacles.append(CGRect(x: c.x - r, y: c.y - 2 * r - 5, width: r * 2, height: 2 * r + 5))
+            }
+        }
+        var userPoint: CGPoint?
+        if let userLocation {
+            let mp = CampMapProjection.point(lon: userLocation.coordinate.longitude, lat: userLocation.coordinate.latitude, pref: "")
+            let p = viewport.viewPoint(mp)
+            userPoint = p
+            placer.obstacles.append(CGRect(x: p.x - 18, y: p.y - 18, width: 36, height: 36))
+        }
+
+        func ringOffsets(radii: [CGFloat], startDeg: Double = 0) -> [CGSize] {
+            var out: [CGSize] = []
+            for r in radii {
+                for i in 0..<12 {
+                    let a = (startDeg + Double(i) * 30) * .pi / 180
+                    out.append(CGSize(width: r * CGFloat(cos(a)), height: r * CGFloat(sin(a))))
+                }
+            }
+            return out
+        }
+
+        // 1. Your location label
+        if let p = userPoint {
+            let label = L10n.campsMapYouAreHere
+            let text = Text(label).font(.system(size: 11, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#1D4ED8"))
+            let halo = Text(label).font(.system(size: 11, weight: .heavy, design: .rounded)).foregroundColor(.white)
+            let resolved = context.resolve(text)
+            let m = resolved.measure(in: CGSize(width: 200, height: 40))
+            let box = CGSize(width: m.width + 12, height: m.height + 5)
+            let offsets = [CGSize(width: 0, height: -27), CGSize(width: 0, height: 26),
+                           CGSize(width: box.width / 2 + 16, height: 0), CGSize(width: -(box.width / 2 + 16), height: 0)]
+            if let r = placer.place(anchor: p, offsets: offsets, size: box) {
+                let rect = Path(roundedRect: r, cornerRadius: r.height / 2)
+                context.fill(rect, with: .color(Color.white.opacity(0.95)))
+                context.stroke(rect, with: .color(Color(hex: "#3B82F6")), lineWidth: 1.2)
+                context.draw(resolved, at: CGPoint(x: r.midX, y: r.midY), anchor: .center)
+            }
+        }
+
+        let zoom = viewport.zoom
+        // 2. Prefecture names when zoomed out
+        if zoom < 4.5 {
+            let fontSize: CGFloat = zoom < 1.5 ? 10 : 11
+            var areas: [String: CGFloat] = [:]
+            for shape in shapes {
+                areas[shape.id] = shape.boundingBox.width * shape.boundingBox.height
+            }
+            let order = PrefectureCatalog.all
+                .filter { $0.code != "JP-47" }
+                .sorted { (areas[$0.code] ?? 0) > (areas[$1.code] ?? 0) }
+            for pref in order {
+                guard let anchor = CampMapPrefLabels.points[pref.code] else { continue }
+                let p = viewport.viewPoint(anchor)
+                guard CGRect(origin: .zero, size: size).insetBy(dx: -30, dy: -30).contains(p) else { continue }
+                let name = pref.shortName
+                let text = Text(name).font(.system(size: fontSize, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#6B4A2B"))
+                let halo = Text(name).font(.system(size: fontSize, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#FFFAF0"))
+                let resolved = context.resolve(text)
+                let m = resolved.measure(in: CGSize(width: 300, height: 40))
+                var offsets = [CGSize.zero]
+                offsets += ringOffsets(radii: [10, 18, 26, 36, 48])
+                if let r = placer.place(anchor: p, offsets: offsets, size: CGSize(width: m.width + 2, height: m.height)) {
+                    drawHalo(&context, resolved, at: CGPoint(x: r.midX, y: r.midY), halo: context.resolve(halo))
+                }
+            }
+        }
+
+        // 3. Campsite names beside single pins (placed before municipality names so they win the space)
+        if zoom >= 3.2 {
+            let singles = markers.filter { !$0.isCluster }.sorted { $0.point.y < $1.point.y }
+            for marker in singles {
+                guard let camp = marker.camps.first else { continue }
+                var name = camp.displayName
+                if name.count > 14 { name = String(name.prefix(13)) + "…" }
+                let text = Text(name).font(.system(size: 10, weight: .bold, design: .rounded)).foregroundColor(Color(hex: "#3A2A1A"))
+                let halo = Text(name).font(.system(size: 10, weight: .bold, design: .rounded)).foregroundColor(.white)
+                let resolved = context.resolve(text)
+                let m = resolved.measure(in: CGSize(width: 400, height: 40))
+                let c = marker.point
+                let w = m.width
+                let offsets = [
+                    CGSize(width: 0, height: 8 + m.height / 2),
+                    CGSize(width: 0, height: -(27 + 6 + m.height / 2)),
+                    CGSize(width: w / 2 + 15, height: -16),
+                    CGSize(width: -(w / 2 + 15), height: -16),
+                    CGSize(width: w / 2 + 15, height: 2),
+                    CGSize(width: -(w / 2 + 15), height: 2),
+                ]
+                if let r = placer.place(anchor: c, offsets: offsets, size: CGSize(width: w + 2, height: m.height)) {
+                    drawHalo(&context, resolved, at: CGPoint(x: r.midX, y: r.midY), halo: context.resolve(halo))
+                }
+            }
+
+            // 4. Municipality names
+            let visible = CGRect(origin: .zero, size: size).insetBy(dx: -40, dy: -40)
+            for city in Self.cityAnchors {
+                let p = viewport.viewPoint(city.point)
+                guard visible.contains(p) else { continue }
+                let name = AppLanguage.isEnglish ? city.nameEN : city.nameJA
+                let text = Text(name).font(.system(size: 10, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#2F6E48"))
+                let halo = Text(name).font(.system(size: 10, weight: .heavy, design: .rounded)).foregroundColor(Color(hex: "#FFFAF0"))
+                let resolved = context.resolve(text)
+                let m = resolved.measure(in: CGSize(width: 300, height: 40))
+                var offsets: [CGSize] = []
+                for r in [CGFloat(12), 20, 28, 38] {
+                    for deg in [-90.0, -60, -120, -30, -150, 0, 180, 30, 150, 60, 120, 90] {
+                        let a = deg * .pi / 180
+                        offsets.append(CGSize(width: r * CGFloat(cos(a)), height: r * CGFloat(sin(a))))
+                    }
+                }
+                if let r = placer.place(anchor: p, offsets: offsets, size: CGSize(width: m.width + 2, height: m.height)) {
+                    drawHalo(&context, resolved, at: CGPoint(x: r.midX, y: r.midY), halo: context.resolve(halo))
+                }
+            }
         }
     }
 

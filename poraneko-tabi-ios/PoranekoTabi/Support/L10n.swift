@@ -547,6 +547,9 @@ enum L10n {
     static func campsDistanceKm(_ km: String) -> String { String(format: tr("camps.distanceKm", "%@ km"), km) }
     static func campsDistanceM(_ m: Int) -> String { String(format: tr("camps.distanceM", "%d m"), m) }
     static var campsRV: String { tr("camps.rv", "オートキャンプ") }
+    static var campsMapYouAreHere: String { tr("camps.mapYouAreHere", "現在地") }
+    static var campsMapLocationOff: String { tr("camps.mapLocationOff", "位置情報がオフのため、現在地は表示されません") }
+    static var campsMapLocationFailed: String { tr("camps.mapLocationFailed", "現在地を取得できませんでした") }
     static var campsMapHint: String { tr("camps.mapHint", "ピンチで拡大・縮小、ドラッグで移動。マークをタップ") }
     static func campsMapCluster(_ n: Int) -> String { String(format: tr("camps.mapCluster", "%d か所のキャンプ場"), n) }
     static var campsMapAttribution: String { tr("camps.mapAttribution", "© OpenStreetMap contributors") }

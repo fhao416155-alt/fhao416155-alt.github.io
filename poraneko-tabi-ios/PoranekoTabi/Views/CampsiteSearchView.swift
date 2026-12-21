@@ -274,7 +274,11 @@ struct CampsiteSearchView: View {
 
     /// Nearby tab: big zoomable illustrated map with every campsite marked (clusters when zoomed out).
     private var nearbyMap: some View {
-        CampsiteMapView(userLocation: locator.state == .located ? locator.location : nil) { camp in
+        CampsiteMapView(
+            userLocation: locator.state == .located ? locator.location : nil,
+            locationState: locator.state,
+            onLocate: { locator.start() }
+        ) { camp in
             mapSelection = camp
         }
         .padding(.horizontal, 10)
