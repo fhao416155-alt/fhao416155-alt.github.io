@@ -76,7 +76,12 @@ final class CampsiteScreenshotTests: XCTestCase {
             let book = element("camp.book", in: app)
             XCTAssertTrue(book.waitForExistence(timeout: 5), "Book button missing")
             book.tap()
-            wait(5.0)
+            wait(6.0)
+            // Safari may show its "Start Page" tip on first launch; close it so the opened page is visible.
+            let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+            let tipClose = safari.buttons["Close"].firstMatch
+            if tipClose.waitForExistence(timeout: 3) { tipClose.tap(); wait(3.0) }
+            wait(4.0)
             shot("camp_\(tag)_05_book_opened")
             app.activate()
             wait(1.5)
@@ -103,6 +108,7 @@ final class CampsiteScreenshotTests: XCTestCase {
             wait(0.6)
         }
         XCTAssertTrue(photoRow.exists, "Doshi no Mori row missing")
+        shot("camp_\(tag)_06b_list_with_photo")
         photoRow.tap()
         XCTAssertTrue(element("screen.campDetail", in: app).waitForExistence(timeout: 10))
         wait(1.2)

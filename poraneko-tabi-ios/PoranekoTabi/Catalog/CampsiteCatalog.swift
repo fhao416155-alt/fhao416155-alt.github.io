@@ -13,6 +13,9 @@ struct Campsite: Identifiable, Hashable, Decodable {
     let lon: Double
     let web: String?
     let phone: String?
+    /// Municipality from OSM admin boundaries (admin_level 7, plus ward for designated cities).
+    let city: String?
+    let cityEN: String?
     /// Bundled Wikimedia Commons photo file name (without extension), if a licensed real photo exists.
     let photo: String?
     /// tourism=caravan_site (RV / auto camp).
@@ -21,6 +24,14 @@ struct Campsite: Identifiable, Hashable, Decodable {
     var coordinate: CLLocationCoordinate2D { CLLocationCoordinate2D(latitude: lat, longitude: lon) }
 
     var prefecture: Prefecture? { PrefectureCatalog.prefecture(code: pref) }
+
+    /// "東京都 · 大田区" style location line.
+    var locationLine: String {
+        let prefName = prefecture?.localizedName ?? pref
+        let cityName: String? = AppLanguage.isEnglish ? ((cityEN?.isEmpty == false) ? cityEN : city) : city
+        guard let cityName, !cityName.isEmpty else { return prefName }
+        return prefName + AppLanguage.placeSeparator + cityName
+    }
 
     /// Japanese/Chinese show the Japanese map name; English shows the English name when OSM has one.
     var displayName: String {

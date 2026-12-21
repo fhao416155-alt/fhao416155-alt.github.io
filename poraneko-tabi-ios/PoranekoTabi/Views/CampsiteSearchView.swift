@@ -383,7 +383,7 @@ struct CampsiteSearchView: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 HStack(spacing: 6) {
-                    Text(camp.prefecture?.localizedName ?? camp.pref)
+                    Text(camp.locationLine)
                     if let meters { Text("· " + CampDistance.text(meters)) }
                     if camp.rv == 1 { Text("· " + L10n.campsRV) }
                 }
@@ -520,7 +520,7 @@ struct CampsiteDetailView: View {
                     .foregroundStyle(inkSoft)
             }
             HStack(spacing: 6) {
-                Label(camp.prefecture?.localizedName ?? camp.pref, systemImage: "mappin.and.ellipse")
+                Label(camp.locationLine, systemImage: "mappin.and.ellipse")
                 if camp.rv == 1 { Text("· " + L10n.campsRV) }
             }
             .font(.system(size: 13, weight: .bold, design: .rounded))
