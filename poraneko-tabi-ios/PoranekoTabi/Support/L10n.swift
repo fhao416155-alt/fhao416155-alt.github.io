@@ -518,4 +518,34 @@ enum L10n {
         case .other: return "そのほか"
         }
     }
+
+    // MARK: - T-72 campsite search
+    static var campsHomeEntryTitle: String { tr("camps.homeEntryTitle", "キャンプ場をさがす") }
+    static var campsHomeEntrySub: String { tr("camps.homeEntrySub", "県から・近くから日本のキャンプ場を検索") }
+    static var campsTitle: String { tr("camps.title", "キャンプ場をさがす") }
+    static var campsTabPref: String { tr("camps.tabPref", "県から") }
+    static var campsTabNearby: String { tr("camps.tabNearby", "近くから") }
+    static var campsPickPref: String { tr("camps.pickPref", "都道府県をえらぶ") }
+    static var campsSearchPlaceholder: String { tr("camps.searchPlaceholder", "キャンプ場の名前で検索") }
+    static func campsCount(_ n: Int) -> String { String(format: tr("camps.count", "%d か所"), n) }
+    static var campsNone: String { tr("camps.none", "キャンプ場が見つかりませんでした") }
+    static var campsChangePref: String { tr("camps.changePref", "県をかえる") }
+    static var campsLocating: String { tr("camps.locating", "位置を確認中…") }
+    static var campsDenied: String { tr("camps.denied", "位置情報が許可されていません。") }
+    static var campsFailed: String { tr("camps.failed", "位置を取得できませんでした。") }
+    static var campsOpenSettings: String { tr("camps.openSettings", "設定をひらく") }
+    static var campsRetry: String { tr("camps.retry", "もう一度") }
+    static var campsBook: String { tr("camps.book", "予約する") }
+    static var campsWebsite: String { tr("camps.website", "公式サイト") }
+    static var campsPhone: String { tr("camps.phone", "電話") }
+    static var campsMap: String { tr("camps.map", "地図で見る") }
+    static var campsBookOwnSite: String { tr("camps.bookOwnSite", "キャンプ場のサイトを開きます。") }
+    static var campsBookSearch: String { tr("camps.bookSearch", "検索結果を開きます。") }
+    static func campsPhotoCredit(_ author: String, _ license: String) -> String { String(format: tr("camps.photoCredit", "写真：%1$@ / %2$@（Wikimedia Commons）"), author, license) }
+    static var campsNoPhoto: String { tr("camps.noPhoto", "写真はまだありません") }
+    static var campsDataSource: String { tr("camps.dataSource", "キャンプ場情報：OpenStreetMap") }
+    static func campsDistanceKm(_ km: String) -> String { String(format: tr("camps.distanceKm", "%@ km"), km) }
+    static func campsDistanceM(_ m: Int) -> String { String(format: tr("camps.distanceM", "%d m"), m) }
+    static var campsRV: String { tr("camps.rv", "オートキャンプ") }
+    static var campsDetailTitle: String { tr("camps.detailTitle", "キャンプ場") }
 }

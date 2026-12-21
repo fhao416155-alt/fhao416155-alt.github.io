@@ -2,4 +2,4 @@
 "NSCameraUsageDescription" = "旅の写真をその場で残すためにカメラを使います。";
 "NSPhotoLibraryUsageDescription" = "手帖に残す写真をライブラリから選びます。写真はこのiPhoneの中だけに保存します。";
 "NSPhotoLibraryAddUsageDescription" = "思い出のながい画像をカメラロールに保存します。";
-"NSLocationWhenInUseUsageDescription" = "写真の場所から都道府県を見つけるために、使っているあいだだけ位置情報を使います。";
+"NSLocationWhenInUseUsageDescription" = "写真の場所から都道府県を見つけたり、近くのキャンプ場をさがしたりするために、使っているあいだだけ位置情報を使います。";

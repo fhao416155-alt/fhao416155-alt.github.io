@@ -27,7 +27,11 @@ targets:
           - "*.entitlements"
           - PrivacyInfo.xcprivacy
           - Resources/SpotPhotos
+          - Resources/CampPhotos
       - path: PoranekoTabi/Resources/SpotPhotos
+        type: folder
+        buildPhase: resources
+      - path: PoranekoTabi/Resources/CampPhotos
         type: folder
         buildPhase: resources
       - path: Shared

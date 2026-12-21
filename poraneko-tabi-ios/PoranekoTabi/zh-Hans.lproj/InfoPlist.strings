@@ -2,4 +2,4 @@
 "NSCameraUsageDescription" = "用来拍摄旅途中的照片。";
 "NSPhotoLibraryUsageDescription" = "从相册选择要记入手帐的照片。照片只保存在这台 iPhone 里。";
 "NSPhotoLibraryAddUsageDescription" = "把回忆长图保存到照片图库。";
-"NSLocationWhenInUseUsageDescription" = "仅在使用期间根据照片位置识别都道府县。";
+"NSLocationWhenInUseUsageDescription" = "仅在使用期间根据照片位置识别都道府县，以及查找附近的露营地。";

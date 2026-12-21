@@ -431,3 +431,33 @@
 
 /* === Build 25: Spot Scenic Photos & Vermilion Cat Hanko === */
 "spots.hanko.stamped" = "DONE";
+
+/* T-72 campsite search */
+"camps.homeEntryTitle" = "Find campsites";
+"camps.homeEntrySub" = "Search Japan's campsites by prefecture or nearby";
+"camps.title" = "Campsites";
+"camps.tabPref" = "By prefecture";
+"camps.tabNearby" = "Nearby";
+"camps.pickPref" = "Choose a prefecture";
+"camps.searchPlaceholder" = "Search by campsite name";
+"camps.count" = "%d campsites";
+"camps.none" = "No campsites found";
+"camps.changePref" = "Change prefecture";
+"camps.locating" = "Finding your location…";
+"camps.denied" = "Location access is off. Allow it in Settings, or search by prefecture.";
+"camps.failed" = "Couldn't get your location. Try again later or search by prefecture.";
+"camps.openSettings" = "Open Settings";
+"camps.retry" = "Try again";
+"camps.book" = "Book";
+"camps.website" = "Website";
+"camps.phone" = "Phone";
+"camps.map" = "View on map";
+"camps.bookOwnSite" = "Opens the campsite's website. Booking happens on their site.";
+"camps.bookSearch" = "No website is listed, so a web search opens. Look for the booking page there.";
+"camps.photoCredit" = "Photo: %1$@ / %2$@ (Wikimedia Commons)";
+"camps.noPhoto" = "No photo yet";
+"camps.dataSource" = "Campsite data from OpenStreetMap (© OpenStreetMap contributors, ODbL). Details can change, so check the campsite's site before you go.";
+"camps.distanceKm" = "%@ km";
+"camps.distanceM" = "%d m";
+"camps.rv" = "Caravan / auto camp";
+"camps.detailTitle" = "Campsite";

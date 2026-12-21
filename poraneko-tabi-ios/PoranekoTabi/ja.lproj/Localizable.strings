@@ -431,3 +431,33 @@
 
 /* === Build 25: Spot Scenic Photos & Vermilion Cat Hanko === */
 "spots.hanko.stamped" = "済";
+
+/* T-72 campsite search */
+"camps.homeEntryTitle" = "キャンプ場をさがす";
+"camps.homeEntrySub" = "県から・近くから日本のキャンプ場を検索";
+"camps.title" = "キャンプ場をさがす";
+"camps.tabPref" = "県から";
+"camps.tabNearby" = "近くから";
+"camps.pickPref" = "都道府県をえらぶ";
+"camps.searchPlaceholder" = "キャンプ場の名前で検索";
+"camps.count" = "%d か所";
+"camps.none" = "キャンプ場が見つかりませんでした";
+"camps.changePref" = "県をかえる";
+"camps.locating" = "位置を確認中…";
+"camps.denied" = "位置情報が許可されていません。設定で許可するか、「県から」でさがしてください。";
+"camps.failed" = "位置を取得できませんでした。あとでもう一度ためすか、「県から」でさがしてください。";
+"camps.openSettings" = "設定をひらく";
+"camps.retry" = "もう一度";
+"camps.book" = "予約する";
+"camps.website" = "公式サイト";
+"camps.phone" = "電話";
+"camps.map" = "地図で見る";
+"camps.bookOwnSite" = "キャンプ場のサイトを開きます。予約はそちらのサイトで行います。";
+"camps.bookSearch" = "公式サイトの登録がないため、検索結果を開きます。予約ページをさがしてください。";
+"camps.photoCredit" = "写真：%1$@ / %2$@（Wikimedia Commons）";
+"camps.noPhoto" = "写真はまだありません";
+"camps.dataSource" = "キャンプ場情報：OpenStreetMap（© OpenStreetMap contributors, ODbL）。営業状況は変わることがあるので、お出かけ前にキャンプ場のサイトでご確認ください。";
+"camps.distanceKm" = "%@ km";
+"camps.distanceM" = "%d m";
+"camps.rv" = "オートキャンプ";
+"camps.detailTitle" = "キャンプ場";

@@ -103,6 +103,17 @@ jobs:
           if-no-files-found: warn
           retention-days: 5
 
+      - name: Screenshots (campsite search UI test)
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/CampsiteScreenshotTests \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/camps.log" | grep -E "error:|failed|passed|TEST" || true
+          ls -la /tmp/poraneko-screenshots
+
       - name: Collect
         if: always()
         run: |
@@ -113,7 +124,7 @@ jobs:
             b=$(basename "$f" .mov)
             ffmpeg -y -loglevel error -i "$f" -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart "$RUNNER_TEMP/out/recordings/$b.mp4" || cp "$f" "$RUNNER_TEMP/out/recordings/"
           done
-          cp "$RUNNER_TEMP"/unit.log "$RUNNER_TEMP"/shots.log "$RUNNER_TEMP"/ticket.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
+          cp "$RUNNER_TEMP"/unit.log "$RUNNER_TEMP"/shots.log "$RUNNER_TEMP"/ticket.log "$RUNNER_TEMP"/camps.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
           cp /tmp/poraneko-screenshots/*.txt "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
           ls -laR "$RUNNER_TEMP/out"
 

@@ -431,3 +431,33 @@
 
 /* === Build 25: Spot Scenic Photos & Vermilion Cat Hanko === */
 "spots.hanko.stamped" = "已打卡";
+
+/* T-72 campsite search */
+"camps.homeEntryTitle" = "露营地查询";
+"camps.homeEntrySub" = "按县或附近找日本的露营地";
+"camps.title" = "露营地查询";
+"camps.tabPref" = "按县";
+"camps.tabNearby" = "附近";
+"camps.pickPref" = "选一个县";
+"camps.searchPlaceholder" = "搜营地名字";
+"camps.count" = "%d 个露营地";
+"camps.none" = "没有找到露营地";
+"camps.changePref" = "换个县";
+"camps.locating" = "正在定位…";
+"camps.denied" = "没有定位权限。可以在设置里打开定位，或者改用「按县」查找。";
+"camps.failed" = "定位失败，请稍后再试，或者改用「按县」查找。";
+"camps.openSettings" = "打开设置";
+"camps.retry" = "重新定位";
+"camps.book" = "去预订";
+"camps.website" = "官网";
+"camps.phone" = "电话";
+"camps.map" = "在地图上看";
+"camps.bookOwnSite" = "会打开这个营地的网站，预订在对方网站上完成。";
+"camps.bookSearch" = "这个营地没有登记官网，会打开搜索结果，请从里面找预订页面。";
+"camps.photoCredit" = "照片：%1$@ / %2$@（Wikimedia Commons）";
+"camps.noPhoto" = "暂无照片";
+"camps.dataSource" = "营地资料来自 OpenStreetMap（© OpenStreetMap contributors，ODbL）。营地可能停业或变更，出发前请在营地网站确认。";
+"camps.distanceKm" = "%@ km";
+"camps.distanceM" = "%d m";
+"camps.rv" = "汽车露营";
+"camps.detailTitle" = "露营地";

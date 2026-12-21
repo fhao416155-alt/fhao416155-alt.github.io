@@ -46,7 +46,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>旅の写真をその場で残すためにカメラを使います。</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>写真の場所から都道府県を見つけるために、使っているあいだだけ位置情報を使います。</string>
+	<string>写真の場所から都道府県を見つけたり、近くのキャンプ場をさがしたりするために、使っているあいだだけ位置情報を使います。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>思い出のながい画像をカメラロールに保存します。</string>
 	<key>NSPhotoLibraryUsageDescription</key>

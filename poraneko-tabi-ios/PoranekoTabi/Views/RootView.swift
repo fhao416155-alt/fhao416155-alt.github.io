@@ -69,6 +69,8 @@ struct RootView: View {
                     SpotStampBookView()
                 case .reportCard:
                     TravelReportCardView()
+                case .camps:
+                    CampsiteSearchView()
                 }
             }
             .environmentObject(store)

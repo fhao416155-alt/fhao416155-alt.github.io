@@ -14,6 +14,7 @@ enum HomeSheet: String, Identifiable {
     case export
     case stampBook
     case reportCard
+    case camps
     var id: String { rawValue }
 }
 
@@ -209,6 +210,7 @@ struct HomeView: View {
                         VStack(spacing: 14) {
                             quickFeatureBar
                             stampBookQuickBanner
+                            campsiteQuickBanner
                             collageCanvas
                             catGachaHomeCard
                         }
@@ -539,6 +541,71 @@ struct HomeView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("home.stampBook")
+    }
+
+    /// T-72: entry to the Japan campsite search.
+    private var campsiteQuickBanner: some View {
+        Button {
+            onOpenSheet(.camps)
+        } label: {
+            HStack(spacing: 10) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(hex: "#7CC496"), Color(hex: "#4E9F6D")],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 34, height: 34)
+                        .shadow(color: Color(hex: "#4E9F6D").opacity(0.28), radius: 4, y: 2)
+                    Image(systemName: "tent.fill")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+
+                VStack(alignment: .leading, spacing: 1.5) {
+                    Text(L10n.campsHomeEntryTitle)
+                        .font(.system(size: 13.5, weight: .heavy, design: .rounded))
+                        .foregroundStyle(paperInk)
+                        .lineLimit(1)
+                    Text(L10n.campsHomeEntrySub)
+                        .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                        .foregroundStyle(paperInkSoft)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+
+                Spacer(minLength: 4)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(accentPrimary.opacity(0.85))
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: isDark
+                                ? [paperCardBg.opacity(0.95), Color(hex: "#4E9F6D").opacity(0.16)]
+                                : [Color.white.opacity(0.96), Color(hex: "#E6F4EA").opacity(0.9)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .shadow(color: accentPrimary.opacity(0.12), radius: 6, y: 3)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(paperBorder, lineWidth: 1.2)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.camps")
     }
 
     private var collageCanvas: some View {
