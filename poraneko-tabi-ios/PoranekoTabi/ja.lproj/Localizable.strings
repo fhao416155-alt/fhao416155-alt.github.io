@@ -452,8 +452,8 @@
 "camps.website" = "公式サイト";
 "camps.phone" = "電話";
 "camps.map" = "地図で見る";
-"camps.bookOwnSite" = "キャンプ場のサイトを開きます。予約はそちらのサイトで行います。";
-"camps.bookSearch" = "公式サイトの登録がないため、検索結果を開きます。予約ページをさがしてください。";
+"camps.bookOwnSite" = "キャンプ場の予約ページを開きます。予約はそちらのサイトで行います。";
+"camps.bookSearch" = "このキャンプ場の予約ページを開きます。";
 "camps.photoCredit" = "写真：%1$@ / %2$@（Wikimedia Commons）";
 "camps.noPhoto" = "写真はまだありません";
 "camps.dataSource" = "キャンプ場情報：OpenStreetMap（© OpenStreetMap contributors, ODbL）。営業状況は変わることがあるので、お出かけ前にキャンプ場のサイトでご確認ください。";

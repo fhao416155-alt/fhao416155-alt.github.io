@@ -452,8 +452,8 @@
 "camps.website" = "官网";
 "camps.phone" = "电话";
 "camps.map" = "在地图上看";
-"camps.bookOwnSite" = "会打开这个营地的网站，预订在对方网站上完成。";
-"camps.bookSearch" = "这个营地没有登记官网，会打开搜索结果，请从里面找预订页面。";
+"camps.bookOwnSite" = "会打开这个营地的预约页，预订在对方网站上完成。";
+"camps.bookSearch" = "会打开这个营地的预约页。";
 "camps.photoCredit" = "照片：%1$@ / %2$@（Wikimedia Commons）";
 "camps.noPhoto" = "暂无照片";
 "camps.dataSource" = "营地资料来自 OpenStreetMap（© OpenStreetMap contributors，ODbL）。营地可能停业或变更，出发前请在营地网站确认。";

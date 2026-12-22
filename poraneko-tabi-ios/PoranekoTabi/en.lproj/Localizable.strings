@@ -452,8 +452,8 @@
 "camps.website" = "Website";
 "camps.phone" = "Phone";
 "camps.map" = "View on map";
-"camps.bookOwnSite" = "Opens the campsite's website. Booking happens on their site.";
-"camps.bookSearch" = "No website is listed, so a web search opens. Look for the booking page there.";
+"camps.bookOwnSite" = "Opens this campsite’s booking page. Booking happens on their site.";
+"camps.bookSearch" = "Opens this campsite’s booking page.";
 "camps.photoCredit" = "Photo: %1$@ / %2$@ (Wikimedia Commons)";
 "camps.noPhoto" = "No photo yet";
 "camps.dataSource" = "Campsite data from OpenStreetMap (© OpenStreetMap contributors, ODbL). Details can change, so check the campsite's site before you go.";

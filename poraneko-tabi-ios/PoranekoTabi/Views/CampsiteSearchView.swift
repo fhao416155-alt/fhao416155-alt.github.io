@@ -195,7 +195,7 @@ struct CampsiteSearchView: View {
                     .foregroundStyle(ink)
                     .padding(.horizontal, 4)
                 ForEach(JapanRegion.allCases) { region in
-                    let prefs = PrefectureCatalog.inRegion(region)
+                    let prefs = PrefectureCatalog.inRegion(region).filter { CampsiteCatalog.count(inPrefecture: $0.code) > 0 }
                     if !prefs.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(L10n.region(region))
@@ -223,8 +223,6 @@ struct CampsiteSearchView: View {
                                         .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(border, lineWidth: 1.1))
                                     }
                                     .buttonStyle(.plain)
-                                    .disabled(n == 0)
-                                    .opacity(n == 0 ? 0.45 : 1)
                                     .accessibilityIdentifier("camps.pref.\(pref.code)")
                                 }
                             }

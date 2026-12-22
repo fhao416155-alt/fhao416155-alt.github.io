@@ -539,8 +539,8 @@ enum L10n {
     static var campsWebsite: String { tr("camps.website", "公式サイト") }
     static var campsPhone: String { tr("camps.phone", "電話") }
     static var campsMap: String { tr("camps.map", "地図で見る") }
-    static var campsBookOwnSite: String { tr("camps.bookOwnSite", "キャンプ場のサイトを開きます。") }
-    static var campsBookSearch: String { tr("camps.bookSearch", "検索結果を開きます。") }
+    static var campsBookOwnSite: String { tr("camps.bookOwnSite", "キャンプ場の予約ページを開きます。") }
+    static var campsBookSearch: String { tr("camps.bookSearch", "キャンプ場の予約ページを開きます。") }
     static func campsPhotoCredit(_ author: String, _ license: String) -> String { String(format: tr("camps.photoCredit", "写真：%1$@ / %2$@（Wikimedia Commons）"), author, license) }
     static var campsNoPhoto: String { tr("camps.noPhoto", "写真はまだありません") }
     static var campsDataSource: String { tr("camps.dataSource", "キャンプ場情報：OpenStreetMap") }

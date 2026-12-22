@@ -74,24 +74,25 @@ final class CampsiteScreenshotTests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         wait(1.0)
 
-        // Yamanashi -> 道志の森キャンプ場 has a real photo
+        // Hokkaido -> 美笛キャンプ場 has a real photo and a verified booking page
         element("camps.changePref", in: app).tap()
         wait(1.0)
-        let yamanashi = element("camps.pref.JP-19", in: app)
-        for _ in 0..<6 where !(yamanashi.exists && yamanashi.isHittable) {
+        let hokkaido = element("camps.pref.JP-01", in: app)
+        for _ in 0..<6 where !(hokkaido.exists && hokkaido.isHittable) {
             app.swipeUp()
             wait(0.6)
         }
-        yamanashi.tap()
+        XCTAssertTrue(hokkaido.exists, "Hokkaido chip missing")
+        hokkaido.tap()
         XCTAssertTrue(element("camps.list.pref", in: app).waitForExistence(timeout: 10))
         wait(1.0)
-        if full { shot("camp_\(tag)_06_list_yamanashi") }
-        let photoRow = element("camps.row.n5603023887", in: app)
-        for _ in 0..<12 where !(photoRow.exists && photoRow.isHittable) {
+        if full { shot("camp_\(tag)_06_list_hokkaido") }
+        let photoRow = element("camps.row.n3704130670", in: app)
+        for _ in 0..<20 where !(photoRow.exists && photoRow.isHittable) {
             app.swipeUp()
             wait(0.6)
         }
-        XCTAssertTrue(photoRow.exists, "Doshi no Mori row missing")
+        XCTAssertTrue(photoRow.exists, "Bibai Midori / Midori camp row missing")
         shot("camp_\(tag)_06b_list_with_photo")
         photoRow.tap()
         XCTAssertTrue(element("screen.campDetail", in: app).waitForExistence(timeout: 10))
@@ -179,14 +180,14 @@ final class CampsiteScreenshotTests: XCTestCase {
             tokyo2.tap()
             XCTAssertTrue(element("camps.list.pref", in: fresh).waitForExistence(timeout: 10))
             wait(1.2)
-            // 若洲キャンプ場 (Koto) lists its official site, so Book opens that page.
-            let wakasu = element("camps.row.w306251564", in: fresh)
-            for _ in 0..<12 where !(wakasu.exists && wakasu.isHittable) {
+            // 山田大橋キャンプ場 (now 3rdプレイスあきる野) — Book opens its nap-camp booking page.
+            let yamada = element("camps.row.n2327838891", in: fresh)
+            for _ in 0..<12 where !(yamada.exists && yamada.isHittable) {
                 fresh.swipeUp()
                 wait(0.6)
             }
-            XCTAssertTrue(wakasu.exists, "Wakasu row missing")
-            wakasu.tap()
+            XCTAssertTrue(yamada.exists, "Yamada Ohashi / 3rd Place row missing")
+            yamada.tap()
             XCTAssertTrue(element("screen.campDetail", in: fresh).waitForExistence(timeout: 10))
             wait(1.2)
             shot("camp_\(tag)_09_detail_before_book")

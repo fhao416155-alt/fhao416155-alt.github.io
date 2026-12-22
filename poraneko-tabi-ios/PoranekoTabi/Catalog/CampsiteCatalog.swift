@@ -12,6 +12,8 @@ struct Campsite: Identifiable, Hashable, Decodable {
     let lat: Double
     let lon: Double
     let web: String?
+    /// Confirmed online booking page for this campsite (never invented).
+    let book: String?
     let phone: String?
     /// Municipality from OSM admin boundaries (admin_level 7, plus ward for designated cities).
     let city: String?
@@ -44,16 +46,18 @@ struct Campsite: Identifiable, Hashable, Decodable {
         return url
     }
 
-    /// Booking is a link-out only: the campsite's own site when OSM lists one,
-    /// otherwise a Google search for this campsite's reservation page.
-    var bookingURL: URL {
-        if let websiteURL { return websiteURL }
-        var comps = URLComponents(string: "https://www.google.com/search")!
-        comps.queryItems = [URLQueryItem(name: "q", value: "\(name) 予約")]
-        return comps.url!
+    /// Online booking page when verified; otherwise the official site.
+    /// Remaining camps always have a real site — never open a Google search.
+    var bookingPageURL: URL? {
+        if let book, let url = URL(string: book), url.scheme?.hasPrefix("http") == true { return url }
+        return websiteURL
     }
 
-    var bookingGoesToOwnSite: Bool { websiteURL != nil }
+    var bookingURL: URL {
+        bookingPageURL ?? websiteURL!
+    }
+
+    var bookingGoesToOwnSite: Bool { true }
 
     var appleMapsURL: URL? {
         var comps = URLComponents(string: "https://maps.apple.com/")
