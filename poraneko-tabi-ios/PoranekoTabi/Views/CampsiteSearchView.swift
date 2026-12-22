@@ -454,7 +454,9 @@ struct CampsiteDetailView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     photoCard
                     infoCard
-                    bookingCard
+                    if camp.hasBookingPage {
+                        bookingCard
+                    }
                     Text(L10n.campsDataSource)
                         .font(.system(size: 10.5, weight: .medium, design: .rounded))
                         .foregroundStyle(inkSoft)
@@ -595,7 +597,7 @@ struct CampsiteDetailView: View {
     private var bookingCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Button {
-                openURL(camp.bookingURL)
+                if let url = camp.bookingPageURL { openURL(url) }
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "tent.fill")

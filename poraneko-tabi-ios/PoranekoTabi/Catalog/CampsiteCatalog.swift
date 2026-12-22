@@ -46,16 +46,14 @@ struct Campsite: Identifiable, Hashable, Decodable {
         return url
     }
 
-    /// Online booking page when verified; otherwise the official site.
-    /// Remaining camps always have a real site — never open a Google search.
+    /// Verified online booking page only. Never falls back to the official site:
+    /// camps without a verified booking page do not show the Book button.
     var bookingPageURL: URL? {
-        if let book, let url = URL(string: book), url.scheme?.hasPrefix("http") == true { return url }
-        return websiteURL
+        guard let book, let url = URL(string: book), url.scheme?.hasPrefix("http") == true else { return nil }
+        return url
     }
 
-    var bookingURL: URL {
-        bookingPageURL ?? websiteURL!
-    }
+    var hasBookingPage: Bool { bookingPageURL != nil }
 
     var bookingGoesToOwnSite: Bool { true }
 
