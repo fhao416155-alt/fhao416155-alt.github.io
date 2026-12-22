@@ -1,6 +1,6 @@
 {
   "source": "OpenStreetMap (Geofabrik japan-261220 extract, data © OpenStreetMap contributors, ODbL); supplemented with verified official websites and booking pages (camp-map.jp used only as a discovery index)",
-  "count": 4478,
+  "count": 4441,
   "camps": [
     {
       "id": "n9161918424",
@@ -6697,7 +6697,7 @@
       "lon": 140.7200115,
       "city": "虻田郡倶知安町",
       "cityEN": "Kutchan",
-      "web": "https://hb.afl.rakuten.co.jp/hgc/29f8f54b.50a3fa74.29f8f54c.3aa69172/_RTshort10000000?pc=https%3A%2F%2Ftravel.rakuten.co.jp%2FHOTEL%2F140973%2F140973.html%3Fcid%3Dtr_af_1632&mb=https%3A%2F%2Ftravel.rakuten.co.jp%2FHOTEL%2F140973%2F140973.html%3Fcid%3Dtr_af_1632&link_type=short&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJzaG9ydCJ9&scid=su_12828&surlid=12828&surldt=20260608150651"
+      "web": "https://travel.rakuten.co.jp/HOTEL/140973/140973.html?cid=tr_af_1632"
     },
     {
       "id": "cm20",
@@ -8018,16 +8018,6 @@
       "city": "仙台市青葉区",
       "cityEN": "Sendai",
       "web": "http://drone-camp-nikkawa.com/"
-    },
-    {
-      "id": "cm5271",
-      "name": "RVパーク鳥の海ベース",
-      "pref": "JP-04",
-      "lat": 38.0375075,
-      "lon": 140.918213,
-      "city": "亘理郡亘理町",
-      "cityEN": "Kouri",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1316"
     },
     {
       "id": "cm5339",
@@ -10032,16 +10022,6 @@
       "web": "http://kamiogawa.com/"
     },
     {
-      "id": "cm6730",
-      "name": "風の庭アートの森キャンプベース",
-      "pref": "JP-07",
-      "lat": 37.603956,
-      "lon": 140.4251394,
-      "city": "二本松市",
-      "cityEN": "Nihonmatsu",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1800"
-    },
-    {
       "id": "cm6553",
       "name": "志田浜フォレスト（レイクサイド磐光）",
       "pref": "JP-07",
@@ -10793,16 +10773,6 @@
       "web": "https://excamp.jp/land/1521"
     },
     {
-      "id": "cm4670",
-      "name": "ファームリゾート",
-      "pref": "JP-08",
-      "lat": 36.1403354,
-      "lon": 140.5833945,
-      "city": "鉾田市",
-      "cityEN": "Hokota",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1594"
-    },
-    {
       "id": "cm4590",
       "name": "OKUKUJI BASE CAMP",
       "pref": "JP-08",
@@ -10871,16 +10841,6 @@
       "city": "ひたちなか市",
       "cityEN": "Hitachinaka",
       "web": "https://www.nap-camp.com/ibaraki/15976"
-    },
-    {
-      "id": "cm4733",
-      "name": "旧洗心館キャンプ場",
-      "pref": "JP-08",
-      "lat": 36.3180413,
-      "lon": 140.205982,
-      "city": "笠間市",
-      "cityEN": "Kasama",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1419"
     },
     {
       "id": "cm4613",
@@ -11272,16 +11232,6 @@
       "city": "かすみがうら市",
       "cityEN": "Kasumigaura",
       "web": "https://kdmpark.jp/"
-    },
-    {
-      "id": "cm6686",
-      "name": "霞ヶ浦湖畔キャンプ",
-      "pref": "JP-08",
-      "lat": 36.001905,
-      "lon": 140.3717032,
-      "city": "稲敷郡美浦村",
-      "cityEN": "Mihoro",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1715"
     },
     {
       "id": "cm6561",
@@ -12342,16 +12292,6 @@
       "city": "塩谷郡塩谷町",
       "cityEN": "Shioya",
       "web": "https://www.kimijimaforestry.com/"
-    },
-    {
-      "id": "cm4474",
-      "name": "蛍の里かぬまピッコロキャンプ場",
-      "pref": "JP-09",
-      "lat": 36.5258956,
-      "lon": 139.7153539,
-      "city": "鹿沼市",
-      "cityEN": "Kanuma",
-      "web": "https://camp.travel.rakuten.co.jp/properties/215"
     },
     {
       "id": "cm4597",
@@ -13682,16 +13622,6 @@
       "city": "吾妻郡長野原町",
       "cityEN": "Naganohara",
       "web": "https://kitakaru.studio3o2.jp/"
-    },
-    {
-      "id": "cm4026",
-      "name": "プライベートキャンプ場 ひなの森",
-      "pref": "JP-10",
-      "lat": 36.4956216,
-      "lon": 138.5715649,
-      "city": "吾妻郡嬬恋村",
-      "cityEN": "Tsumagoi",
-      "web": "https://camp.travel.rakuten.co.jp/properties/487"
     },
     {
       "id": "cm4014",
@@ -15134,16 +15064,6 @@
       "web": "https://glamping-thermae-yu.jp/"
     },
     {
-      "id": "cm4609",
-      "name": "yellow CAMPING",
-      "pref": "JP-11",
-      "lat": 36.1613634,
-      "lon": 139.0987254,
-      "city": "本庄市",
-      "cityEN": "Honjou",
-      "web": "https://camp.travel.rakuten.co.jp/properties/335"
-    },
-    {
       "id": "cm4679",
       "name": "秩父定峰清流キャンプ場",
       "pref": "JP-11",
@@ -16544,16 +16464,6 @@
       "web": "https://www.basecamp.style/"
     },
     {
-      "id": "cm4086",
-      "name": "海土里～umidori～",
-      "pref": "JP-12",
-      "lat": 34.9194172,
-      "lon": 139.8723576,
-      "city": "南房総市",
-      "cityEN": "Minamiboso",
-      "web": "https://camp.travel.rakuten.co.jp/properties/19"
-    },
-    {
       "id": "cm4511",
       "name": "CampsiteTORAMI",
       "pref": "JP-12",
@@ -17674,16 +17584,6 @@
       "web": "https://www.riversidelodgejp.com/"
     },
     {
-      "id": "cm6436",
-      "name": "AQUA WHALE君ヶ浜 ＆ DOG WHISKER",
-      "pref": "JP-12",
-      "lat": 35.7089758,
-      "lon": 140.8649975,
-      "city": "銚子市",
-      "cityEN": "Choushi",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1002"
-    },
-    {
       "id": "cm6490",
       "name": "木のおうち こんた",
       "pref": "JP-12",
@@ -17802,16 +17702,6 @@
       "city": "君津市",
       "cityEN": "Kimitsu",
       "web": "https://www.kingdom-glamping.com/"
-    },
-    {
-      "id": "cm6515",
-      "name": "海土里hutte（ウミドリヒュッテ）",
-      "pref": "JP-12",
-      "lat": 34.9192138,
-      "lon": 139.8727928,
-      "city": "南房総市",
-      "cityEN": "Minamiboso",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1044"
     },
     {
       "id": "cm6639",
@@ -17982,7 +17872,7 @@
       "lon": 139.9169743,
       "city": "富津市",
       "cityEN": "Futtsu",
-      "web": "https://hb.afl.rakuten.co.jp/hgc/32972793.e68c70a3.32972794.5dc37d34/_RTshort10000000?pc=https%3A%2F%2Ftravel.rakuten.co.jp%2FHOTEL%2F198018%2F198018.html%3Fcid%3Dtr_af_1632&mb=https%3A%2F%2Ftravel.rakuten.co.jp%2FHOTEL%2F198018%2F198018.html%3Fcid%3Dtr_af_1632&link_type=short&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJzaG9ydCJ9&scid=su_12828&surlid=12828&surldt=20260306111824"
+      "web": "https://travel.rakuten.co.jp/HOTEL/198018/198018.html?cid=tr_af_1632"
     },
     {
       "id": "cm6765",
@@ -17993,16 +17883,6 @@
       "city": "市原市",
       "cityEN": "Ichihara",
       "web": "https://www.sotoverse.net/"
-    },
-    {
-      "id": "cm6792",
-      "name": "TSURUMAI CAMP PARK（ツルマイ キャンプ パーク）",
-      "pref": "JP-12",
-      "lat": 35.3777962,
-      "lon": 140.1860051,
-      "city": "市原市",
-      "cityEN": "Ichihara",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1876"
     },
     {
       "id": "cm1132",
@@ -18605,16 +18485,6 @@
       "web": "https://woodlandbothy.jp/bothy/"
     },
     {
-      "id": "cm5932",
-      "name": "Grow Garden Toriyama",
-      "pref": "JP-13",
-      "lat": 35.7570038,
-      "lon": 139.4199363,
-      "city": "東大和市",
-      "cityEN": "Higashiyamato",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1595"
-    },
-    {
       "id": "cm6009",
       "name": "TONAKA",
       "pref": "JP-13",
@@ -18623,16 +18493,6 @@
       "city": "西多摩郡檜原村",
       "cityEN": "Hibara",
       "web": "https://tonaka.tokyo/"
-    },
-    {
-      "id": "cm6620",
-      "name": "錦江閣リバーサイドバーベキュー＆テントサウナ",
-      "pref": "JP-13",
-      "lat": 35.7268196,
-      "lon": 139.2338045,
-      "city": "あきる野市",
-      "cityEN": "Akiruno",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1636"
     },
     {
       "id": "cm6542",
@@ -18893,6 +18753,17 @@
       "city": "西多摩郡檜原村",
       "cityEN": "Hibara",
       "web": "https://theater1.tokyo/"
+    },
+    {
+      "id": "cm4103",
+      "name": "FUREAI GLAMPING&BBQ",
+      "pref": "JP-13",
+      "lat": 35.7425273,
+      "lon": 139.1304324,
+      "city": "西多摩郡檜原村",
+      "cityEN": "Hibara",
+      "web": "https://fureaihiroba.tokyo/",
+      "book": "https://reserve.489ban.net/client/fureaihiroba-tokyo/0/plan/"
     },
     {
       "id": "cm3411",
@@ -21437,16 +21308,6 @@
       "web": "http://www.goshikiyama.com/camp/index.html"
     },
     {
-      "id": "cm5551",
-      "name": "越前渚オートキャンプ場",
-      "pref": "JP-18",
-      "lat": 36.0663147,
-      "lon": 136.0200761,
-      "city": "福井市",
-      "cityEN": "Fukui",
-      "web": "https://page.line.me/437sskfg?openQrModal=true"
-    },
-    {
       "id": "cm5479",
       "name": "CAMPINGSPACE 星空（キャンピングスペース星空）",
       "pref": "JP-18",
@@ -23158,16 +23019,6 @@
       "web": "https://www.nap-camp.com/yamanashi/15016"
     },
     {
-      "id": "cm5000",
-      "name": "猿橋リバーサイドベースキャンプ場",
-      "pref": "JP-19",
-      "lat": 35.6151185,
-      "lon": 138.9753016,
-      "city": "大月市",
-      "cityEN": "Ootsuki",
-      "web": "https://camp.travel.rakuten.co.jp/properties/450"
-    },
-    {
       "id": "cm5501",
       "name": "THE BOON",
       "pref": "JP-19",
@@ -23955,7 +23806,7 @@
       "lon": 138.8502882,
       "city": "南都留郡山中湖村",
       "cityEN": "Yamanakako",
-      "web": "https://hb.afl.rakuten.co.jp/hgc/29f8f54b.50a3fa74.29f8f54c.3aa69172/_RTshort10000000?pc=https%3A%2F%2Ftravel.rakuten.co.jp%2FHOTEL%2F196253%2F196253.html%3Fcid%3Dtr_af_1632&mb=https%3A%2F%2Ftravel.rakuten.co.jp%2FHOTEL%2F196253%2F196253.html%3Fcid%3Dtr_af_1632&link_type=short&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJzaG9ydCJ9&scid=su_12828&surlid=12828&surldt=20250722123157"
+      "web": "https://travel.rakuten.co.jp/HOTEL/196253/196253.html?cid=tr_af_1632"
     },
     {
       "id": "cm709",
@@ -25780,16 +25631,6 @@
       "web": "https://kurohime-kogen.co.jp/winter/"
     },
     {
-      "id": "cm5266",
-      "name": "ランテラス信濃大町キャンプ場",
-      "pref": "JP-20",
-      "lat": 36.5350309,
-      "lon": 137.8177329,
-      "city": "大町",
-      "cityEN": "Dai",
-      "web": "https://camp.travel.rakuten.co.jp/properties/386"
-    },
-    {
       "id": "cm5274",
       "name": "ペンションマドンナ 　ペットとキャンプ",
       "pref": "JP-20",
@@ -27570,16 +27411,6 @@
       "web": "https://www.onelifegarden.jp/"
     },
     {
-      "id": "cm6252",
-      "name": "s-craft camp",
-      "pref": "JP-21",
-      "lat": 35.4785056,
-      "lon": 137.3679382,
-      "city": "恵那市",
-      "cityEN": "Ena",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1321"
-    },
-    {
       "id": "cm6455",
       "name": "金原里山キャンプ村",
       "pref": "JP-21",
@@ -27778,6 +27609,16 @@
       "city": "郡上市",
       "cityEN": "Gujo",
       "web": "https://agurinooka.com/"
+    },
+    {
+      "id": "cm6531",
+      "name": "WAT RESORT いぬとサウナ BBQ&リゾート ヴィラ 高山",
+      "pref": "JP-21",
+      "lat": 36.1409407,
+      "lon": 137.2894537,
+      "city": "高山市",
+      "cityEN": "Takayama",
+      "web": "https://wr-dogpark.watgroup.co.jp/"
     },
     {
       "id": "cm802",
@@ -29350,16 +29191,6 @@
       "web": "https://id-village.jp/granvillage/"
     },
     {
-      "id": "cm5642",
-      "name": "Forest Camp 南伊豆",
-      "pref": "JP-22",
-      "lat": 34.6377112,
-      "lon": 138.8669622,
-      "city": "賀茂郡南伊豆町",
-      "cityEN": "Minamiizu",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1495"
-    },
-    {
       "id": "cm5667",
       "name": "大川オートキャンプ場",
       "pref": "JP-22",
@@ -29688,16 +29519,6 @@
       "city": "浜松市北区",
       "cityEN": "Hamamatsu",
       "web": "https://lenritoishinoie.com/"
-    },
-    {
-      "id": "cm6410",
-      "name": "ベースキャンプ湯河原",
-      "pref": "JP-22",
-      "lat": 35.1431772,
-      "lon": 139.0627829,
-      "city": "熱海市",
-      "cityEN": "Atami",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1005"
     },
     {
       "id": "cm6656",
@@ -31083,16 +30904,6 @@
       "web": "https://kizuna.town.tamaki.mie.jp/chosei/shisetu/mizubenogakko.html"
     },
     {
-      "id": "cm6343",
-      "name": "星畑キャンプ場",
-      "pref": "JP-24",
-      "lat": 34.2977644,
-      "lon": 136.3885389,
-      "city": "度会郡大紀町",
-      "cityEN": "Taiki",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1375"
-    },
-    {
       "id": "cm6249",
       "name": "キャンプサイトかわせみ",
       "pref": "JP-24",
@@ -31321,16 +31132,6 @@
       "city": "長浜市",
       "cityEN": "Nagahama",
       "web": "https://www.okubiwako-camp.com/"
-    },
-    {
-      "id": "cm871",
-      "name": "葛川森林キャンプ村",
-      "pref": "JP-25",
-      "lat": 35.2510789,
-      "lon": 135.8672628,
-      "city": "大津市",
-      "cityEN": "Otsu",
-      "web": "https://accounts.google.com/v3/signin/identifier?continue=https://sites.google.com/site/1504camping/&followup=https://sites.google.com/site/1504camping/&osid=1&passive=1209600&service=wise&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S371099751:1797938233413860"
     },
     {
       "id": "cm853",
@@ -31973,16 +31774,6 @@
       "web": "https://takibi-labo.com/"
     },
     {
-      "id": "cm6570",
-      "name": "メタセコイヤ並木の見えるキャンプ場",
-      "pref": "JP-25",
-      "lat": 35.4895401,
-      "lon": 136.0388235,
-      "city": "高島市",
-      "cityEN": "Takashima",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1598"
-    },
-    {
       "id": "cm6376",
       "name": "じゅらくの里キャンプ場",
       "pref": "JP-25",
@@ -32581,16 +32372,6 @@
       "city": "南丹市",
       "cityEN": "Nantan",
       "web": "https://miyamaoono.com/center/T7l64"
-    },
-    {
-      "id": "cm6614",
-      "name": "クルビ村キャンプ場",
-      "pref": "JP-26",
-      "lat": 35.017523,
-      "lon": 135.4110706,
-      "city": "亀岡市",
-      "cityEN": "Kameoka",
-      "book": "https://www.instagram.com/kurubimuracamp/"
     },
     {
       "id": "cm6509",
@@ -34133,6 +33914,16 @@
       "web": "https://lienminato.com/"
     },
     {
+      "id": "cm6360",
+      "name": "GLAMPING ＆ BBQ VILLAGE 焚き火テラス",
+      "pref": "JP-28",
+      "lat": 34.9281519,
+      "lon": 135.3021421,
+      "city": "三田市",
+      "cityEN": "Sanda",
+      "web": "https://takibiglamping-hyogo.com/"
+    },
+    {
       "id": "cm1711",
       "name": "オートキャンプとちお",
       "pref": "JP-29",
@@ -34551,16 +34342,6 @@
       "city": "宇陀市",
       "cityEN": "Uda",
       "web": "https://cauna.jp/"
-    },
-    {
-      "id": "cm6483",
-      "name": "OIWAKE PARK",
-      "pref": "JP-29",
-      "lat": 34.6685191,
-      "lon": 135.7434172,
-      "city": "奈良市",
-      "cityEN": "Nara",
-      "web": "https://page.line.me/184ofqas"
     },
     {
       "id": "cm6497",
@@ -35264,16 +35045,6 @@
       "web": "https://www.nap-camp.com/wakayama/16093"
     },
     {
-      "id": "cm5837",
-      "name": "リバーサイド新城キャンプ場",
-      "pref": "JP-30",
-      "lat": 34.2027424,
-      "lon": 135.5125457,
-      "city": "伊都郡かつらぎ町",
-      "cityEN": "Katsuragi",
-      "web": "https://camp.travel.rakuten.co.jp/properties/459"
-    },
-    {
       "id": "cm5824",
       "name": "W.A.S. River side nature terrace（ワズ）",
       "pref": "JP-30",
@@ -35403,16 +35174,6 @@
       "city": "東牟婁郡古座川町",
       "cityEN": "Kozagawa",
       "web": "https://kureasobi.jp/"
-    },
-    {
-      "id": "cm6523",
-      "name": "リバーサイドテラス安川",
-      "pref": "JP-30",
-      "lat": 33.7494833,
-      "lon": 135.6094794,
-      "city": "田辺市",
-      "cityEN": "Tanabe",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1428"
     },
     {
       "id": "cm6178",
@@ -36215,16 +35976,6 @@
       "web": "https://ohata.jp/manyou/index.html"
     },
     {
-      "id": "cm6336",
-      "name": "美保関キャンプサイト（美保関 風ケ浦キャンプ場）",
-      "pref": "JP-32",
-      "lat": 35.5573911,
-      "lon": 133.2863682,
-      "city": "松江市",
-      "cityEN": "Matsue",
-      "web": "https://camp.travel.rakuten.co.jp/properties/144"
-    },
-    {
       "id": "cm1269",
       "name": "大佐山オートキャンプ場",
       "pref": "JP-33",
@@ -36823,16 +36574,6 @@
       "city": "津山市",
       "cityEN": "Tsuyama",
       "web": "https://www.tvt.ne.jp/~komorebi/"
-    },
-    {
-      "id": "cm6396",
-      "name": "ファーマーズハウス かけはた広場",
-      "pref": "JP-33",
-      "lat": 34.8009063,
-      "lon": 133.8038903,
-      "city": "岡山市北区",
-      "cityEN": "Okayama",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1412"
     },
     {
       "id": "cm5845",
@@ -38215,16 +37956,6 @@
       "web": "https://r.goope.jp/yoshimionsen/free/camp"
     },
     {
-      "id": "cm6658",
-      "name": "NGS野営場",
-      "pref": "JP-35",
-      "lat": 34.3369347,
-      "lon": 131.0231261,
-      "city": "長門市",
-      "cityEN": "Nagato",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1674"
-    },
-    {
       "id": "cm5890",
       "name": "せせらぎ・豊鹿里パーク",
       "pref": "JP-35",
@@ -38823,16 +38554,6 @@
       "city": "東かがわ市",
       "cityEN": "Higashi-Kagawa",
       "web": "https://hksz.or.jp/pages/75"
-    },
-    {
-      "id": "cm6485",
-      "name": "小豆島プライベートキャンプサイト",
-      "pref": "JP-37",
-      "lat": 34.4953411,
-      "lon": 134.2610228,
-      "city": "小豆郡小豆島町",
-      "cityEN": "Shouzushima",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1523"
     },
     {
       "id": "cm1948",
@@ -40605,16 +40326,6 @@
       "web": "http://www.city.kanzaki.saga.jp/main/462.html"
     },
     {
-      "id": "cm6582",
-      "name": "ナチュラルミスティック (natural mystic)",
-      "pref": "JP-40",
-      "lat": 33.4974833,
-      "lon": 130.1053258,
-      "city": "糸島市",
-      "cityEN": "Itoshima",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1553"
-    },
-    {
       "id": "cm6469",
       "name": "吉井百年公園 グランピングリゾート マルッテラ",
       "pref": "JP-40",
@@ -40813,16 +40524,6 @@
       "city": "佐賀市",
       "cityEN": "Saga",
       "web": "https://mitsusekogen.camp/"
-    },
-    {
-      "id": "cm6177",
-      "name": "フィールドリゾートみつせ高原",
-      "pref": "JP-41",
-      "lat": 33.4157716,
-      "lon": 130.3052851,
-      "city": "佐賀市",
-      "cityEN": "Saga",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1247"
     },
     {
       "id": "cm1444",
@@ -42189,16 +41890,6 @@
       "web": "https://fox-minamiaso.space/"
     },
     {
-      "id": "cm6444",
-      "name": "遊・You・くぎのキャンプ村",
-      "pref": "JP-43",
-      "lat": 32.8167458,
-      "lon": 131.0286436,
-      "city": "阿蘇郡南阿蘇村",
-      "cityEN": "Minamiaso",
-      "web": "https://camp.travel.rakuten.co.jp/properties/803"
-    },
-    {
       "id": "cm1399",
       "name": "長崎鼻ビーチリゾート",
       "pref": "JP-44",
@@ -42770,16 +42461,6 @@
       "city": "由布市",
       "cityEN": "Yuu",
       "web": "https://www.shiitakecamp.com/"
-    },
-    {
-      "id": "cm6140",
-      "name": "秘湯ながの湯 キャンプ場",
-      "pref": "JP-44",
-      "lat": 33.0607462,
-      "lon": 131.356822,
-      "city": "竹田市",
-      "cityEN": "Taketa",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1191"
     },
     {
       "id": "cm6679",
@@ -43884,16 +43565,6 @@
       "web": "https://www.pv-woodwood.com/"
     },
     {
-      "id": "cm3853",
-      "name": "津代キャンプ場",
-      "pref": "JP-46",
-      "lat": 31.2750419,
-      "lon": 131.105661,
-      "city": "肝属郡肝付町",
-      "cityEN": "Kimotsuki",
-      "web": "https://www.youtube.com/watch?v=Ah780DvCRVM&feature=youtu.be"
-    },
-    {
       "id": "cm3889",
       "name": "神野 山の学校キャンプ場",
       "pref": "JP-46",
@@ -44294,16 +43965,6 @@
       "web": "https://www.ytabi.jp/spot/detail.jsp?id__=352"
     },
     {
-      "id": "cm2865",
-      "name": "渡嘉敷村青少年旅行村",
-      "pref": "JP-47",
-      "lat": 26.171054,
-      "lon": 127.344732,
-      "city": "島尻郡渡嘉敷村",
-      "cityEN": "Tokashiki",
-      "web": "https://camp.travel.rakuten.co.jp/properties/196"
-    },
-    {
       "id": "cm3953",
       "name": "クルクマキャンプサイト",
       "pref": "JP-47",
@@ -44312,16 +43973,6 @@
       "city": "南城市",
       "cityEN": "Nanjō",
       "web": "https://peraichi.com/landing_pages/view/curcamp/"
-    },
-    {
-      "id": "cm4261",
-      "name": "ハーフグランピング星音",
-      "pref": "JP-47",
-      "lat": 26.6666633,
-      "lon": 127.9824712,
-      "city": "国頭郡今帰仁村",
-      "cityEN": "Nakijin",
-      "web": "https://accounts.google.com/v3/signin/identifier?continue=https://sites.google.com/site/hghoshioto/home&followup=https://sites.google.com/site/hghoshioto/home&osid=1&passive=1209600&service=wise&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S604984406:1797938659621245"
     },
     {
       "id": "cm4793",
@@ -44511,7 +44162,7 @@
       "lon": 125.3221188,
       "city": "宮古島市",
       "cityEN": "Miyakoshima",
-      "web": "https://hb.afl.rakuten.co.jp/hgc/29f8f54b.50a3fa74.29f8f54c.3aa69172/_RTshort10000000?pc=https%3A%2F%2Ftravel.rakuten.co.jp%2FHOTEL%2F147817%2F147817.html%3Fcid%3Dtr_af_1632&mb=https%3A%2F%2Ftravel.rakuten.co.jp%2FHOTEL%2F147817%2F147817.html%3Fcid%3Dtr_af_1632&link_type=short&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJzaG9ydCJ9&scid=su_12828&surlid=12828&surldt=20230812130543"
+      "web": "https://travel.rakuten.co.jp/HOTEL/147817/147817.html?cid=tr_af_1632"
     },
     {
       "id": "cm5410",
@@ -44562,26 +44213,6 @@
       "city": "国頭郡国頭村",
       "cityEN": "Kunigami",
       "web": "https://www.kunigami-forest-park.org/"
-    },
-    {
-      "id": "cm6547",
-      "name": "PARADISE",
-      "pref": "JP-47",
-      "lat": 26.3843448,
-      "lon": 127.8739962,
-      "city": "うるま市",
-      "cityEN": "Uruma",
-      "web": "https://camp.travel.rakuten.co.jp/properties/1549"
-    },
-    {
-      "id": "cm5877",
-      "name": "沖縄BBQビアガーデン＆キャンプ場",
-      "pref": "JP-47",
-      "lat": 26.6695545,
-      "lon": 127.9828045,
-      "city": "国頭郡今帰仁村",
-      "cityEN": "Nakijin",
-      "web": "https://hb.afl.rakuten.co.jp/hgc/29f8f54b.50a3fa74.29f8f54c.3aa69172/_RTshort10000000?pc=https%3A%2F%2Ftravel.rakuten.co.jp%2FHOTEL%2F168380%2F168380.html%3Fcid%3Dtr_af_1632&mb=https%3A%2F%2Ftravel.rakuten.co.jp%2FHOTEL%2F168380%2F168380.html%3Fcid%3Dtr_af_1632&link_type=short&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJzaG9ydCJ9&scid=su_12828&surlid=12828&surldt=20231008131750"
     },
     {
       "id": "cm5879",
