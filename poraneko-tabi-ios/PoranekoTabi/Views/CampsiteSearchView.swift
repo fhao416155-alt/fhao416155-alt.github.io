@@ -270,7 +270,7 @@ struct CampsiteSearchView: View {
         }
     }
 
-    /// Nearby tab: big zoomable illustrated map with every campsite marked (clusters when zoomed out).
+    /// Nearby tab: Apple Maps (MapKit) with every campsite marked (clusters when zoomed out).
     private var nearbyMap: some View {
         CampsiteMapView(
             userLocation: locator.state == .located ? locator.location : nil,

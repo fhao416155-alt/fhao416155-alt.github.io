@@ -106,14 +106,14 @@ final class CampsiteScreenshotTests: XCTestCase {
             wait(1.0)
         }
 
-        // Nearby map (demo location = Osaka)
+        // Nearby map (demo location = Osaka) — wait for Apple Maps tiles to paint
         element("camps.mode.nearby", in: app).tap()
-        wait(2.5)
+        wait(6.0)
         shot("camp_\(tag)_08_nearby_map")
         let locate = element("camps.map.myLocation", in: app)
         if locate.waitForExistence(timeout: 5) {
             locate.tap()
-            wait(1.5)
+            wait(4.0)
             shot("camp_\(tag)_08a_map_my_location")
         }
 
@@ -122,9 +122,9 @@ final class CampsiteScreenshotTests: XCTestCase {
             if zoomIn.waitForExistence(timeout: 5) {
                 for _ in 0..<5 {
                     zoomIn.tap()
-                    wait(0.6)
+                    wait(0.8)
                 }
-                wait(1.0)
+                wait(4.0)
                 shot("camp_\(tag)_08b_map_zoomed")
             }
         }
