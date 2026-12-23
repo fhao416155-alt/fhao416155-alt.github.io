@@ -110,23 +110,21 @@ final class CampsiteScreenshotTests: XCTestCase {
         element("camps.mode.nearby", in: app).tap()
         wait(6.0)
         shot("camp_\(tag)_08_nearby_map")
-        let locate = element("camps.map.myLocation", in: app)
-        if locate.waitForExistence(timeout: 5) {
-            locate.tap()
-            wait(4.0)
-            shot("camp_\(tag)_08a_map_my_location")
-        }
+        // MapKit keeps the app from reporting idle, so element taps can hang for minutes.
+        // Tap the overlay buttons by screen position instead (iPhone 16, 393x852 pt).
+        let locate = app.coordinate(withNormalizedOffset: CGVector(dx: 352.0 / 393.0, dy: 777.0 / 852.0))
+        locate.tap()
+        wait(6.0)
+        shot("camp_\(tag)_08a_map_my_location")
 
         if full {
-            let zoomIn = element("camps.map.zoomIn", in: app)
-            if zoomIn.waitForExistence(timeout: 5) {
-                for _ in 0..<5 {
-                    zoomIn.tap()
-                    wait(0.8)
-                }
-                wait(4.0)
-                shot("camp_\(tag)_08b_map_zoomed")
+            let zoomIn = app.coordinate(withNormalizedOffset: CGVector(dx: 352.0 / 393.0, dy: 685.0 / 852.0))
+            for _ in 0..<5 {
+                zoomIn.tap()
+                wait(1.2)
             }
+            wait(6.0)
+            shot("camp_\(tag)_08b_map_zoomed")
         }
     }
 
