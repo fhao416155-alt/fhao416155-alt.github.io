@@ -15,6 +15,19 @@ final class CampMapController: ObservableObject {
         span: MKCoordinateSpan(latitudeDelta: 16.5, longitudeDelta: 14.5)
     )
 
+    /// Opening the nearby map shows the area around the user (boss 2026-12-23),
+    /// about the same scale as the old zoomed Osaka map. Pinch out still reaches all of Japan.
+    static let nearbySpanDegrees: CLLocationDegrees = 0.36
+    /// Used until a location is known, or when location is off.
+    static let osakaFallback = CLLocationCoordinate2D(latitude: 34.6937, longitude: 135.5023)
+
+    static func nearbyRegion(around center: CLLocationCoordinate2D) -> MKCoordinateRegion {
+        MKCoordinateRegion(
+            center: center,
+            span: MKCoordinateSpan(latitudeDelta: nearbySpanDegrees, longitudeDelta: nearbySpanDegrees)
+        )
+    }
+
     func zoom(factor: Double) {
         guard let map = mapView else { return }
         var region = map.region
@@ -23,7 +36,7 @@ final class CampMapController: ObservableObject {
         map.setRegion(region, animated: true)
     }
 
-    func centerOn(_ coordinate: CLLocationCoordinate2D, spanDegrees: CLLocationDegrees = 0.35) {
+    func centerOn(_ coordinate: CLLocationCoordinate2D, spanDegrees: CLLocationDegrees = CampMapController.nearbySpanDegrees) {
         guard let map = mapView else { return }
         let region = MKCoordinateRegion(
             center: coordinate,
@@ -80,7 +93,11 @@ struct CampMapKitRepresentable: UIViewRepresentable {
         map.showsBuildings = true
         map.pointOfInterestFilter = .includingAll
         map.showsUserLocation = false
-        map.setRegion(CampMapController.japanRegion, animated: false)
+        map.isZoomEnabled = true
+        map.isScrollEnabled = true
+        let start = userLocation?.coordinate ?? CampMapController.osakaFallback
+        map.setRegion(CampMapController.nearbyRegion(around: start), animated: false)
+        context.coordinator.centeredOn = userLocation?.coordinate
         map.register(CampPinAnnotationView.self, forAnnotationViewWithReuseIdentifier: CampPinAnnotationView.reuseId)
         map.register(CampClusterAnnotationView.self, forAnnotationViewWithReuseIdentifier: CampClusterAnnotationView.reuseId)
         map.register(UserDotAnnotationView.self, forAnnotationViewWithReuseIdentifier: UserDotAnnotationView.reuseId)
@@ -116,11 +133,32 @@ struct CampMapKitRepresentable: UIViewRepresentable {
         } else if !existing.isEmpty {
             map.removeAnnotations(existing)
         }
+
+        // Location usually arrives after the map is created: center on it once,
+        // unless the user already pinched or dragged the map.
+        if let coordinate = userLocation?.coordinate,
+           !context.coordinator.userMovedMap,
+           context.coordinator.centeredOn.map({ abs($0.latitude - coordinate.latitude) > 0.00001
+               || abs($0.longitude - coordinate.longitude) > 0.00001 }) ?? true {
+            context.coordinator.centeredOn = coordinate
+            map.setRegion(CampMapController.nearbyRegion(around: coordinate), animated: false)
+        }
     }
 
     final class Coordinator: NSObject, MKMapViewDelegate {
         var onOpen: (Campsite) -> Void
         weak var controller: CampMapController?
+        /// Last coordinate the map was auto-centered on.
+        var centeredOn: CLLocationCoordinate2D?
+        /// True once the user pinched or dragged, so we never yank the map back.
+        var userMovedMap = false
+
+        func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+            let gestures = mapView.subviews.first?.gestureRecognizers ?? mapView.gestureRecognizers ?? []
+            if gestures.contains(where: { $0.state == .began || $0.state == .changed || $0.state == .ended }) {
+                userMovedMap = true
+            }
+        }
 
         init(onOpen: @escaping (Campsite) -> Void) {
             self.onOpen = onOpen

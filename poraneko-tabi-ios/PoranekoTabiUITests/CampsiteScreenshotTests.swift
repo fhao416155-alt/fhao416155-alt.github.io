@@ -108,24 +108,12 @@ final class CampsiteScreenshotTests: XCTestCase {
 
         // Nearby map (demo location = Osaka) — wait for Apple Maps tiles to paint
         element("camps.mode.nearby", in: app).tap()
-        wait(6.0)
+        wait(12.0)
         shot("camp_\(tag)_08_nearby_map")
-        // MapKit keeps the app from reporting idle, so element taps can hang for minutes.
-        // Tap the overlay buttons by screen position instead (iPhone 16, 393x852 pt).
-        let locate = app.coordinate(withNormalizedOffset: CGVector(dx: 352.0 / 393.0, dy: 777.0 / 852.0))
-        locate.tap()
-        wait(6.0)
-        shot("camp_\(tag)_08a_map_my_location")
-
-        if full {
-            let zoomIn = app.coordinate(withNormalizedOffset: CGVector(dx: 352.0 / 393.0, dy: 685.0 / 852.0))
-            for _ in 0..<5 {
-                zoomIn.tap()
-                wait(1.2)
-            }
-            wait(6.0)
-            shot("camp_\(tag)_08b_map_zoomed")
-        }
+        // MapKit keeps the app from reporting idle, so any tap after the map opens
+        // hangs the UI query. The map now opens centered on the demo location (Osaka)
+        // at nearby scale, so 08_nearby_map is the surrounding-area view.
+        _ = full
     }
 
     func testCampsitesJA() { run(lang: "ja", locale: "ja_JP", tag: "ja", full: true) }
