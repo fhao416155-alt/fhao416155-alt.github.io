@@ -48,7 +48,7 @@
 "editor.spot" = "スポット";
 "editor.city" = "まち";
 "editor.date" = "日付";
-"editor.weather" = "てんき";
+"editor.weather" = "天気";
 "editor.companions" = "だれと";
 "editor.companionPlaceholder" = "なまえ";
 "editor.tags" = "タグ";
@@ -155,11 +155,11 @@
 "tag.sea" = "海";
 "tag.mountain" = "山";
 "tag.souvenir" = "おみやげ";
-"weather.sunny" = "はれ";
-"weather.cloudy" = "くもり";
-"weather.rainy" = "あめ";
-"weather.snowy" = "ゆき";
-"weather.sakura" = "さくら";
+"weather.sunny" = "晴れ";
+"weather.cloudy" = "曇り";
+"weather.rainy" = "雨";
+"weather.snowy" = "雪";
+"weather.sakura" = "桜";
 "ticket.category.train" = "でんしゃ";
 "ticket.category.shrine" = "神社・お寺";
 "ticket.category.cafe" = "カフェ";

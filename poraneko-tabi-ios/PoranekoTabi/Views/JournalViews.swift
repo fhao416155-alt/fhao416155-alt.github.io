@@ -664,15 +664,20 @@ struct EntryDetailView: View {
                 if let entry {
                     let frame = frames.first { $0.id == entry.frameID } ?? frames.first
                     if let frame {
+                        // Use the frame's own (near-square) photo window, like the home card,
+                        // and fit the whole photo inside it so the top is never cut off.
+                        // Paper behind fills the margins when the photo is not square.
                         FramedPhoto(
                             frame: frame,
-                            photoAspectRatio: 4.0 / 3.0,
                             paperColor: Self.framePaperColor(frame.id)
                         ) {
-                            EntryPhoto(entry: entry)
+                            ZStack {
+                                Self.framePaperColor(frame.id)
+                                EntryPhoto(entry: entry, showsWholeImage: true)
+                            }
                         }
                     } else {
-                        EntryPhoto(entry: entry)
+                        EntryPhoto(entry: entry, showsWholeImage: true)
                             .frame(height: 280)
                             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }

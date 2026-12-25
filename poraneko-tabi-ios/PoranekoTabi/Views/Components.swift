@@ -337,6 +337,9 @@ struct ToriiIllustration: View {
 struct EntryPhoto: View {
     @EnvironmentObject private var store: LocalStore
     let entry: JournalEntry
+    /// Detail page: show the whole photo at its own aspect ratio (no cropping),
+    /// matching what the home card shows. Other screens keep the filled crop.
+    var showsWholeImage: Bool = false
 
     var body: some View {
         GeometryReader { geo in
@@ -344,12 +347,12 @@ struct EntryPhoto: View {
                 if let image = store.image(for: entry) {
                     Image(uiImage: image)
                         .resizable()
-                        .scaledToFill()
+                        .aspectRatio(contentMode: showsWholeImage ? .fit : .fill)
                         .frame(width: geo.size.width, height: geo.size.height)
                 } else if let demo = DemoData.bundledPhoto(for: entry) {
                     Image(uiImage: demo)
                         .resizable()
-                        .scaledToFill()
+                        .aspectRatio(contentMode: showsWholeImage ? .fit : .fill)
                         .frame(width: geo.size.width, height: geo.size.height)
                 } else {
                     ToriiIllustration()

@@ -73,7 +73,7 @@ enum L10n {
     static var editorSpot: String { tr("editor.spot", "スポット") }
     static var editorCity: String { tr("editor.city", "まち") }
     static var editorDate: String { tr("editor.date", "日付") }
-    static var editorWeather: String { tr("editor.weather", "てんき") }
+    static var editorWeather: String { tr("editor.weather", "天気") }
     static var editorCompanions: String { tr("editor.companions", "だれと") }
     static var editorCompanionPlaceholder: String { tr("editor.companionPlaceholder", "なまえ") }
     static var editorTags: String { tr("editor.tags", "タグ") }
@@ -568,11 +568,11 @@ enum L10n {
 
     private static func weatherFallback(_ symbol: WeatherSymbol) -> String {
         switch symbol {
-        case .sunny: return "はれ"
-        case .cloudy: return "くもり"
-        case .rainy: return "あめ"
-        case .snowy: return "ゆき"
-        case .sakura: return "さくら"
+        case .sunny: return "晴れ"
+        case .cloudy: return "曇り"
+        case .rainy: return "雨"
+        case .snowy: return "雪"
+        case .sakura: return "桜"
         }
     }
 
