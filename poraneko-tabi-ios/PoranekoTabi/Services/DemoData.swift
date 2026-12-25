@@ -11,6 +11,13 @@ enum DemoData {
 
     static func bundledPhoto(for entry: JournalEntry) -> UIImage? {
         guard entry.isDemo, let name = photoAssets[entry.id] else { return nil }
+        // Screenshot-only: swap the landscape demo photos for a portrait sample
+        // so the detail page can be checked for a cut-off top. Normal launches never pass this.
+        if ProcessInfo.processInfo.arguments.contains("-UITEST_PORTRAIT_DEMO"),
+           let url = Bundle.main.url(forResource: "uitest_portrait", withExtension: "jpg"),
+           let image = UIImage(contentsOfFile: url.path) {
+            return image
+        }
         return UIImage(named: name)
     }
 

@@ -900,6 +900,7 @@ struct SpotCheckInSheet: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
+    @EnvironmentObject private var subscription: SubscriptionManager
     @Environment(\.dismiss) private var dismiss
 
     var spot: TravelSpot

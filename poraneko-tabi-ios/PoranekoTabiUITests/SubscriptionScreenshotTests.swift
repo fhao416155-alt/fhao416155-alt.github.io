@@ -10,7 +10,7 @@ final class SubscriptionScreenshotTests: XCTestCase {
         app.launchArguments = [
             "-UITEST_DEMO_DATA",
             "-UITEST_FORCE_LOCKED",
-            "-AppleLanguages", "((lang))",
+            "-AppleLanguages", "(\(lang))",
             "-AppleLocale", locale,
         ]
         app.launch()
@@ -89,5 +89,23 @@ final class SubscriptionScreenshotTests: XCTestCase {
         }
         _ = app.descendants(matching: .any)["pw.main"].waitForExistence(timeout: 6)
         shot("sub_zh_04_settings_to_paywall")
+    }
+
+    func testJapaneseHomeAndDetail() throws {
+        app = XCUIApplication()
+        app.launchArguments = [
+            "-UITEST_DEMO_DATA",
+            "-UITEST_PORTRAIT_DEMO",
+            "-AppleLanguages", "(ja)",
+            "-AppleLocale", "ja_JP",
+        ]
+        app.launch()
+        let featured = app.descendants(matching: .any)["home.featured"]
+        XCTAssertTrue(featured.waitForExistence(timeout: 12), "home featured photo should appear")
+        shot("kanji_ja_01_home")
+        featured.tap()
+        let detail = app.descendants(matching: .any)["entry.detail"]
+        XCTAssertTrue(detail.waitForExistence(timeout: 10), "detail should open")
+        shot("kanji_ja_02_detail")
     }
 }

@@ -141,7 +141,13 @@ final class StoreKitService {
             }
         }
 
-        if let p = product ?? (try? await Product.products(for: [SubscriptionProduct.monthlyID]))?.first,
+        let resolvedProduct: Product?
+        if let product {
+            resolvedProduct = product
+        } else {
+            resolvedProduct = (try? await Product.products(for: [SubscriptionProduct.monthlyID]))?.first
+        }
+        if let p = resolvedProduct,
            let statuses = try? await p.subscription?.status {
             for st in statuses {
                 guard case .verified(let renewal) = st.renewalInfo,
