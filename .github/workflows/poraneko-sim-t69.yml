@@ -128,6 +128,35 @@ jobs:
             | tee "$RUNNER_TEMP/sub.log" | grep -E "error:|failed|passed|TEST" || true
           ls -la /tmp/poraneko-screenshots
 
+      - name: Diagnose StoreKit configuration (read-only)
+        if: always()
+        run: |
+          {
+          echo "== simulator runtime for UDID=$UDID"
+          xcrun simctl list devices -j | python3 -c '
+          import json,sys,os
+          u=os.environ["UDID"]
+          d=json.load(sys.stdin)["devices"]
+          for rt,l in d.items():
+            for x in l:
+              if x["udid"]==u: print(rt, x["name"], x.get("state"))
+          '
+          echo "== xctestrun files and StoreKit keys"
+          for f in $(find build -name '*.xctestrun' 2>/dev/null); do
+            echo "-- $f"
+            plutil -convert xml1 -o - "$f" 2>/dev/null | grep -n -i -A2 'storekit' || echo "   (no StoreKit key in xctestrun)"
+          done
+          echo "== scheme TestAction StoreKit reference"
+          awk '/<TestAction/,/<\/TestAction>/' PoranekoTabi.xcodeproj/xcshareddata/xcschemes/PoranekoTabi.xcscheme | grep -A1 StoreKit || true
+          echo "== StoreKit Octane container in simulator (Configuration.storekit)"
+          DEV="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Containers/Shared/AppGroup"
+          ls -la "$DEV" 2>/dev/null | head -40 || true
+          find "$DEV" -path '*Octane*' -maxdepth 6 2>/dev/null | head -40 || true
+          find "$DEV" -iname '*.storekit' 2>/dev/null | head -20 || true
+          echo "== storekitd log lines mentioning poraneko / configuration (last 15 min)"
+          xcrun simctl spawn "$UDID" log show --last 15m --predicate 'process == "storekitd" OR subsystem CONTAINS "storekit"' --style compact 2>/dev/null | grep -i -E 'poraneko|configuration|octane|storekit test|products' | tail -60 || true
+          } 2>&1 | tee "$RUNNER_TEMP/storekit_diag.log"
+
       - name: Collect
         if: always()
         run: |
@@ -138,7 +167,7 @@ jobs:
             b=$(basename "$f" .mov)
             ffmpeg -y -loglevel error -i "$f" -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart "$RUNNER_TEMP/out/recordings/$b.mp4" || cp "$f" "$RUNNER_TEMP/out/recordings/"
           done
-          cp "$RUNNER_TEMP"/unit.log "$RUNNER_TEMP"/shots.log "$RUNNER_TEMP"/ticket.log "$RUNNER_TEMP"/camps.log "$RUNNER_TEMP"/sub.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
+          cp "$RUNNER_TEMP"/unit.log "$RUNNER_TEMP"/shots.log "$RUNNER_TEMP"/ticket.log "$RUNNER_TEMP"/camps.log "$RUNNER_TEMP"/sub.log "$RUNNER_TEMP"/storekit_diag.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
           cp /tmp/poraneko-screenshots/*.txt "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
           ls -laR "$RUNNER_TEMP/out"
 
