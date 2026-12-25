@@ -1,0 +1,70 @@
+{
+  "identifier": "Products",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "subscriptionGroups": [
+    {
+      "id": "C1A2B3D4",
+      "localizations": [
+        {
+          "name": "Premium",
+          "description": "Poraneko Premium",
+          "locale": "en_US"
+        },
+        {
+          "name": "プレミアム",
+          "description": "ぽらねこ旅プレミアム",
+          "locale": "ja"
+        },
+        {
+          "name": "高级会员",
+          "description": "喵拍旅账高级会员",
+          "locale": "zh_Hans"
+        }
+      ],
+      "name": "Premium",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "200",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "A1B2C3D4",
+          "introductoryOffer": {
+            "displayPrice": "0",
+            "internalID": "E5F6G7H8",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P3D"
+          },
+          "localizations": [
+            {
+              "description": "Monthly Premium",
+              "displayName": "Premium Monthly",
+              "locale": "en_US"
+            },
+            {
+              "description": "月額プレミアム",
+              "displayName": "プレミアム月額",
+              "locale": "ja"
+            },
+            {
+              "description": "高级会员月订",
+              "displayName": "高级会员（月）",
+              "locale": "zh_Hans"
+            }
+          ],
+          "productID": "com.fhao.poranekotabi.premium.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Premium Monthly",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

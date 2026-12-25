@@ -28,6 +28,7 @@ struct SpotStampBookView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
+    @EnvironmentObject private var subscription: SubscriptionManager
     @Environment(\.dismiss) private var dismiss
 
     @State private var searchText = ""
@@ -926,7 +927,7 @@ struct SpotCheckInSheet: View {
                             subtitle: L10n.spotsSheetShootOrPickSub,
                             highlight: true
                         ) {
-                            showCapture = true
+                            if subscription.requireCreateAccess() { showCapture = true }
                         }
 
                         actionRow(

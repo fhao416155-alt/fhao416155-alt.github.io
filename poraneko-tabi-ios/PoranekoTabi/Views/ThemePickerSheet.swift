@@ -346,6 +346,8 @@ struct NoticesSheet: View {
                 .accessibilityIdentifier("settings.language")
                 .listRowBackground(theme.palette.cardBg)
 
+                SubscriptionSettingsSection()
+
                 Button(action: openTheme) {
                     Label(L10n.themeTitle, systemImage: "paintpalette.fill")
                         .foregroundStyle(theme.palette.textPrimary)

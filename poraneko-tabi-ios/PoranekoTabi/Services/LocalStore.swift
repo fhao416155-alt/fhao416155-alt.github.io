@@ -104,7 +104,10 @@ final class LocalStore: ObservableObject {
         return UIImage(contentsOfFile: url.path)
     }
 
+    enum ContentAccessError: Error { case locked }
+
     func addEntry(_ entry: JournalEntry, original: UIImage, composited: UIImage) throws {
+        if !isApplyingDemo && !SubscriptionManager.shared.canCreateContent { throw ContentAccessError.locked }
         var stored = entry
         stored.photoRelativePath = "photos/\(entry.id.uuidString).jpg"
         stored.compositedRelativePath = "photos/\(entry.id.uuidString)-flat.jpg"
@@ -151,6 +154,7 @@ final class LocalStore: ObservableObject {
     }
 
     func addTicket(_ ticket: TicketStub, photo: UIImage?) throws {
+        if !isApplyingDemo && !SubscriptionManager.shared.canCreateContent { throw ContentAccessError.locked }
         var stored = ticket
         if let photo {
             let path = "tickets/\(ticket.id.uuidString).jpg"
@@ -186,6 +190,10 @@ final class LocalStore: ObservableObject {
     }
 
     func addWishlist(_ item: WishlistItem) {
+        guard isApplyingDemo || SubscriptionManager.shared.canCreateContent else {
+            SubscriptionManager.shared.showPaywall = true
+            return
+        }
         snapshot.wishlist.removeAll { $0.id == item.id }
         snapshot.wishlist.append(item)
         commit()

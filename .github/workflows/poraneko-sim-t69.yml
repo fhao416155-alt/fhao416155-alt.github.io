@@ -114,6 +114,19 @@ jobs:
             | tee "$RUNNER_TEMP/camps.log" | grep -E "error:|failed|passed|TEST" || true
           ls -la /tmp/poraneko-screenshots
 
+      - name: Screenshots (subscription paywall UI test)
+        run: |
+          set -o pipefail
+          export SCREENSHOT_DIR=/tmp/poraneko-screenshots
+          mkdir -p "$SCREENSHOT_DIR"
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/SubscriptionScreenshotTests \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/sub.log" | grep -E "error:|failed|passed|TEST" || true
+          ls -la /tmp/poraneko-screenshots
+
       - name: Collect
         if: always()
         run: |

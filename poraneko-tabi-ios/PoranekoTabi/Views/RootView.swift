@@ -8,6 +8,7 @@ struct RootView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
+    @EnvironmentObject private var subscription: SubscriptionManager
     @State private var tab: AppTab = .journal
     @State private var showCapture = false
     @State private var activeHomeSheet: HomeSheet?
@@ -41,7 +42,9 @@ struct RootView: View {
             VStack {
                 Spacer()
                 FloatingTabBar(tab: $tab) {
-                    showCapture = true
+                    if subscription.requireCreateAccess() {
+                        showCapture = true
+                    }
                 }
             }
         }
@@ -76,6 +79,7 @@ struct RootView: View {
             .environmentObject(store)
             .environmentObject(theme)
             .environmentObject(language)
+            .environmentObject(subscription)
         }
         .sheet(item: $deepLinkedEntryBox) { box in
             NavigationStack {
@@ -90,6 +94,12 @@ struct RootView: View {
             .environmentObject(store)
             .environmentObject(theme)
             .environmentObject(language)
+        }
+        .sheet(isPresented: $subscription.showPaywall) {
+            PaywallView()
+                .environmentObject(subscription)
+                .environmentObject(theme)
+                .environmentObject(language)
         }
         .onOpenURL { url in
             handleDeepLink(url)

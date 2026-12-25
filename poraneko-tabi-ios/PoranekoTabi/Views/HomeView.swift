@@ -132,6 +132,7 @@ struct HomeView: View {
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
     @Binding var showCapture: Bool
+    @EnvironmentObject private var subscription: SubscriptionManager
     var onOpenSheet: (HomeSheet) -> Void = { _ in }
     var switchTab: (AppTab) -> Void
 
@@ -778,7 +779,7 @@ struct HomeView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("home.featured")
         } else {
-            Button { showCapture = true } label: {
+            Button { if subscription.requireCreateAccess() { showCapture = true } } label: {
                 animePolaroidCard(entry: nil, style: style, width: width, isLarge: true, scale: s)
             }
             .buttonStyle(.plain)
@@ -794,7 +795,7 @@ struct HomeView: View {
             }
             .buttonStyle(.plain)
         } else {
-            Button { showCapture = true } label: {
+            Button { if subscription.requireCreateAccess() { showCapture = true } } label: {
                 animePolaroidCard(entry: nil, style: style, width: width, isLarge: false, scale: s)
             }
             .buttonStyle(.plain)
@@ -982,7 +983,7 @@ struct HomeView: View {
 
     private func stampCaptureButton(scale s: CGFloat) -> some View {
         Button {
-            showCapture = true
+            if subscription.requireCreateAccess() { showCapture = true }
         } label: {
             ZStack {
                 Circle()

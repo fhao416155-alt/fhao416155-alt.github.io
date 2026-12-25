@@ -1,0 +1,93 @@
+import XCTest
+
+/// Real simulator screenshots of the subscription paywall + settings invite block.
+/// Uses -UITEST_FORCE_LOCKED so capture is gated and the paywall appears.
+final class SubscriptionScreenshotTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    private func launch(lang: String, locale: String) {
+        app = XCUIApplication()
+        app.launchArguments = [
+            "-UITEST_DEMO_DATA",
+            "-UITEST_FORCE_LOCKED",
+            "-AppleLanguages", "((lang))",
+            "-AppleLocale", locale,
+        ]
+        app.launch()
+    }
+
+    private func shot(_ name: String) {
+        let shot = XCUIScreen.main.screenshot()
+        let attachment = XCTAttachment(screenshot: shot)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
+            let data = shot.pngRepresentation
+            let url = URL(fileURLWithPath: dir).appendingPathComponent(name + ".png")
+            try? data.write(to: url)
+        }
+    }
+
+    private func tapCapture() {
+        let capture = app.descendants(matching: .any)["tab.capture"]
+        if capture.waitForExistence(timeout: 4) {
+            capture.tap()
+            return
+        }
+        // Center button on the floating tab bar
+        let c = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.93))
+        c.tap()
+    }
+
+    private func openNotices() {
+        let bell = app.descendants(matching: .any)["home.notices"]
+        if bell.waitForExistence(timeout: 5) {
+            bell.tap()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.90, dy: 0.08)).tap()
+        }
+        _ = app.descendants(matching: .any)["settings.language"].waitForExistence(timeout: 8)
+            || app.descendants(matching: .any)["settings.subscription"].waitForExistence(timeout: 4)
+    }
+
+    func testPaywallZH() throws {
+        launch(lang: "zh-Hans", locale: "zh_CN")
+        tapCapture()
+        let pw = app.descendants(matching: .any)["pw.main"]
+        XCTAssertTrue(pw.waitForExistence(timeout: 10), "paywall should open when locked capture is tapped")
+        shot("sub_zh_01_paywall")
+        _ = app.descendants(matching: .any)["pw.fine"].waitForExistence(timeout: 2)
+        shot("sub_zh_02_paywall_fine")
+    }
+
+    func testPaywallJA() throws {
+        launch(lang: "ja", locale: "ja_JP")
+        tapCapture()
+        XCTAssertTrue(app.descendants(matching: .any)["pw.main"].waitForExistence(timeout: 10))
+        shot("sub_ja_01_paywall")
+    }
+
+    func testPaywallEN() throws {
+        launch(lang: "en", locale: "en_US")
+        tapCapture()
+        XCTAssertTrue(app.descendants(matching: .any)["pw.main"].waitForExistence(timeout: 10))
+        shot("sub_en_01_paywall")
+    }
+
+    func testSettingsInviteZH() throws {
+        launch(lang: "zh-Hans", locale: "zh_CN")
+        openNotices()
+        let sub = app.descendants(matching: .any)["settings.subscription"]
+        if sub.waitForExistence(timeout: 6) {
+            app.swipeUp()
+            shot("sub_zh_03_settings_invite")
+            sub.tap()
+        } else {
+            app.swipeUp()
+            shot("sub_zh_03_settings_invite")
+        }
+        _ = app.descendants(matching: .any)["pw.main"].waitForExistence(timeout: 6)
+        shot("sub_zh_04_settings_to_paywall")
+    }
+}

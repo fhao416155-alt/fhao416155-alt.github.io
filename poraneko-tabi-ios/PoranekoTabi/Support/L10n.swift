@@ -465,6 +465,72 @@ enum L10n {
     static var homeGachaTapHint: String { tr("home.gacha.tapHint", "ねこや筒をタップして振ろう") }
     static var homeGachaShakingCta: String { tr("home.gacha.shakingCta", "振り中…") }
 
+
+    // MARK: - Subscription / invite (same rules as 喵喵爱记账)
+    static var pwSubSection: String { tr("pw.subSection", "サブスク") }
+    static var subBadgeNone: String { tr("sub.badge.none", "プレミアム · 旅の記録を続ける") }
+    static var subBadgeExpired: String { tr("sub.badge.expired", "サブスク終了 · タップして更新") }
+    static var subBadgeRetry: String { tr("sub.badge.retry", "お支払いに問題 · タップして確認") }
+    static var subBadgeTrial: String { tr("sub.badge.trial", "無料トライアル中") }
+    static var subBadgeActive: String { tr("sub.badge.active", "プレミアム会員") }
+    static var pwTitleNone: String { tr("pw.title.none", "プレミアム · 旅の記録を続ける") }
+    static var pwTitleExpired: String { tr("pw.title.expired", "サブスクが終了しました") }
+    static var pwTitleRetry: String { tr("pw.title.retry", "お支払いが完了しませんでした") }
+    static var pwTitleSub: String { tr("pw.title.sub", "プレミアム会員です") }
+    static var pwSubNone: String { tr("pw.sub.none", "プレミアムなら写真・手帖・きっぷを追加し続けられます。いつでも解約できます。") }
+    static var pwSubExpired: String { tr("pw.sub.expired", "サブスクが終了しました。保存済みの思い出は見られます。続けるには再登録してください。") }
+    static var pwSubRetry: String { tr("pw.sub.retry", "お支払い方法を更新すると続きが使えます。") }
+    static var pwSubTrial: String { tr("pw.sub.trial", "無料トライアル：残り %@。終了前に解約すれば課金されません。") }
+    static var pwSubActive: String { tr("pw.sub.active", "サブスクは有効です。設定から管理・解約できます。") }
+    static var pwBullet1: String { tr("pw.b1", "写真・手帖・きっぷを追加し続けられる") }
+    static var pwBullet2: String { tr("pw.b2", "いつでも解約できる") }
+    static var pwBullet3: String { tr("pw.b3", "データはこの iPhone の中だけ") }
+    static var pwCtaTrial: String { tr("pw.cta.trial", "%d 日間の無料トライアルを始める") }
+    static var pwCtaSub: String { tr("pw.cta.sub", "%@/月で登録") }
+    static var pwCtaSubFallback: String { tr("pw.cta.subFallback", "月額で登録") }
+    static var pwPriceMain: String { tr("pw.price.main", "%@/月") }
+    static var pwTrialNote: String { tr("pw.trial.note", "最初の %d 日間は無料") }
+    static var pwAutorenewNote: String { tr("pw.autorenew.note", "自動更新") }
+    static var pwPriceRetry: String { tr("pw.price.retry", "価格を取得できません。タップして再試行") }
+    static var pwFineTrial: String { tr("pw.fine.trial", "%d 日間無料、その後 %@/月で自動更新。終了の 24 時間前までに解約すれば課金されません。料金は Apple ID に請求されます。登録すると利用規約に同意したことになります。") }
+    static var pwFineSub: String { tr("pw.fine.sub", "%@/月、自動更新。終了の 24 時間前までに解約できます。料金は Apple ID に請求されます。") }
+    static var pwTerms: String { tr("pw.terms", "利用規約") }
+    static var pwPrivacy: String { tr("pw.privacy", "プライバシー") }
+    static var pwLater: String { tr("pw.later", "あとで") }
+    static var pwBusy: String { tr("pw.busy", "処理中…") }
+    static var pwManage: String { tr("pw.manage", "サブスクの管理 / 解約") }
+    static var pwRestore: String { tr("pw.restore", "購入を復元") }
+    static var pwRestoreOk: String { tr("pw.restore.ok", "サブスクを復元しました") }
+    static var pwRestoreNone: String { tr("pw.restore.none", "復元できるサブスクが見つかりません") }
+    static var pwRestoreErr: String { tr("pw.restore.err", "復元できませんでした。あとでもう一度どうぞ") }
+    static var pwErr: String { tr("pw.err", "うまくいきませんでした。あとでもう一度どうぞ") }
+    static var pwNoProduct: String { tr("pw.noProduct", "商品情報を取得できません。ネット接続を確認するか、あとでもう一度どうぞ") }
+    static var pwLockedToast: String { tr("pw.locked.toast", "サブスクが終了しました。登録すると新しく残せます") }
+    static var pwLeftDays: String { tr("pw.left.days", "%d 日") }
+    static var pwLeftHours: String { tr("pw.left.hours", "%d 時間") }
+    static var pwLeftSoon: String { tr("pw.left.soon", "まもなく") }
+    static var invTitle: String { tr("inv.title", "友だちを招待 · おたがい1か月無料") }
+    static var invLocked: String { tr("inv.locked", "初回の有料課金のあとで使えます。無料トライアル中は使えません。") }
+    static var invSoon: String { tr("inv.soon", "招待コードは準備中です。近日公開します。") }
+    static var invOffline: String { tr("inv.offline", "いま招待サーバーに接続できません。あとでもう一度どうぞ。") }
+    static var invLoading: String { tr("inv.loading", "読み込み中…") }
+    static var invMyCode: String { tr("inv.myCode", "あなたの招待コード") }
+    static var invCopy: String { tr("inv.copy", "コピー") }
+    static var invCount: String { tr("inv.count", "招待特典 %d / %d") }
+    static var invEnterPh: String { tr("inv.enter.ph", "招待コード") }
+    static var invEnterBtn: String { tr("inv.enter.btn", "送信") }
+    static var invClaim: String { tr("inv.claim", "無料月を受け取る（残り %d）") }
+    static var invClaimSoon: String { tr("inv.claim.soon", "無料月の受け取りは近日公開（残り %d）") }
+    static var invErrInvalid: String { tr("inv.err.invalid", "コードが正しくありません") }
+    static var invErrOwn: String { tr("inv.err.own", "自分のコードは使えません") }
+    static var invErrFull: String { tr("inv.err.full", "このコードは上限に達しています") }
+    static var invErrWindow: String { tr("inv.err.window", "入力期限が過ぎました") }
+    static var invErrUsed: String { tr("inv.err.used", "すでにコードを入力済みです") }
+    static var invErrLocked: String { tr("inv.err.locked", "登録（有料課金）のあとで使えます") }
+    static var invErrPending: String { tr("inv.err.pending", "前の無料月が始まってから、次を受け取れます") }
+    static var invErrNothing: String { tr("inv.err.nothing", "受け取れる無料月がありません") }
+    static var invErrNet: String { tr("inv.err.net", "うまくいきませんでした。あとでもう一度どうぞ") }
+
     /// Looks the key up in the `.lproj` of the language in effect (in-app choice first, otherwise the system).
     private static func tr(_ key: String, _ fallback: String) -> String {
         AppLanguage.localizedBundle.localizedString(forKey: key, value: fallback, table: nil)

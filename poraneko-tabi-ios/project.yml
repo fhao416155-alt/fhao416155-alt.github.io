@@ -107,8 +107,10 @@ schemes:
         PoranekoTabiUITests: [test]
     run:
       config: Debug
+      storeKitConfiguration: PoranekoTabi/Resources/Products.storekit
     test:
       config: Debug
+      storeKitConfiguration: PoranekoTabi/Resources/Products.storekit
       targets:
         - PoranekoTabiTests
         - PoranekoTabiUITests

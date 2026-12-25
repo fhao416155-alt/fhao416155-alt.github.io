@@ -500,9 +500,10 @@ struct FloatingTabBar: View {
                         .foregroundStyle(.white)
                 }
             }
+            .accessibilityIdentifier("tab.capture")
+            .accessibilityLabel(L10n.tabCapture)
             .buttonStyle(.plain)
             .offset(y: -14)
-            .accessibilityLabel(L10n.tabCapture)
         }
         .padding(.bottom, 6)
     }
