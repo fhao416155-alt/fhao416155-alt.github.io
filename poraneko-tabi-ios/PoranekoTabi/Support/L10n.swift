@@ -3,7 +3,7 @@ import Foundation
 enum L10n {
     static var homeTitle: String { tr("home.title", "ぽらねこ旅") }
     static var homeSubtitle: String { tr("home.subtitle", "きょうの思い出、ねこと残そう♪") }
-    static var homeTodayPhoto: String { tr("home.todayPhoto", "きょうの1まい") }
+    static var homeTodayPhoto: String { tr("home.todayPhoto", "今日の1枚") }
     static var homeMap: String { tr("home.map", "にっぽん地図") }
     static var homeVisited: String { tr("home.visited", "行った") }
     static var homeNotYet: String { tr("home.notYet", "まだ") }
