@@ -6,9 +6,14 @@ if not scheme.exists():
 text = scheme.read_text()
 marker = "<StoreKitConfigurationFileReference"
 test = text.split("<TestAction", 1)[1].split("</TestAction>", 1)[0]
-if marker not in test:
+wrong = 'identifier = "../PoranekoTabi/Resources/Products.storekit"'
+right = 'identifier = "../../PoranekoTabi/Resources/Products.storekit"'
+if wrong in text:
+    text = text.replace(wrong, right)
+    scheme.write_text(text)
+if marker not in text.split("<TestAction", 1)[1].split("</TestAction>", 1)[0]:
     insert = (
-        '      <StoreKitConfigurationFileReference identifier = "../PoranekoTabi/Resources/Products.storekit">\n'
+        '      <StoreKitConfigurationFileReference identifier = "../../PoranekoTabi/Resources/Products.storekit">\n'
         "      </StoreKitConfigurationFileReference>\n"
     )
     head, rest = text.split("<TestAction", 1)
