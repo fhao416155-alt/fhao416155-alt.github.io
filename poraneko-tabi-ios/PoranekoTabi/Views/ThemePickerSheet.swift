@@ -310,6 +310,7 @@ struct NoticesSheet: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
+    @EnvironmentObject private var subscription: SubscriptionManager
     @Environment(\.dismiss) private var dismiss
     var openTheme: () -> Void
 
@@ -385,10 +386,19 @@ struct NoticesSheet: View {
             .background(AppCanvas().ignoresSafeArea())
             .tint(theme.palette.primaryButtonBottom)
             .navigationTitle(L10n.noticesTitle)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarBackground(Color(red: 0.98, green: 0.96, blue: 0.92), for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.commonClose) { dismiss() }
                 }
+            }
+            // The notices page is already a sheet, so the root cannot present the paywall on top of it.
+            .sheet(isPresented: $subscription.showPaywall) {
+                PaywallView()
+                    .environmentObject(subscription)
+                    .environmentObject(theme)
+                    .environmentObject(language)
             }
         }
     }

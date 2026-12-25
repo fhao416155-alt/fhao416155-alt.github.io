@@ -97,6 +97,19 @@ final class SubscriptionScreenshotTests: XCTestCase {
         shot("sub_zh_04_settings_to_paywall")
     }
 
+    func testTrialPaywallZH() throws {
+        app = XCUIApplication()
+        app.launchArguments = [
+            "-AppleLanguages", "(zh-Hans)",
+            "-AppleLocale", "zh_CN",
+        ]
+        app.launch()
+        tapCapture()
+        let pw = app.descendants(matching: .any)["pw.main"]
+        XCTAssertTrue(pw.waitForExistence(timeout: 10), "new-user paywall should open")
+        shot("sub_zh_05_trial_paywall")
+    }
+
     func testJapaneseHomeAndDetail() throws {
         app = XCUIApplication()
         app.launchArguments = [

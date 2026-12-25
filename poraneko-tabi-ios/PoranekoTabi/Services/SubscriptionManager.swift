@@ -43,6 +43,8 @@ final class SubscriptionManager: ObservableObject {
             refreshPublished()
             return
         }
+        // A previous screenshot launch may have left the debug expiry saved.
+        access.setDebugExpire(false)
         if UITestLaunch.requestsDemoData {
             // Keep other screenshot tests able to capture / save.
             refreshPublished()
