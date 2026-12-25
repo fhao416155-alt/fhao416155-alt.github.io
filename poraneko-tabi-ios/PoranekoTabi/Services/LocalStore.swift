@@ -408,7 +408,15 @@ final class LocalStore: ObservableObject {
     }
 
     private func ensureDemoContent() {
-        guard !snapshot.entries.contains(where: \.isDemo) else { return }
+        if snapshot.entries.contains(where: \.isDemo) {
+            // Screenshot-only: earlier launches may already have saved the landscape demo photos.
+            if ProcessInfo.processInfo.arguments.contains("-UITEST_PORTRAIT_DEMO") {
+                for index in snapshot.entries.indices where snapshot.entries[index].isDemo {
+                    attachDemoPhoto(&snapshot.entries[index], replaceExisting: true)
+                }
+            }
+            return
+        }
         let demo = DemoData.snapshot()
         var demoEntries = demo.entries
         for index in demoEntries.indices {
@@ -424,8 +432,8 @@ final class LocalStore: ObservableObject {
     }
 
     /// Writes the bundled artist demo photo for a demo entry into the photos folder.
-    private func attachDemoPhoto(_ entry: inout JournalEntry) {
-        guard entry.isDemo, entry.photoRelativePath.isEmpty,
+    private func attachDemoPhoto(_ entry: inout JournalEntry, replaceExisting: Bool = false) {
+        guard entry.isDemo, replaceExisting || entry.photoRelativePath.isEmpty,
               let photo = DemoData.bundledPhoto(for: entry) else { return }
         let path = "photos/\(entry.id.uuidString).jpg"
         do {

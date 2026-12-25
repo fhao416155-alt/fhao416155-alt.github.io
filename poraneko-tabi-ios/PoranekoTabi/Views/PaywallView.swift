@@ -79,6 +79,12 @@ struct PaywallView: View {
                     .accessibilityIdentifier("pw.later")
                 }
                 .padding(20)
+                .background(
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .fill(Color.white.opacity(0.94))
+                )
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
             .background(AppCanvas().ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
