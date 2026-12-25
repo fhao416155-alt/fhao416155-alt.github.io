@@ -22,10 +22,16 @@ final class SubscriptionScreenshotTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+        // UI tests inside the simulator do not inherit SCREENSHOT_DIR, so always
+        // write the same folder the other screenshot tests use.
+        let data = shot.pngRepresentation
+        var dirs = [URL(fileURLWithPath: "/tmp/poraneko-screenshots", isDirectory: true)]
         if let dir = ProcessInfo.processInfo.environment["SCREENSHOT_DIR"], !dir.isEmpty {
-            let data = shot.pngRepresentation
-            let url = URL(fileURLWithPath: dir).appendingPathComponent(name + ".png")
-            try? data.write(to: url)
+            dirs.append(URL(fileURLWithPath: dir, isDirectory: true))
+        }
+        for dir in dirs {
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? data.write(to: dir.appendingPathComponent(name + ".png"))
         }
     }
 
