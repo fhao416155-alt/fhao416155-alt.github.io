@@ -182,7 +182,7 @@ jobs:
 
   asc-readonly:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Read-only ASC subscription query
@@ -202,4 +202,4 @@ jobs:
           if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
-          ASC_KEY_PATH="$KEY" "$RUNNER_TEMP/venv/bin/python" poraneko-tabi-ios/ci/asc_sub_setup.py
+          ASC_KEY_PATH="$KEY" "$RUNNER_TEMP/venv/bin/python" poraneko-tabi-ios/ci/asc_sub_query_readonly.py
