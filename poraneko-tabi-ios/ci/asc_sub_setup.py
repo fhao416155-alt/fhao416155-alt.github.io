@@ -27,7 +27,7 @@ REVIEW_NOTE = ("Auto-renewable monthly subscription with a 3-day free trial for 
 SUB_LOCS = {
     "zh-Hans": ("高级会员", "继续拍照、写手帐、贴车票。每月自动续订，随时可取消"),
     "ja": ("プレミアム", "写真・手帖・きっぷを追加し続けられます。毎月自動更新、いつでも解約OK"),
-    "en-US": ("Premium", "Keep adding photos, journal entries and tickets. Renews monthly, cancel any time"),
+    "en-US": ("Premium", "Keep adding photos, journals and tickets. Cancel any time"),
 }
 GROUP_LOCS = {"zh-Hans": "高级会员", "ja": "プレミアム", "en-US": "Premium"}
 STATUS = []
