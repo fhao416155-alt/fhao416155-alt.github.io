@@ -123,11 +123,16 @@ def main():
         res = call("POST", "/v1/subscriptionPromotionalOffers", body)
         print(f"[OK] promotional offer {OFFER_CODE} created: id={res['data']['id']}", flush=True)
 
-    # 3. Upload review screenshot (idempotent)
+    # 3. Upload review screenshot (idempotent; replaces FAILED screenshot)
     need_shot = ("_error" in shot) or (not shot.get("data"))
     if not need_shot:
         st = ((shot["data"]["attributes"].get("assetDeliveryState") or {}).get("state") or "")
-        print(f"[OK] review screenshot already present: id={shot['data']['id']} state={st}", flush=True)
+        if st == "FAILED":
+            print(f"Deleting FAILED review screenshot id={shot['data']['id']}...", flush=True)
+            call("DELETE", f"/v1/subscriptionAppStoreReviewScreenshots/{shot['data']['id']}")
+            need_shot = True
+        else:
+            print(f"[OK] review screenshot already present: id={shot['data']['id']} state={st}", flush=True)
     else:
         data = open(SCREENSHOT, "rb").read()
         print(f"Uploading review screenshot {SCREENSHOT} ({len(data)} bytes)...", flush=True)
