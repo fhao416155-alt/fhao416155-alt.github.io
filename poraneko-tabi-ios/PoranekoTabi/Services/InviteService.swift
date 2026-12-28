@@ -7,7 +7,7 @@ import Foundation
 enum PoranekoInviteConfig {
     /// Separate from voiceledger — do NOT reuse 喵喵爱记账 product IDs or its worker until a poraneko worker is deployed.
     /// Leave empty until Cloudflare worker for poraneko is live.
-    static let baseURL: String = ""
+    static let baseURL: String = "https://poraneko-invite.fhao416155.workers.dev"
     /// Must stay false until promotional offer signing works end-to-end for this app.
     static let purchaseEnabled: Bool = false
     static let inviteRewardsMax = 3
