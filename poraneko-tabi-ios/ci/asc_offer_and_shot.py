@@ -133,7 +133,7 @@ def main():
             need_shot = True
         else:
             print(f"[OK] review screenshot already present: id={shot['data']['id']} state={st}", flush=True)
-    else:
+    if need_shot:
         data = open(SCREENSHOT, "rb").read()
         print(f"Uploading review screenshot {SCREENSHOT} ({len(data)} bytes)...", flush=True)
         r = call("POST", "/v1/subscriptionAppStoreReviewScreenshots", {
