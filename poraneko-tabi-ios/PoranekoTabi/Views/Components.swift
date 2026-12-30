@@ -472,57 +472,36 @@ private struct DockedTabBarBorder: Shape {
     }
 }
 
-/// T-80: five equal-width tab slots. The left side has two tabs (手帖, 地図) and the
-/// right side three (きっぷ, ねこずかん, 設定) plus the divider before 設定, so both
-/// sides get the same width and the camera stays in the middle. The two left tabs use
-/// the same slot width as the right ones and are spaced evenly in the left half.
-private struct BalancedTabsLayout: Layout {
-    let cameraGap: CGFloat
-    let dividerWidth: CGFloat
-
-    private struct Plan {
-        var slot: CGFloat
-        var leftGap: CGFloat
-        var half: CGFloat
-    }
-
-    private func plan(_ total: CGFloat) -> Plan {
-        let half = max(0, (total - cameraGap) / 2)
-        let slot = max(0, (half - dividerWidth) / 3)
-        let leftGap = max(0, (half - 2 * slot) / 3)
-        return Plan(slot: slot, leftGap: leftGap, half: half)
-    }
-
+/// Six equal columns: journal, map, camera, tickets, cat book, settings.
+/// The divider sits on the boundary before settings and takes no column width.
+private struct SixColumnTabLayout: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? 390
-        let p = plan(width)
+        let slot = width / 6
         var height: CGFloat = 0
         for i in subviews.indices where i != 2 && i != 5 {
-            height = max(height, subviews[i].sizeThatFits(ProposedViewSize(width: p.slot, height: nil)).height)
+            height = max(height, subviews[i].sizeThatFits(ProposedViewSize(width: slot, height: nil)).height)
         }
         return CGSize(width: width, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let p = plan(bounds.width)
-        // index: 0 journal, 1 map, 2 camera gap, 3 tickets, 4 cat book, 5 divider, 6 settings
-        var xs: [CGFloat] = []
-        let left0 = bounds.minX + p.leftGap
-        xs.append(left0)                               // 0
-        xs.append(left0 + p.slot + p.leftGap)          // 1
-        xs.append(bounds.minX + p.half)                // 2 gap
-        let right0 = bounds.minX + p.half + cameraGap
-        xs.append(right0)                              // 3
-        xs.append(right0 + p.slot)                     // 4
-        xs.append(right0 + 2 * p.slot)                 // 5 divider
-        xs.append(right0 + 2 * p.slot + dividerWidth)  // 6
+        let slot = bounds.width / 6
         for i in subviews.indices {
-            let w: CGFloat = i == 2 ? cameraGap : (i == 5 ? dividerWidth : p.slot)
-            subviews[i].place(
-                at: CGPoint(x: xs[i] + w / 2, y: bounds.midY),
-                anchor: .center,
-                proposal: ProposedViewSize(width: w, height: nil)
-            )
+            if i == 5 {
+                subviews[i].place(
+                    at: CGPoint(x: bounds.minX + 5 * slot, y: bounds.midY),
+                    anchor: .center,
+                    proposal: ProposedViewSize(width: 1.5, height: 32)
+                )
+            } else {
+                let column = i > 5 ? i - 1 : i
+                subviews[i].place(
+                    at: CGPoint(x: bounds.minX + (CGFloat(column) + 0.5) * slot, y: bounds.midY),
+                    anchor: .center,
+                    proposal: ProposedViewSize(width: slot, height: nil)
+                )
+            }
         }
     }
 }
@@ -534,21 +513,17 @@ struct FloatingTabBar: View {
     var bottomInset: CGFloat = 0
     var onCapture: () -> Void
 
-    /// Width reserved in the middle for the raised camera button.
-    private let cameraGap: CGFloat = 64
-    /// Space reserved for the vertical divider left of 設定.
-    private let dividerWidth: CGFloat = 7
-
     var body: some View {
-        BalancedTabsLayout(cameraGap: cameraGap, dividerWidth: dividerWidth) {
+        SixColumnTabLayout {
             tabButton(.journal, title: L10n.tabJournal, symbol: "book.closed.fill")
             tabButton(.map, title: L10n.tabMap, symbol: "map.fill")
-            Color.clear.frame(width: cameraGap, height: 1)
+            Color.clear.frame(height: 1)
             tabButton(.tickets, title: L10n.tabTickets, symbol: "ticket.fill")
             catButton
             Rectangle()
                 .fill(theme.palette.tabBarActive.opacity(0.85))
                 .frame(width: 1.5, height: 32)
+                .allowsHitTesting(false)
             settingsButton
         }
         .padding(.horizontal, 2)
@@ -567,32 +542,46 @@ struct FloatingTabBar: View {
                 .shadow(color: theme.palette.tabBarBg.opacity(0.25), radius: 10, y: -4)
         )
         // Overlay keeps the camera from increasing the height of the bar.
+        // The camera occupies the third of six equal columns.
         .overlay(alignment: .top) {
-            Button(action: onCapture) {
-                ZStack {
-                    Circle()
-                        .fill(theme.palette.primaryButtonShadow.opacity(0.35))
-                        .frame(width: 76, height: 76)
-                        .offset(y: 4)
-                    Circle()
-                        .fill(
-                            LinearGradient(
-                                colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                        .frame(width: 68, height: 68)
-                        .overlay(Circle().stroke(theme.palette.primaryButtonBorder, lineWidth: 3))
-                    Image(systemName: "camera.fill")
-                        .font(.system(size: 26, weight: .bold))
-                        .foregroundStyle(.white)
+            HStack(spacing: 0) {
+                ForEach(0..<6, id: \.self) { column in
+                    ZStack {
+                        Color.clear.frame(height: 1)
+                        if column == 2 {
+                    Button(action: onCapture) {
+                        ZStack {
+                            Circle()
+                                .fill(theme.palette.primaryButtonShadow.opacity(0.35))
+                                .frame(width: 76, height: 76)
+                                .offset(y: 4)
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [theme.palette.primaryButtonTop, theme.palette.primaryButtonBottom],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                                .frame(width: 68, height: 68)
+                                .overlay(Circle().stroke(theme.palette.primaryButtonBorder, lineWidth: 3))
+                            Image(systemName: "camera.fill")
+                                .font(.system(size: 26, weight: .bold))
+                                .foregroundStyle(.white)
+                        }
+                    }
+                    .accessibilityIdentifier("tab.capture")
+                    .accessibilityLabel(L10n.tabCapture)
+                    .buttonStyle(.plain)
+                    .offset(y: -22)
+                        }
+                    }
+                    .frame(minWidth: 0, maxWidth: .infinity)
+                    .allowsHitTesting(column == 2)
                 }
             }
-            .accessibilityIdentifier("tab.capture")
-            .accessibilityLabel(L10n.tabCapture)
-            .buttonStyle(.plain)
-            .offset(y: -22)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 2)
         }
     }
 

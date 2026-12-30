@@ -87,8 +87,7 @@ enum HomeBackdropMotion {
         switch b {
         case .winter: return makeItems(count: 30, sizeLo: 20, sizeHi: 34, passes: [2, 3, 2], swayLo: 22, swayHi: 40, salt: 1)
         case .summer: return makeItems(count: 24, sizeLo: 26, sizeHi: 40, passes: [2, 2, 3], swayLo: 30, swayHi: 52, salt: 2)
-        // T-80: the clean watercolor washi skin keeps only a few small drifting petals.
-        case .animeGirl: return makeItems(count: 7, sizeLo: 12, sizeHi: 18, passes: [1, 2, 1], swayLo: 16, swayHi: 30, salt: 3)
+        case .animeBoy: return makeItems(count: 7, sizeLo: 12, sizeHi: 18, passes: [1, 2, 1], swayLo: 16, swayHi: 30, salt: 3)
         default: return makeItems(count: 26, sizeLo: 26, sizeHi: 40, passes: [2, 3, 2], swayLo: 30, swayHi: 52, salt: 3)
         }
     }
@@ -97,7 +96,7 @@ enum HomeBackdropMotion {
     static func backItems(_ b: HomeBackdrop) -> [Item] {
         switch b {
         case .winter: return makeItems(count: 26, sizeLo: 12, sizeHi: 18, passes: [1, 2, 1], swayLo: 14, swayHi: 26, salt: 4)
-        case .animeGirl: return makeItems(count: 4, sizeLo: 8, sizeHi: 12, passes: [1, 1, 2], swayLo: 12, swayHi: 22, salt: 5)
+        case .animeBoy: return makeItems(count: 4, sizeLo: 8, sizeHi: 12, passes: [1, 1, 2], swayLo: 12, swayHi: 22, salt: 5)
         default: return makeItems(count: 16, sizeLo: 15, sizeHi: 22, passes: [1, 1, 2], swayLo: 18, swayHi: 34, salt: 5)
         }
     }
@@ -125,9 +124,9 @@ enum HomeBackdropMotion {
         case .summer:
             drawMotes(&ctx, size: size, u: u, color: Color(red: 1.0, green: 0.84, blue: 0.36), strength: 1.0, rising: true)
         case .animeGirl:
-            break
+            drawMotes(&ctx, size: size, u: u, color: Color(red: 1.0, green: 0.86, blue: 0.50), strength: 0.8, rising: false)
         case .animeBoy:
-            drawMotes(&ctx, size: size, u: u, color: Color(red: 1.0, green: 0.88, blue: 0.55), strength: 0.7, rising: true)
+            break
         case .autumn, .winter:
             break
         }
@@ -149,9 +148,10 @@ enum HomeBackdropMotion {
         case .winter:
             drawGlow(&ctx, cx: w * 0.5, cy: h * 0.35, r: w * 0.7, color: Color.white, base: 0.10, amp: 0.06, u: u, cycles: 2)
         case .animeGirl:
-            break
+            drawGlow(&ctx, cx: w * 0.3, cy: h * 0.25, r: w * 0.6, color: Color(red: 1.0, green: 0.75, blue: 0.88), base: 0.10, amp: 0.07, u: u, cycles: 3)
+            drawGlow(&ctx, cx: w * 0.75, cy: h * 0.7, r: w * 0.55, color: Color(red: 0.82, green: 0.72, blue: 1.0), base: 0.08, amp: 0.06, u: u, cycles: 2)
         case .animeBoy:
-            drawGlow(&ctx, cx: w * 0.82, cy: h * 0.1, r: w * 0.6, color: Color(red: 1.0, green: 0.94, blue: 0.66), base: 0.12, amp: 0.07, u: u, cycles: 2)
+            break
         }
     }
 
@@ -256,16 +256,16 @@ enum HomeBackdropMotion {
                 drawSnowflake(&c, radius: s * 0.55, alpha: min(1, alpha + 0.1))
             case .animeGirl:
                 switch f.variant % 3 {
+                case 0: drawPetal(&c, length: s, base: Color(red: 1.0, green: 0.72, blue: 0.84), tip: Color(red: 0.97, green: 0.46, blue: 0.68), alpha: alpha)
+                case 1: drawHeart(&c, size: s * 0.9, color: Color(red: 1.0, green: 0.40, blue: 0.62), alpha: min(1, alpha + 0.04))
+                default: drawStar(&c, radius: s * 0.55, color: Color(red: 1.0, green: 0.80, blue: 0.26), alpha: alpha)
+                }
+            case .animeBoy:
+                switch f.variant % 3 {
                 // T-80: soft petals only (no hearts or stars) so the washi background stays clean.
                 case 0: drawPetal(&c, length: s, base: Color(red: 0.72, green: 0.84, blue: 0.95), tip: Color(red: 0.52, green: 0.70, blue: 0.90), alpha: alpha * 0.7)
                 case 1: drawPetal(&c, length: s, base: Color(red: 0.99, green: 0.84, blue: 0.80), tip: Color(red: 0.96, green: 0.70, blue: 0.66), alpha: alpha * 0.7)
                 default: drawPetal(&c, length: s * 0.9, base: Color(red: 0.80, green: 0.88, blue: 0.96), tip: Color(red: 0.62, green: 0.76, blue: 0.92), alpha: alpha * 0.6)
-                }
-            case .animeBoy:
-                switch f.variant % 3 {
-                case 0: drawStar(&c, radius: s * 0.52, color: Color(red: 1.0, green: 0.80, blue: 0.24), alpha: min(1, alpha + 0.04))
-                case 1: drawMaple(&c, length: s * 1.15, base: Color(red: 0.82, green: 0.22, blue: 0.17), tip: Color(red: 0.94, green: 0.42, blue: 0.26), alpha: min(1, alpha + 0.04))
-                default: drawSpark(&c, radius: s * 0.5, alpha: alpha)
                 }
             }
         }

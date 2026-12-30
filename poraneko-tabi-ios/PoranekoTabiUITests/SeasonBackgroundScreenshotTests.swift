@@ -119,6 +119,62 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
         var app = launch()
         shot("01_home_default_december")
 
+        app.terminate()
+        for (tag, lang, locale) in [("zh", "zh-Hans", "zh_CN"), ("en", "en", "en_US"), ("ja", "ja", "ja_JP")] {
+            app = XCUIApplication()
+            app.launchArguments = ["-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
+            app.launch()
+            XCTAssertTrue(element("screen.home", in: app).waitForExistence(timeout: 30), "Home did not appear")
+            wait(2.0)
+            shot("t80_00_home_\(tag)_default")
+            XCTAssertFalse(element("home.notices", in: app).exists, "Home bell should be removed")
+            if tag != "ja" { app.terminate() }
+        }
+
+        // T-80: the skin list itself must show the chosen season / new skin behind the cards.
+        app = launch()
+        var skinPicker = openPicker(app)
+        tapCard("season_winter", picker: skinPicker, in: app)
+        shot("t80_01_picker_winter")
+        closePicker(skinPicker, in: app)
+        shot("t80_02_home_winter")
+        app.terminate()
+
+        app = launch()
+        skinPicker = openPicker(app)
+        let pinkCard = element("theme.anime_girl", in: app)
+        let washiCard = element("theme.anime_boy", in: app)
+        func fullyVisible(_ card: XCUIElement) -> Bool {
+            guard card.exists else { return false }
+            let f = card.frame
+            return f.height > 0 && f.minY >= app.frame.minY + 70 && f.maxY <= app.frame.maxY - 20
+        }
+        // Scroll both cards into view before taking the picture and tapping.
+        for _ in 0..<8 {
+            if fullyVisible(pinkCard) && fullyVisible(washiCard) { break }
+            if pinkCard.exists && pinkCard.frame.minY < app.frame.maxY && washiCard.exists && washiCard.frame.minY < app.frame.maxY {
+                let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.70))
+                let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+                from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+            } else {
+                skinPicker.swipeUp()
+            }
+            wait(0.8)
+        }
+        XCTAssertTrue(fullyVisible(pinkCard), "Pink skin card is not fully visible")
+        XCTAssertTrue(fullyVisible(washiCard), "Watercolor washi card is not fully visible")
+        shot("t80_03a_picker_restored_pink_and_washi")
+        washiCard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        wait(1.0)
+        XCTAssertTrue(washiCard.isSelected, "Watercolor washi skin was not selected")
+        shot("t80_03_picker_washi")
+        closePicker(skinPicker, in: app)
+        shot("t80_05_home_washi")
+        element("tab.settings", in: app).tap()
+        wait(1.5)
+        shot("t80_04_settings_washi")
+        app.terminate()
+
         // Skin list opened for real: must show exactly the 7 choices.
         // Only swipe UP here: swiping down on the sheet drags the sheet and dismisses it.
         let picker = openPicker(app)
@@ -153,36 +209,6 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
         chooseTheme("anime_girl", in: app)
         shot("06_home_anime_girl")
         burst("anime_girl", loop: 20.0)
-        app.terminate()
-
-        // T-80: the skin list itself must show the chosen season / new skin behind the cards.
-        app = launch()
-        var skinPicker = openPicker(app)
-        tapCard("season_winter", picker: skinPicker, in: app)
-        shot("t80_01_picker_winter")
-        closePicker(skinPicker, in: app)
-        shot("t80_02_home_winter")
-        app.terminate()
-
-        app = launch()
-        skinPicker = openPicker(app)
-        tapCard("anime_girl", picker: skinPicker, in: app)
-        let washiCard = element("theme.anime_girl", in: app)
-        for _ in 0..<5 {
-            let f = washiCard.frame
-            if washiCard.exists && f.minY > app.frame.minY + 120 && f.maxY < app.frame.maxY - 40 { break }
-            let from = skinPicker.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
-            let to = skinPicker.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
-            from.press(forDuration: 0.1, thenDragTo: to)
-            wait(0.8)
-        }
-        XCTAssertTrue(washiCard.isSelected, "Watercolor washi skin was not selected")
-        shot("t80_03_picker_washi")
-        closePicker(skinPicker, in: app)
-        shot("t80_05_home_washi")
-        element("tab.settings", in: app).tap()
-        wait(1.5)
-        shot("t80_04_settings_washi")
         app.terminate()
 
         app = launch()

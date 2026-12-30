@@ -42,7 +42,7 @@ final class SubscriptionScreenshotTests: XCTestCase {
             return
         }
         // Center button on the floating tab bar
-        let c = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.93))
+        let c = app.coordinate(withNormalizedOffset: CGVector(dx: 2.5 / 6.0, dy: 0.93))
         c.tap()
     }
 
