@@ -197,10 +197,10 @@ struct PaywallView: View {
 /// Subscription + invite block embedded in Notices (settings) sheet.
 struct SubscriptionSettingsSection: View {
     var languageCode: AppLanguageCode = AppLanguage.current
+    var onOpenInvite: () -> Void = {}
     @ObservedObject private var language = AppLanguage.shared
     @EnvironmentObject private var subscription: SubscriptionManager
     @EnvironmentObject private var theme: ThemeManager
-    @StateObject private var invite = InviteService()
 
     var body: some View {
         let _ = language.effective
@@ -246,10 +246,6 @@ struct SubscriptionSettingsSection: View {
             inviteBlock
         }
         .listRowBackground(theme.palette.cardBg)
-        .task { await invite.refresh() }
-        .onChange(of: subscription.status) { _ in
-            Task { await invite.refresh() }
-        }
     }
 
     private var badgeTitle: String {
@@ -281,95 +277,34 @@ struct SubscriptionSettingsSection: View {
         return L10n.pwLeftSoon
     }
 
-    @ViewBuilder
     private var inviteBlock: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(L10n.invTitle, systemImage: "gift.fill")
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundStyle(theme.palette.textPrimary)
-
-            if !invite.paid {
-                Text(L10n.invLocked)
-                    .font(.footnote)
-                    .foregroundStyle(theme.palette.textSecondary)
-                    .accessibilityIdentifier("invite.locked")
-            } else if invite.loading {
-                Text(L10n.invLoading)
-                    .font(.footnote)
-                    .foregroundStyle(theme.palette.textSecondary)
-            } else if PoranekoInviteConfig.baseURL.isEmpty {
-                Text(L10n.invSoon)
-                    .font(.footnote)
-                    .foregroundStyle(theme.palette.textSecondary)
-                    .accessibilityIdentifier("invite.soon")
-            } else if let s = invite.server, s.unlocked {
-                if let code = s.code {
-                    HStack {
-                        Text(L10n.invMyCode)
-                            .font(.caption)
-                            .foregroundStyle(theme.palette.textSecondary)
-                        Spacer()
-                        Text(code)
-                            .font(.system(size: 18, weight: .heavy, design: .monospaced))
-                            .accessibilityIdentifier("invite.code")
-                        Button(L10n.invCopy) {
-                            UIPasteboard.general.string = code
-                        }
-                        .font(.caption.weight(.bold))
-                    }
+        Button {
+            onOpenInvite()
+        } label: {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Label(L10n.invTitle, systemImage: "gift.fill")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(theme.palette.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(AppLanguage.pick(
+                        zh: "查看我的邀请码，填写朋友的邀请码",
+                        en: "View your invite code or enter a friend’s code",
+                        ja: "自分の招待コードを確認・友だちの招待コードを入力"
+                    ))
+                        .font(.footnote)
+                        .foregroundStyle(theme.palette.textPrimary.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(String(format: L10n.invCount, s.inviteRewardsUsed, s.inviteRewardsMax))
-                    .font(.caption)
-                    .foregroundStyle(theme.palette.textSecondary)
-                if s.canEnterCode {
-                    HStack {
-                        TextField(L10n.invEnterPh, text: $invite.enterCodeText)
-                            .textInputAutocapitalization(.characters)
-                            .autocorrectionDisabled()
-                            .accessibilityIdentifier("invite.input")
-                        Button(L10n.invEnterBtn) {
-                            Task { await invite.enterCode() }
-                        }
-                        .accessibilityIdentifier("invite.enter")
-                    }
-                }
-                if s.freeMonthsQueued > 0 {
-                    Button(PoranekoInviteConfig.purchaseEnabled
-                           ? String(format: L10n.invClaim, s.freeMonthsQueued)
-                           : String(format: L10n.invClaimSoon, s.freeMonthsQueued)) {
-                        Task { await invite.claim() }
-                    }
-                    .disabled(!PoranekoInviteConfig.purchaseEnabled)
-                    .accessibilityIdentifier("invite.claim")
-                }
-            } else {
-                Text(L10n.invOffline)
-                    .font(.footnote)
-                    .foregroundStyle(theme.palette.textSecondary)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(theme.palette.textPrimary)
             }
-
-            if let key = invite.messageKey {
-                Text(inviteMessage(key))
-                    .font(.footnote)
-                    .foregroundStyle(theme.palette.textSecondary)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
-        .accessibilityIdentifier("invite.box")
-    }
-
-    private func inviteMessage(_ key: String) -> String {
-        switch key {
-        case "inv_err_invalid": return L10n.invErrInvalid
-        case "inv_err_own": return L10n.invErrOwn
-        case "inv_err_full": return L10n.invErrFull
-        case "inv_err_window": return L10n.invErrWindow
-        case "inv_err_used": return L10n.invErrUsed
-        case "inv_err_locked": return L10n.invErrLocked
-        case "inv_claim_soon": return String(format: L10n.invClaimSoon, 1)
-        case "inv_soon": return L10n.invSoon
-        case "inv_err_pending": return L10n.invErrPending
-        case "inv_err_nothing": return L10n.invErrNothing
-        default: return L10n.invErrNet
-        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("settings.invite")
     }
 }

@@ -45,6 +45,133 @@ final class SettingsTabScreenshotTests: XCTestCase {
         wait(1.2)
     }
 
+    private let languageNames: [String: [String]] = [
+        "system": ["跟随系统", "システムに合わせる", "Follow system"],
+        "zh-Hans": ["简体中文"],
+        "en": ["English"],
+        "ja": ["日本語"]
+    ]
+
+    private func languageName(_ code: String, current: String) -> String {
+        if code == "system" {
+            return ["zh-Hans": "跟随系统", "ja": "システムに合わせる", "en": "Follow system"][current] ?? ""
+        }
+        return languageNames[code]?.first ?? ""
+    }
+
+    private func openLanguageMenu(_ app: XCUIApplication) {
+        let menu = element("settings.language.menu", in: app)
+        for _ in 0..<4 {
+            if menu.exists && menu.isHittable { break }
+            app.swipeDown()
+            wait(0.5)
+        }
+        XCTAssertTrue(menu.exists && menu.isHittable, "Language dropdown missing")
+        menu.tap()
+        wait(0.6)
+    }
+
+    private func chooseLanguage(_ code: String, in app: XCUIApplication, screenshot: String? = nil) {
+        openLanguageMenu(app)
+        let labels = languageNames[code] ?? []
+        let option = app.buttons.matching(NSPredicate(
+            format: "identifier == %@ OR label IN %@", "language.\(code)", labels
+        )).firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 6), "Language option missing: \(code)")
+        if let screenshot {
+            for (id, names) in languageNames {
+                let item = app.buttons.matching(NSPredicate(
+                    format: "identifier == %@ OR label IN %@", "language.\(id)", names
+                )).firstMatch
+                XCTAssertTrue(item.exists, "Dropdown option missing: \(id)")
+            }
+            shot(screenshot)
+        }
+        if option.exists { option.tap() }
+        wait(1.2)
+    }
+
+    private func assertLanguage(_ choice: String, current: String, in app: XCUIApplication) {
+        let menu = element("settings.language.menu", in: app)
+        XCTAssertTrue(menu.waitForExistence(timeout: 5), "Language dropdown missing")
+        let titles = ["zh-Hans": "语言", "ja": "言語", "en": "Language"]
+        let notes = [
+            "zh-Hans": "相机、麦克风等系统权限提示的语言，跟随 iPhone 的语言设置。",
+            "ja": "カメラやマイクなど、システム権限の確認メッセージの言語は iPhone の言語設定に従います。",
+            "en": "The language of system permission prompts, such as those for the camera and microphone, follows your iPhone’s language settings."
+        ]
+        XCTAssertEqual(element("settings.language", in: app).label, titles[current] ?? "")
+        XCTAssertEqual(menu.value as? String, languageName(choice, current: current), "Dropdown does not show the selected language")
+        let note = element("settings.language.note", in: app)
+        XCTAssertTrue(note.exists, "Language note missing")
+        XCTAssertEqual(note.label, notes[current] ?? "")
+        XCTAssertGreaterThanOrEqual(note.frame.minX, app.frame.minX)
+        XCTAssertLessThanOrEqual(note.frame.maxX, app.frame.maxX)
+    }
+
+    private func openInviteAndCapture(_ app: XCUIApplication, tag: String) {
+        let row = element("settings.invite", in: app)
+        for _ in 0..<4 {
+            if row.exists && row.isHittable && row.frame.maxY < app.frame.maxY - 140 { break }
+            app.swipeUp()
+            wait(0.5)
+        }
+        XCTAssertTrue(row.exists && row.isHittable, "Invite row missing in settings")
+        if row.exists { row.tap() }
+
+        let title = element("invite.title", in: app)
+        XCTAssertTrue(title.waitForExistence(timeout: 8), "Invite page did not open")
+        XCTAssertEqual(title.label, ["zh": "邀请朋友", "ja": "友だちを招待", "en": "Invite friends"][tag] ?? "")
+        wait(1.0)
+
+        let input = app.textFields["invite.input"].firstMatch
+        let confirm = app.buttons["invite.enter"].firstMatch
+        XCTAssertTrue(input.exists, "Friend invite code input missing")
+        XCTAssertTrue(confirm.exists, "Invite code confirm button missing")
+        XCTAssertTrue(element("invite.copy", in: app).exists, "Copy button missing")
+        XCTAssertTrue(element("invite.share", in: app).exists, "Share button missing")
+        shot("set_\(tag)_04b_invite")
+
+        if !input.isHittable || !confirm.isHittable {
+            app.swipeUp()
+            wait(0.5)
+        }
+        XCTAssertTrue(input.isHittable, "Friend invite code input is not visible")
+        XCTAssertTrue(confirm.isHittable, "Invite code confirm button is not visible")
+        shot("set_\(tag)_04c_invite_input")
+
+        if element("invite.locked", in: app).exists && confirm.isHittable {
+            confirm.tap()
+            wait(0.5)
+            let locked = [
+                "zh": "订阅（正式付费）后才能用",
+                "ja": "登録（有料課金）のあとで使えます",
+                "en": ""
+            ]
+            let message = element("invite.message", in: app)
+            XCTAssertTrue(message.waitForExistence(timeout: 3), "Locked invite submission should explain the requirement")
+            if let expected = locked[tag], !expected.isEmpty {
+                XCTAssertEqual(message.label, expected)
+            }
+        }
+
+        app.swipeUp()
+        wait(0.5)
+        shot("set_\(tag)_04d_invite_rules")
+
+        let back = element("invite.back", in: app)
+        XCTAssertTrue(back.exists && back.isHittable, "Invite back button missing")
+        if back.exists { back.tap() }
+        wait(0.8)
+        let menu = element("settings.language.menu", in: app)
+        for _ in 0..<4 {
+            if menu.exists && menu.isHittable { break }
+            app.swipeDown()
+            wait(0.5)
+        }
+        XCTAssertTrue(menu.exists, "Did not return to settings")
+    }
+
     private func run(lang: String, locale: String, tag: String) {
         var app = launch(lang: lang, locale: locale)
         shot("set_\(tag)_01_home_bar")
@@ -62,12 +189,13 @@ final class SettingsTabScreenshotTests: XCTestCase {
         openSettings(app)
         shot("set_\(tag)_03_settings_top")
 
-        // Language choices are visible directly in the settings page.
+        // The settings page shows one dropdown; choices appear after opening it.
         let title = element("settings.title", in: app)
         let expectedTitle = ["zh": "设置", "ja": "設定", "en": "Settings"][tag] ?? ""
         XCTAssertTrue(title.waitForExistence(timeout: 5), "Settings title missing")
         XCTAssertEqual(title.label, expectedTitle)
-        XCTAssertTrue(element("language.system", in: app).isSelected, "Test did not start with the system language")
+        assertLanguage("system", current: lang, in: app)
+        XCTAssertFalse(element("language.ja", in: app).exists, "Language options should stay hidden until the dropdown opens")
 
         let subscriptionRestore = ["zh-Hans": "恢复购买", "ja": "購入を復元", "en": "Restore purchases"]
         let subscriptionHeaders = ["zh-Hans": "订阅", "ja": "サブスク", "en": "Subscription"]
@@ -81,32 +209,26 @@ final class SettingsTabScreenshotTests: XCTestCase {
 
         // The Japanese test also switches away first, so every language tests a real change.
         if lang == "ja" {
-            let english = element("language.en", in: app)
-            XCTAssertTrue(english.waitForExistence(timeout: 6))
-            english.tap()
-            wait(0.8)
+            chooseLanguage("en", in: app, screenshot: "set_\(tag)_03b_language_menu")
             XCTAssertEqual(element("settings.title", in: app).label, "Settings")
+            assertLanguage("en", current: "en", in: app)
             assertSubscriptionLanguage("en")
         }
 
-        let ja = element("language.ja", in: app).exists ? element("language.ja", in: app) : app.buttons["日本語"].firstMatch
-        XCTAssertTrue(ja.waitForExistence(timeout: 6), "Japanese language choice missing")
-        ja.tap()
-        wait(1.2)
+        chooseLanguage("ja", in: app, screenshot: lang == "ja" ? nil : "set_\(tag)_03b_language_menu")
         shot("set_\(tag)_04_language_ja")
-        XCTAssertTrue(ja.isSelected, "Japanese language was not selected")
+        assertLanguage("ja", current: "ja", in: app)
         XCTAssertEqual(element("tab.settings", in: app).label, "設定")
         XCTAssertEqual(element("settings.title", in: app).label, "設定")
         assertSubscriptionLanguage("ja")
 
         let backName = lang == "zh-Hans" ? "zh-Hans" : lang
-        let back = element("language.\(backName)", in: app)
-        XCTAssertTrue(back.waitForExistence(timeout: 6), "Original language choice missing")
-        back.tap()
-        wait(1.2)
+        chooseLanguage(backName, in: app)
         XCTAssertEqual(element("settings.title", in: app).label, expectedTitle)
-        XCTAssertTrue(back.isSelected, "Original language was not selected")
+        assertLanguage(backName, current: lang, in: app)
         assertSubscriptionLanguage(lang)
+
+        openInviteAndCapture(app, tag: tag)
 
         // Skin list opens from the settings page.
         let themeRow = element("settings.theme", in: app)
@@ -188,16 +310,8 @@ final class SettingsTabScreenshotTests: XCTestCase {
 
         // Leave subsequent tests following their own simulated system language.
         openSettings(app)
-        let system = element("language.system", in: app)
-        for _ in 0..<4 {
-            if system.exists && system.isHittable { break }
-            app.swipeDown()
-            wait(0.5)
-        }
-        XCTAssertTrue(system.exists && system.isHittable, "System language choice missing")
-        system.tap()
-        wait(0.8)
-        XCTAssertTrue(system.isSelected, "System language was not restored")
+        chooseLanguage("system", in: app)
+        assertLanguage("system", current: lang, in: app)
         app.terminate()
     }
 

@@ -317,7 +317,9 @@ final class StorePersistenceTests: XCTestCase {
         try store.addEntry(entry, original: image, composited: image)
         let loaded = try StorePersistence.load(from: directory)
         XCTAssertEqual(loaded.entries.count, 1)
-        XCTAssertEqual(loaded.entries[0].placeLine, "京都・清水寺")
+        XCTAssertEqual(loaded.entries[0].placeLine, AppLanguage.pick(
+                zh: "京都・清水寺", en: "Kyoto · 清水寺", ja: "京都・清水寺"
+            ))
         XCTAssertTrue(loaded.companion.unlocks.contains { $0.prefectureCode == "JP-26" })
         XCTAssertEqual(loaded.companion.equippedAccessoryID, "acc_kyoto_foxmask")
         XCTAssertEqual(loaded.wishlist.first?.isVisited, true)

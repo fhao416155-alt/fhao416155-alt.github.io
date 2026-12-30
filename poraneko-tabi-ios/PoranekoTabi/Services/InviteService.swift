@@ -71,16 +71,18 @@ final class InviteService: ObservableObject {
         }
     }
 
-    func enterCode() async {
+    @discardableResult
+    func enterCode() async -> Bool {
         messageKey = nil
         let code = enterCodeText.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        guard !code.isEmpty else { return }
+        guard !code.isEmpty else { return false }
         do {
             let json = try await post("/invite/enter", extra: ["code": code])
             if json["ok"] as? Bool == true {
                 enterCodeText = ""
                 await refresh()
                 messageKey = nil
+                return true
             } else if let err = json["error"] as? String {
                 messageKey = mapError(err)
             } else {
@@ -89,6 +91,7 @@ final class InviteService: ObservableObject {
         } catch {
             messageKey = "inv_err_net"
         }
+        return false
     }
 
     /// Claim next free month via Apple promotional offer signature from the server.

@@ -19,29 +19,84 @@ struct SettingsPageHeaderLabel: View {
 /// Settings page opened from the 設定 button at the right end of the bottom bar.
 struct SettingsView: View {
     @EnvironmentObject private var store: LocalStore
+    @EnvironmentObject private var subscription: SubscriptionManager
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
     @State private var showTheme = false
+    @State private var showInvite = false
 
-    private func languageRow(_ choice: AppLanguageChoice, title: String) -> some View {
-        Button {
-            language.select(choice)
-        } label: {
-            HStack {
-                Text(title)
+    private func languageName(_ choice: AppLanguageChoice) -> String {
+        choice.fixedCode?.nativeName ?? L10n.languageSystem
+    }
+
+    private var languageCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Text(L10n.languageTitle)
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(theme.palette.textPrimary)
-                Spacer()
-                if language.choice == choice {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(theme.palette.accentGreen)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .accessibilityIdentifier("settings.language")
+
+                Spacer(minLength: 4)
+
+                Menu {
+                    ForEach(AppLanguageChoice.allCases) { choice in
+                        Button {
+                            language.select(choice)
+                        } label: {
+                            if language.choice == choice {
+                                Label(languageName(choice), systemImage: "checkmark")
+                            } else {
+                                Text(languageName(choice))
+                            }
+                        }
+                        .accessibilityIdentifier("language.\(choice.rawValue)")
+                        .accessibilityAddTraits(language.choice == choice ? .isSelected : [])
+                    }
+                } label: {
+                    HStack(spacing: 10) {
+                        Text(languageName(language.choice))
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .bold))
+                    }
+                    .foregroundStyle(theme.palette.textPrimary)
+                    .padding(.horizontal, 12)
+                    .frame(minWidth: 142, maxWidth: 210, minHeight: 44)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(theme.palette.cardBgSecondary)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(theme.palette.textPrimary.opacity(0.65), lineWidth: 1.2)
+                    )
+                    .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
+                .fixedSize(horizontal: true, vertical: false)
+                .accessibilityLabel(L10n.languageTitle)
+                .accessibilityValue(languageName(language.choice))
+                .accessibilityIdentifier("settings.language.menu")
             }
-            .contentShape(Rectangle())
+
+            Text(AppLanguage.pick(
+                zh: "相机、麦克风等系统权限提示的语言，跟随 iPhone 的语言设置。",
+                en: "The language of system permission prompts, such as those for the camera and microphone, follows your iPhone’s language settings.",
+                ja: "カメラやマイクなど、システム権限の確認メッセージの言語は iPhone の言語設定に従います。"
+            ))
+                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .foregroundStyle(theme.palette.textPrimary.opacity(0.9))
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .lineSpacing(2)
+                .accessibilityIdentifier("settings.language.note")
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("language.\(choice.rawValue)")
-        .accessibilityAddTraits(language.choice == choice ? .isSelected : [])
+        .padding(.vertical, 6)
     }
 
     var body: some View {
@@ -66,14 +121,7 @@ struct SettingsView: View {
 
             List {
                 Section {
-
-                    languageRow(.system, title: L10n.languageSystem)
-                    ForEach([AppLanguageCode.zhHans, .en, .ja], id: \.self) { code in
-                        languageRow(AppLanguageChoice(rawValue: code.rawValue) ?? .system, title: code.nativeName)
-                    }
-                } header: {
-                    SettingsPageHeaderLabel(title: L10n.languageTitle)
-                        .accessibilityIdentifier("settings.language")
+                    languageCard
                 }
                 .listRowBackground(theme.palette.cardBg)
 
@@ -96,7 +144,7 @@ struct SettingsView: View {
                 }
                 .listRowBackground(theme.palette.cardBg)
 
-                SubscriptionSettingsSection(languageCode: language.effective)
+                SubscriptionSettingsSection(languageCode: language.effective, onOpenInvite: { showInvite = true })
 
                 Section {
                     Toggle(L10n.noticesDemo, isOn: $store.demoMode)
@@ -129,6 +177,13 @@ struct SettingsView: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("screen.settings")
+            .fullScreenCover(isPresented: $showInvite) {
+                InviteView()
+                    .environmentObject(theme)
+                    .environmentObject(subscription)
+                    .environmentObject(language)
+                    .preferredColorScheme(theme.palette.prefersDarkChrome ? .dark : .light)
+            }
             .sheet(isPresented: $showTheme) {
                 ThemePickerSheet()
                     .environmentObject(store)

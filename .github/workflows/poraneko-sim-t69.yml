@@ -195,7 +195,7 @@ jobs:
           failed=0
           for name in unit shots settings ticket camps sub; do
             log="$RUNNER_TEMP/$name.log"
-            if [ ! -f "$log" ] || ! grep -q '\*\* TEST SUCCEEDED \*\*' "$log"; then
+            if [ ! -f "$log" ] || ! grep -Eq '\*\* TEST (EXECUTE )?SUCCEEDED \*\*' "$log"; then
               echo "::error::$name tests did not succeed (see $name.log)"
               failed=1
             else
