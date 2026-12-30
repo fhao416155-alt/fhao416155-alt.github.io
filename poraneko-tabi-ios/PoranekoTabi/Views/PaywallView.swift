@@ -201,7 +201,7 @@ struct SubscriptionSettingsSection: View {
     @StateObject private var invite = InviteService()
 
     var body: some View {
-        Section(L10n.pwSubSection) {
+        Section {
             Button {
                 subscription.paywallMessage = nil
                 subscription.showPaywall = true
@@ -234,6 +234,8 @@ struct SubscriptionSettingsSection: View {
                     .font(.footnote)
                     .foregroundStyle(theme.palette.textSecondary)
             }
+        } header: {
+            SettingsPageHeaderLabel(title: L10n.pwSubSection)
         }
         .listRowBackground(theme.palette.cardBg)
 

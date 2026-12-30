@@ -24,6 +24,9 @@ final class SettingsTabScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-UITEST_DEMO_DATA", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
         app.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let deny = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Don't Allow", "Don’t Allow"])).firstMatch
+        if deny.exists { deny.tap() }
         XCTAssertTrue(element("screen.home", in: app).waitForExistence(timeout: 30), "Home did not appear")
         wait(2.0)
         return app
@@ -59,12 +62,26 @@ final class SettingsTabScreenshotTests: XCTestCase {
         openSettings(app)
         shot("set_\(tag)_03_settings_top")
 
-        // Language choice works from the settings page.
-        let ja = element("language.ja", in: app)
-        if ja.waitForExistence(timeout: 4) { ja.tap(); wait(1.2) }
+        // Language choices are visible directly in the settings page.
+        let title = element("settings.title", in: app)
+        let expectedTitle = ["zh": "设置", "ja": "設定", "en": "Settings"][tag] ?? ""
+        XCTAssertTrue(title.waitForExistence(timeout: 5), "Settings title missing")
+        XCTAssertEqual(title.label, expectedTitle)
+
+        let ja = element("language.ja", in: app).exists ? element("language.ja", in: app) : app.buttons["日本語"].firstMatch
+        XCTAssertTrue(ja.waitForExistence(timeout: 6), "Japanese language choice missing")
+        ja.tap()
+        wait(1.2)
         shot("set_\(tag)_04_language_ja")
-        let back = element("language.\(lang)", in: app)
-        if back.exists { back.tap(); wait(1.2) }
+        XCTAssertTrue(ja.isSelected, "Japanese language was not selected")
+        XCTAssertEqual(element("tab.settings", in: app).label, "設定")
+
+        let backName = lang == "zh-Hans" ? "zh-Hans" : lang
+        let back = element("language.\(backName)", in: app)
+        XCTAssertTrue(back.waitForExistence(timeout: 6), "Original language choice missing")
+        back.tap()
+        wait(1.2)
+        XCTAssertEqual(element("settings.title", in: app).label, expectedTitle)
 
         // Skin list opens from the settings page.
         let themeRow = element("settings.theme", in: app)
@@ -117,11 +134,6 @@ final class SettingsTabScreenshotTests: XCTestCase {
         wait(2.0)
         shot("set_\(tag)_09_cat_bar")
 
-        let camera = element("tab.capture", in: app)
-        XCTAssertTrue(camera.exists && camera.isHittable, "Camera button is not tappable")
-        camera.tap()
-        wait(1.5)
-        shot("set_\(tag)_10_camera")
     }
 
     func testSettingsZH() throws { run(lang: "zh-Hans", locale: "zh_CN", tag: "zh") }

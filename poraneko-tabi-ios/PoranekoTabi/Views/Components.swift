@@ -468,14 +468,50 @@ private struct DockedTabBarBorder: Shape {
     }
 }
 
+private struct RightTabsLayout: Layout {
+    let catWeight: CGFloat
+
+    private func widths(_ total: CGFloat) -> [CGFloat] {
+        let divider: CGFloat = 5.5
+        let available = max(0, total - divider)
+        let unit = available / (2 + catWeight)
+        return [unit, unit * catWeight, divider, unit]
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 160
+        let ws = widths(width)
+        var height: CGFloat = 0
+        for i in subviews.indices {
+            let size = subviews[i].sizeThatFits(ProposedViewSize(width: ws[i], height: nil))
+            if i != 2 { height = max(height, size.height) }
+        }
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let ws = widths(bounds.width)
+        var x = bounds.minX
+        for i in subviews.indices {
+            subviews[i].place(
+                at: CGPoint(x: x + ws[i] / 2, y: bounds.midY),
+                anchor: .center,
+                proposal: ProposedViewSize(width: ws[i], height: nil)
+            )
+            x += ws[i]
+        }
+    }
+}
+
 struct FloatingTabBar: View {
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var language: AppLanguage
     @Binding var tab: AppTab
     var bottomInset: CGFloat = 0
     var onCapture: () -> Void
 
     /// Width reserved in the middle for the raised camera button.
-    private let cameraGap: CGFloat = 72
+    private let cameraGap: CGFloat = 64
 
     var body: some View {
         HStack(spacing: 0) {
@@ -486,18 +522,17 @@ struct FloatingTabBar: View {
             }
             .frame(maxWidth: .infinity)
             Color.clear.frame(width: cameraGap, height: 1)
-            HStack(spacing: 0) {
+            RightTabsLayout(catWeight: language.effective == .en ? 1.08 : 1.28) {
                 tabButton(.tickets, title: L10n.tabTickets, symbol: "ticket.fill")
                 catButton
                 Rectangle()
                     .fill(theme.palette.tabBarActive.opacity(0.85))
                     .frame(width: 1.5, height: 32)
-                    .padding(.horizontal, 2)
                 settingsButton
             }
             .frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 3)
         .padding(.top, 9)
         .padding(.bottom, 6 + bottomInset)
         .frame(maxWidth: .infinity)
@@ -546,9 +581,12 @@ struct FloatingTabBar: View {
         VStack(spacing: 3) {
             icon()
             Text(title)
-                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                .font(language.effective == .en
+                    ? .system(size: 10.5, weight: .semibold).width(.condensed)
+                    : .system(size: 10.5, weight: .bold, design: .rounded))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .padding(.horizontal, 2)
         }
         .foregroundStyle(active ? theme.palette.tabBarActive : theme.palette.tabBarInactive)
         .frame(maxWidth: .infinity)

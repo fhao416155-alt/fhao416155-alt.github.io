@@ -14,7 +14,13 @@ struct ThemePickerSheet: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(L10n.themeTitle)
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
-                        .foregroundStyle(theme.palette.textTitle)
+                        .foregroundStyle(Color(red: 0.36, green: 0.23, blue: 0.15))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(Color(red: 0.98, green: 0.96, blue: 0.92).opacity(0.96))
+                        )
                     // Boss 2026-12-20: exactly 7 choices - spring, summer, autumn, winter,
                     // anime girl, anime boy, and custom photo. The older skins are not offered.
                     ForEach(HomeSeason.allCases, id: \.self) { season in
@@ -314,9 +320,32 @@ struct NoticesSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section(L10n.noticesTitle) {
+        ZStack {
+            AppCanvas().ignoresSafeArea()
+            VStack(spacing: 0) {
+                ZStack {
+                    Text(L10n.noticesTitle)
+                        .font(.system(size: 20, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(red: 0.36, green: 0.23, blue: 0.15))
+                        .accessibilityAddTraits(.isHeader)
+                    HStack {
+                        Spacer()
+                        Button(L10n.commonClose) { dismiss() }
+                            .font(.system(size: 15, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color(red: 0.36, green: 0.23, blue: 0.15))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Capsule().fill(Color.white.opacity(0.8)))
+                            .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color(red: 0.98, green: 0.96, blue: 0.92).ignoresSafeArea(edges: .top))
+                .zIndex(1)
+
+                List {
+                Section {
                     if store.snapshot.companion.unlocks.isEmpty {
                         Text(L10n.noticesEmpty)
                             .foregroundStyle(theme.palette.textSecondary)
@@ -334,17 +363,10 @@ struct NoticesSheet: View {
                     }
                 }
                 .listRowBackground(theme.palette.cardBg)
-            }
-            .scrollContentBackground(.hidden)
-            .background(AppCanvas().ignoresSafeArea())
-            .tint(theme.palette.primaryButtonBottom)
-            .navigationTitle(L10n.noticesTitle)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarBackground(Color(red: 0.98, green: 0.96, blue: 0.92), for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(L10n.commonClose) { dismiss() }
                 }
+                .scrollContentBackground(.hidden)
+                .clipped()
+                .tint(theme.palette.primaryButtonBottom)
             }
         }
     }

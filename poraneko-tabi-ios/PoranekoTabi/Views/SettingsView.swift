@@ -1,8 +1,22 @@
 import SwiftUI
 
-/// Settings page opened from the 設定 button at the right end of the bottom bar
-/// (same place as にゃんこ家計簿). Language, skin, subscription, invite, sample
-/// memories and the legal links all live here now.
+struct SettingsPageHeaderLabel: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 13, weight: .bold, design: .rounded))
+            .foregroundStyle(Color(red: 0.36, green: 0.23, blue: 0.15))
+            .textCase(nil)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(
+                Capsule().fill(Color(red: 0.98, green: 0.96, blue: 0.92).opacity(0.96))
+            )
+    }
+}
+
+/// Settings page opened from the 設定 button at the right end of the bottom bar.
 struct SettingsView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
@@ -31,15 +45,36 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        ZStack {
+            AppCanvas().ignoresSafeArea()
+            VStack(spacing: 0) {
+                HStack(spacing: 10) {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 21, weight: .semibold))
+                    Text(L10n.tabSettings)
+                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("settings.title")
+                    Spacer()
+                }
+                .foregroundStyle(Color(red: 0.36, green: 0.23, blue: 0.15))
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity)
+                .background(Color(red: 0.98, green: 0.96, blue: 0.92).ignoresSafeArea(edges: .top))
+                .zIndex(1)
+
             List {
-                Section(L10n.languageTitle) {
+                Section {
+
                     languageRow(.system, title: L10n.languageSystem)
                     ForEach([AppLanguageCode.zhHans, .en, .ja], id: \.self) { code in
                         languageRow(AppLanguageChoice(rawValue: code.rawValue) ?? .system, title: code.nativeName)
                     }
+                } header: {
+                    SettingsPageHeaderLabel(title: L10n.languageTitle)
+                        .accessibilityIdentifier("settings.language")
                 }
-                .accessibilityIdentifier("settings.language")
                 .listRowBackground(theme.palette.cardBg)
 
                 Section {
@@ -89,11 +124,9 @@ struct SettingsView: View {
                 .listRowBackground(theme.palette.cardBg)
             }
             .scrollContentBackground(.hidden)
-            .background(AppCanvas().ignoresSafeArea())
+            .clipped()
             .tint(theme.palette.primaryButtonBottom)
-            .navigationTitle(L10n.tabSettings)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarBackground(Color(red: 0.98, green: 0.96, blue: 0.92), for: .navigationBar)
+            }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("screen.settings")
             .sheet(isPresented: $showTheme) {
