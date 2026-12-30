@@ -210,14 +210,13 @@ struct InviteView: View {
                 }
             }
 
-            if let copied = feedback, feedbackIsCopy {
+            if let copied = feedback {
                 detail(copied)
                     .accessibilityIdentifier("invite.copy.message")
             }
         }
     }
 
-    @State private var feedbackIsCopy = false
 
     private var enterCodeCard: some View {
         card {
