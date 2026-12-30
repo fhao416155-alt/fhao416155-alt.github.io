@@ -223,6 +223,35 @@ final class MapAndFrameTests: XCTestCase {
 @MainActor
 final class StorePersistenceTests: XCTestCase {
     func testJournalUnlocksWishlistAndReloads() throws {
+        let subscription = SubscriptionManager.shared
+        let restoreSubscription = subscription.access.makeStateRestorerForTesting()
+        let sharedDefaults = UserDefaults.standard
+        let savedAccess = sharedDefaults.object(forKey: SubscriptionAccess.accessKey)
+        let savedDebug = sharedDefaults.object(forKey: SubscriptionAccess.debugKey)
+        let savedPaywall = subscription.showPaywall
+        defer {
+            restoreSubscription()
+            if let savedAccess {
+                sharedDefaults.set(savedAccess, forKey: SubscriptionAccess.accessKey)
+            } else {
+                sharedDefaults.removeObject(forKey: SubscriptionAccess.accessKey)
+            }
+            if let savedDebug {
+                sharedDefaults.set(savedDebug, forKey: SubscriptionAccess.debugKey)
+            } else {
+                sharedDefaults.removeObject(forKey: SubscriptionAccess.debugKey)
+            }
+            subscription.showPaywall = savedPaywall
+            subscription.refreshPublished()
+        }
+        subscription.access.setDebugExpire(false)
+        subscription.access.apply(StoreEntitlementInfo(
+            entitled: true, state: "subscribed",
+            expiresAt: Date().addingTimeInterval(30 * 86400).timeIntervalSince1970,
+            graceUntil: 0, isTrial: false, willRenew: true, signedTransaction: nil
+        ))
+        subscription.refreshPublished()
+        XCTAssertTrue(subscription.canCreateContent)
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("poraneko-test-\(UUID().uuidString)", isDirectory: true)
         let defaults = UserDefaults(suiteName: "poraneko.test.\(UUID().uuidString)") ?? .standard
@@ -270,6 +299,21 @@ final class StorePersistenceTests: XCTestCase {
             UIColor.systemPink.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 12, height: 12))
         }
+        subscription.access.apply(StoreEntitlementInfo(
+            entitled: false, state: "expired",
+            expiresAt: Date().addingTimeInterval(-60).timeIntervalSince1970,
+            graceUntil: 0, isTrial: false, willRenew: false, signedTransaction: nil
+        ))
+        XCTAssertThrowsError(try store.addEntry(entry, original: image, composited: image)) { error in
+            guard case LocalStore.ContentAccessError.locked = error else {
+                return XCTFail("Expected ContentAccessError.locked, got \(error)")
+            }
+        }
+        subscription.access.apply(StoreEntitlementInfo(
+            entitled: true, state: "subscribed",
+            expiresAt: Date().addingTimeInterval(30 * 86400).timeIntervalSince1970,
+            graceUntil: 0, isTrial: false, willRenew: true, signedTransaction: nil
+        ))
         try store.addEntry(entry, original: image, composited: image)
         let loaded = try StorePersistence.load(from: directory)
         XCTAssertEqual(loaded.entries.count, 1)

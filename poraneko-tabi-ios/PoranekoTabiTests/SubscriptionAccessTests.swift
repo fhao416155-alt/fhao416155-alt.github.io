@@ -116,6 +116,6 @@ final class SubscriptionAccessTests: XCTestCase {
         XCTAssertFalse(SubscriptionProduct.monthlyID.contains("voiceledger"))
         XCTAssertEqual(SubscriptionProduct.trialDays, 3)
         XCTAssertFalse(PoranekoInviteConfig.purchaseEnabled)
-        XCTAssertTrue(PoranekoInviteConfig.baseURL.isEmpty)
+        XCTAssertEqual(PoranekoInviteConfig.baseURL, "https://poraneko-invite.fhao416155.workers.dev")
     }
 }

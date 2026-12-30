@@ -207,3 +207,21 @@ final class SubscriptionAccess {
         }
     }
 }
+
+#if DEBUG
+extension SubscriptionAccess {
+    /// Saves the in-memory subscription state so tests can restore it exactly.
+    func makeStateRestorerForTesting() -> () -> Void {
+        let savedSub = sub
+        let savedMaxSeen = maxSeen
+        let savedReady = ready
+        let savedLastPersist = lastPersist
+        return { [self] in
+            sub = savedSub
+            maxSeen = savedMaxSeen
+            ready = savedReady
+            lastPersist = savedLastPersist
+        }
+    }
+}
+#endif
