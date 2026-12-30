@@ -28,7 +28,7 @@ final class CampsiteScreenshotTests: XCTestCase {
 
     private func launch(lang: String, locale: String) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-UITEST_DEMO_DATA", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
+        app.launchArguments = ["-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
         app.launchEnvironment["CAMP_DEMO_LOCATION"] = "34.6937,135.5023" // Osaka center for nearby
         app.launch()
         XCTAssertTrue(element("screen.home", in: app).waitForExistence(timeout: 30), "Home did not appear")

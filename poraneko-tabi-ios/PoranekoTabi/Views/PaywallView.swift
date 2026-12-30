@@ -196,11 +196,14 @@ struct PaywallView: View {
 
 /// Subscription + invite block embedded in Notices (settings) sheet.
 struct SubscriptionSettingsSection: View {
+    var languageCode: AppLanguageCode = AppLanguage.current
+    @ObservedObject private var language = AppLanguage.shared
     @EnvironmentObject private var subscription: SubscriptionManager
     @EnvironmentObject private var theme: ThemeManager
     @StateObject private var invite = InviteService()
 
     var body: some View {
+        let _ = language.effective
         Section {
             Button {
                 subscription.paywallMessage = nil

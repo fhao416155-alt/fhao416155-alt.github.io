@@ -49,6 +49,13 @@ final class AppLanguage: ObservableObject {
 
     init(defaults: UserDefaults = ThemeStorage.defaults) {
         self.defaults = defaults
+        #if DEBUG
+        // UI tests start each language from a clean, known state.
+        if defaults === ThemeStorage.defaults,
+           ProcessInfo.processInfo.arguments.contains("-UITEST_RESET_LANGUAGE") {
+            defaults.removeObject(forKey: Self.defaultsKey)
+        }
+        #endif
         choice = Self.storedChoice(in: defaults)
     }
 

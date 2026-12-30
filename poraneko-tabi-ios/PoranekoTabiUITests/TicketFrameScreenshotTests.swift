@@ -39,7 +39,7 @@ final class TicketFrameScreenshotTests: XCTestCase {
 
     private func launch(preview: Bool) -> XCUIApplication {
         let app = XCUIApplication()
-        var args = ["-UITEST_DEMO_DATA", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        var args = ["-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         if preview { args.append("-UITEST_TICKET_PREVIEW") }
         app.launchArguments = args
         app.launch()
@@ -93,7 +93,7 @@ final class TicketFrameScreenshotTests: XCTestCase {
 
         // Saved tickets: open the folder and screenshot each saved photo ticket detail.
         app = XCUIApplication()
-        app.launchArguments = ["-UITEST_DEMO_DATA", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launchArguments = ["-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launch()
         XCTAssertTrue(element("screen.home", in: app).waitForExistence(timeout: 30))
         wait(1.2)

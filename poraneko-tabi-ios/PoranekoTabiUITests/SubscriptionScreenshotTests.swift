@@ -8,7 +8,7 @@ final class SubscriptionScreenshotTests: XCTestCase {
     private func launch(lang: String, locale: String) {
         app = XCUIApplication()
         app.launchArguments = [
-            "-UITEST_DEMO_DATA",
+            "-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE",
             "-UITEST_FORCE_LOCKED",
             "-AppleLanguages", "(\(lang))",
             "-AppleLocale", locale,
@@ -114,7 +114,7 @@ final class SubscriptionScreenshotTests: XCTestCase {
     func testJapaneseHomeAndDetail() throws {
         app = XCUIApplication()
         app.launchArguments = [
-            "-UITEST_DEMO_DATA",
+            "-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE",
             "-UITEST_PORTRAIT_DEMO",
             "-AppleLanguages", "(ja)",
             "-AppleLocale", "ja_JP",

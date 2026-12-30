@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 struct ThemePickerSheet: View {
+    @ObservedObject private var language = AppLanguage.shared
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var store: LocalStore
     @Environment(\.dismiss) private var dismiss
@@ -136,6 +137,7 @@ struct ThemePickerSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("theme.\(palette.id)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     @ViewBuilder
@@ -315,6 +317,7 @@ struct ThemePickerSheet: View {
 /// Top-right bell: notifications only. Language, skin, subscription, invite and the
 /// sample-memories switch moved to the settings page (bottom bar, 設定).
 struct NoticesSheet: View {
+    @ObservedObject private var language = AppLanguage.shared
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     @Environment(\.dismiss) private var dismiss

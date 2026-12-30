@@ -96,7 +96,7 @@ struct SettingsView: View {
                 }
                 .listRowBackground(theme.palette.cardBg)
 
-                SubscriptionSettingsSection()
+                SubscriptionSettingsSection(languageCode: language.effective)
 
                 Section {
                     Toggle(L10n.noticesDemo, isOn: $store.demoMode)

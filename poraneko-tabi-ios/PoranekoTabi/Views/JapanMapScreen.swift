@@ -181,40 +181,62 @@ struct JapanMapScreen: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 8) {
-                Text(L10n.mapTitle)
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundStyle(theme.palette.textTitle)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Spacer(minLength: 4)
-                Button {
-                    showStampBook = true
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "seal.fill")
-                            .font(.system(size: 11.5, weight: .bold))
-                        Text(L10n.spotsBookTitle)
-                            .font(.system(size: 12, weight: .heavy, design: .rounded))
-                            .lineLimit(1)
+            if language.effective == .en {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        mapTitleLabel
+                            .fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 4)
+                        mapStampButton
+                            .fixedSize(horizontal: true, vertical: false)
+                        mapCountBadge
+                            .fixedSize(horizontal: true, vertical: false)
                     }
-                    .foregroundStyle(theme.palette.textTitle)
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 7)
-                    .background(
-                        Capsule().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
-                    )
-                    .overlay(Capsule().stroke(theme.palette.primaryButtonBottom.opacity(0.55), lineWidth: 1.2))
+                    VStack(alignment: .leading, spacing: 8) {
+                        mapTitleLabel
+                        HStack(spacing: 8) {
+                            mapStampButton
+                            Spacer(minLength: 4)
+                            mapCountBadge
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("map.stampBook")
+            } else {
+                HStack(spacing: 8) {
+                    Text(L10n.mapTitle)
+                        .font(.system(size: 22, weight: .heavy, design: .rounded))
+                        .foregroundStyle(theme.palette.textTitle)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 4)
+                    Button {
+                        showStampBook = true
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "seal.fill")
+                                .font(.system(size: 11.5, weight: .bold))
+                            Text(L10n.spotsBookTitle)
+                                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                .lineLimit(1)
+                        }
+                        .foregroundStyle(theme.palette.textTitle)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 7)
+                        .background(
+                            Capsule().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                        )
+                        .overlay(Capsule().stroke(theme.palette.primaryButtonBottom.opacity(0.55), lineWidth: 1.2))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("map.stampBook")
 
-                Text(L10n.mapCount(store.visitedPrefectureCodes.count))
-                    .font(.system(size: 12.5, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(theme.palette.primaryButtonBottom))
+                    Text(L10n.mapCount(store.visitedPrefectureCodes.count))
+                        .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(theme.palette.primaryButtonBottom))
+                }
             }
             hero
             mapCard
@@ -243,6 +265,47 @@ struct JapanMapScreen: View {
             get: { selectedCode.map(PrefectureCodeBox.init) },
             set: { selectedCode = $0?.code }
         )
+    }
+
+    private var mapTitleLabel: some View {
+        Text(L10n.mapTitle)
+            .font(.system(size: 22, weight: .heavy, design: .rounded))
+            .foregroundStyle(theme.palette.textTitle)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+    }
+
+    private var mapStampButton: some View {
+        Button {
+            showStampBook = true
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "seal.fill")
+                    .font(.system(size: 11.5, weight: .bold))
+                Text(L10n.spotsBookTitle)
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(theme.palette.textTitle)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 7)
+            .background(
+                Capsule().fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+            )
+            .overlay(Capsule().stroke(theme.palette.primaryButtonBottom.opacity(0.55), lineWidth: 1.2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("map.stampBook")
+
+    }
+
+    private var mapCountBadge: some View {
+        Text(L10n.mapCount(store.visitedPrefectureCodes.count))
+            .font(.system(size: 12.5, weight: .bold, design: .rounded))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(theme.palette.primaryButtonBottom))
     }
 
     private var hero: some View {

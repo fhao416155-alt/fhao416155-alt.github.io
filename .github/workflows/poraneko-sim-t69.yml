@@ -187,6 +187,23 @@ jobs:
           if-no-files-found: warn
           retention-days: 5
 
+      # UI test steps suppress their exit codes to keep collecting screenshots.
+      # Report the actual result only after all evidence has been uploaded.
+      - name: Verify all build and test results
+        if: always()
+        run: |
+          failed=0
+          for name in unit shots settings ticket camps sub; do
+            log="$RUNNER_TEMP/$name.log"
+            if [ ! -f "$log" ] || ! grep -q '\*\* TEST SUCCEEDED \*\*' "$log"; then
+              echo "::error::$name tests did not succeed (see $name.log)"
+              failed=1
+            else
+              echo "$name: TEST SUCCEEDED"
+            fi
+          done
+          exit "$failed"
+
   asc-readonly:
     runs-on: ubuntu-latest
     timeout-minutes: 10
