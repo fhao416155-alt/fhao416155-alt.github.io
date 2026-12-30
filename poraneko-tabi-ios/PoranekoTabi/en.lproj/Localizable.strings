@@ -15,6 +15,7 @@
 "tab.map" = "Map";
 "tab.capture" = "Camera";
 "tab.tickets" = "Tickets";
+"tab.settings" = "Settings";
 "tab.cat" = "Cat Book";
 "hero.new" = "NEW";
 "hero.empty" = "0/47 explored!";

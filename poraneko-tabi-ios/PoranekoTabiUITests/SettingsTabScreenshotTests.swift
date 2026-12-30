@@ -1,0 +1,98 @@
+import XCTest
+
+/// T-75: bottom bar docked to the bottom edge with the 設定 button at the far right,
+/// and the settings page (language, skin, subscription, invite, legal links) in zh / ja / en.
+final class SettingsTabScreenshotTests: XCTestCase {
+    private let outDir = URL(fileURLWithPath: "/tmp/poraneko-screenshots", isDirectory: true)
+
+    override func setUpWithError() throws {
+        continueAfterFailure = true
+        try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+    }
+
+    private func element(_ id: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)[id].firstMatch
+    }
+
+    private func wait(_ seconds: Double) {
+        let exp = expectation(description: "wait")
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { exp.fulfill() }
+        _ = XCTWaiter.wait(for: [exp], timeout: seconds + 5)
+    }
+
+    private func launch(lang: String, locale: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITEST_DEMO_DATA", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
+        app.launch()
+        XCTAssertTrue(element("screen.home", in: app).waitForExistence(timeout: 30), "Home did not appear")
+        wait(2.0)
+        return app
+    }
+
+    private func shot(_ name: String) {
+        let data = XCUIScreen.main.screenshot().pngRepresentation
+        try? data.write(to: outDir.appendingPathComponent("\(name).png"), options: .atomic)
+    }
+
+    private func openSettings(_ app: XCUIApplication) {
+        let tab = element("tab.settings", in: app)
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "Settings button missing from bottom bar")
+        tab.tap()
+        XCTAssertTrue(element("settings.language", in: app).waitForExistence(timeout: 10), "Settings page did not open")
+        wait(1.2)
+    }
+
+    private func run(lang: String, locale: String, tag: String) {
+        var app = launch(lang: lang, locale: locale)
+        shot("set_\(tag)_01_home_bar")
+
+        // The bell now only shows notifications.
+        element("home.notices", in: app).tap()
+        wait(1.5)
+        shot("set_\(tag)_02_bell_notices")
+        XCTAssertFalse(element("settings.language", in: app).exists, "Language choice should no longer be in the bell sheet")
+        app.terminate()
+
+        app = launch(lang: lang, locale: locale)
+        openSettings(app)
+        shot("set_\(tag)_03_settings_top")
+
+        // Language choice works from the settings page.
+        let ja = element("language.ja", in: app)
+        if ja.waitForExistence(timeout: 4) { ja.tap(); wait(1.2) }
+        shot("set_\(tag)_04_language_ja")
+        let back = element("language.\(lang)", in: app)
+        if back.exists { back.tap(); wait(1.2) }
+
+        // Skin list opens from the settings page.
+        let themeRow = element("settings.theme", in: app)
+        XCTAssertTrue(themeRow.waitForExistence(timeout: 6), "Skin row missing in settings")
+        themeRow.tap()
+        XCTAssertTrue(element("theme.picker", in: app).waitForExistence(timeout: 10), "Skin list did not open from settings")
+        wait(1.2)
+        shot("set_\(tag)_05_skin_list")
+        let close = app.buttons["theme.close"].firstMatch
+        if close.exists { close.tap() }
+        wait(1.0)
+
+        app.swipeUp()
+        wait(1.0)
+        shot("set_\(tag)_06_settings_bottom")
+        XCTAssertTrue(element("settings.subscription", in: app).exists || element("settings.terms", in: app).exists, "Subscription / legal rows missing")
+
+        // Other tabs still work with the new bar.
+        element("tab.map", in: app).tap()
+        wait(2.0)
+        shot("set_\(tag)_07_map_bar")
+        element("tab.tickets", in: app).tap()
+        wait(2.0)
+        shot("set_\(tag)_08_tickets_bar")
+        element("tab.cat", in: app).tap()
+        wait(2.0)
+        shot("set_\(tag)_09_cat_bar")
+    }
+
+    func testSettingsZH() throws { run(lang: "zh-Hans", locale: "zh_CN", tag: "zh") }
+    func testSettingsJA() throws { run(lang: "ja", locale: "ja_JP", tag: "ja") }
+    func testSettingsEN() throws { run(lang: "en", locale: "en_US", tag: "en") }
+}

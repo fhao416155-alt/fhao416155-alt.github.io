@@ -306,54 +306,16 @@ struct ThemePickerSheet: View {
     }
 }
 
+/// Top-right bell: notifications only. Language, skin, subscription, invite and the
+/// sample-memories switch moved to the settings page (bottom bar, 設定).
 struct NoticesSheet: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
-    @EnvironmentObject private var language: AppLanguage
-    @EnvironmentObject private var subscription: SubscriptionManager
     @Environment(\.dismiss) private var dismiss
-    var openTheme: () -> Void
-
-    private func languageRow(_ choice: AppLanguageChoice, title: String) -> some View {
-        Button {
-            language.select(choice)
-        } label: {
-            HStack {
-                Text(title)
-                    .foregroundStyle(theme.palette.textPrimary)
-                Spacer()
-                if language.choice == choice {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(theme.palette.accentGreen)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("language.\(choice.rawValue)")
-        .accessibilityAddTraits(language.choice == choice ? .isSelected : [])
-    }
 
     var body: some View {
         NavigationStack {
             List {
-                Section(L10n.languageTitle) {
-                    languageRow(.system, title: L10n.languageSystem)
-                    ForEach([AppLanguageCode.zhHans, .en, .ja], id: \.self) { code in
-                        languageRow(AppLanguageChoice(rawValue: code.rawValue) ?? .system, title: code.nativeName)
-                    }
-                }
-                .accessibilityIdentifier("settings.language")
-                .listRowBackground(theme.palette.cardBg)
-
-                SubscriptionSettingsSection()
-
-                Button(action: openTheme) {
-                    Label(L10n.themeTitle, systemImage: "paintpalette.fill")
-                        .foregroundStyle(theme.palette.textPrimary)
-                }
-                .listRowBackground(theme.palette.cardBg)
                 Section(L10n.noticesTitle) {
                     if store.snapshot.companion.unlocks.isEmpty {
                         Text(L10n.noticesEmpty)
@@ -372,15 +334,6 @@ struct NoticesSheet: View {
                     }
                 }
                 .listRowBackground(theme.palette.cardBg)
-                Section {
-                    Toggle(L10n.noticesDemo, isOn: $store.demoMode)
-                        .foregroundStyle(theme.palette.textPrimary)
-                        .tint(theme.palette.accentGreen)
-                    Text(L10n.noticesAbout)
-                        .font(.footnote)
-                        .foregroundStyle(theme.palette.textSecondary)
-                }
-                .listRowBackground(theme.palette.cardBg)
             }
             .scrollContentBackground(.hidden)
             .background(AppCanvas().ignoresSafeArea())
@@ -392,13 +345,6 @@ struct NoticesSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.commonClose) { dismiss() }
                 }
-            }
-            // The notices page is already a sheet, so the root cannot present the paywall on top of it.
-            .sheet(isPresented: $subscription.showPaywall) {
-                PaywallView()
-                    .environmentObject(subscription)
-                    .environmentObject(theme)
-                    .environmentObject(language)
             }
         }
     }

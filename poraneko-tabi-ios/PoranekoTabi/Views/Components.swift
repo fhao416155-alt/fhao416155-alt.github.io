@@ -459,28 +459,46 @@ struct FloatingTabBar: View {
     @Binding var tab: AppTab
     var onCapture: () -> Void
 
+    /// Width reserved in the middle for the raised camera button.
+    private let cameraGap: CGFloat = 72
+
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             HStack(spacing: 0) {
-                tabButton(.journal, title: L10n.tabJournal, symbol: "book.closed.fill")
-                    .frame(maxWidth: .infinity)
-                tabButton(.map, title: L10n.tabMap, symbol: "map.fill")
-                    .frame(maxWidth: .infinity)
-                Color.clear.frame(width: 78, height: 1)
-                tabButton(.tickets, title: L10n.tabTickets, symbol: "ticket.fill")
-                    .frame(maxWidth: .infinity)
-                catButton
-                    .frame(maxWidth: .infinity)
+                // Left and right groups get the same width so the camera stays in the middle.
+                HStack(spacing: 0) {
+                    tabButton(.journal, title: L10n.tabJournal, symbol: "book.closed.fill")
+                    tabButton(.map, title: L10n.tabMap, symbol: "map.fill")
+                }
+                .frame(maxWidth: .infinity)
+                Color.clear.frame(width: cameraGap, height: 1)
+                HStack(spacing: 0) {
+                    tabButton(.tickets, title: L10n.tabTickets, symbol: "ticket.fill")
+                    catButton
+                    Rectangle()
+                        .fill(theme.palette.tabBarBorder.opacity(0.55))
+                        .frame(width: 1, height: 30)
+                        .padding(.horizontal, 1)
+                    settingsButton
+                }
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 6)
+            .padding(.top, 9)
+            .padding(.bottom, 6)
+            .frame(maxWidth: .infinity)
             .background(
-                Capsule()
+                // Docked to the bottom edge: rounded top corners only, background runs
+                // down through the Home indicator area.
+                UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 22, style: .continuous)
                     .fill(theme.palette.tabBarBg)
-                    .overlay(Capsule().stroke(theme.palette.tabBarBorder, lineWidth: 1.5))
-                    .shadow(color: theme.palette.tabBarBg.opacity(0.25), radius: 10, y: 6)
+                    .overlay(
+                        UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 22, style: .continuous)
+                            .stroke(theme.palette.tabBarBorder, lineWidth: 1.5)
+                    )
+                    .shadow(color: theme.palette.tabBarBg.opacity(0.25), radius: 10, y: -4)
+                    .ignoresSafeArea(edges: .bottom)
             )
-            .padding(.horizontal, 18)
 
             Button(action: onCapture) {
                 ZStack {
@@ -506,23 +524,32 @@ struct FloatingTabBar: View {
             .accessibilityIdentifier("tab.capture")
             .accessibilityLabel(L10n.tabCapture)
             .buttonStyle(.plain)
-            .offset(y: -14)
+            .offset(y: -22)
         }
-        .padding(.bottom, 6)
+    }
+
+    private func tabLabel(title: String, active: Bool, @ViewBuilder icon: () -> some View) -> some View {
+        VStack(spacing: 3) {
+            icon()
+            Text(title)
+                .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .foregroundStyle(active ? theme.palette.tabBarActive : theme.palette.tabBarInactive)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 
     private func tabButton(_ value: AppTab, title: String, symbol: String) -> some View {
         Button {
             tab = value
         } label: {
-            VStack(spacing: 3) {
+            tabLabel(title: title, active: tab == value) {
                 Image(systemName: symbol)
                     .font(.system(size: 18, weight: .semibold))
-                Text(title)
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .frame(height: 20)
             }
-            .foregroundStyle(tab == value ? theme.palette.tabBarActive : theme.palette.tabBarInactive)
-            .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("tab.\(String(describing: value))")
@@ -532,17 +559,28 @@ struct FloatingTabBar: View {
         Button {
             tab = .cat
         } label: {
-            VStack(spacing: 3) {
+            tabLabel(title: L10n.tabCat, active: tab == .cat) {
                 CatTabIcon()
                     .frame(width: 20, height: 16)
-                Text(L10n.tabCat)
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .frame(height: 20)
             }
-            .foregroundStyle(tab == .cat ? theme.palette.tabBarActive : theme.palette.tabBarInactive)
-            .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("tab.cat")
+    }
+
+    private var settingsButton: some View {
+        Button {
+            tab = .settings
+        } label: {
+            tabLabel(title: L10n.tabSettings, active: tab == .settings) {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .frame(height: 20)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("tab.settings")
     }
 }
 
@@ -561,5 +599,5 @@ struct CatTabIcon: View {
 }
 
 enum AppTab: Hashable {
-    case journal, map, tickets, cat
+    case journal, map, tickets, cat, settings
 }

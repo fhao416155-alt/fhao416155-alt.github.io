@@ -31,6 +31,7 @@ enum L10n {
     static var tabCapture: String { tr("tab.capture", "さつえい") }
     static var tabTickets: String { tr("tab.tickets", "きっぷ") }
     static var tabCat: String { tr("tab.cat", "ねこずかん") }
+    static var tabSettings: String { tr("tab.settings", "設定") }
 
     static var heroNew: String { tr("hero.new", "NEW") }
     static var heroEmpty: String { tr("hero.empty", "0/47 制覇！") }

@@ -46,9 +46,10 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
     private func openPicker(_ app: XCUIApplication) -> XCUIElement {
         // Build 26 has no theme button on the home header; the skin list opens from
         // the bell (notices/settings) sheet -> "着せ替え" row.
-        element("home.notices", in: app).tap()
-        let themeRow = app.buttons["着せ替え"].firstMatch
-        XCTAssertTrue(themeRow.waitForExistence(timeout: 10), "Theme row did not appear in notices sheet")
+        // T-75: the skin list moved from the bell sheet to the settings page (bottom bar, 設定).
+        element("tab.settings", in: app).tap()
+        let themeRow = element("settings.theme", in: app)
+        XCTAssertTrue(themeRow.waitForExistence(timeout: 10), "Theme row did not appear in settings page")
         themeRow.tap()
         let picker = element("theme.picker", in: app)
         XCTAssertTrue(picker.waitForExistence(timeout: 10), "Theme picker did not open")
@@ -79,6 +80,9 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
     private func closePicker(_ picker: XCUIElement, in app: XCUIApplication) {
         let close = app.buttons["theme.close"].firstMatch
         if close.exists { close.tap() } else { picker.swipeDown() }
+        // T-75: the skin list now opens from the settings page, so go back to the home tab.
+        wait(0.8)
+        element("tab.journal", in: app).tap()
         XCTAssertTrue(element("screen.home", in: app).waitForExistence(timeout: 10))
         wait(2.0)
     }
@@ -102,6 +106,9 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
         wait(1.0)
         let close = app.buttons["theme.close"].firstMatch
         if close.exists { close.tap() } else { picker.swipeDown() }
+        // T-75: the skin list now opens from the settings page, so go back to the home tab.
+        wait(0.8)
+        element("tab.journal", in: app).tap()
         XCTAssertTrue(element("screen.home", in: app).waitForExistence(timeout: 10))
         wait(2.0)
     }

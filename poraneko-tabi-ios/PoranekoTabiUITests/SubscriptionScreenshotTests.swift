@@ -47,11 +47,12 @@ final class SubscriptionScreenshotTests: XCTestCase {
     }
 
     private func openNotices() {
-        let bell = app.descendants(matching: .any)["home.notices"]
-        if bell.waitForExistence(timeout: 5) {
-            bell.tap()
+        // T-75: subscription and invite moved from the bell sheet to the settings page.
+        let gear = app.descendants(matching: .any)["tab.settings"]
+        if gear.waitForExistence(timeout: 5) {
+            gear.tap()
         } else {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.90, dy: 0.08)).tap()
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.95)).tap()
         }
         _ = app.descendants(matching: .any)["settings.language"].waitForExistence(timeout: 8)
             || app.descendants(matching: .any)["settings.subscription"].waitForExistence(timeout: 4)

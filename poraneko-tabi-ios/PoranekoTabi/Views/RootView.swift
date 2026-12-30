@@ -37,10 +37,14 @@ struct RootView: View {
                 case .cat:
                     CatCompanionView()
                         .padding(.bottom, 92)
+                case .settings:
+                    SettingsView()
+                        .padding(.bottom, 84)
                 }
             }
-            VStack {
-                Spacer()
+            // Bottom bar docked to the very bottom edge of the screen.
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
                 FloatingTabBar(tab: $tab) {
                     if subscription.requireCreateAccess() {
                         showCapture = true
@@ -60,12 +64,7 @@ struct RootView: View {
                 case .theme:
                     ThemePickerSheet()
                 case .notices:
-                    NoticesSheet(openTheme: {
-                        activeHomeSheet = nil
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                            activeHomeSheet = .theme
-                        }
-                    })
+                    NoticesSheet()
                 case .export:
                     TravelCollageStudioView()
                 case .stampBook:
