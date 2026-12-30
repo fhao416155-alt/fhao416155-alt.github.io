@@ -30,6 +30,10 @@ struct AppCanvas: View {
                             endPoint: .bottom
                         )
                     }
+                } else if let backdrop = HomeBackdrop.forTheme(theme.themeID, season: theme.effectiveSeason) {
+                    // T-80: every page (skin list, settings, map, tickets...) follows the
+                    // season picked in the skin list, or the anime style skin, like the home.
+                    HomeBackdropBackground(backdrop: backdrop)
                 } else if let name = theme.palette.backgroundAsset, UIImage(named: name) != nil {
                     Image(name)
                         .resizable()
@@ -468,37 +472,57 @@ private struct DockedTabBarBorder: Shape {
     }
 }
 
-private struct RightTabsLayout: Layout {
-    let catWeight: CGFloat
+/// T-80: five equal-width tab slots. The left side has two tabs (手帖, 地図) and the
+/// right side three (きっぷ, ねこずかん, 設定) plus the divider before 設定, so both
+/// sides get the same width and the camera stays in the middle. The two left tabs use
+/// the same slot width as the right ones and are spaced evenly in the left half.
+private struct BalancedTabsLayout: Layout {
+    let cameraGap: CGFloat
+    let dividerWidth: CGFloat
 
-    private func widths(_ total: CGFloat) -> [CGFloat] {
-        let divider: CGFloat = 5.5
-        let available = max(0, total - divider)
-        let unit = available / (2 + catWeight)
-        return [unit, unit * catWeight, divider, unit]
+    private struct Plan {
+        var slot: CGFloat
+        var leftGap: CGFloat
+        var half: CGFloat
+    }
+
+    private func plan(_ total: CGFloat) -> Plan {
+        let half = max(0, (total - cameraGap) / 2)
+        let slot = max(0, (half - dividerWidth) / 3)
+        let leftGap = max(0, (half - 2 * slot) / 3)
+        return Plan(slot: slot, leftGap: leftGap, half: half)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 160
-        let ws = widths(width)
+        let width = proposal.width ?? 390
+        let p = plan(width)
         var height: CGFloat = 0
-        for i in subviews.indices {
-            let size = subviews[i].sizeThatFits(ProposedViewSize(width: ws[i], height: nil))
-            if i != 2 { height = max(height, size.height) }
+        for i in subviews.indices where i != 2 && i != 5 {
+            height = max(height, subviews[i].sizeThatFits(ProposedViewSize(width: p.slot, height: nil)).height)
         }
         return CGSize(width: width, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let ws = widths(bounds.width)
-        var x = bounds.minX
+        let p = plan(bounds.width)
+        // index: 0 journal, 1 map, 2 camera gap, 3 tickets, 4 cat book, 5 divider, 6 settings
+        var xs: [CGFloat] = []
+        let left0 = bounds.minX + p.leftGap
+        xs.append(left0)                               // 0
+        xs.append(left0 + p.slot + p.leftGap)          // 1
+        xs.append(bounds.minX + p.half)                // 2 gap
+        let right0 = bounds.minX + p.half + cameraGap
+        xs.append(right0)                              // 3
+        xs.append(right0 + p.slot)                     // 4
+        xs.append(right0 + 2 * p.slot)                 // 5 divider
+        xs.append(right0 + 2 * p.slot + dividerWidth)  // 6
         for i in subviews.indices {
+            let w: CGFloat = i == 2 ? cameraGap : (i == 5 ? dividerWidth : p.slot)
             subviews[i].place(
-                at: CGPoint(x: x + ws[i] / 2, y: bounds.midY),
+                at: CGPoint(x: xs[i] + w / 2, y: bounds.midY),
                 anchor: .center,
-                proposal: ProposedViewSize(width: ws[i], height: nil)
+                proposal: ProposedViewSize(width: w, height: nil)
             )
-            x += ws[i]
         }
     }
 }
@@ -512,27 +536,22 @@ struct FloatingTabBar: View {
 
     /// Width reserved in the middle for the raised camera button.
     private let cameraGap: CGFloat = 64
+    /// Space reserved for the vertical divider left of 設定.
+    private let dividerWidth: CGFloat = 7
 
     var body: some View {
-        HStack(spacing: 0) {
-            // Left and right groups get the same width so the camera stays in the middle.
-            HStack(spacing: 0) {
-                tabButton(.journal, title: L10n.tabJournal, symbol: "book.closed.fill")
-                tabButton(.map, title: L10n.tabMap, symbol: "map.fill")
-            }
-            .frame(maxWidth: .infinity)
+        BalancedTabsLayout(cameraGap: cameraGap, dividerWidth: dividerWidth) {
+            tabButton(.journal, title: L10n.tabJournal, symbol: "book.closed.fill")
+            tabButton(.map, title: L10n.tabMap, symbol: "map.fill")
             Color.clear.frame(width: cameraGap, height: 1)
-            RightTabsLayout(catWeight: language.effective == .en ? 1.08 : 1.28) {
-                tabButton(.tickets, title: L10n.tabTickets, symbol: "ticket.fill")
-                catButton
-                Rectangle()
-                    .fill(theme.palette.tabBarActive.opacity(0.85))
-                    .frame(width: 1.5, height: 32)
-                settingsButton
-            }
-            .frame(maxWidth: .infinity)
+            tabButton(.tickets, title: L10n.tabTickets, symbol: "ticket.fill")
+            catButton
+            Rectangle()
+                .fill(theme.palette.tabBarActive.opacity(0.85))
+                .frame(width: 1.5, height: 32)
+            settingsButton
         }
-        .padding(.horizontal, 3)
+        .padding(.horizontal, 2)
         .padding(.top, 9)
         .padding(.bottom, 6 + bottomInset)
         .frame(maxWidth: .infinity)
@@ -585,8 +604,9 @@ struct FloatingTabBar: View {
                     ? .system(size: 10.5, weight: .semibold).width(.condensed)
                     : .system(size: 10.5, weight: .bold, design: .rounded))
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, 2)
+                .minimumScaleFactor(0.5)
+                .allowsTightening(true)
+                .padding(.horizontal, 1)
         }
         .foregroundStyle(active ? theme.palette.tabBarActive : theme.palette.tabBarInactive)
         .frame(maxWidth: .infinity)

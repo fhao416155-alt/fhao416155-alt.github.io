@@ -176,13 +176,9 @@ final class SettingsTabScreenshotTests: XCTestCase {
         var app = launch(lang: lang, locale: locale)
         shot("set_\(tag)_01_home_bar")
 
-        // The bell now only shows notifications.
-        element("home.notices", in: app).tap()
-        wait(1.5)
-        shot("set_\(tag)_02_bell_notices")
-        let noticeTitle = ["zh": "通知", "ja": "お知らせ", "en": "Notices"][tag] ?? ""
-        XCTAssertTrue(app.navigationBars[noticeTitle].waitForExistence(timeout: 8) || app.staticTexts[noticeTitle].exists, "Bell did not open notifications")
-        XCTAssertFalse(element("settings.language", in: app).exists, "Language choice should no longer be in the bell sheet")
+        // T-80: the empty bell was removed from the home header.
+        XCTAssertFalse(element("home.notices", in: app).exists, "Bell should be removed from the home header")
+        shot("set_\(tag)_02_home_no_bell")
         app.terminate()
 
         app = launch(lang: lang, locale: locale)

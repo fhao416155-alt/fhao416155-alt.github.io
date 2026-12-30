@@ -78,7 +78,7 @@ struct ThemePickerSheet: View {
         case "warm_jp": return AppLanguage.pick(zh: "和纸灯笼＆旅行猫", en: "Washi lanterns & travel cat", ja: "和紙ちょうちん＆たびねこ")
         case "matcha_forest": return AppLanguage.pick(zh: "森林露营＆散步猫", en: "Forest camping & strolling cat", ja: "森キャンプ＆おさんぽねこ")
         case "midnight_sky": return AppLanguage.pick(zh: "夜空斗篷提灯小猫", en: "Night-sky cloak lantern cat", ja: "夜空マント＆ランタンねこ")
-        case "anime_girl": return AppLanguage.pick(zh: "彩虹蝴蝶结＆飘落樱花爱心星星", en: "Rainbow, bows & floating petals, hearts and stars", ja: "虹とリボン＆舞う桜・ハート・星")
+        case "anime_girl": return AppLanguage.pick(zh: "淡彩牵牛花＆富士山旅行箱", en: "Soft morning glories, Fuji & a travel suitcase", ja: "淡い朝顔＆富士山と旅のトランク")
         case "anime_boy": return AppLanguage.pick(zh: "鸟居远山＆星光枫叶", en: "Torii, mountains & starlight maple leaves", ja: "鳥居と遠山＆星明かりともみじ")
         case "season_spring": return AppLanguage.pick(zh: "飘落樱花花瓣", en: "Drifting cherry blossom petals", ja: "桜の花びらが舞う")
         case "season_summer": return AppLanguage.pick(zh: "飘落绿色树叶", en: "Drifting green leaves", ja: "緑の葉が舞う")
@@ -155,7 +155,7 @@ struct ThemePickerSheet: View {
                 .resizable()
                 .scaledToFill()
                 .frame(maxWidth: .infinity)
-                .frame(height: 148)
+                .frame(height: 148, alignment: palette.id == "anime_girl" ? .top : .center)
                 .clipped()
                 .allowsHitTesting(false)
         } else {

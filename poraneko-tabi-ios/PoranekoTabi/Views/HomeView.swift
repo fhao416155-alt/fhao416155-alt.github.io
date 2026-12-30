@@ -327,9 +327,6 @@ struct HomeView: View {
 
             Spacer(minLength: 4)
 
-            headerButton("bell.fill") { onOpenSheet(.notices) }
-                .accessibilityLabel(L10n.noticesTitle)
-                .accessibilityIdentifier("home.notices")
         }
     }
 
