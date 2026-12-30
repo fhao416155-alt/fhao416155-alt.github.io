@@ -167,6 +167,16 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
         app = launch()
         skinPicker = openPicker(app)
         tapCard("anime_girl", picker: skinPicker, in: app)
+        let washiCard = element("theme.anime_girl", in: app)
+        for _ in 0..<5 {
+            let f = washiCard.frame
+            if washiCard.exists && f.minY > app.frame.minY + 120 && f.maxY < app.frame.maxY - 40 { break }
+            let from = skinPicker.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
+            let to = skinPicker.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
+            from.press(forDuration: 0.1, thenDragTo: to)
+            wait(0.8)
+        }
+        XCTAssertTrue(washiCard.isSelected, "Watercolor washi skin was not selected")
         shot("t80_03_picker_washi")
         closePicker(skinPicker, in: app)
         shot("t80_05_home_washi")

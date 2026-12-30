@@ -125,7 +125,7 @@ enum HomeBackdropMotion {
         case .summer:
             drawMotes(&ctx, size: size, u: u, color: Color(red: 1.0, green: 0.84, blue: 0.36), strength: 1.0, rising: true)
         case .animeGirl:
-            drawMotes(&ctx, size: size, u: u, color: Color(red: 1.0, green: 0.86, blue: 0.50), strength: 0.8, rising: false)
+            break
         case .animeBoy:
             drawMotes(&ctx, size: size, u: u, color: Color(red: 1.0, green: 0.88, blue: 0.55), strength: 0.7, rising: true)
         case .autumn, .winter:
@@ -149,8 +149,7 @@ enum HomeBackdropMotion {
         case .winter:
             drawGlow(&ctx, cx: w * 0.5, cy: h * 0.35, r: w * 0.7, color: Color.white, base: 0.10, amp: 0.06, u: u, cycles: 2)
         case .animeGirl:
-            drawGlow(&ctx, cx: w * 0.3, cy: h * 0.25, r: w * 0.6, color: Color(red: 1.0, green: 0.75, blue: 0.88), base: 0.10, amp: 0.07, u: u, cycles: 3)
-            drawGlow(&ctx, cx: w * 0.75, cy: h * 0.7, r: w * 0.55, color: Color(red: 0.82, green: 0.72, blue: 1.0), base: 0.08, amp: 0.06, u: u, cycles: 2)
+            break
         case .animeBoy:
             drawGlow(&ctx, cx: w * 0.82, cy: h * 0.1, r: w * 0.6, color: Color(red: 1.0, green: 0.94, blue: 0.66), base: 0.12, amp: 0.07, u: u, cycles: 2)
         }

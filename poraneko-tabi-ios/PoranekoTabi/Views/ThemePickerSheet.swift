@@ -150,12 +150,20 @@ struct ThemePickerSheet: View {
                 .frame(height: 148)
                 .clipped()
                 .allowsHitTesting(false)
+        } else if palette.id == "anime_girl", UIImage(named: "theme_card_watercolor_washi") != nil {
+            Image("theme_card_watercolor_washi")
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity)
+                .frame(height: 148)
+                .clipped()
+                .allowsHitTesting(false)
         } else if let name = palette.backgroundAsset, UIImage(named: name) != nil {
             Image(name)
                 .resizable()
                 .scaledToFill()
                 .frame(maxWidth: .infinity)
-                .frame(height: 148, alignment: palette.id == "anime_girl" ? .top : .center)
+                .frame(height: 148)
                 .clipped()
                 .allowsHitTesting(false)
         } else {
