@@ -158,7 +158,7 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
         // T-80: the skin list itself must show the chosen season / new skin behind the cards.
         app = launch()
         var skinPicker = openPicker(app)
-        tapCard("season_winter", skinPicker: skinPicker, in: app)
+        tapCard("season_winter", picker: skinPicker, in: app)
         shot("t80_01_picker_winter")
         closePicker(skinPicker, in: app)
         shot("t80_02_home_winter")
@@ -166,7 +166,7 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
 
         app = launch()
         skinPicker = openPicker(app)
-        tapCard("anime_girl", skinPicker: skinPicker, in: app)
+        tapCard("anime_girl", picker: skinPicker, in: app)
         shot("t80_03_picker_washi")
         closePicker(skinPicker, in: app)
         shot("t80_05_home_washi")
