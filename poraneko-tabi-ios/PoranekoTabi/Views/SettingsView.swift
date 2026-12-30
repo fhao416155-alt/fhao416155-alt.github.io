@@ -7,7 +7,6 @@ struct SettingsView: View {
     @EnvironmentObject private var store: LocalStore
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
-    @EnvironmentObject private var subscription: SubscriptionManager
     @State private var showTheme = false
 
     private func languageRow(_ choice: AppLanguageChoice, title: String) -> some View {
@@ -103,12 +102,7 @@ struct SettingsView: View {
                     .environmentObject(theme)
                     .environmentObject(language)
             }
-            .sheet(isPresented: $subscription.showPaywall) {
-                PaywallView()
-                    .environmentObject(subscription)
-                    .environmentObject(theme)
-                    .environmentObject(language)
-            }
+            // Settings is a root tab; RootView presents the subscription sheet.
         }
     }
 }

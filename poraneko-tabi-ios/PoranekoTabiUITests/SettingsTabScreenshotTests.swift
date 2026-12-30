@@ -50,6 +50,8 @@ final class SettingsTabScreenshotTests: XCTestCase {
         element("home.notices", in: app).tap()
         wait(1.5)
         shot("set_\(tag)_02_bell_notices")
+        let noticeTitle = ["zh": "通知", "ja": "お知らせ", "en": "Notices"][tag] ?? ""
+        XCTAssertTrue(app.navigationBars[noticeTitle].waitForExistence(timeout: 8) || app.staticTexts[noticeTitle].exists, "Bell did not open notifications")
         XCTAssertFalse(element("settings.language", in: app).exists, "Language choice should no longer be in the bell sheet")
         app.terminate()
 
@@ -80,6 +82,30 @@ final class SettingsTabScreenshotTests: XCTestCase {
         shot("set_\(tag)_06_settings_bottom")
         XCTAssertTrue(element("settings.subscription", in: app).exists || element("settings.terms", in: app).exists, "Subscription / legal rows missing")
 
+        // Subscription opens from the settings page.
+        let subscription = element("settings.subscription", in: app)
+        for _ in 0..<3 {
+            if subscription.exists && subscription.isHittable { break }
+            app.swipeDown()
+            wait(0.6)
+        }
+        XCTAssertTrue(subscription.exists && subscription.isHittable, "Subscription row missing in settings")
+        if subscription.exists && subscription.isHittable {
+            subscription.tap()
+            let paywall = element("pw.main", in: app)
+            XCTAssertTrue(paywall.waitForExistence(timeout: 10) || element("pw.buy", in: app).exists, "Subscription did not open from settings")
+            wait(1.0)
+            shot("set_\(tag)_06b_subscription")
+            let closeNames = ["zh": "关闭", "ja": "とじる", "en": "Close"]
+            let closePaywall = app.buttons[closeNames[tag] ?? "Close"].firstMatch
+            if closePaywall.exists {
+                closePaywall.tap()
+            } else {
+                app.swipeDown()
+            }
+            wait(1.0)
+        }
+
         // Other tabs still work with the new bar.
         element("tab.map", in: app).tap()
         wait(2.0)
@@ -90,6 +116,12 @@ final class SettingsTabScreenshotTests: XCTestCase {
         element("tab.cat", in: app).tap()
         wait(2.0)
         shot("set_\(tag)_09_cat_bar")
+
+        let camera = element("tab.capture", in: app)
+        XCTAssertTrue(camera.exists && camera.isHittable, "Camera button is not tappable")
+        camera.tap()
+        wait(1.5)
+        shot("set_\(tag)_10_camera")
     }
 
     func testSettingsZH() throws { run(lang: "zh-Hans", locale: "zh_CN", tag: "zh") }

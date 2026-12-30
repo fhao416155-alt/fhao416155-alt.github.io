@@ -43,13 +43,18 @@ struct RootView: View {
                 }
             }
             // Bottom bar docked to the very bottom edge of the screen.
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-                FloatingTabBar(tab: $tab) {
-                    if subscription.requireCreateAccess() {
-                        showCapture = true
+            GeometryReader { proxy in
+                let bottomInset = max(0, proxy.safeAreaInsets.bottom)
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    FloatingTabBar(tab: $tab, bottomInset: bottomInset) {
+                        if subscription.requireCreateAccess() {
+                            showCapture = true
+                        }
                     }
                 }
+                .frame(width: proxy.size.width, height: proxy.size.height + bottomInset, alignment: .bottom)
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
             }
         }
         .fullScreenCover(isPresented: $showCapture) {

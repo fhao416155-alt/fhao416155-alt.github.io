@@ -83,6 +83,13 @@ jobs:
             | tee "$RUNNER_TEMP/shots.log" | grep -E "error:|failed|passed|TEST" || true
           ls -la /tmp/poraneko-screenshots
 
+      - name: Screenshots (bottom bar + settings page UI test)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/poraneko-screenshots
+          xcodebuild test-without-building -scheme PoranekoTabi             -destination "platform=iOS Simulator,id=$UDID"             -only-testing:PoranekoTabiUITests/SettingsTabScreenshotTests             -parallel-testing-enabled NO             -derivedDataPath build CODE_SIGNING_ALLOWED=NO             | tee "$RUNNER_TEMP/settings.log" | grep -E "error:|failed|passed|TEST" || true
+          ls -la /tmp/poraneko-screenshots
+
       - name: Screenshots (ticket frame UI test)
         run: |
           set -o pipefail
@@ -126,13 +133,6 @@ jobs:
             -parallel-testing-enabled NO \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
             | tee "$RUNNER_TEMP/sub.log" | grep -E "error:|failed|passed|TEST" || true
-          ls -la /tmp/poraneko-screenshots
-
-      - name: Screenshots (bottom bar + settings page UI test)
-        run: |
-          set -o pipefail
-          mkdir -p /tmp/poraneko-screenshots
-          xcodebuild test-without-building -scheme PoranekoTabi             -destination "platform=iOS Simulator,id=$UDID"             -only-testing:PoranekoTabiUITests/SettingsTabScreenshotTests             -parallel-testing-enabled NO             -derivedDataPath build CODE_SIGNING_ALLOWED=NO             | tee "$RUNNER_TEMP/settings.log" | grep -E "error:|failed|passed|TEST" || true
           ls -la /tmp/poraneko-screenshots
 
       - name: Diagnose StoreKit configuration (read-only)

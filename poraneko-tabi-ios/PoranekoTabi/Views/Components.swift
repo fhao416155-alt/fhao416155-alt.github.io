@@ -454,52 +454,66 @@ struct FramedPhoto<Content: View>: View {
     }
 }
 
+private struct DockedTabBarBorder: Shape {
+    func path(in rect: CGRect) -> Path {
+        let r: CGFloat = 22
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
+        path.addQuadCurve(to: CGPoint(x: rect.minX + r, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + r), control: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        return path
+    }
+}
+
 struct FloatingTabBar: View {
     @EnvironmentObject private var theme: ThemeManager
     @Binding var tab: AppTab
+    var bottomInset: CGFloat = 0
     var onCapture: () -> Void
 
     /// Width reserved in the middle for the raised camera button.
     private let cameraGap: CGFloat = 72
 
     var body: some View {
-        ZStack(alignment: .top) {
+        HStack(spacing: 0) {
+            // Left and right groups get the same width so the camera stays in the middle.
             HStack(spacing: 0) {
-                // Left and right groups get the same width so the camera stays in the middle.
-                HStack(spacing: 0) {
-                    tabButton(.journal, title: L10n.tabJournal, symbol: "book.closed.fill")
-                    tabButton(.map, title: L10n.tabMap, symbol: "map.fill")
-                }
-                .frame(maxWidth: .infinity)
-                Color.clear.frame(width: cameraGap, height: 1)
-                HStack(spacing: 0) {
-                    tabButton(.tickets, title: L10n.tabTickets, symbol: "ticket.fill")
-                    catButton
-                    Rectangle()
-                        .fill(theme.palette.tabBarBorder.opacity(0.55))
-                        .frame(width: 1, height: 30)
-                        .padding(.horizontal, 1)
-                    settingsButton
-                }
-                .frame(maxWidth: .infinity)
+                tabButton(.journal, title: L10n.tabJournal, symbol: "book.closed.fill")
+                tabButton(.map, title: L10n.tabMap, symbol: "map.fill")
             }
-            .padding(.horizontal, 6)
-            .padding(.top, 9)
-            .padding(.bottom, 6)
             .frame(maxWidth: .infinity)
-            .background(
-                // Docked to the bottom edge: rounded top corners only, background runs
-                // down through the Home indicator area.
-                UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 22, style: .continuous)
-                    .fill(theme.palette.tabBarBg)
-                    .overlay(
-                        UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 22, style: .continuous)
-                            .stroke(theme.palette.tabBarBorder, lineWidth: 1.5)
-                    )
-                    .shadow(color: theme.palette.tabBarBg.opacity(0.25), radius: 10, y: -4)
-                    .ignoresSafeArea(edges: .bottom)
-            )
-
+            Color.clear.frame(width: cameraGap, height: 1)
+            HStack(spacing: 0) {
+                tabButton(.tickets, title: L10n.tabTickets, symbol: "ticket.fill")
+                catButton
+                Rectangle()
+                    .fill(theme.palette.tabBarActive.opacity(0.85))
+                    .frame(width: 1.5, height: 32)
+                    .padding(.horizontal, 2)
+                settingsButton
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, 9)
+        .padding(.bottom, 6 + bottomInset)
+        .frame(maxWidth: .infinity)
+        .background(
+            // The bar itself includes the Home indicator area, so its background
+            // reaches the physical bottom edge of the screen.
+            UnevenRoundedRectangle(topLeadingRadius: 22, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 22, style: .continuous)
+                .fill(theme.palette.tabBarBg)
+                .overlay(
+                    DockedTabBarBorder()
+                        .stroke(theme.palette.tabBarBorder, lineWidth: 1.5)
+                )
+                .shadow(color: theme.palette.tabBarBg.opacity(0.25), radius: 10, y: -4)
+        )
+        // Overlay keeps the camera from increasing the height of the bar.
+        .overlay(alignment: .top) {
             Button(action: onCapture) {
                 ZStack {
                     Circle()
