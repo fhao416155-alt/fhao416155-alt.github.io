@@ -288,18 +288,34 @@ struct CuteCardDecoration: View {
         GeometryReader { geo in
             let rect = CGRect(origin: .zero, size: geo.size).insetBy(dx: inset, dy: inset)
             Path { p in
-                let step: CGFloat = compact ? 7 : 9
-                let r = step / 2
-                var x = rect.minX + r
-                while x <= rect.maxX - r + 0.5 {
-                    p.addArc(center: CGPoint(x: x, y: rect.minY), radius: r, startAngle: .degrees(0), endAngle: .degrees(180), clockwise: false)
-                    p.addArc(center: CGPoint(x: x, y: rect.maxY), radius: r, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
+                let step: CGFloat = compact ? 8 : 10
+                let depth = step * 0.42
+                // Top edge: bumps hang down into the card.
+                var x = rect.minX
+                p.move(to: CGPoint(x: x, y: rect.minY))
+                while x + step <= rect.maxX + 0.5 {
+                    p.addQuadCurve(to: CGPoint(x: x + step, y: rect.minY), control: CGPoint(x: x + step / 2, y: rect.minY + depth * 2))
                     x += step
                 }
-                var y = rect.minY + r
-                while y <= rect.maxY - r + 0.5 {
-                    p.addArc(center: CGPoint(x: rect.minX, y: y), radius: r, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: true)
-                    p.addArc(center: CGPoint(x: rect.maxX, y: y), radius: r, startAngle: .degrees(270), endAngle: .degrees(450), clockwise: true)
+                // Bottom edge: bumps rise into the card.
+                x = rect.minX
+                p.move(to: CGPoint(x: x, y: rect.maxY))
+                while x + step <= rect.maxX + 0.5 {
+                    p.addQuadCurve(to: CGPoint(x: x + step, y: rect.maxY), control: CGPoint(x: x + step / 2, y: rect.maxY - depth * 2))
+                    x += step
+                }
+                // Left edge.
+                var y = rect.minY
+                p.move(to: CGPoint(x: rect.minX, y: y))
+                while y + step <= rect.maxY + 0.5 {
+                    p.addQuadCurve(to: CGPoint(x: rect.minX, y: y + step), control: CGPoint(x: rect.minX + depth * 2, y: y + step / 2))
+                    y += step
+                }
+                // Right edge.
+                y = rect.minY
+                p.move(to: CGPoint(x: rect.maxX, y: y))
+                while y + step <= rect.maxY + 0.5 {
+                    p.addQuadCurve(to: CGPoint(x: rect.maxX, y: y + step), control: CGPoint(x: rect.maxX - depth * 2, y: y + step / 2))
                     y += step
                 }
             }
@@ -415,11 +431,18 @@ struct CuteCaptionPaper: View {
                     .stroke(kind.line.opacity(0.65), style: StrokeStyle(lineWidth: 0.9, dash: [3, 2.2]))
                 case .animeBoy:
                     Path { p in
-                        let step = w / 14
-                        var x = step / 2
-                        while x < w {
-                            p.addArc(center: CGPoint(x: x, y: 1.5), radius: step / 2, startAngle: .degrees(0), endAngle: .degrees(180), clockwise: false)
-                            p.addArc(center: CGPoint(x: x, y: h - 1.5), radius: step / 2, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
+                        let step = max(8, w / 12)
+                        let depth = min(5, h * 0.16)
+                        var x: CGFloat = 0
+                        p.move(to: CGPoint(x: 0, y: 1.5))
+                        while x + step <= w + 0.5 {
+                            p.addQuadCurve(to: CGPoint(x: x + step, y: 1.5), control: CGPoint(x: x + step / 2, y: 1.5 + depth * 2))
+                            x += step
+                        }
+                        x = 0
+                        p.move(to: CGPoint(x: 0, y: h - 1.5))
+                        while x + step <= w + 0.5 {
+                            p.addQuadCurve(to: CGPoint(x: x + step, y: h - 1.5), control: CGPoint(x: x + step / 2, y: h - 1.5 - depth * 2))
                             x += step
                         }
                     }
