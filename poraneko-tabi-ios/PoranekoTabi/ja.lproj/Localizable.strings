@@ -31,7 +31,7 @@
 "cat.equip" = "きせる";
 "cat.equipped" = "きせちゅう";
 "cat.locked" = "まだ";
-"cat.hint" = "その県で写真を残すと、ご当地アイテムがもらえるよ";
+"cat.hint" = "その県に行くか、そこで写真を残すと、ご当地アイテムがもらえるよ";
 "ticket.title" = "きっぷ・レシート帳";
 "ticket.add" = "＋ 追加";
 "ticket.all" = "すべて";

@@ -31,7 +31,7 @@
 "cat.equip" = "穿上";
 "cat.equipped" = "穿着中";
 "cat.locked" = "还没有";
-"cat.hint" = "在那个县留下照片，就能得到当地小物";
+"cat.hint" = "到访当地或在当地留下照片，就能得到当地小物";
 "ticket.title" = "车票与小票";
 "ticket.add" = "＋ 添加";
 "ticket.all" = "全部";

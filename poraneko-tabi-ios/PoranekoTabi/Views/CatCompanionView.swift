@@ -25,7 +25,16 @@ struct CatCompanionView: View {
     /// prefecture, otherwise Kyoto.
     private var displayCode: String {
         if let selectedCode { return selectedCode }
-        if let latest = store.entries.first?.prefectureCode, unlockedCodes.contains(latest) { return latest }
+        let latestPhoto = store.entries.first
+        let latestVisit = store.snapshot.companion.locationUnlocks?.max(by: { $0.unlockedAt < $1.unlockedAt })
+        if let latestVisit, unlockedCodes.contains(latestVisit.prefectureCode) {
+            if let latestPhoto, let photoCode = latestPhoto.prefectureCode, unlockedCodes.contains(photoCode) {
+                if latestVisit.unlockedAt >= latestPhoto.captureDate { return latestVisit.prefectureCode }
+            } else {
+                return latestVisit.prefectureCode
+            }
+        }
+        if let latest = latestPhoto?.prefectureCode, unlockedCodes.contains(latest) { return latest }
         if let first = PrefectureCatalog.all.first(where: { unlockedCodes.contains($0.code) }) { return first.code }
         return "JP-26"
     }
@@ -86,6 +95,7 @@ struct CatCompanionView: View {
                     .padding(.horizontal, 14)
                     .accessibilityIdentifier("cat.postcard.\(code)")
                 Text(PrefectureCatCatalog.title(for: code))
+                    .accessibilityIdentifier("cat.header.\(code)")
                     .font(.system(size: 18, weight: .heavy, design: .rounded))
                     .foregroundStyle(theme.palette.textTitle)
                     .multilineTextAlignment(.center)
@@ -196,6 +206,7 @@ struct CatCompanionView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("cat.cell.\(prefecture.code)")
+        .accessibilityValue(unlocked ? AppLanguage.pick(zh: "已解锁", en: "Unlocked", ja: "解除済み") : AppLanguage.pick(zh: "未解锁", en: "Locked", ja: "未解除"))
     }
 
     private func postcardThumb(_ name: String, unlocked: Bool, equipped: Bool) -> some View {

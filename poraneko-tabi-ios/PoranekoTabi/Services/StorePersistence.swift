@@ -29,9 +29,12 @@ enum StorePersistence {
     /// Keeps wardrobe unlocks and wishlist completion aligned with saved journal entries.
     static func syncDerived(_ snapshot: inout StoreSnapshot, now: Date = Date()) {
         let codes = Set(snapshot.entries.compactMap(\.prefectureCode))
-        var unlocks = snapshot.companion.unlocks.filter { codes.contains($0.prefectureCode) }
-        for code in codes.sorted() where !unlocks.contains(where: { $0.prefectureCode == code }) {
-            unlocks.append(CatUnlock(prefectureCode: code, unlockedAt: now))
+        let locationUnlocks = snapshot.companion.locationUnlocks ?? []
+        let unlockCodes = codes.union(locationUnlocks.map(\.prefectureCode))
+        var unlocks = snapshot.companion.unlocks.filter { unlockCodes.contains($0.prefectureCode) }
+        for code in unlockCodes.sorted() where !unlocks.contains(where: { $0.prefectureCode == code }) {
+            let visitedAt = locationUnlocks.first(where: { $0.prefectureCode == code })?.unlockedAt ?? now
+            unlocks.append(CatUnlock(prefectureCode: code, unlockedAt: visitedAt))
         }
         snapshot.companion.unlocks = unlocks.sorted { $0.prefectureCode < $1.prefectureCode }
 

@@ -19,7 +19,25 @@ enum GeocodingService {
         )
     }
 
-    private static func reverseGeocode(latitude: Double, longitude: Double) async -> (code: String?, city: String, spot: String) {
+    enum CurrentLocationResult {
+        case prefecture(String)
+        case outsideJapan
+        case unavailable
+    }
+
+    /// Live visits use the same reverse geocoding as photos, but never guess a prefecture overseas or offline.
+    static func resolveCurrentLocation(latitude: Double, longitude: Double) async -> CurrentLocationResult {
+        guard CLLocationCoordinate2DIsValid(CLLocationCoordinate2D(latitude: latitude, longitude: longitude)) else {
+            return .unavailable
+        }
+        let place = await reverseGeocode(latitude: latitude, longitude: longitude)
+        guard let country = place.country else { return .unavailable }
+        guard country == "JP" else { return .outsideJapan }
+        guard let code = place.code else { return .unavailable }
+        return .prefecture(code)
+    }
+
+    private static func reverseGeocode(latitude: Double, longitude: Double) async -> (code: String?, city: String, spot: String, country: String?) {
         let location = CLLocation(latitude: latitude, longitude: longitude)
         let geocoder = CLGeocoder()
         return await withCheckedContinuation { continuation in
@@ -27,7 +45,7 @@ enum GeocodingService {
                 let mark = marks?.first
                 let code = PrefectureMatcher.match(administrativeArea: mark?.administrativeArea)
                     ?? PrefectureMatcher.match(administrativeArea: mark?.subAdministrativeArea)
-                continuation.resume(returning: (code, mark?.locality ?? "", mark?.name ?? mark?.thoroughfare ?? ""))
+                continuation.resume(returning: (code, mark?.locality ?? "", mark?.name ?? mark?.thoroughfare ?? "", mark?.isoCountryCode))
             }
         }
     }

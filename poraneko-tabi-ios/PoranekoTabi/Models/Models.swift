@@ -169,6 +169,8 @@ struct CatUnlock: Codable, Hashable, Identifiable {
 struct CatCompanionState: Codable, Hashable {
     var unlocks: [CatUnlock]
     var equippedAccessoryID: String?
+    // Optional for compatibility with collections saved before location-based unlocking.
+    var locationUnlocks: [CatUnlock]? = nil
 
     static let empty = CatCompanionState(unlocks: [], equippedAccessoryID: nil)
 }

@@ -7,6 +7,8 @@ struct PoranekoTabiApp: App {
     @StateObject private var theme = ThemeManager()
     @StateObject private var language = AppLanguage.shared
     @ObservedObject private var subscription = SubscriptionManager.shared
+    @StateObject private var collectionLocator = CollectionLocationUnlocker()
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         if UITestLaunch.requestsDemoData {
@@ -23,7 +25,22 @@ struct PoranekoTabiApp: App {
                 .environmentObject(subscription)
                 // System controls such as the date picker follow the in-app language too.
                 .environment(\.locale, language.locale)
-                .onAppear { subscription.start() }
+                .onAppear {
+                    subscription.start()
+                    if scenePhase == .active { collectionLocator.activate(store: store) }
+                }
+                .onChange(of: scenePhase) { phase in
+                    switch phase {
+                    case .active:
+                        collectionLocator.activate(store: store)
+                    case .background:
+                        collectionLocator.stop()
+                    case .inactive:
+                        break
+                    @unknown default:
+                        break
+                    }
+                }
         }
     }
 }

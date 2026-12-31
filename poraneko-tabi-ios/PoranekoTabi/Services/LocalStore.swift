@@ -204,6 +204,18 @@ final class LocalStore: ObservableObject {
         commit()
     }
 
+    func unlockCollection(forVisitedPrefecture code: String, now: Date = Date()) {
+        guard PrefectureCatalog.prefecture(code: code) != nil else { return }
+        var visits = snapshot.companion.locationUnlocks ?? []
+        let latest = visits.max(by: { $0.unlockedAt < $1.unlockedAt })
+        let alreadyUnlocked = snapshot.companion.unlocks.contains { $0.prefectureCode == code }
+        if latest?.prefectureCode == code && alreadyUnlocked { return }
+        visits.removeAll { $0.prefectureCode == code }
+        visits.append(CatUnlock(prefectureCode: code, unlockedAt: now))
+        snapshot.companion.locationUnlocks = visits
+        commit()
+    }
+
     func equipAccessory(_ accessoryID: String?) {
         snapshot.companion.equippedAccessoryID = accessoryID
         commit(sync: false)

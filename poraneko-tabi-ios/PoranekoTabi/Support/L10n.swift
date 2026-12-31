@@ -53,7 +53,7 @@ enum L10n {
     static var catEquip: String { tr("cat.equip", "きせる") }
     static var catEquipped: String { tr("cat.equipped", "きせちゅう") }
     static var catLocked: String { tr("cat.locked", "まだ") }
-    static var catHint: String { tr("cat.hint", "その県で写真を残すと、ご当地アイテムがもらえるよ") }
+    static var catHint: String { tr("cat.hint", "その県に行くか、そこで写真を残すと、ご当地アイテムがもらえるよ") }
 
     static var ticketTitle: String { tr("ticket.title", "きっぷ・レシート帳") }
     static var ticketAdd: String { tr("ticket.add", "＋ 追加") }

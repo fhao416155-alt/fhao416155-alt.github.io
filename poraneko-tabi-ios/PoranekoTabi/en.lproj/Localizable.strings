@@ -31,7 +31,7 @@
 "cat.equip" = "Wear";
 "cat.equipped" = "Wearing";
 "cat.locked" = "Not yet";
-"cat.hint" = "Save a photo in a prefecture to get its local item";
+"cat.hint" = "Visit a prefecture or save a photo there to unlock its local item";
 "ticket.title" = "Tickets & Receipts";
 "ticket.add" = "＋ Add";
 "ticket.all" = "All";
