@@ -15,6 +15,13 @@ def get(path):
 apps = get("/apps?filter[bundleId]=com.fhao.poranekotabi&limit=10")["data"]
 app = next(a for a in apps if a["attributes"]["bundleId"] == "com.fhao.poranekotabi")
 print("APP", app["id"], app["attributes"]["name"], flush=True)
+print("PRIMARY_LOCALE", app["attributes"].get("primaryLocale"), flush=True)
+for info in get(f"/apps/{app['id']}/appInfos?limit=10")["data"]:
+    for loc in get(f"/appInfos/{info['id']}/appInfoLocalizations?limit=50")["data"]:
+        la = loc["attributes"]
+        print("STORE_NAME", json.dumps({"locale": la.get("locale"), "name": la.get("name"), "subtitle": la.get("subtitle")}, ensure_ascii=False), flush=True)
+sys.exit(0)
+
 for attempt in range(60):
     data = get(f"/builds?filter[app]={app['id']}&filter[version]=36&include=preReleaseVersion,buildBetaDetail&limit=10")
     inc = {(x["type"], x["id"]): x for x in data.get("included", [])}
