@@ -37,7 +37,7 @@ final class CollectionLocationUnlockTests: XCTestCase {
                          compositedRelativePath: nil, captureDate: now, latitude: nil, longitude: nil,
                          prefectureCode: "JP-26", city: "", spotName: "", weather: .sunny,
                          companions: [], moodTags: [], foodNotes: "", spotNotes: "", costJPY: nil,
-                         rating: nil, stickers: [], frameID: "frame_polaroid_cream",
+                         rating: 5, stickers: [], frameID: "frame_polaroid_cream",
                          isFavorite: false, linkedTicketID: nil, isDemo: false)
         ]
         StorePersistence.syncDerived(&saved)
