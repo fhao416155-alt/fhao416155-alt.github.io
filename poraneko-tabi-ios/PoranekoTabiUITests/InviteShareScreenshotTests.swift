@@ -49,13 +49,21 @@ final class InviteShareScreenshotTests: XCTestCase {
         let toastElement = app.staticTexts[toast].firstMatch
         let sawToast = toastElement.waitForExistence(timeout: 5)
         Thread.sleep(forTimeInterval: 1.2)
-        shot("invite_\(tag)_02_share_sheet")
-        XCTAssertTrue(sawToast, "Copied invite message toast missing")
 
         let activity = app.otherElements["ActivityListView"].firstMatch
         let close = app.buttons.matching(NSPredicate(format: "label IN %@", ["Close", "閉じる", "关闭", "Cancel", "キャンセル", "取消"])).firstMatch
         let save = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Save Image", "画像を保存", "保存图像", "儲存影像", "保存到“照片”", "Save to Files", "“文件”中保存", "ファイルに保存", "存储到“文件”"])).firstMatch
-        XCTAssertTrue(activity.exists || close.exists || save.exists, "System share sheet did not appear")
+
+        // The first system share sheet can take longer to appear on a cold simulator.
+        let deadline = Date().addingTimeInterval(10)
+        var shareVisible = activity.exists || close.exists || save.exists
+        while !shareVisible && Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.5)
+            shareVisible = activity.exists || close.exists || save.exists
+        }
+        shot("invite_\(tag)_02_share_sheet")
+        XCTAssertTrue(sawToast, "Copied invite message toast missing")
+        XCTAssertTrue(shareVisible, "System share sheet did not appear")
         print("INVITE_SHARE_SHEET \(tag): \(app.debugDescription)")
 
         if close.exists && close.isHittable {
