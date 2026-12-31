@@ -16,7 +16,26 @@ struct InviteView: View {
         AppLanguage.pick(zh: zh, en: en, ja: ja)
     }
 
+#if DEBUG
+    /// Screenshot tests only: a local sample code, never sent to the invite server.
+    private var debugShareFixture: Bool {
+        ProcessInfo.processInfo.arguments.contains("-UITEST_INVITE_SHARE")
+    }
+#else
+    private var debugShareFixture: Bool { false }
+#endif
+
     private var activeStatus: InviteServerStatus? {
+#if DEBUG
+        if debugShareFixture {
+            return InviteServerStatus(
+                unlocked: true, code: "DEMO1234", canEnterCode: false,
+                enterCodeWindowEndsAt: nil, inviteRewardsUsed: 0,
+                inviteRewardsMax: PoranekoInviteConfig.inviteRewardsMax,
+                freeMonthsQueued: 0, freeUntil: nil, alreadyReferred: false
+            )
+        }
+#endif
         guard subscription.isPaidSubscriber, !invite.loading,
               let status = invite.server, status.unlocked else { return nil }
         return status
@@ -79,7 +98,7 @@ struct InviteView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        if !subscription.isPaidSubscriber {
+                        if !subscription.isPaidSubscriber && !debugShareFixture {
                             card {
                                 Label {
                                     Text(t("需要先正式订阅才能使用邀请功能", "A paid subscription is required to use invitations", "招待機能を使うには有料登録が必要です"))
@@ -166,9 +185,12 @@ struct InviteView: View {
                 .accessibilityIdentifier("invite.copy")
 
                 if let code = myCode {
-                    ShareLink(item: shareText(code)) {
+                    Button {
+                        shareInviteCard(code)
+                    } label: {
                         secondaryLabel(t("分享", "Share", "シェア"), icon: "square.and.arrow.up")
                     }
+                    .buttonStyle(.plain)
                     .accessibilityIdentifier("invite.share")
                 } else {
                     Button {
@@ -361,6 +383,39 @@ struct InviteView: View {
             let ok = await invite.enterCode()
             submittedSuccessfully = ok
             submitting = false
+        }
+    }
+
+    private func shareInviteCard(_ code: String) {
+        inputFocused = false
+        let message = shareText(code)
+        let card = InviteShareCard(
+            code: code,
+            message: message,
+            palette: theme.palette,
+            appName: t("喵拍旅账", "Poraneko Tabi", "ぽらねこ旅"),
+            title: t("邀请朋友", "Invite friends", "友だちを招待"),
+            codeLabel: L10n.invMyCode
+        )
+        guard let image = card.renderImage() else {
+            feedback = t("邀请图片生成失败，请重试", "Could not create the invite image. Please try again.", "招待画像を作成できませんでした。もう一度お試しください。")
+            return
+        }
+        let toast = t("已复制邀请文案", "Invite message copied", "招待文をコピーしました")
+        feedback = nil
+        let presented = InviteImageSharer.present(image: image, clipboardText: message, toast: toast)
+#if DEBUG
+        if debugShareFixture {
+            let dir = FileManager.default.temporaryDirectory
+            let lang = language.effective.rawValue
+            try? image.pngData()?.write(to: dir.appendingPathComponent("invite_card_\(lang).png"))
+            let copied = UIPasteboard.general.string == message
+            let info = "language=\(lang) presented=\(presented) clipboardMatches=\(copied) size=\(image.size) skin=\(theme.palette.id)\n\(message)\n"
+            try? info.write(to: dir.appendingPathComponent("invite_share_\(lang).txt"), atomically: true, encoding: .utf8)
+        }
+#endif
+        if !presented {
+            feedback = t("无法打开分享，请重试", "Could not open sharing. Please try again.", "共有画面を開けませんでした。もう一度お試しください。")
         }
     }
 
