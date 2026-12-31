@@ -102,6 +102,10 @@ enum CatGachaEngine {
 
     /// 加权随机；候选 > 1 时排除上一张，避免连续重复。
     static func draw(from pool: [TravelSpot], previousID: String?, context: Context) -> TravelSpot? {
+        // 所有抽签入口只允许使用知名景点清单。
+        let pool = pool.compactMap { candidate -> TravelSpot? in
+            FamousGachaCatalog.byID[candidate.id]
+        }
         guard !pool.isEmpty else { return nil }
         let candidates = pool.count > 1 ? pool.filter { $0.id != previousID } : pool
         let usable = candidates.isEmpty ? pool : candidates
@@ -118,7 +122,7 @@ enum CatGachaEngine {
 
     /// 默认候选池（与 CatGachaSheet 筛选逻辑完全一致）。
     static func defaultPool(currentSeasonOnly: Bool = true, selectedRegion: SpotRegionGroup? = nil) -> [TravelSpot] {
-        let filtered = SpotCatalog.all.filter { spot in
+        let filtered = FamousGachaCatalog.all.filter { spot in
             if let region = selectedRegion, spot.regionGroup != region {
                 return false
             }
@@ -128,7 +132,7 @@ enum CatGachaEngine {
             return true
         }
         if filtered.isEmpty && selectedRegion == nil {
-            return SpotCatalog.all
+            return FamousGachaCatalog.all
         }
         return filtered
     }
@@ -145,8 +149,9 @@ enum CatGachaEngine {
 
         var visited = Set(store.spotCheckIns.keys)
         let entries = store.entries
-        for spot in SpotCatalog.all where !visited.contains(spot.id) {
-            let names = Set([spot.nameZH, spot.nameJA, spot.nameEN].map { $0.lowercased() })
+        let contextSpots = FamousGachaCatalog.all + SpotCatalog.all.filter { FamousGachaCatalog.byID[$0.id] == nil }
+        for spot in contextSpots where !visited.contains(spot.id) {
+            let names = FamousGachaCatalog.wishlistNames(for: spot)
             let hitEntry = entries.contains { entry in
                 guard entry.prefectureCode == spot.prefectureCode else { return false }
                 let name = entry.spotName.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

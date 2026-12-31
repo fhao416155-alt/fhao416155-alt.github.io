@@ -255,7 +255,7 @@ final class LocalStore: ObservableObject {
     }
 
     func wishlistItem(for spot: TravelSpot) -> WishlistItem? {
-        let names = Set([spot.nameZH, spot.nameJA, spot.nameEN].map { $0.lowercased() })
+        let names = FamousGachaCatalog.wishlistNames(for: spot)
         return snapshot.wishlist.first {
             $0.prefectureCode == spot.prefectureCode && names.contains($0.spotName.lowercased())
         }
@@ -340,15 +340,19 @@ final class LocalStore: ObservableObject {
                 let names = [spot.nameZH, spot.nameJA, spot.nameEN].map { $0.lowercased() }
                 return names.contains(item.spotName.lowercased())
             }
+            let resolvedSpot = matchedSpot ?? FamousGachaCatalog.all.first { spot in
+                let names = [spot.nameZH, spot.nameJA, spot.nameEN].map { $0.lowercased() }
+                return spot.prefectureCode == item.prefectureCode && names.contains(item.spotName.lowercased())
+            }
             let title = item.spotName.isEmpty
                 ? (PrefectureCatalog.prefecture(code: item.prefectureCode)?.localizedName ?? item.prefectureCode)
                 : item.spotName
             let stop = ItineraryStop(
-                spotID: matchedSpot?.id,
+                spotID: resolvedSpot?.id,
                 prefectureCode: item.prefectureCode,
                 title: title,
                 note: item.note,
-                bestTimeHint: matchedSpot?.localizedBestTime ?? ""
+                bestTimeHint: resolvedSpot?.localizedBestTime ?? ""
             )
             snapshot.itinerary.days[idx].stops.append(stop)
         }
