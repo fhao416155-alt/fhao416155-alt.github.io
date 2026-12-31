@@ -9,6 +9,7 @@ struct RootView: View {
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
     @EnvironmentObject private var subscription: SubscriptionManager
+    @EnvironmentObject private var collectionLocator: CollectionLocationUnlocker
     @State private var tab: AppTab = .journal
     @State private var showCapture = false
     @State private var activeHomeSheet: HomeSheet?
@@ -108,6 +109,12 @@ struct RootView: View {
                 .environmentObject(subscription)
                 .environmentObject(theme)
                 .environmentObject(language)
+        }
+        .onChange(of: tab) { newTab in
+            if newTab == .cat || newTab == .map {
+                collectionLocator.activate(store: store)
+                collectionLocator.requestPermissionForCollection()
+            }
         }
         .onOpenURL { url in
             handleDeepLink(url)

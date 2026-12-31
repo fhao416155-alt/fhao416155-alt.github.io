@@ -72,7 +72,14 @@ final class CollectionLocationScreenshotTests: XCTestCase {
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let alert = springboard.alerts.firstMatch
-        XCTAssertTrue(alert.waitForExistence(timeout: 40), "Location permission prompt did not appear")
+        XCTAssertTrue(element("screen.home", app).waitForExistence(timeout: 40))
+        XCTAssertFalse(alert.waitForExistence(timeout: 5), "Location permission must not be requested at launch")
+        shot("permission_00_home_before_prompt")
+
+        element("tab.settings", app).tap()
+        XCTAssertFalse(alert.waitForExistence(timeout: 3), "Location permission must not be requested outside collection or map")
+        element("tab.cat", app).tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 15), "Location permission prompt did not appear on opening the collection")
         shot("permission_prompt")
         print("PERMISSION ALERT: \(alert.debugDescription)")
         let allow = alert.buttons.matching(NSPredicate(format: "label IN %@", [
@@ -92,8 +99,7 @@ final class CollectionLocationScreenshotTests: XCTestCase {
             XCTAssertNotNil(candidate)
             candidate?.tap()
         }
-        XCTAssertTrue(element("screen.home", app).waitForExistence(timeout: 20))
-        element("tab.cat", app).tap()
+        XCTAssertTrue(element("screen.cat", app).waitForExistence(timeout: 20))
         XCTAssertTrue(element("cat.header.JP-13", app).waitForExistence(timeout: 45))
         Thread.sleep(forTimeInterval: 1)
         shot("tokyo_00_after_permission")

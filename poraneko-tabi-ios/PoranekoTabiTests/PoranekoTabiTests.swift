@@ -13,7 +13,8 @@ final class ThemeFileTests: XCTestCase {
             ["sakura_sweet", "dreamy_lavender", "strawberry_milk", "anime_girl", "warm_jp", "matcha_forest", "midnight_sky", "anime_boy", "watercolor_washi"]
         )
         XCTAssertEqual(document.themes.filter { $0.group == .girl }.map(\.id), ThemeFile.girlOrder)
-        XCTAssertEqual(document.themes.filter { $0.group == .boy }.map(\.id), ThemeFile.boyOrder)
+        // Retired watercolor washi remains in the catalog for users who saved it.
+        XCTAssertEqual(document.themes.filter { $0.group == .boy }.map(\.id), ThemeFile.boyOrder + ["watercolor_washi"])
         XCTAssertFalse(document.themes.contains { $0.id == ThemeFile.customPhotoID })
         XCTAssertFalse(document.themes.contains { $0.id == "crayon_scrapbook" })
 
@@ -73,7 +74,14 @@ final class ThemeFileTests: XCTestCase {
         let girls = ThemeLibrary.palettes(in: .girl, document: document).map(\.id)
         let boys = ThemeLibrary.palettes(in: .boy, document: document).map(\.id)
         XCTAssertEqual(girls, ThemeFile.girlOrder)
-        XCTAssertEqual(boys, ThemeFile.boyOrder)
+        XCTAssertEqual(boys, ThemeFile.boyOrder + ["watercolor_washi"])
+
+        // The picker offers four seasons, two anime styles, and a custom photo.
+        let pickerChoices = HomeSeason.allCases.map { $0.rawValue } + ThemePickerSheet.pickerAnimeThemeIDs + [ThemeFile.customPhotoID]
+        XCTAssertEqual(pickerChoices, ["spring", "summer", "autumn", "winter", "anime_girl", "anime_boy", ThemeFile.customPhotoID])
+        XCTAssertFalse(pickerChoices.contains("watercolor_washi"))
+        XCTAssertEqual(ThemeManager.normalizedThemeID("watercolor_washi"), "watercolor_washi")
+        XCTAssertEqual(ThemeLibrary.palette(id: "watercolor_washi", document: document).id, "watercolor_washi")
     }
 
     func testBundledFileMatchesBuiltInTokens() throws {

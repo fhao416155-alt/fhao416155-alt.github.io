@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 struct ThemePickerSheet: View {
+    static let pickerAnimeThemeIDs = ["anime_girl", "anime_boy"]
     @ObservedObject private var language = AppLanguage.shared
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var store: LocalStore
@@ -27,7 +28,7 @@ struct ThemePickerSheet: View {
                     ForEach(HomeSeason.allCases, id: \.self) { season in
                         seasonRow(season)
                     }
-                    ForEach(["anime_girl", "anime_boy"], id: \.self) { id in
+                    ForEach(Self.pickerAnimeThemeIDs, id: \.self) { id in
                         if let palette = theme.builtinPalettes.first(where: { $0.id == id }) {
                             themeRow(palette, selected: theme.themeID == id) {
                                 theme.selectTheme(id)

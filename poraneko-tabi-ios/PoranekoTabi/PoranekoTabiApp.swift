@@ -23,6 +23,7 @@ struct PoranekoTabiApp: App {
                 .environmentObject(theme)
                 .environmentObject(language)
                 .environmentObject(subscription)
+                .environmentObject(collectionLocator)
                 // System controls such as the date picker follow the in-app language too.
                 .environment(\.locale, language.locale)
                 .onAppear {

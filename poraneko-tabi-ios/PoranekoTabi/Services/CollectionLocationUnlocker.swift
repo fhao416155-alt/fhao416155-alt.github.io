@@ -39,6 +39,11 @@ final class CollectionLocationUnlocker: NSObject, ObservableObject, CLLocationMa
         guard !active else { return }
         active = true
         lastResolvedLocation = nil
+        startIfAuthorized(requestPermission: false)
+    }
+
+    func requestPermissionForCollection() {
+        guard active else { return }
         startIfAuthorized(requestPermission: true)
     }
 
