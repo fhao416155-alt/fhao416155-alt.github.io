@@ -1,0 +1,38 @@
+name: voiceledger-submit-102
+'on':
+  push:
+    branches:
+    - voiceledger-submit-102
+concurrency:
+  group: voiceledger-asc-listing
+  cancel-in-progress: false
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install App Store Connect API key
+      env:
+        ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      run: 'mkdir -p "$HOME/.appstoreconnect/private_keys"
+
+        KEY="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+
+        printf ''%s\n'' "$ASC_KEY_P8" > "$KEY"
+
+        if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64
+        --decode > "$KEY"; fi
+
+        echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+
+        '
+    - run: pip install -q pyjwt cryptography
+    - working-directory: voiceledger
+      env:
+        ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      run: python3 ci/asc_vl_102.py
+    - if: always()
+      run: rm -rf "$HOME/.appstoreconnect/private_keys"
