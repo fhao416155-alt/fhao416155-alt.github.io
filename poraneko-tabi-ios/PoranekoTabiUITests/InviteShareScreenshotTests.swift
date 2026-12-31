@@ -54,13 +54,19 @@ final class InviteShareScreenshotTests: XCTestCase {
         let close = app.buttons.matching(NSPredicate(format: "label IN %@", ["Close", "閉じる", "关闭", "Cancel", "キャンセル", "取消"])).firstMatch
         let save = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Save Image", "画像を保存", "保存图像", "儲存影像", "保存到“照片”", "Save to Files", "“文件”中保存", "ファイルに保存", "存储到“文件”"])).firstMatch
 
-        // The first system share sheet can take longer to appear on a cold simulator.
-        let deadline = Date().addingTimeInterval(10)
-        var shareVisible = activity.exists || close.exists || save.exists
+        // Wait until the system share sheet content has actually loaded.
+        let content = app.descendants(matching: .any)["shareSheet.activity.contentView"].firstMatch
+        func contentReady() -> Bool {
+            activity.exists && content.exists && content.frame.width > 0 && content.frame.height > 0 && content.isHittable
+        }
+        let deadline = Date().addingTimeInterval(20)
+        var shareVisible = contentReady()
         while !shareVisible && Date() < deadline {
             Thread.sleep(forTimeInterval: 0.5)
-            shareVisible = activity.exists || close.exists || save.exists
+            shareVisible = contentReady()
         }
+        Thread.sleep(forTimeInterval: 1.5)
+        shareVisible = contentReady()
         shot("invite_\(tag)_02_share_sheet")
         XCTAssertTrue(sawToast, "Copied invite message toast missing")
         XCTAssertTrue(shareVisible, "System share sheet did not appear")
