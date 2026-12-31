@@ -28,7 +28,7 @@ env:
 jobs:
   testflight:
     if: ${{ !inputs.skip_build }}
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 75
     defaults:
       run:
