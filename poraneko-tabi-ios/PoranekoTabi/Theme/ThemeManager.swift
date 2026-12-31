@@ -194,6 +194,7 @@ final class ThemeManager: ObservableObject {
     }
 
     /// Skins that can be shown now: the seasonal default, the two anime styles and the custom photo.
+    /// watercolor_washi is retained only for users who still have that retired skin saved; it is not in the picker.
     /// The retired skins (sakura_sweet, dreamy_lavender, strawberry_milk, matcha_forest, midnight_sky)
     /// and anything unknown fall back to the seasonal default (= season of the current month
     /// unless a season was picked).

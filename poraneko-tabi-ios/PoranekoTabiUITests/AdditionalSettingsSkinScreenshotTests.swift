@@ -64,11 +64,13 @@ final class AdditionalSettingsSkinScreenshotTests: XCTestCase {
 
         for _ in 0..<16 {
             if visible() { break }
+            XCTAssertFalse(element("theme.watercolor_washi", in: app).exists, "Retired watercolor skin must not appear in the picker")
             let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
             let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.30))
             from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
             wait(0.5)
         }
+        XCTAssertFalse(element("theme.watercolor_washi", in: app).exists, "Retired watercolor skin must not appear in the picker")
         XCTAssertTrue(visible(), "Theme card \(id) is not visible")
         if visible() {
             card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
@@ -85,7 +87,6 @@ final class AdditionalSettingsSkinScreenshotTests: XCTestCase {
     func testAdditionalSettingsSkins() throws {
         // Available skins are selected through the real skin list.
         for (id, name) in [
-            ("watercolor_washi", "watercolor_washi"),
             ("custom_photo", "custom_photo_day"),
             ("custom_photo", "custom_photo_night"),
             ("custom_photo", "custom_photo_none")
@@ -93,7 +94,7 @@ final class AdditionalSettingsSkinScreenshotTests: XCTestCase {
             let app = launch(id == "custom_photo" ? name : nil)
             choose(id, in: app)
             shot(name)
-            if name == "custom_photo_day" || id == "watercolor_washi" {
+            if name == "custom_photo_day" {
                 app.swipeUp()
                 wait(0.5)
                 app.swipeUp()
@@ -104,9 +105,15 @@ final class AdditionalSettingsSkinScreenshotTests: XCTestCase {
 
         // These older skins are no longer offered in the skin list.
         // Explicit debug launches render their actual settings pages.
-        for id in ["sakura_sweet", "dreamy_lavender", "strawberry_milk", "matcha_forest", "midnight_sky", "original_warm"] {
+        for id in ["watercolor_washi", "sakura_sweet", "dreamy_lavender", "strawberry_milk", "matcha_forest", "midnight_sky", "original_warm"] {
             let app = launch(id)
             shot(id)
+            if id == "watercolor_washi" {
+                app.swipeUp()
+                wait(0.5)
+                app.swipeUp()
+                shot(id + "_bottom")
+            }
             app.terminate()
         }
 

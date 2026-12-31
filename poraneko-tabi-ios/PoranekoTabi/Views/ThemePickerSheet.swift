@@ -27,7 +27,7 @@ struct ThemePickerSheet: View {
                     ForEach(HomeSeason.allCases, id: \.self) { season in
                         seasonRow(season)
                     }
-                    ForEach(["anime_girl", "anime_boy", "watercolor_washi"], id: \.self) { id in
+                    ForEach(["anime_girl", "anime_boy"], id: \.self) { id in
                         if let palette = theme.builtinPalettes.first(where: { $0.id == id }) {
                             themeRow(palette, selected: theme.themeID == id) {
                                 theme.selectTheme(id)
