@@ -702,6 +702,66 @@
     LedgerInvite.render($('invite-box'), { paid: invPaid(), srv: invSrv, now: Date.now(), lang: I.lang }, T);
   }
   function invMsg(key) { var e = $('inv-msg'); if (e) e.textContent = key ? T(key) : ''; }
+  // 邀请码分享：iOS 系统分享面板里，微信不收「纯文字」，会提示「不支持的分享类型，无法分享到微信」。
+  // 所以把原来的邀请文字（原文不改）画成一张图片再分享；微信、LINE、信息、邮件都收图片。
+  // 画图或文件分享不可用时，退回原来的纯文字分享。
+  function inviteCardFile(txt, code) {
+    try {
+      if (typeof File !== 'function') return null;
+      var W = 1080, H = 720, c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      var g = c.getContext && c.getContext('2d');
+      if (!g || !c.toDataURL) return null;
+      g.fillStyle = '#FFF6EA'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#FFFFFF';
+      var x = 60, y = 60, w = W - 120, h = H - 120, r = 48;
+      g.beginPath();
+      g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+      g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill();
+      g.lineWidth = 8; g.strokeStyle = '#F2C9A0'; g.stroke();
+      var font = '-apple-system, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", sans-serif';
+      // 邀请文字按字符换行（中日文没有空格），最多 3 行
+      g.fillStyle = '#4A3A2E'; g.font = '44px ' + font; g.textAlign = 'center'; g.textBaseline = 'middle';
+      var maxW = w - 100, lines = [], cur = '';
+      // 先按空格切成词：英文整词换行，中日文没有空格就逐字换行
+      var units = [], word = '';
+      for (var i = 0; i < txt.length; i++) {
+        var ch = txt.charAt(i);
+        if (ch === ' ') { if (word) units.push(word); units.push(' '); word = ''; }
+        else if (/[A-Za-z0-9.,!?'’\-]/.test(ch)) word += ch;
+        else { if (word) units.push(word); word = ''; units.push(ch); }
+      }
+      if (word) units.push(word);
+      for (var u = 0; u < units.length; u++) {
+        var unit = units[u];
+        if (unit === ' ' && !cur) continue;
+        var t = cur + unit;
+        if (g.measureText(t).width > maxW && cur) { lines.push(cur.replace(/ +$/, '')); cur = unit === ' ' ? '' : unit; }
+        else cur = t;
+      }
+      if (cur) lines.push(cur);
+      var top = lines.length > 2 ? 150 : 175;
+      for (var k = 0; k < lines.length && k < 4; k++) g.fillText(lines[k], W / 2, top + k * 64);
+      // 邀请码放大显示，方便对方看清
+      g.fillStyle = '#E8743B'; g.font = 'bold 120px ' + font;
+      g.fillText(String(code || ''), W / 2, 500);
+      var url = c.toDataURL('image/png');
+      var b64 = url.split(',')[1] || '';
+      var bin = atob(b64), arr = new Uint8Array(bin.length);
+      for (var j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+      return new File([arr], 'invite.png', { type: 'image/png' });
+    } catch (e) { return null; }
+  }
+  function shareInvite(txt, code) {
+    var f = inviteCardFile(txt, code);
+    try {
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f] }).catch(function () {});
+        return;
+      }
+    } catch (e) {}
+    navigator.share({ text: txt }).catch(function () {});
+  }
   function loadInvite() {
     if (!invPaid()) { invSrv = null; renderInvite(); return; }
     if (!(global_cfg() && global_cfg().base)) { invSrv = null; renderInvite(); return; }
@@ -713,7 +773,7 @@
     if (!invPaid() || !invSrv || invSrv === 'loading' || invSrv === 'unavailable') return;
     if (id === 'inv-copy' || id === 'inv-share') {
       var code = invSrv.code, txt = T('inv_share_text', { code: code });
-      if (id === 'inv-share' && navigator.share) { navigator.share({ text: txt }).catch(function () {}); return; }
+      if (id === 'inv-share' && navigator.share) { shareInvite(txt, code); return; }
       var done = function () { invMsg(''); var e = $('inv-msg'); if (e) { e.style.color = ''; e.textContent = T('inv_copied'); } };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(id === 'inv-share' ? txt : code).then(done, done); else done();
     } else if (id === 'inv-enter') {
