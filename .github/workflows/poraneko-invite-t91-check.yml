@@ -1,0 +1,96 @@
+name: poraneko invite card verification (no upload)
+
+on:
+  push:
+    branches: [poraneko-invite-t91-check]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: poraneko-invite-t91-check
+  cancel-in-progress: true
+
+jobs:
+  sim:
+    runs-on: macos-15
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: poraneko-tabi-ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] && sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+      - name: Generate project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          python3 ci_storekit_scheme.py
+      - name: Boot iPhone 16
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          c=[(rt,x["udid"]) for rt,l in d.items() for x in l if x["name"]=="iPhone 16" and "iOS" in rt]
+          print(sorted(c)[-1][1] if c else "")')
+          test -n "$UDID"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+          mkdir -p "$RUNNER_TEMP/gacha-out"
+          rm -rf /tmp/poraneko-gacha-screenshots
+          mkdir -p /tmp/poraneko-gacha-screenshots
+      - name: Build and run unit tests
+        run: |
+          set -o pipefail
+          xcodebuild test -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiTests/InviteShareCardTests \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee "$RUNNER_TEMP/gacha-out/unit.log" \
+            | grep -E --line-buffered "error:|failed|passed|Executed|BUILD|TEST|FAMOUS_GACHA" || true
+          if grep -Eq '\*\* (TEST )?BUILD FAILED \*\*' "$RUNNER_TEMP/gacha-out/unit.log"; then exit 1; fi
+      - name: Capture home fortune screenshots
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/InviteShareScreenshotTests \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee "$RUNNER_TEMP/gacha-out/ui.log" \
+            | grep -E --line-buffered "error:|failed|passed|Executed|TEST|FAMOUS_GACHA" || true
+          ls -la /tmp/poraneko-gacha-screenshots
+      - name: Collect screenshots
+        if: always()
+        run: |
+          cp -a /tmp/poraneko-screenshots/. "$RUNNER_TEMP/gacha-out/" 2>/dev/null || true
+          DATA=$(xcrun simctl get_app_container "$UDID" com.fhao.poranekotabi data || true)
+          if [ -n "$DATA" ]; then
+            cp "$DATA"/tmp/invite_card_*.png "$DATA"/tmp/invite_skin_*.png "$DATA"/tmp/invite_share_*.txt "$RUNNER_TEMP/gacha-out/" 2>/dev/null || true
+          fi
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: poraneko-invite-t91-${{ github.run_number }}
+          path: ${{ runner.temp }}/gacha-out
+          if-no-files-found: warn
+          retention-days: 5
+      - name: Verify results
+        if: always()
+        run: |
+          failed=0
+          for name in unit ui; do
+            grep -Eq '\*\* TEST (EXECUTE )?SUCCEEDED \*\*' "$RUNNER_TEMP/gacha-out/$name.log" || failed=1
+          done
+          for lang in zh-Hans ja en; do
+            test -s "$RUNNER_TEMP/gacha-out/invite_card_$lang.png" || failed=1
+          done
+          exit "$failed"
