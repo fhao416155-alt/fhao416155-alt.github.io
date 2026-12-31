@@ -74,4 +74,7 @@ final class InviteShareScreenshotTests: XCTestCase {
     func test2JapaneseInviteShare() {
         run(tag: "ja", lang: "ja", locale: "ja_JP", toast: "招待文をコピーしました", copyToast: "招待コードをコピーしました")
     }
+    func test3EnglishInviteShare() {
+        run(tag: "en", lang: "en", locale: "en_US", toast: "Invite message copied", copyToast: "Invite code copied")
+    }
 }

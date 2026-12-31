@@ -393,9 +393,10 @@ struct InviteView: View {
             code: code,
             message: message,
             palette: theme.palette,
-            appName: t("喵拍旅账", "Poraneko Tabi", "ぽらねこ旅"),
+            appName: InviteShareCard.localizedAppName(for: AppLanguage.current),
             title: t("邀请朋友", "Invite friends", "友だちを招待"),
-            codeLabel: L10n.invMyCode
+            codeLabel: L10n.invMyCode,
+            language: AppLanguage.current
         )
         guard let image = card.renderImage() else {
             feedback = t("邀请图片生成失败，请重试", "Could not create the invite image. Please try again.", "招待画像を作成できませんでした。もう一度お試しください。")

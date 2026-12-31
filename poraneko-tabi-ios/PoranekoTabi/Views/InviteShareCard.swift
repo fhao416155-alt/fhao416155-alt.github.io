@@ -15,42 +15,125 @@ struct InviteShareCard: View {
         return Self.trimTransparentEdges(image)
     }
 
-    var body: some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 7) {
-                Image(systemName: "pawprint.fill")
-                Text(appName)
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                Image(systemName: "pawprint.fill")
-            }
-            .foregroundStyle(palette.textPrimary)
+    var language: AppLanguageCode? = nil
 
-            Text(title)
-                .font(.system(size: 26, weight: .heavy, design: .rounded))
+    // App Store Connect currently has only the Japanese primary store localization.
+    // Chinese and English App Store pages fall back to that primary name.
+    static let appStoreName = "ぽらねこ旅"
+    static let appIconAsset = "invite_app_icon"
+
+    private var cardLanguage: AppLanguageCode {
+        if let language { return language }
+        switch appName {
+        case "喵拍旅账": return .zhHans
+        case "Poraneko Tabi": return .en
+        case "ぽらねこ旅": return .ja
+        default: return AppLanguage.current
+        }
+    }
+
+    static func localizedAppName(for language: AppLanguageCode) -> String {
+        switch language {
+        case .zhHans: return "喵拍旅账"
+        case .en: return "Poraneko Tabi"
+        case .ja: return appStoreName
+        }
+    }
+
+    private var headerName: String {
+        Self.localizedAppName(for: cardLanguage)
+    }
+
+    static func searchText(for language: AppLanguageCode) -> String {
+        switch language {
+        case .zhHans: return "在 App Store 搜索「\(appStoreName)」"
+        case .en: return "Search App Store for “\(appStoreName)”"
+        case .ja: return "App Store で「\(appStoreName)」を検索"
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 12) {
+                HStack(spacing: 12) {
+                    if let icon = UIImage(named: Self.appIconAsset) {
+                        Image(uiImage: icon)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .frame(width: 82, height: 82)
+                            .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 19, style: .continuous)
+                                    .strokeBorder(Color.white.opacity(0.95), lineWidth: 2)
+                            )
+                            .shadow(color: Color.black.opacity(0.14), radius: 4, x: 0, y: 2)
+                    }
+
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(verbatim: cardLanguage == .en ? headerName.replacingOccurrences(of: " ", with: "\n") : headerName)
+                            .font(.system(size: cardLanguage == .en ? 31 : 35, weight: .heavy, design: .rounded))
+                            .foregroundStyle(palette.textTitle)
+                            .lineLimit(cardLanguage == .en ? 2 : 1)
+                            .minimumScaleFactor(0.75)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        HStack(spacing: 5) {
+                            Image(systemName: "pawprint.fill")
+                            Text(title)
+                            Image(systemName: "pawprint.fill")
+                        }
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(palette.textPrimary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass")
+                        .font(.system(size: 13, weight: .bold))
+                    Text(verbatim: Self.searchText(for: cardLanguage))
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 .foregroundStyle(palette.textTitle)
-                .multilineTextAlignment(.center)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(palette.cardBgSecondary)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(palette.heroBannerBorder, lineWidth: 1)
+                )
+            }
 
             ZStack {
                 Circle()
                     .fill(palette.cardBgSecondary)
-                    .frame(width: 164, height: 164)
+                    .frame(width: 132, height: 132)
                 if let mascot {
                     Image(uiImage: mascot)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 150, height: 158)
+                        .frame(width: 132, height: 132)
                 }
                 Image(systemName: "sparkles")
                     .font(.system(size: 25, weight: .semibold))
                     .foregroundStyle(palette.primaryButtonBottom)
-                    .offset(x: -112, y: -35)
+                    .offset(x: -104, y: -28)
                 Image(systemName: "heart.fill")
                     .font(.system(size: 22))
                     .foregroundStyle(palette.accentPink)
-                    .offset(x: 110, y: 28)
+                    .offset(x: 104, y: 22)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 166)
+            .frame(height: 132)
 
             VStack(spacing: 7) {
                 Text(codeLabel)

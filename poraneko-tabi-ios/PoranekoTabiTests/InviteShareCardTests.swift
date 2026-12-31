@@ -26,4 +26,17 @@ final class InviteShareCardTests: XCTestCase {
             XCTAssertNotNil(InviteImageSharer.makeActivityController(image: image))
         }
     }
+    @MainActor
+    func testInviteCardShowsAppIconAndStoreSearchName() throws {
+        let icon = try XCTUnwrap(UIImage(named: InviteShareCard.appIconAsset))
+        XCTAssertEqual(icon.size.width, icon.size.height, accuracy: 1)
+        XCTAssertEqual(InviteShareCard.appStoreName, "ぽらねこ旅")
+        XCTAssertEqual(InviteShareCard.localizedAppName(for: .ja), "ぽらねこ旅")
+        XCTAssertEqual(InviteShareCard.localizedAppName(for: .zhHans), "喵拍旅账")
+        XCTAssertEqual(InviteShareCard.localizedAppName(for: .en), "Poraneko Tabi")
+        for language in AppLanguageCode.allCases {
+            XCTAssertTrue(InviteShareCard.searchText(for: language).contains("App Store"))
+            XCTAssertTrue(InviteShareCard.searchText(for: language).contains(InviteShareCard.appStoreName))
+        }
+    }
 }
