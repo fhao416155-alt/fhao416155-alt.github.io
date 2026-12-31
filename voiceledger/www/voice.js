@@ -61,11 +61,14 @@
       if (p && p.catch) p.catch(function () {});   // 自动播放被拦等情况静默
     } catch (e) {}
   }
-  // 通知自定义声音：给 bundle 内路径（cap sync 后 www 在 public/ 下），随机一句。
-  // 找不到文件或 mp3 不被 iOS 通知声支持时系统用默认声，通知不会被丢弃（见 memo.js）。
+  // 通知自定义声音（约 5 秒小铃铛，语音开时铃铛后再接这句猫语音，合成在同一个 .caf 里）。
+  // iOS 通知声只认 bundle 里的 .caf/.wav/.aiff（Linear PCM / IMA4 等），mp3 不会播、会退回系统默认短声。
+  // 文件名不带目录：插件只在 public/ 根目录找文件，子目录里的文件找不到。
+  // 文件放在 www/ 根目录，cap sync 后在 App 包的 public/ 根目录，插件能找到。
+  var NOTIF_CHIME = 'notif_chime5.caf';   // 语音关：只响约 5 秒铃铛
   function notifSound(scene) {
-    if (!SCENES[scene] || !enabled()) return null;
-    return 'public/assets/voice/' + langDir() + '/' + scene + '_' + pick(scene) + '.mp3';
+    if (!SCENES[scene] || !enabled()) return NOTIF_CHIME;
+    return 'notif_' + langDir() + '_' + scene + '_' + pick(scene) + '.caf';
   }
   // 打开 App 打招呼：等首次触摸/点击后再播，避免自动播放被拦；每会话一次
   var greeted = false;

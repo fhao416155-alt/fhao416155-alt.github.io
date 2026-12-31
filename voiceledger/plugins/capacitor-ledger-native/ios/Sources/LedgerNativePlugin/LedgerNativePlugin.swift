@@ -3,6 +3,7 @@ import Capacitor
 import Security
 import StoreKit
 import UIKit
+import AudioToolbox
 
 /// (auto-renewable subscription edition)
 /// Small native helper for the voice ledger:
@@ -22,7 +23,8 @@ public class LedgerNative: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "storeRestore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeEntitlement", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeManage", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vibrateFor", returnType: CAPPluginReturnPromise)
     ]
 
     private static let service = "com.fhao.voiceledger.trial"
@@ -47,6 +49,29 @@ public class LedgerNative: CAPPlugin, CAPBridgedPlugin {
     }
 
     deinit { updatesTask?.cancel() }
+
+    // MARK: 前台提醒震动 — 约 5 秒内每 0.7 秒震一下（系统单次震动约 0.4 秒）。
+    // 只在 App 前台有效；后台/锁屏时本地通知的震动由 iOS 系统决定，App 无法改时长或节奏。
+    private var vibrateTimer: Timer?
+
+    @objc func vibrateFor(_ call: CAPPluginCall) {
+        let ms = max(0, min(call.getInt("durationMs") ?? 5000, 10000))
+        DispatchQueue.main.async { [weak self] in
+            guard let me = self else { return }
+            me.vibrateTimer?.invalidate()
+            let end = Date().addingTimeInterval(Double(ms) / 1000.0 - 0.3)
+            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+            me.vibrateTimer = Timer.scheduledTimer(withTimeInterval: 0.7, repeats: true) { [weak me] t in
+                if Date() >= end {
+                    t.invalidate()
+                    me?.vibrateTimer = nil
+                    return
+                }
+                AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+            }
+        }
+        call.resolve()
+    }
 
     // MARK: Keychain
     private func baseQuery(_ key: String) -> [String: Any] {

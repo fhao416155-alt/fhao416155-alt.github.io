@@ -1,0 +1,96 @@
+# 喵喵爱记账 (voiceledger) simulator build check on a cloud Mac. Manual trigger only.
+# Builds for the iOS Simulator (no signing), checks the reminder .caf sounds are inside App.app,
+# and tries a best-effort simulator launch. Never uploads, never submits.
+name: voiceledger-sim-check
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: voiceledger-sim-check
+  cancel-in-progress: true
+
+jobs:
+  sim:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: voiceledger
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] && sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: voiceledger/package-lock.json
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: JS tests
+        run: |
+          for t in parser parser_ja_en receipt receipt_ja_en i18n review access; do node tests/$t.test.js; done
+
+      - name: Sync web assets + native plugins
+        run: |
+          for z in www/assets/voice*.zip; do if [ -f "$z" ]; then unzip -q -o "$z" -d www/assets && rm "$z"; fi; done
+          npx cap sync ios
+          test -f ios/App/App.xcworkspace/contents.xcworkspacedata
+          ls ios/App/App/public/*.caf | wc -l
+
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild build -workspace ios/App/App.xcworkspace -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/build.log" | grep -E "error:|warning: .*LedgerNative|BUILD (SUCCEEDED|FAILED)" || true
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          test -d "$APP" || { tail -150 "$RUNNER_TEMP/build.log"; exit 1; }
+          echo "APP=$APP" >> "$GITHUB_ENV"
+
+      - name: Check reminder sounds inside the built app
+        run: |
+          N=$(ls "$APP"/public/notif_*.caf | wc -l | tr -d ' ')
+          echo "caf files in App.app/public: $N"
+          ls -la "$APP"/public/notif_*.caf
+          test "$N" = "39"
+          for f in "$APP"/public/notif_*.caf; do
+            afinfo "$f" | grep -E "File type|Data format|estimated duration" | tr '\n' ' '; echo " <- $(basename $f)"
+          done
+          grep -q "notif_chime5.caf" "$APP/public/voice.js"
+          grep -q "vibrateFor" "$APP/public/memo.js"
+          echo "sounds present"
+
+      - name: Best-effort simulator launch
+        continue-on-error: true
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; print(c[0]['udid'] if c else '')")
+          echo "device $DEV"
+          xcrun simctl boot "$DEV" || true
+          xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" com.fhao.voiceledger
+          sleep 8
+          xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/sim_launch.png" || true
+          xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "App"' --style compact > "$RUNNER_TEMP/sim_app.log" 2>&1 || true
+          grep -i -E "notif|sound|caf|error" "$RUNNER_TEMP/sim_app.log" | tail -40 || true
+
+      - name: Upload simulator artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voiceledger-sim-check
+          path: |
+            ${{ runner.temp }}/sim_launch.png
+            ${{ runner.temp }}/sim_app.log
+            ${{ runner.temp }}/build.log
+          if-no-files-found: ignore
+          retention-days: 7

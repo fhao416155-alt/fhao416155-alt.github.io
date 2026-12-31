@@ -324,7 +324,7 @@
                schedule: { at: n.at },
                // 时效性通知：突破专注模式/勿扰，亮屏+响声+震动（需 time-sensitive entitlement）
                interruptionLevel: 'timeSensitive',
-               sound: sound || 'default',
+               sound: sound || 'notif_chime5.caf',
                extra: { memoId: memo.id, scene: scene, early: !!n.early } };
     });
     if (!list.length) {
@@ -350,13 +350,26 @@
     ln.addListener('localNotificationReceived', function (n) {
       var scene = (n && n.extra && n.extra.scene) || 'remind_now';
       if (n && n.body) showToast(n.body);
-      if (global.VoicePack) setTimeout(function () { global.VoicePack.play(scene); }, 600);
+      vibrateWithChime();
+      // 通知声现在是「约 5 秒铃铛 + 猫语音」，App 内补播的这句等铃铛响完再播，免得盖住铃铛
+      if (global.VoicePack) setTimeout(function () { global.VoicePack.play(scene); }, 5200);
     });
     ln.addListener('localNotificationActionPerformed', function (ev) {
       if (ev && ev.actionId && ev.actionId !== 'tap') return;
       var btn = document.querySelector('.tabbar button[data-tab="memo"]');
       if (btn) btn.click();
     });
+  }
+  // 前台到点：跟着约 5 秒铃铛一起震（原生小插件 LedgerNative.vibrateFor，每约 0.7 秒震一下）。
+  // 只有 App 在前台时能做到；后台/锁屏时 iOS 不让 App 控制震动，只震系统自己那一下。
+  function vibrateWithChime() {
+    try {
+      var C = global.Capacitor;
+      var p = C && C.Plugins && C.Plugins.LedgerNative;
+      if (p && typeof p.vibrateFor === 'function' && (!C.isNativePlatform || C.isNativePlatform())) {
+        p.vibrateFor({ durationMs: 5000 }).catch(function () {});
+      }
+    } catch (e) {}
   }
   // 设置页「测试提醒」：1 分钟后一条，方便真机验证权限/专注模式/声音
   var TEST_NOTIF_ID = 2000000005;   // 备忘 id 上限 20 亿，不会撞
@@ -371,7 +384,7 @@
           id: TEST_NOTIF_ID, title: T('app_title'), body: T('notif_test_body'),
           schedule: { at: new Date(Date.now() + 60000) },
           interruptionLevel: 'timeSensitive',
-          sound: sound || 'default',
+          sound: sound || 'notif_chime5.caf',
           extra: { scene: scene, early: false, test: true }
         }] }).then(function () { showToast(T('notif_test_scheduled')); })
           .catch(function () { showToast(T('memo_notif_fail')); });
