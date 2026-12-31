@@ -15,17 +15,10 @@ def get(path):
 apps = get("/apps?filter[bundleId]=com.fhao.poranekotabi&limit=10")["data"]
 app = next(a for a in apps if a["attributes"]["bundleId"] == "com.fhao.poranekotabi")
 print("APP", app["id"], app["attributes"]["name"], flush=True)
-print("PRIMARY_LOCALE", app["attributes"].get("primaryLocale"), flush=True)
-for info in get(f"/apps/{app['id']}/appInfos?limit=10")["data"]:
-    for loc in get(f"/appInfos/{info['id']}/appInfoLocalizations?limit=50")["data"]:
-        la = loc["attributes"]
-        print("STORE_NAME", json.dumps({"locale": la.get("locale"), "name": la.get("name"), "subtitle": la.get("subtitle")}, ensure_ascii=False), flush=True)
-sys.exit(0)
-
 for attempt in range(60):
-    data = get(f"/builds?filter[app]={app['id']}&filter[version]=36&include=preReleaseVersion,buildBetaDetail&limit=10")
+    data = get(f"/builds?filter[app]={app['id']}&filter[version]=37&include=preReleaseVersion,buildBetaDetail&limit=10")
     inc = {(x["type"], x["id"]): x for x in data.get("included", [])}
-    found = [b for b in data["data"] if str(b["attributes"].get("version")) == "36"]
+    found = [b for b in data["data"] if str(b["attributes"].get("version")) == "37"]
     if found:
         states = []
         for b in found:
@@ -45,6 +38,6 @@ for attempt in range(60):
         if all(s in ("VALID", "FAILED", "INVALID") for s in states):
             sys.exit(0 if all(s == "VALID" for s in states) else 1)
     else:
-        print("Build 36 not visible yet; attempt", attempt + 1, flush=True)
+        print("Build 37 not visible yet; attempt", attempt + 1, flush=True)
     time.sleep(30)
-print("Timed out waiting for build 36 to finish processing.")
+print("Timed out waiting for build 37 to finish processing.")
