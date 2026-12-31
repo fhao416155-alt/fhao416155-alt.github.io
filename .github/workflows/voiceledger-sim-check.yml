@@ -1,5 +1,5 @@
 # 喵喵爱记账 (voiceledger) simulator build check on a cloud Mac. Manual trigger only.
-# Builds for the iOS Simulator (no signing), checks the reminder .caf sounds are inside App.app,
+# Re-run after invite share fix. Builds for the iOS Simulator (no signing), checks the reminder .caf sounds are inside App.app,
 # and tries a best-effort simulator launch. Never uploads, never submits.
 name: voiceledger-sim-check
 
