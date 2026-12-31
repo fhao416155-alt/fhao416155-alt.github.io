@@ -1505,21 +1505,21 @@ private struct NookaGridPaperBackground: View {
     @EnvironmentObject private var theme: ThemeManager
 
     var body: some View {
-        GeometryReader { geo in
+        ScreenPinnedBackground { size in
             ZStack {
                 if theme.isCustomPhoto {
                     if let image = theme.customBackgroundImage {
                         Image(uiImage: image)
                             .resizable()
                             .scaledToFill()
-                            .frame(width: geo.size.width, height: geo.size.height)
+                            .frame(width: size.width, height: size.height, alignment: .bottom)
                             .blur(radius: theme.blurRadius)
                     } else if let name = theme.customPalette.backgroundAsset ?? theme.palette.backgroundAsset,
                               UIImage(named: name) != nil {
                         Image(name)
                             .resizable()
                             .scaledToFill()
-                            .frame(width: geo.size.width, height: geo.size.height)
+                            .frame(width: size.width, height: size.height, alignment: .bottom)
                             .blur(radius: theme.blurRadius)
                     } else {
                         LinearGradient(
@@ -1544,7 +1544,7 @@ private struct NookaGridPaperBackground: View {
                         Image(name)
                             .resizable()
                             .scaledToFill()
-                            .frame(width: geo.size.width, height: geo.size.height)
+                            .frame(width: size.width, height: size.height, alignment: .bottom)
                             .opacity(theme.palette.isDark ? 0.62 : 0.56)
                         LinearGradient(
                             colors: [
@@ -1557,10 +1557,9 @@ private struct NookaGridPaperBackground: View {
                     }
                 }
             }
-            .frame(width: geo.size.width, height: geo.size.height)
+            .frame(width: size.width, height: size.height)
             .clipped()
         }
-        .ignoresSafeArea()
         .allowsHitTesting(false)
     }
 }

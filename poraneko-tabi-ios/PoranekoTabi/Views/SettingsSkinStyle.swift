@@ -83,15 +83,15 @@ struct SettingsSkinBackground: View {
     let style: SettingsSkinStyle
 
     var body: some View {
-        GeometryReader { geo in
+        ScreenPinnedBackground { size in
             ZStack {
                 style.header
                 if theme.isCustomPhoto {
                     if let image = theme.customBackgroundImage {
-                        photo(Image(uiImage: image), size: geo.size)
+                        photo(Image(uiImage: image), size: size)
                     } else if let name = theme.customPalette.backgroundAsset ?? theme.palette.backgroundAsset,
                               UIImage(named: name) != nil {
-                        photo(Image(name), size: geo.size)
+                        photo(Image(name), size: size)
                     }
                     // Keep the user's photo recognizable while following their chosen softness.
                     style.header.opacity(min(0.32, 0.02 + theme.overlayOpacity * 0.16))
@@ -99,14 +99,13 @@ struct SettingsSkinBackground: View {
                     Image(name)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
+                        .frame(width: size.width, height: size.height, alignment: .bottom)
                         .clipped()
                 }
             }
-            .frame(width: geo.size.width, height: geo.size.height)
+            .frame(width: size.width, height: size.height)
             .clipped()
         }
-        .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -115,7 +114,7 @@ struct SettingsSkinBackground: View {
         image
             .resizable()
             .scaledToFill()
-            .frame(width: size.width, height: size.height)
+            .frame(width: size.width, height: size.height, alignment: .bottom)
             .blur(radius: min(5, max(0, theme.blurRadius) * 0.08))
             .clipped()
     }

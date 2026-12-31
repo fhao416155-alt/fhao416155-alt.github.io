@@ -110,18 +110,18 @@ struct HomeBackdropBackground: View {
     var backdrop: HomeBackdrop
 
     var body: some View {
-        GeometryReader { geo in
+        ScreenPinnedBackground { size in
             ZStack {
                 backdrop.baseColor
                 if UIImage(named: backdrop.backgroundAsset) != nil {
                     Image(backdrop.backgroundAsset)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
+                        .frame(width: size.width, height: size.height, alignment: .bottom)
                         .clipped()
                 }
             }
-            .frame(width: geo.size.width, height: geo.size.height)
+            .frame(width: size.width, height: size.height)
         }
         .allowsHitTesting(false)
     }

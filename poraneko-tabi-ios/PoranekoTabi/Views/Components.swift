@@ -1,18 +1,39 @@
 import SwiftUI
 import UIKit
 
+
+/// Draws its content at the physical screen size, pinned to the screen origin.
+/// Child pages are inset by the safe area and by the bottom-bar padding, so a
+/// background sized to the child is shifted and then stops above the tab bar,
+/// where the root background shows through as a repeated strip (T-96).
+struct ScreenPinnedBackground<Content: View>: View {
+    @ViewBuilder var content: (CGSize) -> Content
+
+    var body: some View {
+        GeometryReader { geo in
+            let screen = UIScreen.main.bounds.size
+            let origin = geo.frame(in: .global).origin
+            content(screen)
+                .frame(width: screen.width, height: screen.height)
+                .offset(x: -origin.x, y: -origin.y)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+    }
+}
+
 struct AppCanvas: View {
     @EnvironmentObject private var theme: ThemeManager
 
     var body: some View {
-        GeometryReader { geo in
+        ScreenPinnedBackground { size in
             ZStack {
                 if theme.isCustomPhoto {
                     if let image = theme.customBackgroundImage {
                         Image(uiImage: image)
                             .resizable()
                             .scaledToFill()
-                            .frame(width: geo.size.width, height: geo.size.height)
+                            .frame(width: size.width, height: size.height, alignment: .bottom)
                             .blur(radius: theme.blurRadius)
                         theme.palette.frostVeil.opacity(theme.overlayOpacity)
                     } else if let name = theme.customPalette.backgroundAsset ?? theme.palette.backgroundAsset,
@@ -20,7 +41,7 @@ struct AppCanvas: View {
                         Image(name)
                             .resizable()
                             .scaledToFill()
-                            .frame(width: geo.size.width, height: geo.size.height)
+                            .frame(width: size.width, height: size.height, alignment: .bottom)
                             .blur(radius: theme.blurRadius)
                         theme.palette.frostVeil.opacity(theme.overlayOpacity)
                     } else {
@@ -38,7 +59,7 @@ struct AppCanvas: View {
                     Image(name)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
+                        .frame(width: size.width, height: size.height, alignment: .bottom)
                     (theme.palette.isDark ? Color.black.opacity(0.16) : Color.white.opacity(0.1))
                 } else {
                     LinearGradient(
@@ -57,11 +78,9 @@ struct AppCanvas: View {
                     }
                 }
             }
-            .frame(width: geo.size.width, height: geo.size.height)
+            .frame(width: size.width, height: size.height)
             .clipped()
         }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
     }
 }
 
