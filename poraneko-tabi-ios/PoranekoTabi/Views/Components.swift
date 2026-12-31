@@ -70,17 +70,23 @@ struct ThemedCard: ViewModifier {
     var radius: CGFloat = 22
 
     func body(content: Content) -> some View {
-        content
-            .background(fill)
-            .overlay(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(theme.isCustomPhoto ? theme.palette.frostCardBorder : theme.palette.cardBorder, lineWidth: 1.6)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: max(0, radius - 4), style: .continuous)
-                    .stroke(theme.palette.cardInnerRing, lineWidth: 1)
-                    .padding(4)
-            )
+        if theme.palette.isDark {
+            content
+                .background(fill)
+                .overlay(
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .stroke(theme.isCustomPhoto ? theme.palette.frostCardBorder : theme.palette.cardBorder, lineWidth: 1.6)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: max(0, radius - 4), style: .continuous)
+                        .stroke(theme.palette.cardInnerRing, lineWidth: 1)
+                        .padding(4)
+                )
+        } else {
+            // T-96: decorated paper instead of a plain white card.
+            content
+                .background(CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: radius))
+        }
     }
 
     private var fill: some View {

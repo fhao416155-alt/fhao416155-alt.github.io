@@ -28,7 +28,7 @@ private struct HeaderIconButtonStyle: ButtonStyle {
 }
 
 /// Vibrant Japanese anime shoujo Polaroid frame specs for the home collage desk.
-private enum HomePolaroidFrameStyle {
+enum HomePolaroidFrameStyle {
     case sakuraRibbon
     case skyPastel
 
@@ -338,8 +338,12 @@ struct HomeView: View {
             .padding(.vertical, usesReadableHeader ? 3 : 0)
             .background {
                 if usesReadableHeader {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color.white.opacity(0.90))
+                    if isDark {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color.white.opacity(0.90))
+                    } else {
+                        CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 12, compact: true)
+                    }
                 }
             }
 
@@ -410,7 +414,9 @@ struct HomeView: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 9)
                 .frame(maxWidth: .infinity, minHeight: 54)
-                .background(
+                .background {
+                    if isDark {
+
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(
                             LinearGradient(
@@ -422,10 +428,15 @@ struct HomeView: View {
                             )
                         )
                         .shadow(color: accentPrimary.opacity(0.14), radius: 7, y: 3)
-                )
+                
+                    } else {
+                        CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 16, compact: true)
+                            .shadow(color: accentPrimary.opacity(0.12), radius: 6, y: 3)
+                    }
+                }
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(accentPrimary.opacity(isDark ? 0.45 : 0.34), lineWidth: 1.3)
+                        .stroke(accentPrimary.opacity(isDark ? 0.45 : 0), lineWidth: 1.3)
                 )
             }
             .buttonStyle(.plain)
@@ -470,7 +481,9 @@ struct HomeView: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 9)
                 .frame(maxWidth: .infinity, minHeight: 54)
-                .background(
+                .background {
+                    if isDark {
+
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(
                             LinearGradient(
@@ -482,10 +495,15 @@ struct HomeView: View {
                             )
                         )
                         .shadow(color: Color(hex: "#3E8EF7").opacity(0.13), radius: 7, y: 3)
-                )
+                
+                    } else {
+                        CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 16, compact: true)
+                            .shadow(color: accentPrimary.opacity(0.12), radius: 6, y: 3)
+                    }
+                }
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color(hex: "#6AB6FF").opacity(isDark ? 0.45 : 0.42), lineWidth: 1.3)
+                        .stroke(Color(hex: "#6AB6FF").opacity(isDark ? 0.45 : 0), lineWidth: 1.3)
                 )
             }
             .buttonStyle(.plain)
@@ -537,7 +555,9 @@ struct HomeView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(
+            .background {
+                if isDark {
+
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(
                         LinearGradient(
@@ -549,10 +569,15 @@ struct HomeView: View {
                         )
                     )
                     .shadow(color: accentPrimary.opacity(0.12), radius: 6, y: 3)
-            )
+            
+                } else {
+                    CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 16, compact: true)
+                        .shadow(color: accentPrimary.opacity(0.12), radius: 6, y: 3)
+                }
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(paperBorder, lineWidth: 1.2)
+                    .stroke(paperBorder.opacity(isDark ? 1 : 0), lineWidth: 1.2)
             )
         }
         .buttonStyle(.plain)
@@ -602,7 +627,9 @@ struct HomeView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .background(
+            .background {
+                if isDark {
+
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(
                         LinearGradient(
@@ -614,10 +641,15 @@ struct HomeView: View {
                         )
                     )
                     .shadow(color: accentPrimary.opacity(0.12), radius: 6, y: 3)
-            )
+            
+                } else {
+                    CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 16, compact: true)
+                        .shadow(color: accentPrimary.opacity(0.12), radius: 6, y: 3)
+                }
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(paperBorder, lineWidth: 1.2)
+                    .stroke(paperBorder.opacity(isDark ? 1 : 0), lineWidth: 1.2)
             )
         }
         .buttonStyle(.plain)
@@ -897,6 +929,12 @@ struct HomeView: View {
                     .interpolation(.high)
                     .frame(width: width, height: height)
                     .allowsHitTesting(false)
+            }
+
+            // T-96: patterned caption paper over the plain caption strip (skin frames only;
+            // the original custom-photo frames already have decorated captions).
+            if HomeSkinFrameArt.backdrop(theme) != nil {
+                CuteCaptionPaper(kind: CuteDecorKind.current(theme), style: style, width: width, height: height)
             }
 
             // 3. Caption text positioned cleanly in the frame's built-in bottom Polaroid margin

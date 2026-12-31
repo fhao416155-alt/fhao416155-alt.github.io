@@ -83,6 +83,14 @@ jobs:
             | tee "$RUNNER_TEMP/shots.log" | grep -E "error:|failed|passed|TEST" || true
           ls -la /tmp/poraneko-screenshots
 
+      - name: Screenshots (T-96 decorated cards UI test)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/poraneko-screenshots
+          xcodebuild test-without-building -scheme PoranekoTabi             -destination "platform=iOS Simulator,id=$UDID"             -only-testing:PoranekoTabiUITests/CuteCardScreenshotTests             -parallel-testing-enabled NO             -derivedDataPath build CODE_SIGNING_ALLOWED=NO             2>&1 | tee "$RUNNER_TEMP/t96.log"             | grep -E --line-buffered "error:|failed|passed|TEST" || true
+          cp "$RUNNER_TEMP/t96.log" /tmp/poraneko-screenshots/t96_ui_log.txt || true
+          ls -la /tmp/poraneko-screenshots
+
       - name: Screenshots (additional settings skins UI test)
         run: |
           set -o pipefail

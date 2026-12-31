@@ -125,10 +125,16 @@ struct SettingsSkinCard: View {
     @EnvironmentObject private var theme: ThemeManager
 
     var body: some View {
-        if let style = SettingsSkinStyle.current(theme) {
-            style.card.opacity(0.96)
+        if theme.palette.isDark {
+            if let style = SettingsSkinStyle.current(theme) {
+                style.card.opacity(0.96)
+            } else {
+                theme.palette.cardBg
+            }
         } else {
-            theme.palette.cardBg
+            // T-96: decorated paper. Grouped rows share one card, so the border is drawn
+            // by the row background and clipped by the section shape.
+            CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 12, compact: true)
         }
     }
 }

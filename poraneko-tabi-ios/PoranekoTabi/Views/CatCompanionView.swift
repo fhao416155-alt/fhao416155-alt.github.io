@@ -182,10 +182,14 @@ struct CatCompanionView: View {
             }
             .padding(8)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
-            )
+            .background {
+                if theme.palette.isDark {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg)
+                } else {
+                    CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 16, compact: true)
+                }
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(

@@ -449,10 +449,14 @@ struct InviteView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(theme.palette.cardBg)
-        )
+        .background {
+            if theme.palette.isDark {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(theme.palette.cardBg)
+            } else {
+                CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 18)
+            }
+        }
     }
 
     private func heading(_ title: String, icon: String) -> some View {
