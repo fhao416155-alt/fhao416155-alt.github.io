@@ -79,7 +79,7 @@ struct ThemePickerSheet: View {
         case "matcha_forest": return AppLanguage.pick(zh: "森林露营＆散步猫", en: "Forest camping & strolling cat", ja: "森キャンプ＆おさんぽねこ")
         case "midnight_sky": return AppLanguage.pick(zh: "夜空斗篷提灯小猫", en: "Night-sky cloak lantern cat", ja: "夜空マント＆ランタンねこ")
         case "anime_girl": return AppLanguage.pick(zh: "彩虹蝴蝶结＆飘落樱花爱心星星", en: "Rainbow, bows & floating petals, hearts and stars", ja: "虹とリボン＆舞う桜・ハート・星")
-        case "anime_boy": return AppLanguage.pick(zh: "夏日蓝天积云＆海边坡道电车", en: "Summer blue sky, clouds & seaside slope tram", ja: "夏の青空と入道雲＆海辺の坂道と電車")
+        case "anime_boy": return AppLanguage.pick(zh: "夏日蓝天积云＆海边坡道电车", en: "Summer blue sky & seaside tram", ja: "夏の青空と入道雲＆海辺の坂道と電車")
         case "season_spring": return AppLanguage.pick(zh: "飘落樱花花瓣", en: "Drifting cherry blossom petals", ja: "桜の花びらが舞う")
         case "season_summer": return AppLanguage.pick(zh: "飘落绿色树叶", en: "Drifting green leaves", ja: "緑の葉が舞う")
         case "season_autumn": return AppLanguage.pick(zh: "飘落红色枫叶", en: "Drifting autumn leaves", ja: "紅葉が舞う")
@@ -94,6 +94,48 @@ struct ThemePickerSheet: View {
             ZStack(alignment: .bottomLeading) {
                 previewBackdrop(palette, customImage: customImage)
                     .allowsHitTesting(false)
+                if palette.id == "anime_boy" {
+                    // Keep the seaside scenery visible; text sits on its own light panel at the top.
+                    VStack(spacing: 0) {
+                        HStack(alignment: .top, spacing: 8) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(palette.localizedName)
+                                    .font(.system(size: 16, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(Color(hex: "#0B1F3A"))
+                                Text(Self.cuteSubtitle(for: palette.id))
+                                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(Color(hex: "#163653"))
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.85)
+                            }
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(Color.white.opacity(0.94))
+                            )
+                            Spacer(minLength: 0)
+                            if selected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 22, weight: .bold))
+                                    .foregroundStyle(Color.white, Color(hex: "#147A52"))
+                                    .padding(.top, 3)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        HStack {
+                            if let mascot = palette.mascotAsset, UIImage(named: mascot) != nil {
+                                Image(mascot)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 78, height: 78)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    .padding(10)
+                    .frame(height: 148)
+                } else {
                 LinearGradient(
                     colors: [palette.cardBg.opacity(0.05), palette.cardBg.opacity(0.92)],
                     startPoint: .top,
@@ -111,10 +153,10 @@ struct ThemePickerSheet: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(palette.localizedName)
                             .font(.system(size: 16, weight: .heavy, design: .rounded))
-                            .foregroundStyle(palette.textPrimary)
+                            .foregroundStyle(animeSummerActive ? Color(hex: "#0B1F3A") : palette.textPrimary)
                         Text(Self.cuteSubtitle(for: palette.id))
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
-                            .foregroundStyle(palette.textSecondary)
+                            .font(.system(size: 11, weight: animeSummerActive ? .semibold : .medium, design: .rounded))
+                            .foregroundStyle(animeSummerActive ? Color(hex: "#163653") : palette.textSecondary)
                     }
                     Spacer()
                     if selected {
@@ -125,6 +167,7 @@ struct ThemePickerSheet: View {
                     }
                 }
                 .padding(12)
+                }
             }
             .frame(height: 148)
             .frame(maxWidth: .infinity)
@@ -206,11 +249,27 @@ struct ThemePickerSheet: View {
         }
     }
 
+    private var animeSummerActive: Bool {
+        theme.themeID == "anime_boy" && !theme.isCustomPhoto
+    }
+
     private func sectionLabel(_ title: String) -> some View {
-        Text(title)
-            .font(.system(size: 13, weight: .heavy, design: .rounded))
-            .foregroundStyle(theme.palette.textSecondary)
-            .padding(.top, 4)
+        Group {
+            if animeSummerActive {
+                Text(title)
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color(hex: "#0B1F3A"))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(Color.white.opacity(0.94)))
+            } else {
+                // Darker than before, while keeping each skin's own color.
+                Text(title)
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .foregroundStyle(theme.palette.isDark ? theme.palette.textSecondary : theme.palette.textPrimary)
+            }
+        }
+        .padding(.top, 4)
     }
 
     private var customRow: some View {

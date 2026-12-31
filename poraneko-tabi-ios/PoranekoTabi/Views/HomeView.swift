@@ -147,6 +147,7 @@ struct HomeView: View {
     private var paperTopBg: Color { theme.palette.bgTop }
     private var paperCardBg: Color { theme.isCustomPhoto ? theme.palette.frostCardFill : theme.palette.cardBg }
     private var paperInk: Color { theme.palette.textTitle }
+    private var isAnimeSummer: Bool { theme.themeID == "anime_boy" && !theme.isCustomPhoto }
     private var paperInkSoft: Color { theme.palette.textSecondary }
     private var paperBorder: Color { theme.isCustomPhoto ? theme.palette.frostCardBorder : theme.palette.cardBorder }
     private var accentTop: Color { theme.palette.primaryButtonTop }
@@ -314,15 +315,23 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.homeTitle)
                     .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .foregroundStyle(paperInk)
+                    .foregroundStyle(isAnimeSummer ? Color(hex: "#0B1F3A") : paperInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
                 Text("\(todayPrefix) · \(L10n.homeSubtitle)")
                     .font(.system(size: 11.5, weight: .semibold, design: .rounded))
-                    .foregroundStyle(paperInkSoft)
+                    .foregroundStyle(isAnimeSummer ? Color(hex: "#142C48") : paperInkSoft)
                     .lineLimit(1)
                     .minimumScaleFactor(0.72)
+            }
+            .padding(.horizontal, isAnimeSummer ? 5 : 0)
+            .padding(.vertical, isAnimeSummer ? 3 : 0)
+            .background {
+                if isAnimeSummer {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.white.opacity(0.90))
+                }
             }
 
             Spacer(minLength: 4)
@@ -886,17 +895,17 @@ struct HomeView: View {
                 if let entry {
                     Text(entry.placeLine.isEmpty ? L10n.homeTodayPhoto : entry.placeLine)
                         .font(.system(size: (isLarge ? 12.5 : 9.5) * s, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color(hex: "#5A2D42"))
+                        .foregroundStyle(Color(hex: HomeSkinFrameArt.backdrop(theme) == .animeBoy ? "#0B1F3A" : "#5A2D42"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.72)
                     Text(shortDate(entry.captureDate))
                         .font(.system(size: (isLarge ? 9.5 : 7.5) * s, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color(hex: "#9B677E"))
+                        .foregroundStyle(Color(hex: HomeSkinFrameArt.backdrop(theme) == .animeBoy ? "#203852" : "#9B677E"))
                         .lineLimit(1)
                 } else {
                     Text(isLarge ? L10n.homeEmptyBody : L10n.tabCapture)
                         .font(.system(size: (isLarge ? 10 : 8.5) * s, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color(hex: "#8A4D68"))
+                        .foregroundStyle(Color(hex: HomeSkinFrameArt.backdrop(theme) == .animeBoy ? "#0B1F3A" : "#8A4D68"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.72)
                 }
@@ -955,7 +964,7 @@ struct HomeView: View {
             if let ticket, !ticket.subtitle.isEmpty {
                 Text(ticket.subtitle)
                     .font(.system(size: 8.5 * s, weight: .semibold, design: .rounded))
-                    .foregroundStyle(Color(hex: "#7A435C"))
+                    .foregroundStyle(Color(hex: homeArt == "home_ticket_animeBoy" ? "#142C48" : "#7A435C"))
                     .lineLimit(1)
             } else {
                 EmptyView()

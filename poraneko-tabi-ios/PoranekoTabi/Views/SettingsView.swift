@@ -112,11 +112,11 @@ struct SettingsView: View {
                         .accessibilityIdentifier("settings.title")
                     Spacer()
                 }
-                .foregroundStyle(Color(red: 0.36, green: 0.23, blue: 0.15))
+                .foregroundStyle(theme.themeID == "anime_boy" && !theme.isCustomPhoto ? Color(hex: "#0B1F3A") : Color(red: 0.36, green: 0.23, blue: 0.15))
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity)
-                .background(Color(red: 0.98, green: 0.96, blue: 0.92).ignoresSafeArea(edges: .top))
+                .background((theme.themeID == "anime_boy" && !theme.isCustomPhoto ? Color(hex: "#BFE3FF") : Color(red: 0.98, green: 0.96, blue: 0.92)).ignoresSafeArea(edges: .top))
                 .zIndex(1)
 
             List {
