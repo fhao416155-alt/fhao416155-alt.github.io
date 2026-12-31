@@ -471,3 +471,116 @@ struct CuteCaptionPaper: View {
         }
     }
 }
+
+
+// MARK: - Small hint label
+
+/// A small skin-matched paper label for explanatory text drawn directly over a background.
+struct CuteHintLabel: View {
+    @EnvironmentObject private var theme: ThemeManager
+    var text: String
+
+    private var ink: Color {
+        switch CuteDecorKind.current(theme) {
+        case .spring: return Color(hex: "#682B43")
+        case .summer: return Color(hex: "#153D59")
+        case .autumn: return Color(hex: "#59371D")
+        case .winter: return Color(hex: "#183A61")
+        case .animeGirl: return Color(hex: "#70264E")
+        case .animeBoy: return Color(hex: "#143C65")
+        case .custom: return Color(hex: "#513B27")
+        }
+    }
+
+    var body: some View {
+        let kind = CuteDecorKind.current(theme)
+        HStack(spacing: 6) {
+            motif(kind)
+            Text(text)
+                .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                .foregroundStyle(ink)
+                .multilineTextAlignment(.leading)
+                .lineLimit(3)
+                .minimumScaleFactor(0.85)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 8)
+        .background {
+            CuteHintPaper(kind: kind)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func motif(_ kind: CuteDecorKind) -> some View {
+        Group {
+            switch kind {
+            case .spring:
+                CuteSakuraShape().fill(kind.line)
+            case .summer:
+                CuteShellShape().fill(kind.accent)
+                    .overlay(CuteShellShape().stroke(kind.line, lineWidth: 0.8))
+            case .autumn:
+                CuteMapleShape().fill(kind.accent)
+            case .winter:
+                CuteSnowflakeShape().stroke(Color(hex: "#477DBD"), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
+            case .animeGirl:
+                CuteHeartShape().fill(kind.line)
+            case .animeBoy:
+                CuteCloudShape().fill(Color.white)
+                    .overlay(CuteCloudShape().stroke(kind.line, lineWidth: 0.9))
+            case .custom:
+                CuteStarShape(points: 4).fill(kind.line)
+            }
+        }
+        .frame(width: kind == .animeBoy ? 16 : 12, height: 12)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct CuteHintPaper: View {
+    var kind: CuteDecorKind
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let inner = RoundedRectangle(cornerRadius: 7.5, style: .continuous)
+        ZStack {
+            shape.fill(kind.paper)
+            if kind == .animeBoy {
+                GeometryReader { geo in
+                    Path { p in
+                        let w = geo.size.width, h = geo.size.height
+                        guard w > 24, h > 10 else { return }
+                        let n = max(1, Int((w - 24) / 9))
+                        let step = (w - 24) / CGFloat(n)
+                        for i in 0..<n {
+                            let x = 12 + CGFloat(i) * step
+                            p.move(to: CGPoint(x: x, y: 3))
+                            p.addQuadCurve(to: CGPoint(x: x + step, y: 3),
+                                           control: CGPoint(x: x + step / 2, y: 7))
+                            p.move(to: CGPoint(x: x, y: h - 3))
+                            p.addQuadCurve(to: CGPoint(x: x + step, y: h - 3),
+                                           control: CGPoint(x: x + step / 2, y: h - 7))
+                        }
+                        p.move(to: CGPoint(x: 3.5, y: 9))
+                        p.addLine(to: CGPoint(x: 3.5, y: h - 9))
+                        p.move(to: CGPoint(x: w - 3.5, y: 9))
+                        p.addLine(to: CGPoint(x: w - 3.5, y: h - 9))
+                    }
+                    .stroke(kind.line.opacity(0.75), style: StrokeStyle(lineWidth: 0.9, lineCap: .round))
+                }
+            } else if kind == .spring || kind == .animeGirl {
+                inner.stroke(kind.line.opacity(0.8), style: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [0.1, 3]))
+                    .padding(3)
+            } else {
+                inner.stroke(kind.line.opacity(0.8), style: StrokeStyle(lineWidth: 0.9, dash: [3, 2]))
+                    .padding(3)
+            }
+            shape.strokeBorder(kind.line.opacity(0.85), lineWidth: 1.1)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}

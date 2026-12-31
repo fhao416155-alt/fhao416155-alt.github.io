@@ -47,10 +47,7 @@ struct CatCompanionView: View {
                     .foregroundStyle(theme.palette.textTitle)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 catStage
-                Text(L10n.catHint)
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundStyle(theme.palette.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                CuteHintLabel(text: L10n.catHint)
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                     ForEach(sortedPrefectures) { prefecture in
                         wardrobeCell(prefecture)
