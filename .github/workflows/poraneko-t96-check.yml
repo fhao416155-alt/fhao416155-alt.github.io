@@ -1,0 +1,283 @@
+# Simulator-only check for the Poraneko home backgrounds (T-69).
+# Builds for the iPhone 16 simulator, runs unit tests, takes real simulator screenshots
+# and records the animated backgrounds. Does NOT archive, sign, upload to TestFlight,
+# or contact App Store Connect. Runs only on pushes to poraneko-sim-t69.
+name: poraneko simulator screenshots (no upload)
+
+on:
+  push:
+    branches: [t96-deco-check]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: t96-deco-check
+  cancel-in-progress: true
+
+jobs:
+  sim:
+    runs-on: macos-15
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: poraneko-tabi-ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] && sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+          xcrun simctl list runtimes available
+
+      - name: Install XcodeGen and generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          python3 ci_storekit_scheme.py
+
+      - name: Boot iPhone 16
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          c=[(rt,x["udid"]) for rt,l in d.items() for x in l if x["name"]=="iPhone 16" and "iOS" in rt]
+          print(sorted(c)[-1][1] if c else "")')
+          if [ -z "$UDID" ]; then
+            RT=$(xcrun simctl list runtimes available -j | python3 -c '
+          import json,sys
+          r=[x for x in json.load(sys.stdin)["runtimes"] if x.get("isAvailable") and x["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-")]
+          r.sort(key=lambda x:[int(p) for p in x["version"].split(".")])
+          print(r[-1]["identifier"])')
+            UDID=$(xcrun simctl create "iPhone 16" com.apple.CoreSimulator.SimDeviceType.iPhone-16 "$RT")
+          fi
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+
+      - name: Build for testing + unit tests
+        run: |
+          set -o pipefail
+          xcodebuild test -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiTests \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/unit.log" | grep -E "error:|Test Suite|Executed|BUILD|TEST" || true
+          # Compile errors must stop the job; unit test failures are reported but do not block screenshots.
+          if grep -q "\*\* TEST BUILD FAILED \*\*\|BUILD FAILED" "$RUNNER_TEMP/unit.log"; then echo "::error::build failed"; exit 1; fi
+          if grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/unit.log"; then echo "UNIT_TESTS=passed" >> "$GITHUB_STEP_SUMMARY"; else echo "UNIT_TESTS=failed (see log)" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Screenshots (season backgrounds UI test)
+        run: |
+          set -o pipefail
+          rm -rf /tmp/poraneko-screenshots; mkdir -p /tmp/poraneko-screenshots
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/SeasonBackgroundScreenshotTests/testScreenshots \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/shots.log" | grep -E "error:|failed|passed|TEST" || true
+          ls -la /tmp/poraneko-screenshots
+
+      - name: Screenshots (T-96 decorated cards UI test)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/poraneko-screenshots
+          xcodebuild test-without-building -scheme PoranekoTabi             -destination "platform=iOS Simulator,id=$UDID"             -only-testing:PoranekoTabiUITests/CuteCardScreenshotTests             -parallel-testing-enabled NO             -derivedDataPath build CODE_SIGNING_ALLOWED=NO             2>&1 | tee "$RUNNER_TEMP/t96.log"             | grep -E --line-buffered "error:|failed|passed|TEST" || true
+          cp "$RUNNER_TEMP/t96.log" /tmp/poraneko-screenshots/t96_ui_log.txt || true
+          ls -la /tmp/poraneko-screenshots
+
+      - name: Screenshots (additional settings skins UI test)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/poraneko-screenshots
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/AdditionalSettingsSkinScreenshotTests \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee "$RUNNER_TEMP/additional_settings.log" \
+            | grep -E --line-buffered "error:|failed|passed|TEST" || true
+          cp "$RUNNER_TEMP/additional_settings.log" /tmp/poraneko-screenshots/additional_settings_ui_log.txt || true
+          ls -la /tmp/poraneko-screenshots
+
+      - name: Screenshots (invite image sharing UI test)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/poraneko-screenshots
+          DATA=$(xcrun simctl get_app_container "$UDID" com.fhao.poranekotabi data 2>/dev/null || true)
+          if [ -n "$DATA" ]; then rm -f "$DATA"/tmp/invite_card_*.png "$DATA"/tmp/invite_share_*.txt; fi
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/InviteShareScreenshotTests \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee "$RUNNER_TEMP/invite.log" \
+            | grep -E --line-buffered "error:|failed|passed|TEST" || true
+          DATA=$(xcrun simctl get_app_container "$UDID" com.fhao.poranekotabi data || true)
+          if [ -n "$DATA" ]; then
+            cp "$DATA"/tmp/invite_card_*.png "$DATA"/tmp/invite_skin_*.png "$DATA"/tmp/invite_share_*.txt /tmp/poraneko-screenshots/ 2>/dev/null || true
+          else
+            echo "::warning::Could not find app container"
+          fi
+          cat /tmp/poraneko-screenshots/invite_share_*.txt 2>/dev/null || true
+          cp "$RUNNER_TEMP/invite.log" /tmp/poraneko-screenshots/invite_ui_log.txt || true
+          ls -la /tmp/poraneko-screenshots
+
+      - name: Upload first screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: poraneko-sim-t69-first-${{ github.run_number }}
+          path: /tmp/poraneko-screenshots
+          if-no-files-found: warn
+          retention-days: 5
+
+      - name: Screenshots (bottom bar + settings page UI test)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/poraneko-screenshots
+          xcodebuild test-without-building -scheme PoranekoTabi             -destination "platform=iOS Simulator,id=$UDID"             -only-testing:PoranekoTabiUITests/SettingsTabScreenshotTests             -parallel-testing-enabled NO             -derivedDataPath build CODE_SIGNING_ALLOWED=NO             | tee "$RUNNER_TEMP/settings.log" | grep -E "error:|failed|passed|TEST" || true
+          ls -la /tmp/poraneko-screenshots
+
+      - name: Screenshots (ticket frame UI test)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/poraneko-screenshots
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/TicketFrameScreenshotTests/testTicketFrames \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/ticket.log" | grep -E "error:|failed|passed|TEST" || true
+          ls -la /tmp/poraneko-screenshots
+
+      - name: Upload screenshots early
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: poraneko-sim-t69-screens-${{ github.run_number }}
+          path: /tmp/poraneko-screenshots
+          if-no-files-found: warn
+          retention-days: 5
+
+      - name: Screenshots (campsite search UI test)
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/CampsiteScreenshotTests \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/camps.log" | grep -E "error:|failed|passed|TEST" || true
+          ls -la /tmp/poraneko-screenshots
+
+      - name: Screenshots (subscription paywall UI test)
+        run: |
+          set -o pipefail
+          export SCREENSHOT_DIR=/tmp/poraneko-screenshots
+          mkdir -p "$SCREENSHOT_DIR"
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/SubscriptionScreenshotTests \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/sub.log" | grep -E "error:|failed|passed|TEST" || true
+          ls -la /tmp/poraneko-screenshots
+
+      - name: Diagnose StoreKit configuration (read-only)
+        if: always()
+        run: |
+          {
+          echo "== simulator runtime for UDID=$UDID"
+          xcrun simctl list devices -j | python3 -c '
+          import json,sys,os
+          u=os.environ["UDID"]
+          d=json.load(sys.stdin)["devices"]
+          for rt,l in d.items():
+            for x in l:
+              if x["udid"]==u: print(rt, x["name"], x.get("state"))
+          '
+          echo "== xctestrun files and StoreKit keys"
+          for f in $(find build -name '*.xctestrun' 2>/dev/null); do
+            echo "-- $f"
+            plutil -convert xml1 -o - "$f" 2>/dev/null | grep -n -i -A2 'storekit' || echo "   (no StoreKit key in xctestrun)"
+          done
+          echo "== scheme TestAction StoreKit reference"
+          awk '/<TestAction/,/<\/TestAction>/' PoranekoTabi.xcodeproj/xcshareddata/xcschemes/PoranekoTabi.xcscheme | grep -A1 StoreKit || true
+          echo "== StoreKit Octane container in simulator (Configuration.storekit)"
+          DEV="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Containers/Shared/AppGroup"
+          ls -la "$DEV" 2>/dev/null | head -40 || true
+          find "$DEV" -path '*Octane*' -maxdepth 6 2>/dev/null | head -40 || true
+          find "$DEV" -iname '*.storekit' 2>/dev/null | head -20 || true
+          echo "== storekitd log lines mentioning poraneko / configuration (last 15 min)"
+          xcrun simctl spawn "$UDID" log show --last 15m --predicate 'process == "storekitd" OR subsystem CONTAINS "storekit"' --style compact 2>/dev/null | grep -i -E 'poraneko|configuration|octane|storekit test|products' | tail -60 || true
+          } 2>&1 | tee "$RUNNER_TEMP/storekit_diag.log"
+
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/screenshots" "$RUNNER_TEMP/out/recordings" "$RUNNER_TEMP/out/logs"
+          cp /tmp/poraneko-screenshots/*.png "$RUNNER_TEMP/out/screenshots/" 2>/dev/null || true
+          for f in "$RUNNER_TEMP"/rec/*.mov; do
+            [ -f "$f" ] || continue
+            b=$(basename "$f" .mov)
+            ffmpeg -y -loglevel error -i "$f" -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart "$RUNNER_TEMP/out/recordings/$b.mp4" || cp "$f" "$RUNNER_TEMP/out/recordings/"
+          done
+          cp "$RUNNER_TEMP"/unit.log "$RUNNER_TEMP"/shots.log "$RUNNER_TEMP"/ticket.log "$RUNNER_TEMP"/camps.log "$RUNNER_TEMP"/sub.log "$RUNNER_TEMP"/settings.log "$RUNNER_TEMP"/invite.log "$RUNNER_TEMP"/additional_settings.log "$RUNNER_TEMP"/storekit_diag.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
+          cp /tmp/poraneko-screenshots/*.txt "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
+          ls -laR "$RUNNER_TEMP/out"
+
+      - name: Upload artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: poraneko-sim-t69-${{ github.run_number }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: warn
+          retention-days: 5
+
+      # UI test steps suppress their exit codes to keep collecting screenshots.
+      # Report the actual result only after all evidence has been uploaded.
+      - name: Verify all build and test results
+        if: always()
+        run: |
+          failed=0
+          for name in unit shots settings ticket camps sub invite additional_settings; do
+            log="$RUNNER_TEMP/$name.log"
+            if [ ! -f "$log" ] || ! grep -Eq '\*\* TEST (EXECUTE )?SUCCEEDED \*\*' "$log"; then
+              echo "::error::$name tests did not succeed (see $name.log)"
+              failed=1
+            else
+              echo "$name: TEST SUCCEEDED"
+            fi
+          done
+          exit "$failed"
+
+  asc-readonly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read-only ASC subscription query
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ASC_KEY_ID:-}" ] || [ -z "${ASC_ISSUER_ID:-}" ] || [ -z "${ASC_KEY_P8:-}" ]; then
+            echo "ASC secrets missing"
+            exit 0
+          fi
+          KEY="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY"; then echo "$ASC_KEY_P8" | base64 --decode > "$KEY"; fi
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
+          ASC_KEY_PATH="$KEY" "$RUNNER_TEMP/venv/bin/python" poraneko-tabi-ios/ci/asc_sub_query_readonly.py
