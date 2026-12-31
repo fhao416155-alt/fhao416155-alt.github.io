@@ -15,10 +15,10 @@ def get(path):
 apps = get("/apps?filter[bundleId]=com.fhao.poranekotabi&limit=10")["data"]
 app = next(a for a in apps if a["attributes"]["bundleId"] == "com.fhao.poranekotabi")
 print("APP", app["id"], app["attributes"]["name"], flush=True)
-for attempt in range(40):
-    data = get(f"/builds?filter[app]={app['id']}&filter[version]=35&include=preReleaseVersion,buildBetaDetail&limit=10")
+for attempt in range(60):
+    data = get(f"/builds?filter[app]={app['id']}&filter[version]=36&include=preReleaseVersion,buildBetaDetail&limit=10")
     inc = {(x["type"], x["id"]): x for x in data.get("included", [])}
-    found = [b for b in data["data"] if str(b["attributes"].get("version")) == "35"]
+    found = [b for b in data["data"] if str(b["attributes"].get("version")) == "36"]
     if found:
         states = []
         for b in found:
@@ -38,6 +38,6 @@ for attempt in range(40):
         if all(s in ("VALID", "FAILED", "INVALID") for s in states):
             sys.exit(0 if all(s == "VALID" for s in states) else 1)
     else:
-        print("Build 35 not visible yet; attempt", attempt + 1, flush=True)
+        print("Build 36 not visible yet; attempt", attempt + 1, flush=True)
     time.sleep(30)
-print("Timed out waiting for build 35 to finish processing.")
+print("Timed out waiting for build 36 to finish processing.")
