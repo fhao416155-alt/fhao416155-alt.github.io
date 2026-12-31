@@ -1,5 +1,5 @@
 # 喵喵爱记账 (voiceledger) simulator build check on a cloud Mac. Manual trigger only.
-# Re-run after invite share fix. Builds for the iOS Simulator (no signing), checks the reminder .caf sounds are inside App.app,
+# Re-run after invite card redesign. Builds for the iOS Simulator (no signing), checks the reminder .caf sounds are inside App.app,
 # and tries a best-effort simulator launch. Never uploads, never submits.
 name: voiceledger-sim-check
 
@@ -71,6 +71,9 @@ jobs:
           done
           grep -q "notif_chime5.caf" "$APP/public/voice.js"
           grep -q "vibrateFor" "$APP/public/memo.js"
+          test -f "$APP/public/assets/invite_app_icon.png" || { echo "::error::invite app icon missing"; exit 1; }
+          grep -q "INVITE_STORE" "$APP/public/app.js" || { echo "::error::invite card redesign missing"; exit 1; }
+          echo "invite card icon present"
           echo "sounds present"
 
       - name: Best-effort simulator launch

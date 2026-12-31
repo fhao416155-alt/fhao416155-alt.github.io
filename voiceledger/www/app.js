@@ -699,52 +699,240 @@
     return !st.isTrial && (st.realState === 'active' || st.realState === 'cancelled' || st.realState === 'grace');
   }
   function renderInvite() {
+    // 提前加载分享卡片要用的图标和小猫，点「分享」时能马上弹出分享面板
+    try { if (invPaid() && invSrv && typeof invSrv === 'object') loadInviteArt(); } catch (e) {}
     LedgerInvite.render($('invite-box'), { paid: invPaid(), srv: invSrv, now: Date.now(), lang: I.lang }, T);
   }
   function invMsg(key) { var e = $('inv-msg'); if (e) e.textContent = key ? T(key) : ''; }
   // 邀请码分享：iOS 系统分享面板里，微信不收「纯文字」，会提示「不支持的分享类型，无法分享到微信」。
-  // 所以把原来的邀请文字（原文不改）画成一张图片再分享；微信、LINE、信息、邮件都收图片。
+  // 所以把原来的邀请文字（原文不改）和 App 图标、App Store 上的名字画成一张图片再分享；微信、LINE、信息、邮件都收图片。
   // 画图或文件分享不可用时，退回原来的纯文字分享。
+  // App Store 实际名称：ja = にゃんこ家計簿，zh-Hans = 喵喵爱记账；没有英文商店名，英文界面显示主语言（日本）的商店名，方便朋友搜索下载。
+  var INVITE_STORE = {
+    zh: { name: '喵喵爱记账', search: '在 App Store 搜索「喵喵爱记账」' },
+    ja: { name: 'にゃんこ家計簿', search: 'App Store で「にゃんこ家計簿」を検索' },
+    en: { name: 'にゃんこ家計簿', search: 'Search “にゃんこ家計簿” on the App Store' }
+  };
+  var inviteArt = null;
+  function loadInviteArt() {
+    if (inviteArt && !inviteArt.failed) return inviteArt;
+    var src = { icon: 'assets/invite_app_icon.png', cat: 'assets/kitten_ledger.webp', paper: 'assets/card.webp' };
+    var st = { img: {}, done: false, failed: false, promise: null };
+    inviteArt = st;
+    st.promise = Promise.all(Object.keys(src).map(function (k) {
+      return new Promise(function (resolve) {
+        var im = new Image();
+        im.onload = function () { st.img[k] = im; resolve(); };
+        im.onerror = function () { st.failed = true; resolve(); };
+        im.src = src[k];
+      });
+    })).then(function () { st.done = true; return st; });
+    return st;
+  }
   function inviteCardFile(txt, code) {
     try {
       if (typeof File !== 'function') return null;
-      var W = 1080, H = 720, c = document.createElement('canvas');
+      var art = loadInviteArt();
+      if (!art.img.icon) return null;
+      var lang = (I && I.lang) || 'zh';
+      if (!INVITE_STORE[lang]) lang = 'zh';
+      var store = INVITE_STORE[lang];
+      var W = 1080, H = 1480, c = document.createElement('canvas');
       c.width = W; c.height = H;
       var g = c.getContext && c.getContext('2d');
       if (!g || !c.toDataURL) return null;
-      g.fillStyle = '#FFF6EA'; g.fillRect(0, 0, W, H);
-      g.fillStyle = '#FFFFFF';
-      var x = 60, y = 60, w = W - 120, h = H - 120, r = 48;
-      g.beginPath();
-      g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
-      g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill();
-      g.lineWidth = 8; g.strokeStyle = '#F2C9A0'; g.stroke();
-      var font = '-apple-system, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", sans-serif';
-      // 邀请文字按字符换行（中日文没有空格），最多 3 行
-      g.fillStyle = '#4A3A2E'; g.font = '44px ' + font; g.textAlign = 'center'; g.textBaseline = 'middle';
-      var maxW = w - 100, lines = [], cur = '';
-      // 先按空格切成词：英文整词换行，中日文没有空格就逐字换行
+      var font = lang === 'ja'
+        ? '-apple-system, "Hiragino Sans", "Hiragino Maru Gothic ProN", "Noto Sans CJK JP", sans-serif'
+        : '-apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", sans-serif';
+
+      function rr(x, y, w, h, r) {
+        g.beginPath();
+        g.moveTo(x + r, y);
+        g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r);
+        g.lineTo(x + w, y + h - r); g.arcTo(x + w, y + h, x + w - r, y + h, r);
+        g.lineTo(x + r, y + h); g.arcTo(x, y + h, x, y + h - r, r);
+        g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r);
+        g.closePath();
+      }
+      function setFont(size, weight) { g.font = (weight || 700) + ' ' + size + 'px ' + font; }
+      function text(s, x, y, size, color, weight, maxW) {
+        setFont(size, weight);
+        while (maxW && g.measureText(s).width > maxW && size > 20) { size -= 2; setFont(size, weight); }
+        g.fillStyle = color; g.fillText(s, x, y);
+        return size;
+      }
+      function paw(x, y, s, color, rot) {
+        g.save(); g.translate(x, y); g.rotate(rot || 0); g.scale(s, s); g.fillStyle = color;
+        g.beginPath(); g.ellipse(0, 10, 20, 16, 0, 0, Math.PI * 2); g.fill();
+        var toes = [[-23, -10, -0.5], [-9, -23, -0.15], [9, -23, 0.15], [23, -10, 0.5]];
+        for (var i = 0; i < toes.length; i++) {
+          g.beginPath(); g.ellipse(toes[i][0], toes[i][1], 8, 11, toes[i][2], 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
+      }
+      function star(x, y, r, color) {
+        g.save(); g.fillStyle = color; g.beginPath();
+        g.moveTo(x, y - r);
+        g.quadraticCurveTo(x + r * .18, y - r * .18, x + r, y);
+        g.quadraticCurveTo(x + r * .18, y + r * .18, x, y + r);
+        g.quadraticCurveTo(x - r * .18, y + r * .18, x - r, y);
+        g.quadraticCurveTo(x - r * .18, y - r * .18, x, y - r);
+        g.closePath(); g.fill(); g.restore();
+      }
+      var seed = 17;
+      function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+
+      // 外层夜紫色背景
+      var bg = g.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#4A315C'); bg.addColorStop(.55, '#352344'); bg.addColorStop(1, '#2B1B3D');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+      // 奶油色纸卡片
+      var X = 36, Y = 32, CW = W - 72, CH = H - 64;
+      g.save(); g.shadowColor = 'rgba(20,10,25,.38)'; g.shadowBlur = 24; g.shadowOffsetY = 10;
+      rr(X, Y, CW, CH, 56); g.fillStyle = '#FFF8E9'; g.fill(); g.restore();
+
+      g.save(); rr(X, Y, CW, CH, 56); g.clip();
+      if (art.img.paper) {
+        g.globalAlpha = .55;
+        g.drawImage(art.img.paper, 30, 30, 196, 260, X, Y, CW, CH);
+        g.globalAlpha = 1;
+      }
+      for (var n = 0; n < 14000; n++) {
+        var px = X + rnd() * CW, py = Y + rnd() * CH;
+        g.fillStyle = rnd() > .5 ? 'rgba(120,80,35,.045)' : 'rgba(255,255,255,.30)';
+        g.fillRect(px, py, 2, 2);
+      }
+
+      // 顶部：App 图标 + 大号 App 名字
+      var hg = g.createLinearGradient(0, Y, 0, 555);
+      hg.addColorStop(0, '#4B315F'); hg.addColorStop(1, '#30203F');
+      g.fillStyle = hg; g.fillRect(X, Y, CW, 523);
+      var glow = g.createRadialGradient(W / 2, 190, 20, W / 2, 190, 430);
+      glow.addColorStop(0, 'rgba(255,190,110,.32)'); glow.addColorStop(1, 'rgba(255,190,110,0)');
+      g.fillStyle = glow; g.fillRect(X, Y, CW, 523);
+
+      paw(170, 175, 1.65, 'rgba(255,224,150,.16)', -.35);
+      paw(275, 235, .85, 'rgba(255,224,150,.22)', -.15);
+      paw(910, 175, 1.65, 'rgba(255,224,150,.16)', .35);
+      paw(805, 235, .85, 'rgba(255,224,150,.22)', .15);
+      star(335, 125, 24, '#FFD54A'); star(750, 125, 19, '#FFD54A');
+      star(255, 100, 10, '#FFE9A8'); star(835, 98, 11, '#FFE9A8');
+
+      var IS = 224, ix = (W - IS) / 2, iy = 70;
+      g.save(); g.shadowColor = 'rgba(15,5,20,.45)'; g.shadowBlur = 22; g.shadowOffsetY = 10;
+      rr(ix - 7, iy - 7, IS + 14, IS + 14, 57); g.fillStyle = '#FFF3D2'; g.fill(); g.restore();
+      g.save(); rr(ix, iy, IS, IS, 50); g.clip(); g.drawImage(art.img.icon, ix, iy, IS, IS); g.restore();
+
+      g.save(); g.shadowColor = 'rgba(60,25,5,.65)'; g.shadowBlur = 0; g.shadowOffsetY = 6;
+      text(store.name, W / 2, 365, 128, '#FFF4CF', 900, 900);
+      g.restore();
+
+      // 搜索提示
+      setFont(39, 800);
+      var searchSize = 39;
+      while (g.measureText(store.search).width > 790 && searchSize > 24) { searchSize--; setFont(searchSize, 800); }
+      var sw = Math.min(900, g.measureText(store.search).width + 124);
+      rr((W - sw) / 2, 443, sw, 76, 38); g.fillStyle = '#FFE18A'; g.fill();
+      g.lineWidth = 3; g.strokeStyle = '#D8A64D'; g.stroke();
+      var startX = (W - sw) / 2 + 40;
+      g.save(); g.strokeStyle = '#5A2A08'; g.lineWidth = 5; g.lineCap = 'round';
+      g.beginPath(); g.arc(startX + 12, 478, 12, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(startX + 21, 487); g.lineTo(startX + 32, 498); g.stroke(); g.restore();
+      text(store.search, W / 2 + 22, 482, searchSize, '#4F2B0E', 800);
+
+      g.fillStyle = '#C9964A'; g.fillRect(X, 551, CW, 7);
+
+      // 底部淡淡的爪印装饰
+      paw(125, 1120, 1.2, 'rgba(185,143,98,.13)', -.4);
+      paw(960, 1080, 1.2, 'rgba(185,143,98,.13)', .4);
+
+      // 邀请码
+      g.save(); g.shadowColor = 'rgba(122,80,35,.15)'; g.shadowBlur = 14; g.shadowOffsetY = 6;
+      rr(100, 598, 880, 300, 38); g.fillStyle = '#FFFDF5'; g.fill(); g.restore();
+      g.save(); rr(116, 614, 848, 268, 28); g.setLineDash([18, 13]); g.lineWidth = 4; g.strokeStyle = '#D49A55'; g.stroke(); g.restore();
+      var label = lang === 'ja' ? '招待コード' : (lang === 'en' ? 'Invite code' : '邀请码');
+      text(label, W / 2, 660, 36, '#7A4A22', 800);
+      paw(W / 2 - g.measureText(label).width / 2 - 42, 660, .55, '#C9823C', -.2);
+      setFont(36, 800);
+      paw(W / 2 + g.measureText(label).width / 2 + 42, 660, .55, '#C9823C', .2);
+      text(String(code || ''), W / 2, 775, 142, '#A94712', 900, 790);
+
+      // 邀请原文（不改字），均衡换行
+      var maxW = 860, msgSize = 42, lines = [];
       var units = [], word = '';
       for (var i = 0; i < txt.length; i++) {
+        // App 名字整体换行，不拆到两行
+        var whole = null;
+        var names = ['喵喵爱记账', 'にゃんこ家計簿に参加してね。', 'にゃんこ家計簿', '有料登録後、', '招待コード', '1か月', '2人とも', '1 个月'];
+        for (var ni = 0; ni < names.length; ni++) if (txt.substr(i, names[ni].length) === names[ni]) whole = names[ni];
+        if (whole) { if (word) units.push(word); word = ''; units.push(whole); i += whole.length - 1; continue; }
         var ch = txt.charAt(i);
         if (ch === ' ') { if (word) units.push(word); units.push(' '); word = ''; }
         else if (/[A-Za-z0-9.,!?'’\-]/.test(ch)) word += ch;
         else { if (word) units.push(word); word = ''; units.push(ch); }
       }
       if (word) units.push(word);
-      for (var u = 0; u < units.length; u++) {
-        var unit = units[u];
-        if (unit === ' ' && !cur) continue;
-        var t = cur + unit;
-        if (g.measureText(t).width > maxW && cur) { lines.push(cur.replace(/ +$/, '')); cur = unit === ' ' ? '' : unit; }
-        else cur = t;
+      function wrap(width) {
+        var out = [], cur = '';
+        for (var u = 0; u < units.length; u++) {
+          var unit = units[u];
+          if (unit === ' ' && !cur) continue;
+          var t = cur + unit;
+          var closing = /^[、。，．！？）」』,.!?]$/.test(unit) || (lang === 'ja' && /^[でにをはがもゃゅょっー]$/.test(unit));
+          if (g.measureText(t).width > width && cur && !closing) {
+            out.push(cur.replace(/ +$/, '')); cur = unit === ' ' ? '' : unit;
+          } else cur = t;
+        }
+        if (cur) out.push(cur.replace(/ +$/, ''));
+        return out;
       }
-      if (cur) lines.push(cur);
-      var top = lines.length > 2 ? 150 : 175;
-      for (var k = 0; k < lines.length && k < 4; k++) g.fillText(lines[k], W / 2, top + k * 64);
-      // 邀请码放大显示，方便对方看清
-      g.fillStyle = '#E8743B'; g.font = 'bold 120px ' + font;
-      g.fillText(String(code || ''), W / 2, 500);
+      do {
+        setFont(msgSize, 700);
+        lines = wrap(maxW);
+        if (lines.length <= 3) break;
+        msgSize -= 2;
+      } while (msgSize > 28);
+      if (lines.length > 1) {
+        var lo = 300, hi = maxW, want = lines.length;
+        while (hi - lo > 4) {
+          var mid = (lo + hi) / 2;
+          if (wrap(mid).length <= want) hi = mid; else lo = mid;
+        }
+        lines = wrap(hi);
+      }
+      var lh = msgSize + 18;
+      // 小猫在左下，邀请文字在上方居中
+      var msgTop = 958;
+      for (var k = 0; k < lines.length; k++) text(lines[k], W / 2, msgTop + k * lh, msgSize, '#4F321C', 700);
+
+      // 底部毛绒小猫和舞台
+      var cat = art.img.cat;
+      if (cat) {
+        var msgBottom = msgTop + (lines.length - 1) * lh + msgSize / 2;
+        var availTop = msgBottom + 40;
+        var catH = Math.min(320, 1418 - availTop);
+        var catW = catH * cat.naturalWidth / cat.naturalHeight;
+        var baseY = 1410;
+        g.fillStyle = '#F3DDB5';
+        g.beginPath(); g.ellipse(W / 2, baseY - 8, catW * .85, 30, 0, 0, Math.PI * 2); g.fill();
+        g.save(); g.shadowColor = 'rgba(90,50,20,.18)'; g.shadowBlur = 16; g.shadowOffsetY = 8;
+        g.drawImage(cat, (W - catW) / 2, baseY - catH, catW, catH); g.restore();
+        paw(245, baseY - 90, 1.5, 'rgba(190,130,65,.28)', -.4);
+        paw(175, baseY - 175, 1.0, 'rgba(190,130,65,.22)', -.5);
+        paw(835, baseY - 90, 1.5, 'rgba(190,130,65,.28)', .4);
+        paw(905, baseY - 175, 1.0, 'rgba(190,130,65,.22)', .5);
+        star(335, baseY - 190, 22, '#E8AE45'); star(750, baseY - 175, 18, '#E8AE45');
+      }
+
+      // 卡片内侧缝线
+      g.restore();
+      rr(X, Y, CW, CH, 56); g.lineWidth = 9; g.strokeStyle = '#C9964A'; g.stroke();
+      rr(X + 16, Y + 16, CW - 32, CH - 32, 42);
+      g.save(); g.setLineDash([12, 12]); g.lineWidth = 2.5; g.strokeStyle = 'rgba(185,143,98,.45)'; g.stroke(); g.restore();
+
       var url = c.toDataURL('image/png');
       var b64 = url.split(',')[1] || '';
       var bin = atob(b64), arr = new Uint8Array(bin.length);
@@ -752,7 +940,7 @@
       return new File([arr], 'invite.png', { type: 'image/png' });
     } catch (e) { return null; }
   }
-  function shareInvite(txt, code) {
+  function sendInviteCard(txt, code) {
     var f = inviteCardFile(txt, code);
     try {
       if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -761,6 +949,11 @@
       }
     } catch (e) {}
     navigator.share({ text: txt }).catch(function () {});
+  }
+  function shareInvite(txt, code) {
+    var art = loadInviteArt();
+    if (art.done) { sendInviteCard(txt, code); return; }
+    art.promise.then(function () { sendInviteCard(txt, code); });
   }
   function loadInvite() {
     if (!invPaid()) { invSrv = null; renderInvite(); return; }
