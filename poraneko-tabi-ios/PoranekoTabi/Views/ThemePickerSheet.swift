@@ -94,7 +94,7 @@ struct ThemePickerSheet: View {
             ZStack(alignment: .bottomLeading) {
                 previewBackdrop(palette, customImage: customImage)
                     .allowsHitTesting(false)
-                if palette.id == "anime_boy" {
+                if Self.usesSceneryCard(palette.id) {
                     // Keep the seaside scenery visible; text sits on its own light panel at the top.
                     VStack(spacing: 0) {
                         HStack(alignment: .top, spacing: 8) {
@@ -153,10 +153,10 @@ struct ThemePickerSheet: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(palette.localizedName)
                             .font(.system(size: 16, weight: .heavy, design: .rounded))
-                            .foregroundStyle(animeSummerActive ? Color(hex: "#0B1F3A") : palette.textPrimary)
+                            .foregroundStyle(readableSkinActive ? Color(hex: "#0B1F3A") : palette.textPrimary)
                         Text(Self.cuteSubtitle(for: palette.id))
-                            .font(.system(size: 11, weight: animeSummerActive ? .semibold : .medium, design: .rounded))
-                            .foregroundStyle(animeSummerActive ? Color(hex: "#163653") : palette.textSecondary)
+                            .font(.system(size: 11, weight: readableSkinActive ? .semibold : .medium, design: .rounded))
+                            .foregroundStyle(readableSkinActive ? Color(hex: "#163653") : palette.textSecondary)
                     }
                     Spacer()
                     if selected {
@@ -193,8 +193,8 @@ struct ThemePickerSheet: View {
                 .frame(height: 148)
                 .clipped()
                 .allowsHitTesting(false)
-        } else if palette.id == "anime_boy", UIImage(named: "theme_card_anime_summer") != nil {
-            Image("theme_card_anime_summer")
+        } else if let card = Self.sceneryCardAsset(palette.id), UIImage(named: card) != nil {
+            Image(card)
                 .resizable()
                 .scaledToFill()
                 .frame(maxWidth: .infinity)
@@ -249,13 +249,31 @@ struct ThemePickerSheet: View {
         }
     }
 
-    private var animeSummerActive: Bool {
-        theme.themeID == "anime_boy" && !theme.isCustomPhoto
+    /// Built-in illustrated skins (seasons, anime girl, anime summer); custom photo keeps its own look.
+    private var readableSkinActive: Bool {
+        !theme.isCustomPhoto && HomeBackdrop.forTheme(theme.themeID, season: theme.effectiveSeason) != nil
+    }
+
+    /// Cards drawn as scenery with the name on a light panel at the top, so the picture stays visible.
+    static func usesSceneryCard(_ id: String) -> Bool {
+        ["anime_boy", "anime_girl", "season_spring", "season_summer", "season_autumn", "season_winter"].contains(id)
+    }
+
+    static func sceneryCardAsset(_ id: String) -> String? {
+        switch id {
+        case "anime_boy": return "theme_card_anime_summer"
+        case "anime_girl": return "theme_card_anime_girl"
+        case "season_spring": return "theme_card_anime_spring"
+        case "season_summer": return "theme_card_season_summer"
+        case "season_autumn": return "theme_card_anime_autumn"
+        case "season_winter": return "theme_card_anime_winter"
+        default: return nil
+        }
     }
 
     private func sectionLabel(_ title: String) -> some View {
         Group {
-            if animeSummerActive {
+            if readableSkinActive {
                 Text(title)
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color(hex: "#0B1F3A"))

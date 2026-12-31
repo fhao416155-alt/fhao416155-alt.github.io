@@ -204,6 +204,9 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
             chooseSeason(season, in: app)
             shot("02_home_season_\(season)")
             burst("season_\(season)", loop: ["spring": 20.0, "summer": 22.0, "autumn": 20.0, "winter": 24.0][season]!)
+            element("tab.settings", in: app).tap()
+            wait(1.5)
+            shot("t84_settings_season_\(season)")
             app.terminate()
         }
 
@@ -211,6 +214,11 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
         app = launch()
         chooseTheme("anime_girl", in: app)
         shot("06_home_anime_girl")
+        element("tab.settings", in: app).tap()
+        wait(1.5)
+        shot("t84_settings_anime_girl")
+        element("tab.journal", in: app).tap()
+        wait(1.0)
         burst("anime_girl", loop: 20.0)
         app.terminate()
 

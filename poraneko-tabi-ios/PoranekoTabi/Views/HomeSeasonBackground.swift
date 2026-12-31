@@ -27,10 +27,10 @@ enum HomeSeason: String, CaseIterable {
     /// Soft paper base colour shown under the illustration.
     var baseColor: Color {
         switch self {
-        case .spring: return Color(red: 1.00, green: 0.95, blue: 0.96)
-        case .summer: return Color(red: 0.93, green: 0.98, blue: 0.97)
-        case .autumn: return Color(red: 1.00, green: 0.96, blue: 0.90)
-        case .winter: return Color(red: 0.95, green: 0.97, blue: 1.00)
+        case .spring: return Color(red: 0.36, green: 0.66, blue: 0.95)
+        case .summer: return Color(red: 0.10, green: 0.52, blue: 0.93)
+        case .autumn: return Color(red: 0.20, green: 0.50, blue: 0.85)
+        case .winter: return Color(red: 0.12, green: 0.45, blue: 0.88)
         }
     }
 }
@@ -95,11 +95,11 @@ enum HomeBackdrop: String, CaseIterable {
 
     var baseColor: Color {
         switch self {
-        case .spring: return Color(red: 1.00, green: 0.95, blue: 0.96)
-        case .summer: return Color(red: 0.93, green: 0.98, blue: 0.97)
-        case .autumn: return Color(red: 1.00, green: 0.96, blue: 0.90)
-        case .winter: return Color(red: 0.95, green: 0.97, blue: 1.00)
-        case .animeGirl: return Color(red: 1.00, green: 0.93, blue: 0.96)
+        case .spring: return Color(red: 0.36, green: 0.66, blue: 0.95)
+        case .summer: return Color(red: 0.10, green: 0.52, blue: 0.93)
+        case .autumn: return Color(red: 0.20, green: 0.50, blue: 0.85)
+        case .winter: return Color(red: 0.12, green: 0.45, blue: 0.88)
+        case .animeGirl: return Color(red: 0.45, green: 0.62, blue: 0.96)
         case .animeBoy: return Color(red: 0.16, green: 0.55, blue: 0.90)
         }
     }

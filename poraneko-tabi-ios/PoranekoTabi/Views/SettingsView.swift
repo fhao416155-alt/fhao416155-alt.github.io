@@ -25,6 +25,19 @@ struct SettingsView: View {
     @State private var showTheme = false
     @State private var showInvite = false
 
+    /// Title bar follows the chosen skin: a light tint of the skin with dark navy text.
+    private var skinHeaderBar: Color? {
+        guard let backdrop = HomeBackdrop.forTheme(theme.themeID, season: theme.effectiveSeason), !theme.isCustomPhoto else { return nil }
+        switch backdrop {
+        case .spring: return Color(hex: "#FFD9E6")
+        case .summer: return Color(hex: "#CDEBFF")
+        case .autumn: return Color(hex: "#FFE0B8")
+        case .winter: return Color(hex: "#DCEBFF")
+        case .animeGirl: return Color(hex: "#FFD6EC")
+        case .animeBoy: return Color(hex: "#BFE3FF")
+        }
+    }
+
     private func languageName(_ choice: AppLanguageChoice) -> String {
         choice.fixedCode?.nativeName ?? L10n.languageSystem
     }
@@ -112,11 +125,11 @@ struct SettingsView: View {
                         .accessibilityIdentifier("settings.title")
                     Spacer()
                 }
-                .foregroundStyle(theme.themeID == "anime_boy" && !theme.isCustomPhoto ? Color(hex: "#0B1F3A") : Color(red: 0.36, green: 0.23, blue: 0.15))
+                .foregroundStyle(skinHeaderBar != nil ? Color(hex: "#0B1F3A") : Color(red: 0.36, green: 0.23, blue: 0.15))
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity)
-                .background((theme.themeID == "anime_boy" && !theme.isCustomPhoto ? Color(hex: "#BFE3FF") : Color(red: 0.98, green: 0.96, blue: 0.92)).ignoresSafeArea(edges: .top))
+                .background((skinHeaderBar ?? Color(red: 0.98, green: 0.96, blue: 0.92)).ignoresSafeArea(edges: .top))
                 .zIndex(1)
 
             List {
