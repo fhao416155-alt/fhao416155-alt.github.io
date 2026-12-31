@@ -100,7 +100,7 @@ enum HomeBackdrop: String, CaseIterable {
         case .autumn: return Color(red: 1.00, green: 0.96, blue: 0.90)
         case .winter: return Color(red: 0.95, green: 0.97, blue: 1.00)
         case .animeGirl: return Color(red: 1.00, green: 0.93, blue: 0.96)
-        case .animeBoy: return Color(red: 0.98, green: 0.96, blue: 0.93)
+        case .animeBoy: return Color(red: 0.16, green: 0.55, blue: 0.90)
         }
     }
 }

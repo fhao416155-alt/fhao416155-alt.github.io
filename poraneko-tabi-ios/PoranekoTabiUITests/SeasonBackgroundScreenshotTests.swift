@@ -175,6 +175,9 @@ final class SeasonBackgroundScreenshotTests: XCTestCase {
         shot("t80_04_settings_washi")
         app.terminate()
 
+        // T-82: the app was terminated above; relaunch before the next steps use it.
+        app = launch()
+
         // Skin list opened for real: must show exactly the 7 choices.
         // Only swipe UP here: swiping down on the sheet drags the sheet and dismisses it.
         let picker = openPicker(app)

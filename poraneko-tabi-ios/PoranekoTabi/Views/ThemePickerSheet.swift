@@ -79,7 +79,7 @@ struct ThemePickerSheet: View {
         case "matcha_forest": return AppLanguage.pick(zh: "森林露营＆散步猫", en: "Forest camping & strolling cat", ja: "森キャンプ＆おさんぽねこ")
         case "midnight_sky": return AppLanguage.pick(zh: "夜空斗篷提灯小猫", en: "Night-sky cloak lantern cat", ja: "夜空マント＆ランタンねこ")
         case "anime_girl": return AppLanguage.pick(zh: "彩虹蝴蝶结＆飘落樱花爱心星星", en: "Rainbow, bows & floating petals, hearts and stars", ja: "虹とリボン＆舞う桜・ハート・星")
-        case "anime_boy": return AppLanguage.pick(zh: "淡彩牵牛花＆富士山旅行箱", en: "Soft morning glories, Fuji & a travel suitcase", ja: "淡い朝顔＆富士山と旅のトランク")
+        case "anime_boy": return AppLanguage.pick(zh: "夏日蓝天积云＆海边坡道电车", en: "Summer blue sky, clouds & seaside slope tram", ja: "夏の青空と入道雲＆海辺の坂道と電車")
         case "season_spring": return AppLanguage.pick(zh: "飘落樱花花瓣", en: "Drifting cherry blossom petals", ja: "桜の花びらが舞う")
         case "season_summer": return AppLanguage.pick(zh: "飘落绿色树叶", en: "Drifting green leaves", ja: "緑の葉が舞う")
         case "season_autumn": return AppLanguage.pick(zh: "飘落红色枫叶", en: "Drifting autumn leaves", ja: "紅葉が舞う")
@@ -150,8 +150,8 @@ struct ThemePickerSheet: View {
                 .frame(height: 148)
                 .clipped()
                 .allowsHitTesting(false)
-        } else if palette.id == "anime_boy", UIImage(named: "theme_card_watercolor_washi") != nil {
-            Image("theme_card_watercolor_washi")
+        } else if palette.id == "anime_boy", UIImage(named: "theme_card_anime_summer") != nil {
+            Image("theme_card_anime_summer")
                 .resizable()
                 .scaledToFill()
                 .frame(maxWidth: .infinity)

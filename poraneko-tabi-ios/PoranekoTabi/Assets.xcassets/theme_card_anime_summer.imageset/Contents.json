@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "theme_card_anime_summer.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
