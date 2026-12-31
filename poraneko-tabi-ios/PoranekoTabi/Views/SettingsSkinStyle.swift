@@ -94,7 +94,7 @@ struct SettingsSkinBackground: View {
                         photo(Image(name), size: geo.size)
                     }
                     // Keep the user's photo recognizable while following their chosen softness.
-                    style.header.opacity(min(0.40, 0.04 + theme.overlayOpacity * 0.30))
+                    style.header.opacity(min(0.32, 0.02 + theme.overlayOpacity * 0.16))
                 } else if let name = style.background, UIImage(named: name) != nil {
                     Image(name)
                         .resizable()
@@ -116,7 +116,7 @@ struct SettingsSkinBackground: View {
             .resizable()
             .scaledToFill()
             .frame(width: size.width, height: size.height)
-            .blur(radius: min(10, max(0, theme.blurRadius) * 0.30))
+            .blur(radius: min(5, max(0, theme.blurRadius) * 0.08))
             .clipped()
     }
 }
@@ -130,5 +130,16 @@ struct SettingsSkinCard: View {
         } else {
             theme.palette.cardBg
         }
+    }
+}
+
+private struct RootSettingsBackgroundKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var rootProvidesSettingsBackground: Bool {
+        get { self[RootSettingsBackgroundKey.self] }
+        set { self[RootSettingsBackgroundKey.self] = newValue }
     }
 }

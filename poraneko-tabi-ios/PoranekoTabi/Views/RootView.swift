@@ -16,7 +16,10 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            if tab != .journal {
+            if tab == .settings, let style = SettingsSkinStyle.current(theme) {
+                // One continuous background extends underneath the bottom navigation area.
+                SettingsSkinBackground(style: style)
+            } else if tab != .journal {
                 AppCanvas()
                     .allowsHitTesting(false)
             }
@@ -39,6 +42,7 @@ struct RootView: View {
                         .padding(.bottom, 92)
                 case .settings:
                     SettingsView()
+                        .environment(\.rootProvidesSettingsBackground, SettingsSkinStyle.current(theme) != nil)
                         .padding(.bottom, 84)
                 }
             }

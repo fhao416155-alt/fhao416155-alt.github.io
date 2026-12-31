@@ -23,6 +23,7 @@ struct SettingsView: View {
     @EnvironmentObject private var subscription: SubscriptionManager
     @EnvironmentObject private var theme: ThemeManager
     @EnvironmentObject private var language: AppLanguage
+    @Environment(\.rootProvidesSettingsBackground) private var rootProvidesSettingsBackground
     @State private var showTheme = false
     @State private var showInvite = false
 
@@ -118,7 +119,9 @@ struct SettingsView: View {
     var body: some View {
         ZStack {
             if let additionalStyle {
-                SettingsSkinBackground(style: additionalStyle)
+                if !rootProvidesSettingsBackground {
+                    SettingsSkinBackground(style: additionalStyle)
+                }
             } else {
                 AppCanvas().ignoresSafeArea()
             }
@@ -138,7 +141,7 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity)
                 .background {
                     if let additionalStyle {
-                        additionalStyle.header.opacity(theme.isCustomPhoto ? 0.86 : 0.80)
+                        additionalStyle.header.opacity(0.88)
                             .overlay(alignment: .bottom) {
                                 additionalStyle.accent.opacity(0.65).frame(height: 1.5)
                             }
