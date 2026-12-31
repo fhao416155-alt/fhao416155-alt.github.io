@@ -5,6 +5,10 @@ name: voiceledger-sim-check
 
 on:
   workflow_dispatch:
+  push:
+    branches: [dev-memo-voice]
+    paths:
+      - '.github/workflows/voiceledger-sim-check.yml'
 
 concurrency:
   group: voiceledger-sim-check
