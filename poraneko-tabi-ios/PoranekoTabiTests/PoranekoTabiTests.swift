@@ -5,6 +5,7 @@ import XCTest
 @testable import PoranekoTabi
 
 final class ThemeFileTests: XCTestCase {
+    @MainActor
     func testBuiltInLineup() {
         let document = ThemeFile.embeddedDocument
         XCTAssertEqual(document.defaultThemeId, "warm_jp")
