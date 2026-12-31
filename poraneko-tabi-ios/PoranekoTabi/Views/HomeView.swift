@@ -150,6 +150,12 @@ struct HomeView: View {
     /// Built-in illustrated skins (four seasons, anime girl, anime summer) share the dark-on-white header treatment.
     private var usesReadableHeader: Bool { HomeSkinFrameArt.backdrop(theme) != nil }
     private var paperInkSoft: Color { theme.palette.textSecondary }
+    private var isNewAnimeSkin: Bool {
+        guard let b = HomeSkinFrameArt.backdrop(theme) else { return false }
+        return b != .animeBoy
+    }
+    private var shortcutInk: Color { isNewAnimeSkin ? Color(hex: "#0B1F3A") : paperInk }
+    private var shortcutInkSoft: Color { isNewAnimeSkin ? Color(hex: "#203852") : paperInkSoft }
     private var paperBorder: Color { theme.isCustomPhoto ? theme.palette.frostCardBorder : theme.palette.cardBorder }
     private var accentTop: Color { theme.palette.primaryButtonTop }
     private var accentPrimary: Color { theme.palette.primaryButtonBottom }
@@ -201,7 +207,9 @@ struct HomeView: View {
                         .padding(.bottom, 10)
                         .background(
                             LinearGradient(
-                                colors: [paperTopBg.opacity(0.86), paperTopBg.opacity(0.52), paperTopBg.opacity(0)],
+                                colors: isNewAnimeSkin
+                                    ? [Color.white.opacity(0.12), Color.white.opacity(0.04), Color.white.opacity(0)]
+                                    : [paperTopBg.opacity(0.86), paperTopBg.opacity(0.52), paperTopBg.opacity(0)],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -385,7 +393,7 @@ struct HomeView: View {
                         HStack(spacing: 3) {
                             Text(L10n.homeLongImage)
                                 .font(.system(size: 13.5, weight: .heavy, design: .rounded))
-                                .foregroundStyle(paperInk)
+                                .foregroundStyle(shortcutInk)
                                 .lineLimit(1)
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 9.5, weight: .heavy))
@@ -393,7 +401,7 @@ struct HomeView: View {
                         }
                         Text(L10n.homeQuickCollageSub)
                             .font(.system(size: 10, weight: .semibold, design: .rounded))
-                            .foregroundStyle(paperInkSoft)
+                            .foregroundStyle(shortcutInkSoft)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
@@ -408,7 +416,7 @@ struct HomeView: View {
                             LinearGradient(
                                 colors: isDark
                                     ? [paperCardBg.opacity(0.95), accentPrimary.opacity(0.18)]
-                                    : [Color.white.opacity(0.96), accentPrimary.opacity(0.12)],
+                                    : isNewAnimeSkin ? [Color.white.opacity(0.96), Color.white.opacity(0.92)] : [Color.white.opacity(0.96), accentPrimary.opacity(0.12)],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
@@ -445,7 +453,7 @@ struct HomeView: View {
                         HStack(spacing: 3) {
                             Text(L10n.homeQuickAlbumTitle)
                                 .font(.system(size: 13.5, weight: .heavy, design: .rounded))
-                                .foregroundStyle(paperInk)
+                                .foregroundStyle(shortcutInk)
                                 .lineLimit(1)
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 9.5, weight: .heavy))
@@ -453,7 +461,7 @@ struct HomeView: View {
                         }
                         Text(L10n.homeQuickAlbumSub(store.entries.count))
                             .font(.system(size: 10, weight: .semibold, design: .rounded))
-                            .foregroundStyle(paperInkSoft)
+                            .foregroundStyle(shortcutInkSoft)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
@@ -511,11 +519,11 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 1.5) {
                     Text(L10n.spotsHomeEntryTitle)
                         .font(.system(size: 13.5, weight: .heavy, design: .rounded))
-                        .foregroundStyle(paperInk)
+                        .foregroundStyle(shortcutInk)
                         .lineLimit(1)
                     Text(L10n.spotsHomeEntrySub(store.totalCheckedInSpotsCount, SpotCatalog.all.count))
                         .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                        .foregroundStyle(paperInkSoft)
+                        .foregroundStyle(shortcutInkSoft)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -576,11 +584,11 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 1.5) {
                     Text(L10n.campsHomeEntryTitle)
                         .font(.system(size: 13.5, weight: .heavy, design: .rounded))
-                        .foregroundStyle(paperInk)
+                        .foregroundStyle(shortcutInk)
                         .lineLimit(1)
                     Text(L10n.campsHomeEntrySub)
                         .font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                        .foregroundStyle(paperInkSoft)
+                        .foregroundStyle(shortcutInkSoft)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -932,7 +940,7 @@ struct HomeView: View {
                 VStack(spacing: 4 * s) {
                     Text(ticket.title.isEmpty ? L10n.homeTickets : ticket.title)
                         .font(.system(size: 13.5 * s, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color(hex: "#5A2D42"))
+                        .foregroundStyle(Color(hex: isNewAnimeSkin ? "#0B1F3A" : "#5A2D42"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Rectangle()
@@ -940,7 +948,7 @@ struct HomeView: View {
                         .frame(width: 78 * s, height: 1)
                     Text("\(L10n.homeTickets) · \(shortDate(ticket.date))")
                         .font(.system(size: 9.5 * s, weight: .semibold, design: .rounded))
-                        .foregroundStyle(Color(hex: "#9B677E"))
+                        .foregroundStyle(Color(hex: isNewAnimeSkin ? "#203852" : "#9B677E"))
                         .lineLimit(1)
                 }
                 .padding(.horizontal, 8 * s)
