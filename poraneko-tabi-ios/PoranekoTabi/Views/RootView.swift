@@ -108,7 +108,7 @@ struct RootView: View {
         .onOpenURL { url in
             handleDeepLink(url)
         }
-        .preferredColorScheme(theme.palette.prefersDarkChrome ? .dark : .light)
+        .preferredColorScheme(theme.palette.prefersDarkChrome && !(tab == .settings && SettingsSkinStyle.current(theme) != nil) ? .dark : .light)
         // Re-reading the language here makes the whole screen tree refresh when the in-app language changes.
         .environment(\.locale, language.locale)
     }

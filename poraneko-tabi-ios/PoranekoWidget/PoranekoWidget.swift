@@ -34,7 +34,7 @@ struct MemoryProvider: TimelineProvider {
         let defaults = ThemeStorage.defaults
         let storedThemeID = defaults.string(forKey: ThemeStorage.id) ?? document.defaultThemeId
         // Retired skins fall back to the default skin, same as in the app.
-        let kept: Set<String> = [ThemeFile.defaultThemeID, "anime_girl", "anime_boy", ThemeFile.customPhotoID]
+        let kept: Set<String> = [ThemeFile.defaultThemeID, "anime_girl", "anime_boy", "watercolor_washi", ThemeFile.customPhotoID]
         let themeID = kept.contains(storedThemeID) ? storedThemeID : ThemeFile.defaultThemeID
         let baseID = defaults.string(forKey: ThemeStorage.baseID)
         let palette = ThemeLibrary.palette(id: themeID, document: document, baseID: baseID)

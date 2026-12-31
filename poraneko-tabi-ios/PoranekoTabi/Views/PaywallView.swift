@@ -201,6 +201,7 @@ struct SubscriptionSettingsSection: View {
     @ObservedObject private var language = AppLanguage.shared
     @EnvironmentObject private var subscription: SubscriptionManager
     @EnvironmentObject private var theme: ThemeManager
+    private var additionalStyle: SettingsSkinStyle? { SettingsSkinStyle.current(theme) }
 
     var body: some View {
         let _ = language.effective
@@ -211,11 +212,11 @@ struct SubscriptionSettingsSection: View {
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(badgeTitle)
-                        .foregroundStyle(theme.palette.textPrimary)
+                        .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                     Text(badgeSub)
                         .font(.caption)
-                        .foregroundStyle(theme.palette.textSecondary)
+                        .foregroundStyle((additionalStyle?.secondaryInk ?? theme.palette.textSecondary))
                 }
             }
             .accessibilityIdentifier("settings.subscription")
@@ -223,29 +224,29 @@ struct SubscriptionSettingsSection: View {
             Button(L10n.pwManage) {
                 Task { await subscription.manage() }
             }
-            .foregroundStyle(theme.palette.textPrimary)
+            .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
             .accessibilityIdentifier("settings.manage")
 
             Button(L10n.pwRestore) {
                 Task { await subscription.restore() }
             }
-            .foregroundStyle(theme.palette.textPrimary)
+            .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
             .accessibilityIdentifier("settings.restore")
 
             if let msg = subscription.paywallMessage, !msg.isEmpty, !subscription.showPaywall {
                 Text(msg)
                     .font(.footnote)
-                    .foregroundStyle(theme.palette.textSecondary)
+                    .foregroundStyle((additionalStyle?.secondaryInk ?? theme.palette.textSecondary))
             }
         } header: {
             SettingsPageHeaderLabel(title: L10n.pwSubSection)
         }
-        .listRowBackground(theme.palette.cardBg)
+        .listRowBackground(SettingsSkinCard())
 
         Section {
             inviteBlock
         }
-        .listRowBackground(theme.palette.cardBg)
+        .listRowBackground(SettingsSkinCard())
     }
 
     private var badgeTitle: String {
@@ -285,7 +286,7 @@ struct SubscriptionSettingsSection: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Label(L10n.invTitle, systemImage: "gift.fill")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .foregroundStyle(theme.palette.textPrimary)
+                        .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(AppLanguage.pick(
                         zh: "查看我的邀请码，填写朋友的邀请码",
@@ -293,13 +294,13 @@ struct SubscriptionSettingsSection: View {
                         ja: "自分の招待コードを確認・友だちの招待コードを入力"
                     ))
                         .font(.footnote)
-                        .foregroundStyle(theme.palette.textPrimary.opacity(0.85))
+                        .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary).opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(theme.palette.textPrimary)
+                    .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())

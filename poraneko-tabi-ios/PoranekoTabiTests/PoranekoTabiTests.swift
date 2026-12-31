@@ -10,7 +10,7 @@ final class ThemeFileTests: XCTestCase {
         XCTAssertEqual(document.defaultThemeId, "warm_jp")
         XCTAssertEqual(
             document.themes.map(\.id),
-            ["sakura_sweet", "dreamy_lavender", "strawberry_milk", "anime_girl", "warm_jp", "matcha_forest", "midnight_sky", "anime_boy"]
+            ["sakura_sweet", "dreamy_lavender", "strawberry_milk", "anime_girl", "warm_jp", "matcha_forest", "midnight_sky", "anime_boy", "watercolor_washi"]
         )
         XCTAssertEqual(document.themes.filter { $0.group == .girl }.map(\.id), ThemeFile.girlOrder)
         XCTAssertEqual(document.themes.filter { $0.group == .boy }.map(\.id), ThemeFile.boyOrder)

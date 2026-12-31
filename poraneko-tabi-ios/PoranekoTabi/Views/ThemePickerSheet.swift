@@ -27,7 +27,7 @@ struct ThemePickerSheet: View {
                     ForEach(HomeSeason.allCases, id: \.self) { season in
                         seasonRow(season)
                     }
-                    ForEach(["anime_girl", "anime_boy"], id: \.self) { id in
+                    ForEach(["anime_girl", "anime_boy", "watercolor_washi"], id: \.self) { id in
                         if let palette = theme.builtinPalettes.first(where: { $0.id == id }) {
                             themeRow(palette, selected: theme.themeID == id) {
                                 theme.selectTheme(id)
@@ -79,6 +79,7 @@ struct ThemePickerSheet: View {
         case "matcha_forest": return AppLanguage.pick(zh: "森林露营＆散步猫", en: "Forest camping & strolling cat", ja: "森キャンプ＆おさんぽねこ")
         case "midnight_sky": return AppLanguage.pick(zh: "夜空斗篷提灯小猫", en: "Night-sky cloak lantern cat", ja: "夜空マント＆ランタンねこ")
         case "anime_girl": return AppLanguage.pick(zh: "彩虹蝴蝶结＆飘落樱花爱心星星", en: "Rainbow, bows & floating petals, hearts and stars", ja: "虹とリボン＆舞う桜・ハート・星")
+        case "watercolor_washi": return AppLanguage.pick(zh: "水彩和纸＆牵牛花与旅行箱", en: "Watercolor washi, morning glories & travel", ja: "水彩和紙とアサガオ＆旅のトランク")
         case "anime_boy": return AppLanguage.pick(zh: "夏日蓝天积云＆海边坡道电车", en: "Summer blue sky & seaside tram", ja: "夏の青空と入道雲＆海辺の坂道と電車")
         case "season_spring": return AppLanguage.pick(zh: "飘落樱花花瓣", en: "Drifting cherry blossom petals", ja: "桜の花びらが舞う")
         case "season_summer": return AppLanguage.pick(zh: "飘落绿色树叶", en: "Drifting green leaves", ja: "緑の葉が舞う")

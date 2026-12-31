@@ -2,16 +2,17 @@ import SwiftUI
 
 struct SettingsPageHeaderLabel: View {
     let title: String
+    @EnvironmentObject private var theme: ThemeManager
 
     var body: some View {
         Text(title)
             .font(.system(size: 13, weight: .bold, design: .rounded))
-            .foregroundStyle(Color(red: 0.36, green: 0.23, blue: 0.15))
+            .foregroundStyle(SettingsSkinStyle.current(theme)?.ink ?? Color(red: 0.36, green: 0.23, blue: 0.15))
             .textCase(nil)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(
-                Capsule().fill(Color(red: 0.98, green: 0.96, blue: 0.92).opacity(0.96))
+                Capsule().fill(SettingsSkinStyle.current(theme)?.card ?? Color(red: 0.98, green: 0.96, blue: 0.92).opacity(0.96))
             )
     }
 }
@@ -24,6 +25,8 @@ struct SettingsView: View {
     @EnvironmentObject private var language: AppLanguage
     @State private var showTheme = false
     @State private var showInvite = false
+
+    private var additionalStyle: SettingsSkinStyle? { SettingsSkinStyle.current(theme) }
 
     /// Title bar follows the chosen skin: a light tint of the skin with dark navy text.
     private var skinHeaderBar: Color? {
@@ -47,7 +50,7 @@ struct SettingsView: View {
             HStack(spacing: 12) {
                 Text(L10n.languageTitle)
                     .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundStyle(theme.palette.textPrimary)
+                    .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                     .fixedSize(horizontal: true, vertical: false)
                     .accessibilityIdentifier("settings.language")
 
@@ -77,16 +80,16 @@ struct SettingsView: View {
                         Image(systemName: "chevron.down")
                             .font(.system(size: 12, weight: .bold))
                     }
-                    .foregroundStyle(theme.palette.textPrimary)
+                    .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                     .padding(.horizontal, 12)
                     .frame(minWidth: 142, maxWidth: 210, minHeight: 44)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(theme.palette.cardBgSecondary)
+                            .fill(additionalStyle?.secondaryCard ?? theme.palette.cardBgSecondary)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(theme.palette.textPrimary.opacity(0.65), lineWidth: 1.2)
+                            .stroke((additionalStyle?.ink ?? theme.palette.textPrimary).opacity(0.65), lineWidth: 1.2)
                     )
                     .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
@@ -102,7 +105,7 @@ struct SettingsView: View {
                 ja: "カメラやマイクなど、システム権限の確認メッセージの言語は iPhone の言語設定に従います。"
             ))
                 .font(.system(size: 12, weight: .medium, design: .rounded))
-                .foregroundStyle(theme.palette.textPrimary.opacity(0.9))
+                .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary).opacity(0.9))
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -114,7 +117,11 @@ struct SettingsView: View {
 
     var body: some View {
         ZStack {
-            AppCanvas().ignoresSafeArea()
+            if let additionalStyle {
+                SettingsSkinBackground(style: additionalStyle)
+            } else {
+                AppCanvas().ignoresSafeArea()
+            }
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
                     Image(systemName: "gearshape.fill")
@@ -125,18 +132,29 @@ struct SettingsView: View {
                         .accessibilityIdentifier("settings.title")
                     Spacer()
                 }
-                .foregroundStyle(skinHeaderBar != nil ? Color(hex: "#0B1F3A") : Color(red: 0.36, green: 0.23, blue: 0.15))
+                .foregroundStyle(additionalStyle?.ink ?? (skinHeaderBar != nil ? Color(hex: "#0B1F3A") : Color(red: 0.36, green: 0.23, blue: 0.15)))
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity)
-                .background((skinHeaderBar ?? Color(red: 0.98, green: 0.96, blue: 0.92)).ignoresSafeArea(edges: .top))
+                .background {
+                    if let additionalStyle {
+                        additionalStyle.header.opacity(theme.isCustomPhoto ? 0.86 : 0.80)
+                            .overlay(alignment: .bottom) {
+                                additionalStyle.accent.opacity(0.65).frame(height: 1.5)
+                            }
+                            .ignoresSafeArea(edges: .top)
+                    } else {
+                        (skinHeaderBar ?? Color(red: 0.98, green: 0.96, blue: 0.92))
+                            .ignoresSafeArea(edges: .top)
+                    }
+                }
                 .zIndex(1)
 
             List {
                 Section {
                     languageCard
                 }
-                .listRowBackground(theme.palette.cardBg)
+                .listRowBackground(SettingsSkinCard())
 
                 Section {
                     Button {
@@ -144,45 +162,45 @@ struct SettingsView: View {
                     } label: {
                         HStack {
                             Label(L10n.themeTitle, systemImage: "paintpalette.fill")
-                                .foregroundStyle(theme.palette.textPrimary)
+                                .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(theme.palette.textSecondary)
+                                .foregroundStyle((additionalStyle?.secondaryInk ?? theme.palette.textSecondary))
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings.theme")
                 }
-                .listRowBackground(theme.palette.cardBg)
+                .listRowBackground(SettingsSkinCard())
 
                 SubscriptionSettingsSection(languageCode: language.effective, onOpenInvite: { showInvite = true })
 
                 Section {
                     Toggle(L10n.noticesDemo, isOn: $store.demoMode)
-                        .foregroundStyle(theme.palette.textPrimary)
+                        .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                         .tint(theme.palette.accentGreen)
                         .accessibilityIdentifier("settings.demo")
                     Text(L10n.noticesAbout)
                         .font(.footnote)
-                        .foregroundStyle(theme.palette.textSecondary)
+                        .foregroundStyle((additionalStyle?.secondaryInk ?? theme.palette.textSecondary))
                 }
-                .listRowBackground(theme.palette.cardBg)
+                .listRowBackground(SettingsSkinCard())
 
                 Section {
                     Link(destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) {
                         Label(L10n.pwTerms, systemImage: "doc.text")
-                            .foregroundStyle(theme.palette.textPrimary)
+                            .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                     }
                     .accessibilityIdentifier("settings.terms")
                     Link(destination: URL(string: "https://fhao416155-alt.github.io/poranekotabi/privacy.html")!) {
                         Label(L10n.pwPrivacy, systemImage: "hand.raised")
-                            .foregroundStyle(theme.palette.textPrimary)
+                            .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                     }
                     .accessibilityIdentifier("settings.privacy")
                 }
-                .listRowBackground(theme.palette.cardBg)
+                .listRowBackground(SettingsSkinCard())
             }
             .scrollContentBackground(.hidden)
             .clipped()

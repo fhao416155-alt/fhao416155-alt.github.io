@@ -65,6 +65,9 @@ final class ThemeManager: ObservableObject {
     private var isSyncingFromDefaults = false
 
     init(bundle: Bundle = .main, defaults: UserDefaults = ThemeStorage.defaults) {
+        #if DEBUG
+        ThemeManager.restoreSettingsScreenshotState(defaults)
+        #endif
         document = ThemeFile.load(bundle: bundle)
         self.defaults = defaults
         seasonChoice = defaults.string(forKey: ThemeStorage.seasonChoice) ?? ""
@@ -91,7 +94,92 @@ final class ThemeManager: ObservableObject {
                 WidgetCenter.shared.reloadAllTimelines()
             }
         }
+        #if DEBUG
+        if let requested = ThemeManager.settingsScreenshotRequest {
+            applySettingsScreenshotState(requested)
+        }
+        #endif
     }
+
+    #if DEBUG
+    var settingsOriginalWarmPreview = false
+
+    private static var settingsScreenshotRequest: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("-UITEST_DEMO_DATA"),
+              let i = args.firstIndex(of: "-UITEST_SETTINGS_THEME"),
+              i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    private static let screenshotBackupKey = "UITEST.settingsThemeBackup"
+    private static let screenshotPhotoName = "uitest-settings-custom-photo.jpg"
+    private static let screenshotKeys = [
+        ThemeStorage.id, ThemeStorage.baseID, ThemeStorage.blur,
+        ThemeStorage.veil, ThemeStorage.backgroundPath, ThemeStorage.seasonChoice
+    ]
+
+    private static func restoreSettingsScreenshotState(_ defaults: UserDefaults) {
+        guard let backup = defaults.dictionary(forKey: screenshotBackupKey) else { return }
+        for key in screenshotKeys {
+            if let value = backup[key] {
+                defaults.set(value, forKey: key)
+            } else {
+                defaults.removeObject(forKey: key)
+            }
+        }
+        defaults.removeObject(forKey: screenshotBackupKey)
+        try? FileManager.default.removeItem(at: AppGroup.storeDirectory().appendingPathComponent(screenshotPhotoName))
+    }
+
+    private func applySettingsScreenshotState(_ requested: String) {
+        var backup: [String: Any] = [:]
+        for key in ThemeManager.screenshotKeys {
+            if let value = defaults.object(forKey: key) {
+                backup[key] = value
+            }
+        }
+        defaults.set(backup, forKey: ThemeManager.screenshotBackupKey)
+
+        seasonChoice = HomeSeason.winter.rawValue
+        baseThemeID = ThemeFile.defaultThemeID
+        if requested.hasPrefix("custom_photo") {
+            themeID = ThemeFile.defaultThemeID
+            blurRadius = ThemeStorage.defaultBlur
+            overlayOpacity = ThemeStorage.defaultVeil
+            if requested == "custom_photo_none" {
+                customBackgroundPath = ""
+                customBackgroundImage = nil
+                loadedPath = nil
+            } else {
+                let night = requested == "custom_photo_night"
+                let resource = night ? "jp01_hakodate_night" : "jp01_biei_blue_pond"
+                if let url = Bundle.main.url(forResource: resource, withExtension: "jpg", subdirectory: "SpotPhotos"),
+                   let image = UIImage(contentsOfFile: url.path),
+                   let data = image.jpegData(compressionQuality: 0.9) {
+                    let destination = AppGroup.storeDirectory().appendingPathComponent(ThemeManager.screenshotPhotoName)
+                    do {
+                        try data.write(to: destination, options: .atomic)
+                        customBackgroundPath = ThemeManager.screenshotPhotoName
+                        loadedPath = ThemeManager.screenshotPhotoName
+                        customBackgroundImage = image
+                    } catch {
+                        customBackgroundPath = ""
+                    }
+                }
+                if night { baseThemeID = "midnight_sky" }
+            }
+        } else if requested == "original_warm" {
+            themeID = ThemeFile.defaultThemeID
+            settingsOriginalWarmPreview = true
+        } else {
+            let allowed = ThemeManager.normalizedThemeID(requested)
+            themeID = allowed
+            baseThemeID = allowed
+        }
+        lastLocalWrite = Date()
+    }
+    #endif
 
     deinit {
         if let observer {
@@ -110,11 +198,17 @@ final class ThemeManager: ObservableObject {
     /// and anything unknown fall back to the seasonal default (= season of the current month
     /// unless a season was picked).
     static let selectableThemeIDs: Set<String> = [
-        ThemeFile.defaultThemeID, HomeBackdrop.animeGirlThemeID, HomeBackdrop.animeBoyThemeID, ThemeFile.customPhotoID
+        ThemeFile.defaultThemeID, HomeBackdrop.animeGirlThemeID, HomeBackdrop.animeBoyThemeID, "watercolor_washi", ThemeFile.customPhotoID
     ]
 
     static func normalizedThemeID(_ id: String) -> String {
-        selectableThemeIDs.contains(id) ? id : ThemeFile.defaultThemeID
+        if selectableThemeIDs.contains(id) { return id }
+        #if DEBUG
+        // Retired skins remain unavailable to users; allow an explicit screenshot test to inspect them.
+        let retired: Set<String> = ["sakura_sweet", "dreamy_lavender", "strawberry_milk", "matcha_forest", "midnight_sky"]
+        if retired.contains(id), settingsScreenshotRequest == id { return id }
+        #endif
+        return ThemeFile.defaultThemeID
     }
 
     /// Season shown on the default background.
