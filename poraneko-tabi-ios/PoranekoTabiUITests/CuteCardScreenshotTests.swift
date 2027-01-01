@@ -68,7 +68,7 @@ final class CuteCardScreenshotTests: XCTestCase {
         XCTAssertTrue(element("screen.home", in: app).waitForExistence(timeout: 10))
         shot("\(tag)_home")
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.68))
-        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.36))
         from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
         shot("\(tag)_home_ticket")
         element("tab.cat", in: app).tap()

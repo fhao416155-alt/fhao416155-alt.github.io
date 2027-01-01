@@ -326,33 +326,56 @@ struct HomeView: View {
                 .shadow(color: Color.black.opacity(0.10), radius: 3, y: 1)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(L10n.homeTitle)
-                    .font(.system(size: 24, weight: .heavy, design: .rounded))
-                    .foregroundStyle(usesReadableHeader ? Color(hex: "#0B1F3A") : paperInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+            ViewThatFits(in: .horizontal) {
+                headerText(titleSize: 24, subtitleSize: 11.5, kind: kind, fit: true)
+                headerText(titleSize: 23, subtitleSize: 10.5, kind: kind, fit: true)
+                headerText(titleSize: 22, subtitleSize: 9.8, kind: kind, fit: true)
 
-                Text("\(todayPrefix) · \(L10n.homeSubtitle)")
-                    .font(.system(size: 11.5, weight: .semibold, design: .rounded))
-                    .foregroundStyle(usesReadableHeader ? Color(hex: "#142C48") : paperInkSoft)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.78)
-                    .allowsTightening(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(L10n.homeTitle)
+                            .font(.system(size: 21, weight: .heavy, design: .rounded))
+                            .foregroundStyle(kind.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Spacer(minLength: 2)
+                        Text(todayPrefix)
+                            .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                            .foregroundStyle(kind.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    Text(L10n.homeSubtitle)
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundStyle(kind.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             }
-            .padding(.leading, 22)
-            .padding(.trailing, 16)
+            .padding(.horizontal, 20)
             .padding(.vertical, 4)
             .frame(maxWidth: .infinity, minHeight: headerPlateHeight, maxHeight: headerPlateHeight, alignment: .leading)
             .background {
-                if isDark {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(Color.white.opacity(0.90))
-                } else {
-                    CuteCardDecoration(kind: kind, radius: 14, compact: true)
-                }
+                CuteCardDecoration(kind: kind, radius: 14, compact: true)
             }
         }
+    }
+
+    private func headerText(titleSize: CGFloat, subtitleSize: CGFloat, kind: CuteDecorKind, fit: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(L10n.homeTitle)
+                .font(.system(size: titleSize, weight: .heavy, design: .rounded))
+                .foregroundStyle(kind.ink)
+                .lineLimit(1)
+                .fixedSize(horizontal: fit, vertical: false)
+
+            Text("\(todayPrefix) · \(L10n.homeSubtitle)")
+                .font(.system(size: subtitleSize, weight: .semibold, design: .rounded))
+                .foregroundStyle(kind.ink)
+                .lineLimit(1)
+                .fixedSize(horizontal: fit, vertical: false)
+        }
+        .fixedSize(horizontal: fit, vertical: false)
     }
 
     private func headerButton(_ symbol: String, action: @escaping () -> Void) -> some View {
@@ -971,7 +994,9 @@ struct HomeView: View {
     private func collageTicketView(ticket: TicketStub?, width: CGFloat, scale s: CGFloat) -> some View {
         let style = ticket?.resolvedBorderStyle ?? .vintageRail
         // T-71 sample: home-only seasonal / anime art for the vintage-rail ticket; shared ticket art is untouched.
-        let homeArt = style == .vintageRail ? HomeSkinFrameArt.ticketAsset(backdrop: HomeSkinFrameArt.backdrop(theme)) : nil
+        let homeArt: String? = style == .vintageRail
+            ? (theme.isCustomPhoto ? "home_ticket_custom" : HomeSkinFrameArt.ticketAsset(backdrop: HomeSkinFrameArt.backdrop(theme)))
+            : nil
         return IllustratedTicketFrame(style: style, frameAssetOverride: homeArt) {
             if let ticket, let image = store.image(relativePath: ticket.photoRelativePath) {
                 Image(uiImage: image)
