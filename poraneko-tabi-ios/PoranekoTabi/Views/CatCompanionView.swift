@@ -44,7 +44,8 @@ struct CatCompanionView: View {
             VStack(spacing: 16) {
                 Text(L10n.catTitle)
                     .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundStyle(theme.palette.textTitle)
+                    .foregroundStyle(CuteDecorKind.current(theme).ink)
+                    .modifier(CutePageTitle())
                     .frame(maxWidth: .infinity, alignment: .leading)
                 catStage
                 CuteHintLabel(text: L10n.catHint)

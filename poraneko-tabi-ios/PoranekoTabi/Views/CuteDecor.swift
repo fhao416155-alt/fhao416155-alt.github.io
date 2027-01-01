@@ -162,3 +162,25 @@ struct CuteHintLabel: View {
             .accessibilityElement(children: .combine)
     }
 }
+
+// Small illustrated plate for page titles that sit directly over the background.
+struct CutePageTitle: ViewModifier {
+    @EnvironmentObject private var theme: ThemeManager
+    var enabled: Bool = true
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if enabled {
+            let kind = CuteDecorKind.current(theme)
+            content
+                .padding(.horizontal, 22)
+                .padding(.vertical, 5)
+                .background {
+                    CuteCardDecoration(kind: kind, radius: 12, compact: true)
+                        .shadow(color: Color.black.opacity(0.08), radius: 3, y: 1)
+                }
+        } else {
+            content
+        }
+    }
+}

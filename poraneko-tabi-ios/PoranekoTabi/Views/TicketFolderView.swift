@@ -493,6 +493,8 @@ struct DecorativeTicketCard: View {
     var photo: UIImage?
     var tiltDegrees: Double = 0
     var isDetail: Bool = false
+    /// The editor preview keeps the selected ticket border so each choice remains distinguishable.
+    var usesSkinStationery: Bool = true
 
     private var hasPhoto: Bool { photo != nil }
     private var borderStyle: TicketBorderStyle { ticket.resolvedBorderStyle }
@@ -628,7 +630,7 @@ struct DecorativeTicketCard: View {
                                 .lineLimit(1)
                         }
                         Spacer(minLength: 4)
-                        verticalPerforation(color: spec.outerStroke)
+                        verticalPerforation(color: usesSkinStationery ? CuteDecorKind.current(theme).ink.opacity(0.28) : spec.outerStroke)
                             .frame(width: 1, height: 48)
                             .padding(.horizontal, 2)
                         TicketCornerStamp(date: ticket.date, tint: spec.stampTint, style: borderStyle)
@@ -637,46 +639,59 @@ struct DecorativeTicketCard: View {
                     .padding(.vertical, 14)
                 }
             }
-            .background(
-                shape.fill(spec.paperColor)
-            )
-            .overlay(
-                shape.stroke(
-                    spec.outerStroke.opacity(0.9),
-                    style: spec.isDashedBorder
-                        ? StrokeStyle(lineWidth: 1.4, dash: [5, 3])
-                        : StrokeStyle(lineWidth: 1.35)
-                )
-            )
-            .overlay {
-                if spec.hasDoubleFrame {
-                    shape
-                        .inset(by: 4.5)
-                        .stroke(spec.innerStroke.opacity(0.75), lineWidth: 1)
+            .background {
+                if usesSkinStationery {
+                    CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 16, compact: !isDetail)
+                } else {
+                    shape.fill(spec.paperColor)
                 }
             }
             .overlay {
-                if spec.hasCornerDots {
-                    VStack {
-                        HStack {
-                            Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
-                            Spacer()
-                            Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
+                if !usesSkinStationery {
+                    ZStack {
+                        shape.stroke(
+                            spec.outerStroke.opacity(0.9),
+                            style: spec.isDashedBorder
+                                ? StrokeStyle(lineWidth: 1.4, dash: [5, 3])
+                                : StrokeStyle(lineWidth: 1.35)
+                        )
+                        if spec.hasDoubleFrame {
+                            shape
+                                .inset(by: 4.5)
+                                .stroke(spec.innerStroke.opacity(0.75), lineWidth: 1)
                         }
-                        Spacer()
-                        HStack {
-                            Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
-                            Spacer()
-                            Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
+                        if spec.hasCornerDots {
+                            VStack {
+                                HStack {
+                                    Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
+                                    Spacer()
+                                    Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
+                                }
+                                Spacer()
+                                HStack {
+                                    Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
+                                    Spacer()
+                                    Circle().fill(spec.innerStroke).frame(width: 6, height: 6)
+                                }
+                            }
+                            .padding(8)
+                            .allowsHitTesting(false)
                         }
                     }
-                    .padding(8)
-                    .allowsHitTesting(false)
                 }
             }
             .shadow(color: Color.black.opacity(0.11), radius: 7, y: 4)
 
-            if spec.hasTopTape {
+            if usesSkinStationery && spec.hasTopTape {
+                Image(ticketTapeAsset)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 78, height: 22)
+                    .rotationEffect(.degrees(tiltDegrees >= 0 ? -2.4 : 2.1))
+                    .offset(y: -10)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            } else if spec.hasTopTape {
                 WashiTapeStrip(
                     tint: spec.tapeTint,
                     striped: spec.isStripedTape,
@@ -687,6 +702,18 @@ struct DecorativeTicketCard: View {
         }
         .padding(.top, spec.hasTopTape ? 8 : 2)
         .rotationEffect(.degrees(tiltDegrees))
+    }
+
+    private var ticketTapeAsset: String {
+        switch CuteDecorKind.current(theme) {
+        case .spring: return "tape_pink_animeGirl"
+        case .summer: return "tape_blue_summer"
+        case .autumn: return "tape_blue_autumn"
+        case .winter: return "tape_pink_winter"
+        case .animeGirl: return "tape_pink_animeGirl"
+        case .animeBoy: return "tape_blue_animeBoy"
+        case .custom: return "tape_kraft"
+        }
     }
 
     private func perforationLine(color: Color) -> some View {
@@ -1969,7 +1996,8 @@ struct TicketEditorView: View {
                             ticket: previewStub,
                             photo: effectivePhoto,
                             tiltDegrees: 0,
-                            isDetail: false
+                            isDetail: false,
+                            usesSkinStationery: false
                         )
                         .listRowInsets(EdgeInsets(top: 10, leading: 10, bottom: 6, trailing: 10))
                         .listRowBackground(Color.clear)

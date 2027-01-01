@@ -283,10 +283,12 @@ struct ScreenHeader: View {
                 .buttonStyle(.plain)
             }
             Spacer(minLength: 0)
+            let decoratedTitle = title == L10n.ticketTitle
             Text(title)
                 .font(.system(size: 18, weight: .heavy, design: .rounded))
-                .foregroundStyle(theme.palette.textTitle)
+                .foregroundStyle(decoratedTitle ? CuteDecorKind.current(theme).ink : theme.palette.textTitle)
                 .lineLimit(1)
+                .modifier(CutePageTitle(enabled: decoratedTitle))
             Spacer(minLength: 0)
             if let trailing, let trailingAction {
                 Button(trailing, action: trailingAction)
