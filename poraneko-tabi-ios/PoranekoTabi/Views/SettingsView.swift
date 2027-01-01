@@ -29,19 +29,6 @@ struct SettingsView: View {
 
     private var additionalStyle: SettingsSkinStyle? { SettingsSkinStyle.current(theme) }
 
-    /// Title bar follows the chosen skin: a light tint of the skin with dark navy text.
-    private var skinHeaderBar: Color? {
-        guard let backdrop = HomeBackdrop.forTheme(theme.themeID, season: theme.effectiveSeason), !theme.isCustomPhoto else { return nil }
-        switch backdrop {
-        case .spring: return Color(hex: "#FFD9E6")
-        case .summer: return Color(hex: "#CDEBFF")
-        case .autumn: return Color(hex: "#FFE0B8")
-        case .winter: return Color(hex: "#DCEBFF")
-        case .animeGirl: return Color(hex: "#FFD6EC")
-        case .animeBoy: return Color(hex: "#BFE3FF")
-        }
-    }
-
     private func languageName(_ choice: AppLanguageChoice) -> String {
         choice.fixedCode?.nativeName ?? L10n.languageSystem
     }
@@ -126,31 +113,21 @@ struct SettingsView: View {
                 AppCanvas().ignoresSafeArea()
             }
             VStack(spacing: 0) {
-                HStack(spacing: 10) {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 21, weight: .semibold))
+                HStack(spacing: 0) {
                     Text(L10n.tabSettings)
-                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                        .font(.system(size: 26, weight: .heavy, design: .rounded))
+                        .foregroundStyle(CuteDecorKind.current(theme).ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .modifier(CutePageTitle())
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityIdentifier("settings.title")
-                    Spacer()
+                    Spacer(minLength: 0)
                 }
-                .foregroundStyle(additionalStyle?.ink ?? (skinHeaderBar != nil ? Color(hex: "#0B1F3A") : Color(red: 0.36, green: 0.23, blue: 0.15)))
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity)
-                .background {
-                    if let additionalStyle {
-                        additionalStyle.header.opacity(0.88)
-                            .overlay(alignment: .bottom) {
-                                additionalStyle.accent.opacity(0.65).frame(height: 1.5)
-                            }
-                            .ignoresSafeArea(edges: .top)
-                    } else {
-                        (skinHeaderBar ?? Color(red: 0.98, green: 0.96, blue: 0.92))
-                            .ignoresSafeArea(edges: .top)
-                    }
-                }
+                .padding(.horizontal, 18)
+                .padding(.top, 8)
+                .padding(.bottom, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .zIndex(1)
 
             List {

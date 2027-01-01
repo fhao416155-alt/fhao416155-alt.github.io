@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Four seasons for the default home background (boss request 2026-12-20).
 /// Chosen automatically from the phone's current month:
@@ -108,6 +109,7 @@ enum HomeBackdrop: String, CaseIterable {
 /// Illustrated background for one of the six animated home backdrops.
 struct HomeBackdropBackground: View {
     var backdrop: HomeBackdrop
+    var showsTopReadabilityFade: Bool = true
 
     var body: some View {
         ScreenPinnedBackground { size in
@@ -120,9 +122,54 @@ struct HomeBackdropBackground: View {
                         .frame(width: size.width, height: size.height, alignment: .bottom)
                         .clipped()
                 }
+                if showsTopReadabilityFade && (backdrop == .autumn || backdrop == .winter) {
+                    VStack(spacing: 0) {
+                        TopReadabilityFade(backdrop: backdrop)
+                        Spacer(minLength: 0)
+                    }
+                }
             }
             .frame(width: size.width, height: size.height)
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// A skin-colored wash behind the dark status-bar glyphs. The original artwork is unchanged.
+struct TopReadabilityFade: View {
+    var backdrop: HomeBackdrop
+
+    var body: some View {
+        let top = Self.topInset
+        let hold: CGFloat = top >= 54 ? top - 20 : (top >= 44 ? top - 13 : max(20, top))
+        let height = max(top + 32, hold + 32)
+        let tint = backdrop == .autumn ? Color(hex: "#FFF0D8") : Color(hex: "#E8F2FF")
+        let peak = 0.76
+
+        // Smoothly fade out below the time and system icons, without a visible edge.
+        let stops: [Gradient.Stop] = [.init(color: tint.opacity(peak), location: 0)] +
+            (0...8).map { step in
+                let t = CGFloat(step) / 8
+                let eased = t * t * (3 - 2 * t)
+                return .init(color: tint.opacity(peak * Double(1 - eased)),
+                             location: (hold + (height - hold) * t) / height)
+            }
+
+        LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+            .frame(height: height)
+            .frame(maxWidth: .infinity)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private static var topInset: CGFloat {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        for scene in scenes {
+            if let window = scene.windows.first(where: { $0.isKeyWindow }),
+               window.safeAreaInsets.top > 0 {
+                return window.safeAreaInsets.top
+            }
+        }
+        return 59
     }
 }

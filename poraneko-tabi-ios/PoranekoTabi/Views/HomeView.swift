@@ -1577,8 +1577,15 @@ private struct NookaGridPaperBackground: View {
                 } else if let backdrop = HomeBackdrop.forTheme(theme.themeID, season: theme.effectiveSeason) {
                     // Default background: four seasons by month. anime_girl / anime_boy skins: their own
                     // animated style background. Other skins and custom photos keep their own background.
-                    HomeBackdropBackground(backdrop: backdrop)
+                    HomeBackdropBackground(backdrop: backdrop, showsTopReadabilityFade: false)
                     HomeBackdropAnimationLayer(backdrop: backdrop)
+                    if backdrop == .autumn || backdrop == .winter {
+                        VStack(spacing: 0) {
+                            TopReadabilityFade(backdrop: backdrop)
+                            Spacer(minLength: 0)
+                        }
+                        .allowsHitTesting(false)
+                    }
                 } else {
                     LinearGradient(
                         colors: [theme.palette.bgTop, theme.palette.bgBottom],
