@@ -334,8 +334,8 @@ struct HomeView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.72)
             }
-            .padding(.horizontal, usesReadableHeader ? 5 : 0)
-            .padding(.vertical, usesReadableHeader ? 3 : 0)
+            .padding(.horizontal, usesReadableHeader ? 12 : 0)
+            .padding(.vertical, usesReadableHeader ? 6 : 0)
             .background {
                 if usesReadableHeader {
                     if isDark {
