@@ -122,6 +122,7 @@ struct RootView: View {
         .preferredColorScheme(theme.palette.prefersDarkChrome && !(tab == .settings && SettingsSkinStyle.current(theme) != nil) ? .dark : .light)
         // Re-reading the language here makes the whole screen tree refresh when the in-app language changes.
         .environment(\.locale, language.locale)
+        .modifier(TopSafeAreaInsetReader())
     }
 
     private func handleDeepLink(_ url: URL) {

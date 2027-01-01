@@ -135,12 +135,55 @@ struct HomeBackdropBackground: View {
     }
 }
 
+/// Top safe-area inset measured by RootView through SwiftUI. The fade used to ask UIKit for the
+/// key window's safe area while the view was being drawn; on iOS 26.2 that forced a navigation-bar
+/// layout during launch and crashed the app (nested navigation bar assertion).
+private struct TopSafeAreaInsetKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 59
+}
+
+extension EnvironmentValues {
+    var poranekoTopSafeAreaInset: CGFloat {
+        get { self[TopSafeAreaInsetKey.self] }
+        set { self[TopSafeAreaInsetKey.self] = newValue }
+    }
+}
+
+private struct TopSafeAreaPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+/// Measures the top safe-area inset with SwiftUI layout and publishes it to descendant views.
+struct TopSafeAreaInsetReader: ViewModifier {
+    @State private var top: CGFloat = 59
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                GeometryReader { geo in
+                    Color.clear.preference(key: TopSafeAreaPreferenceKey.self,
+                                           value: geo.safeAreaInsets.top)
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+            .onPreferenceChange(TopSafeAreaPreferenceKey.self) { value in
+                if value > 0, abs(value - top) > 0.5 { top = value }
+            }
+            .environment(\.poranekoTopSafeAreaInset, top)
+    }
+}
+
 /// A skin-colored wash behind the dark status-bar glyphs. The original artwork is unchanged.
 struct TopReadabilityFade: View {
     var backdrop: HomeBackdrop
+    @Environment(\.poranekoTopSafeAreaInset) private var topInset
 
     var body: some View {
-        let top = Self.topInset
+        let top = topInset
         let hold: CGFloat = top >= 54 ? top - 20 : (top >= 44 ? top - 13 : max(20, top))
         let height = max(top + 32, hold + 32)
         let tint = backdrop == .autumn ? Color(hex: "#FFF0D8") : Color(hex: "#E8F2FF")
@@ -162,14 +205,4 @@ struct TopReadabilityFade: View {
             .accessibilityHidden(true)
     }
 
-    private static var topInset: CGFloat {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        for scene in scenes {
-            if let window = scene.windows.first(where: { $0.isKeyWindow }),
-               window.safeAreaInsets.top > 0 {
-                return window.safeAreaInsets.top
-            }
-        }
-        return 59
-    }
 }
