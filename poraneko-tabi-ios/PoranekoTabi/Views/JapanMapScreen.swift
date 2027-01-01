@@ -203,11 +203,17 @@ struct JapanMapScreen: View {
                 }
             } else {
                 HStack(spacing: 8) {
-                    Text(L10n.mapTitle)
-                        .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundStyle(theme.palette.textTitle)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                    ViewThatFits(in: .horizontal) {
+                        compactMapTitle(size: 22)
+                            .fixedSize(horizontal: true, vertical: false)
+                        compactMapTitle(size: 20)
+                            .fixedSize(horizontal: true, vertical: false)
+                        compactMapTitle(size: 18)
+                            .fixedSize(horizontal: true, vertical: false)
+                        compactMapTitle(size: 16)
+                            .fixedSize(horizontal: true, vertical: false)
+                        compactMapTitle(size: 15)
+                    }
                     Spacer(minLength: 4)
                     Button {
                         showStampBook = true
@@ -228,6 +234,7 @@ struct JapanMapScreen: View {
                         .overlay(Capsule().stroke(theme.palette.primaryButtonBottom.opacity(0.55), lineWidth: 1.2))
                     }
                     .buttonStyle(.plain)
+                    .fixedSize(horizontal: true, vertical: false)
                     .accessibilityIdentifier("map.stampBook")
 
                     Text(L10n.mapCount(store.visitedPrefectureCodes.count))
@@ -236,6 +243,7 @@ struct JapanMapScreen: View {
                         .padding(.horizontal, 11)
                         .padding(.vertical, 7)
                         .background(Capsule().fill(theme.palette.primaryButtonBottom))
+                        .fixedSize(horizontal: true, vertical: false)
                 }
             }
             hero
@@ -270,9 +278,27 @@ struct JapanMapScreen: View {
     private var mapTitleLabel: some View {
         Text(L10n.mapTitle)
             .font(.system(size: 22, weight: .heavy, design: .rounded))
-            .foregroundStyle(theme.palette.textTitle)
+            .foregroundStyle(theme.palette.isDark ? theme.palette.textTitle : CuteDecorKind.current(theme).ink)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
+            .modifier(CutePageTitle(enabled: !theme.palette.isDark))
+    }
+
+    private func compactMapTitle(size: CGFloat) -> some View {
+        let kind = CuteDecorKind.current(theme)
+        return Text(L10n.mapTitle)
+            .font(.system(size: size, weight: .heavy, design: .rounded))
+            .foregroundStyle(theme.palette.isDark ? theme.palette.textTitle : kind.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .padding(.horizontal, theme.palette.isDark ? 0 : 16)
+            .padding(.vertical, theme.palette.isDark ? 0 : 5)
+            .background {
+                if !theme.palette.isDark {
+                    CuteCardDecoration(kind: kind, radius: 12, compact: true)
+                        .shadow(color: Color.black.opacity(0.08), radius: 3, y: 1)
+                }
+            }
     }
 
     private var mapStampButton: some View {
