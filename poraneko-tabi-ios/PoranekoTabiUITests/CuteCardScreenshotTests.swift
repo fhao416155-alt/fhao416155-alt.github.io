@@ -25,9 +25,9 @@ final class CuteCardScreenshotTests: XCTestCase {
         try? data.write(to: outDir.appendingPathComponent("t96_\(name).png"), options: .atomic)
     }
 
-    private func launch(custom: String? = nil) -> XCUIApplication {
+    private func launch(custom: String? = nil, lang: String = "ja", locale: String = "ja_JP") -> XCUIApplication {
         let app = XCUIApplication()
-        var args = ["-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        var args = ["-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE", "-AppleLanguages", "(\(lang))", "-AppleLocale", locale]
         if let custom { args += ["-UITEST_SETTINGS_THEME", custom] }
         app.launchArguments = args
         app.launch()
@@ -105,5 +105,15 @@ final class CuteCardScreenshotTests: XCTestCase {
         choose("custom_photo", in: app)
         capture("custom_photo", in: app)
         app.terminate()
+
+        // Header title plate in English and Simplified Chinese, longest-looking subtitles.
+        for (lang, locale, tag) in [("en", "en_US", "anime_summer_en"), ("zh-Hans", "zh_CN", "anime_summer_zh")] {
+            app = launch(lang: lang, locale: locale)
+            choose("anime_boy", in: app)
+            element("tab.journal", in: app).tap()
+            XCTAssertTrue(element("screen.home", in: app).waitForExistence(timeout: 10))
+            shot("\(tag)_home")
+            app.terminate()
+        }
     }
 }

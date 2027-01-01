@@ -1,0 +1,18 @@
+{
+  "images": [
+    {
+      "filename": "home_avatar_badge_custom@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "home_avatar_badge_custom@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

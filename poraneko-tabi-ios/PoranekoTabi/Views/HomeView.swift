@@ -312,16 +312,21 @@ struct HomeView: View {
 
     // MARK: - Top Journal Header
 
-    private var header: some View {
-        HStack(alignment: .center, spacing: 11) {
-            CatAvatarView(size: 48)
-                .overlay(
-                    Circle()
-                        .stroke(accentPrimary.opacity(0.65), lineWidth: 1.8)
-                )
-                .shadow(color: accentPrimary.opacity(0.22), radius: 5, y: 2)
+    /// Home header badge and title plate share this height so the two frames line up.
+    private let headerPlateHeight: CGFloat = 58
 
-            VStack(alignment: .leading, spacing: 2) {
+    private var header: some View {
+        let kind = CuteDecorKind.current(theme)
+        return HStack(alignment: .center, spacing: 10) {
+            Image("home_avatar_badge_\(kind.assetKey)")
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: headerPlateHeight, height: headerPlateHeight)
+                .shadow(color: Color.black.opacity(0.10), radius: 3, y: 1)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 1) {
                 Text(L10n.homeTitle)
                     .font(.system(size: 24, weight: .heavy, design: .rounded))
                     .foregroundStyle(usesReadableHeader ? Color(hex: "#0B1F3A") : paperInk)
@@ -332,23 +337,21 @@ struct HomeView: View {
                     .font(.system(size: 11.5, weight: .semibold, design: .rounded))
                     .foregroundStyle(usesReadableHeader ? Color(hex: "#142C48") : paperInkSoft)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.72)
+                    .minimumScaleFactor(0.78)
+                    .allowsTightening(true)
             }
-            .padding(.horizontal, usesReadableHeader ? 12 : 0)
-            .padding(.vertical, usesReadableHeader ? 6 : 0)
+            .padding(.leading, 22)
+            .padding(.trailing, 16)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, minHeight: headerPlateHeight, maxHeight: headerPlateHeight, alignment: .leading)
             .background {
-                if usesReadableHeader {
-                    if isDark {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Color.white.opacity(0.90))
-                    } else {
-                        CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 12, compact: true)
-                    }
+                if isDark {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.white.opacity(0.90))
+                } else {
+                    CuteCardDecoration(kind: kind, radius: 14, compact: true)
                 }
             }
-
-            Spacer(minLength: 4)
-
         }
     }
 
