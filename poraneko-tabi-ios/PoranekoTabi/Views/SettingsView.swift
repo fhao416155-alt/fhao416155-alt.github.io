@@ -120,6 +120,8 @@ struct SettingsView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                         .modifier(CutePageTitle())
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(L10n.tabSettings)
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityIdentifier("settings.title")
                     Spacer(minLength: 0)

@@ -79,7 +79,7 @@ struct CuteCardDecoration: View {
             ? EdgeInsets(top: 15, leading: 26, bottom: 15, trailing: 26)
             : EdgeInsets(top: 30, leading: 36, bottom: 30, trailing: 36)
 
-        Image(assetName)
+        Image(decorative: assetName)
             .resizable(capInsets: insets, resizingMode: .stretch)
             .interpolation(.high)
             .clipShape(shape)
@@ -122,7 +122,7 @@ struct CuteCaptionPaper: View {
         let stripH = height * (style == .sakuraRibbon ? 0.21 : 0.19)
         let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
 
-        Image("cute_row_\(kind.assetKey)")
+        Image(decorative: "cute_row_\(kind.assetKey)")
             .resizable(capInsets: EdgeInsets(top: 14, leading: 22, bottom: 14, trailing: 22), resizingMode: .stretch)
             .interpolation(.high)
             .frame(width: stripW, height: stripH)
@@ -178,6 +178,7 @@ struct CutePageTitle: ViewModifier {
                 .background {
                     CuteCardDecoration(kind: kind, radius: 12, compact: true)
                         .shadow(color: Color.black.opacity(0.08), radius: 3, y: 1)
+                        .accessibilityHidden(true)
                 }
         } else {
             content
