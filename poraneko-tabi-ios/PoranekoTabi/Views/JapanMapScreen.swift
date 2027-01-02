@@ -20,40 +20,8 @@ struct JapanMapCanvas: View {
                 if shapes.isEmpty {
                     fallbackGrid
                 } else {
-                    Canvas { context, size in
-                        let _ = language.effective
-                        let live = MapViewport(viewSize: size, zoom: interactive ? zoom : 1, pan: interactive ? pan : .zero)
-                        let inset = SVGMapParser.okinawaInset.applying(live.transform)
-                        let corner = min(14, max(4, inset.width * 0.12))
-                        let insetPath = Path(roundedRect: inset, cornerRadius: corner)
-                        context.fill(insetPath, with: .color(theme.palette.cardBgSecondary.opacity(0.28)))
-                        context.stroke(
-                            insetPath,
-                            with: .color(theme.palette.mapStroke),
-                            style: StrokeStyle(lineWidth: interactive ? 1.2 : 0.9, dash: interactive ? [5, 4] : [3, 2.5])
-                        )
-                        if interactive && zoom < PrefectureMapLabels.threshold - 0.001 {
-                            let okinawaLabel = PrefectureCatalog.prefecture(code: "JP-47")?.shortName
-                                ?? AppLanguage.pick(zh: "冲绳", en: "Okinawa", ja: "沖縄")
-                            let fontSize = min(14, max(10, inset.width * 0.13))
-                            let labelText = Text(okinawaLabel)
-                                .font(.system(size: fontSize, weight: .bold, design: .rounded))
-                                .foregroundColor(theme.palette.textSecondary)
-                            let labelPoint = CGPoint(
-                                x: inset.minX + max(6, inset.width * 0.08),
-                                y: inset.minY + max(5, inset.height * 0.07)
-                            )
-                            context.draw(context.resolve(labelText), at: labelPoint, anchor: .topLeading)
-                        }
-                        for shape in shapes {
-                            let path = shape.path.applying(live.transform)
-                            let visited = store.visitedPrefectureCodes.contains(shape.id)
-                            let fill = visited ? theme.palette.mapVisitedPrimary.opacity(0.92) : theme.palette.mapUnvisited
-                            context.fill(path, with: .color(fill))
-                            let baseLine: CGFloat = shape.id == "JP-47" ? 1.0 : 0.7
-                            context.stroke(path, with: .color(theme.palette.mapStroke), lineWidth: visited ? 1.35 : baseLine)
-                        }
-                    }
+                    // Use the same explicit viewport as the stamps, labels and hit testing.
+                    PrefectureBaseMap(shapes: shapes, viewport: viewport, interactive: interactive)
                     ForEach(shapes.filter { store.visitedPrefectureCodes.contains($0.id) }) { shape in
                         let center = viewport.viewPoint(
                             from: CGPoint(x: shape.boundingBox.midX, y: shape.boundingBox.midY)
@@ -69,6 +37,7 @@ struct JapanMapCanvas: View {
                     }
                 }
             }
+            .frame(width: geo.size.width, height: geo.size.height)
             .contentShape(Rectangle())
             .overlay {
                 if interactive {
@@ -172,6 +141,62 @@ struct JapanMapCanvas: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(delta > 0 ? "map.zoomIn" : "map.zoomOut")
+    }
+}
+
+private struct TransformedMapPath: Shape {
+    let source: Path
+    let transform: CGAffineTransform
+
+    func path(in rect: CGRect) -> Path {
+        source.applying(transform)
+    }
+}
+
+private struct PrefectureBaseMap: View {
+    @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var store: LocalStore
+    @EnvironmentObject private var language: AppLanguage
+    let shapes: [PrefectureShape]
+    let viewport: MapViewport
+    let interactive: Bool
+
+    var body: some View {
+        let _ = language.effective
+        let inset = SVGMapParser.okinawaInset.applying(viewport.transform)
+        let corner = min(14, max(4, inset.width * 0.12))
+        let insetPath = TransformedMapPath(source: Path(roundedRect: inset, cornerRadius: corner), transform: .identity)
+        ZStack(alignment: .topLeading) {
+            insetPath.fill(theme.palette.cardBgSecondary.opacity(0.28))
+            insetPath.stroke(
+                theme.palette.mapStroke,
+                style: StrokeStyle(lineWidth: interactive ? 1.2 : 0.9, dash: interactive ? [5, 4] : [3, 2.5])
+            )
+            if interactive && viewport.zoom < PrefectureMapLabels.threshold - 0.001 {
+                let okinawaLabel = PrefectureCatalog.prefecture(code: "JP-47")?.shortName
+                    ?? AppLanguage.pick(zh: "冲绳", en: "Okinawa", ja: "沖縄")
+                let fontSize = min(14, max(10, inset.width * 0.13))
+                Text(okinawaLabel)
+                    .font(.system(size: fontSize, weight: .bold, design: .rounded))
+                    .foregroundColor(theme.palette.textSecondary)
+                    .fixedSize()
+                    .offset(
+                        x: inset.minX + max(6, inset.width * 0.08),
+                        y: inset.minY + max(5, inset.height * 0.07)
+                    )
+                    .frame(width: viewport.viewSize.width, height: viewport.viewSize.height, alignment: .topLeading)
+            }
+            ForEach(shapes) { shape in
+                let path = TransformedMapPath(source: shape.path, transform: viewport.transform)
+                let visited = store.visitedPrefectureCodes.contains(shape.id)
+                let fill = visited ? theme.palette.mapVisitedPrimary.opacity(0.92) : theme.palette.mapUnvisited
+                let baseLine: CGFloat = shape.id == "JP-47" ? 1.0 : 0.7
+                path.fill(fill)
+                path.stroke(theme.palette.mapStroke, lineWidth: visited ? 1.35 : baseLine)
+            }
+        }
+        .frame(width: viewport.viewSize.width, height: viewport.viewSize.height, alignment: .topLeading)
+        .accessibilityHidden(true)
     }
 }
 
