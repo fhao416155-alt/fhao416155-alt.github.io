@@ -32,7 +32,7 @@ struct JapanMapCanvas: View {
                             with: .color(theme.palette.mapStroke),
                             style: StrokeStyle(lineWidth: interactive ? 1.2 : 0.9, dash: interactive ? [5, 4] : [3, 2.5])
                         )
-                        if interactive {
+                        if interactive && zoom < PrefectureMapLabels.threshold - 0.001 {
                             let okinawaLabel = PrefectureCatalog.prefecture(code: "JP-47")?.shortName
                                 ?? AppLanguage.pick(zh: "冲绳", en: "Okinawa", ja: "沖縄")
                             let fontSize = min(14, max(10, inset.width * 0.13))
@@ -62,6 +62,10 @@ struct JapanMapCanvas: View {
                             .frame(width: 18 * (interactive ? zoom : 1), height: 18 * (interactive ? zoom : 1))
                             .position(center)
                             .allowsHitTesting(false)
+                    }
+                    if interactive {
+                        let _ = language.effective
+                        PrefectureMapLabelLayer(shapes: shapes, viewport: viewport)
                     }
                 }
             }
@@ -167,6 +171,7 @@ struct JapanMapCanvas: View {
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.palette.cardBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(delta > 0 ? "map.zoomIn" : "map.zoomOut")
     }
 }
 
