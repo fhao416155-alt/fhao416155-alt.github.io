@@ -63,6 +63,36 @@ enum PrefectureMapLabels {
         let text: String
         let point: CGPoint
         let rect: CGRect
+        var relocated: Bool = false
+        var leaderFrom: CGPoint? = nil
+    }
+
+    private static let relocationOffsets: [CGPoint] = {
+        var result: [CGPoint] = []
+        let radii: [CGFloat] = [8, 14, 20, 27, 35, 44, 54, 65, 77, 90, 105]
+        for radius in radii {
+            for index in 0..<16 {
+                let angle = CGFloat(index) * CGFloat.pi / 8
+                result.append(CGPoint(x: cos(angle) * radius * 1.15, y: sin(angle) * radius))
+            }
+        }
+        return result
+    }()
+
+    static func leaderEnd(from anchor: CGPoint, to rect: CGRect) -> CGPoint {
+        CGPoint(x: min(max(anchor.x, rect.minX), rect.maxX),
+                y: min(max(anchor.y, rect.minY), rect.maxY))
+    }
+
+    private static func segmentCrosses(_ start: CGPoint, _ end: CGPoint, _ rect: CGRect) -> Bool {
+        let area = rect.insetBy(dx: -1, dy: -1)
+        for step in 0...8 {
+            let t = CGFloat(step) / 8
+            let p = CGPoint(x: start.x + (end.x - start.x) * t,
+                            y: start.y + (end.y - start.y) * t)
+            if area.contains(p) { return true }
+        }
+        return false
     }
 
     static let font: UIFont = {
@@ -93,6 +123,7 @@ enum PrefectureMapLabels {
         let available = Set(shapes.map(\.id))
         var placed: [Placement] = []
         var visible: [Placement] = []
+        var deferred: [Placement] = []
 
         for code in priority where available.contains(code) {
             guard viewport.zoom >= minimumZoom(for: code) - 0.001,
@@ -113,8 +144,13 @@ enum PrefectureMapLabels {
             }
 
             let rect = CGRect(x: point.x - width / 2, y: point.y - height / 2, width: width, height: height)
-            if placed.contains(where: { $0.rect.intersects(rect) }) { continue }
             let placement = Placement(id: code, text: text, point: point, rect: rect)
+            if placed.contains(where: { $0.rect.intersects(rect) }) {
+                if code != "JP-47" && bounds.contains(point) {
+                    deferred.append(placement)
+                }
+                continue
+            }
             placed.append(placement)
 
             // Keep names whole: nudge slightly inward near an edge, otherwise hide until panned into view.
@@ -147,6 +183,61 @@ enum PrefectureMapLabels {
             }
             visible.append(visiblePlacement)
         }
+        // Keep the original positions where possible, then place crowded names nearby.
+        // This also ensures long English names remain available at maximum zoom.
+        if viewport.zoom >= 2 - 0.001 && !deferred.isEmpty {
+            var paths: [String: Path] = [:]
+            for shape in shapes { paths[shape.id] = shape.path }
+            let maxDistance = min(105, 36 + max(0, viewport.zoom - 2) * 24)
+            let inset = SVGMapParser.okinawaInset.applying(viewport.transform)
+
+            for item in deferred {
+                var best: Placement? = nil
+                var bestScore = CGFloat.greatestFiniteMagnitude
+                let width = item.rect.width
+                let height = item.rect.height
+
+                for offset in relocationOffsets {
+                    let distance = hypot(offset.x / 1.15, offset.y)
+                    if distance > maxDistance || distance >= bestScore { break }
+                    let point = CGPoint(x: item.point.x + offset.x, y: item.point.y + offset.y)
+                    let rect = CGRect(x: point.x - width / 2, y: point.y - height / 2,
+                                      width: width, height: height)
+                    guard bounds.contains(rect), !controls.intersects(rect), !inset.intersects(rect) else { continue }
+                    let padded = rect.insetBy(dx: -2, dy: -2)
+                    if visible.contains(where: { $0.rect.intersects(padded) }) { continue }
+
+                    let own = paths[item.id]?.contains(viewport.viewBoxPoint(from: point)) ?? false
+                    var score = distance + (own ? 0 : 15)
+                    if score >= bestScore { continue }
+
+                    if !own {
+                        let end = leaderEnd(from: item.point, to: rect)
+                        if visible.contains(where: { segmentCrosses(item.point, end, $0.rect) }) {
+                            // Avoid drawing a leader through another name.
+                            if viewport.zoom < 4.9 { continue }
+                            score += 60
+                        }
+                    }
+                    for other in visible {
+                        if let anchor = other.leaderFrom,
+                           segmentCrosses(anchor, leaderEnd(from: anchor, to: other.rect), padded) {
+                            score += 60
+                            break
+                        }
+                    }
+                    for other in deferred where other.id != item.id {
+                        if rect.contains(other.point) { score += 8 }
+                    }
+                    if score < bestScore {
+                        bestScore = score
+                        best = Placement(id: item.id, text: item.text, point: point, rect: rect,
+                                         relocated: true, leaderFrom: own ? nil : item.point)
+                    }
+                }
+                if let best = best { visible.append(best) }
+            }
+        }
         return visible
     }
 }
@@ -158,18 +249,44 @@ struct PrefectureMapLabelLayer: View {
     var body: some View {
         let labels = PrefectureMapLabels.placements(shapes: shapes, viewport: viewport)
         ZStack(alignment: .topLeading) {
+            PrefectureLabelLeaders(labels: labels.filter { $0.leaderFrom != nil }, dots: false)
+                .stroke(Color(red: 0.337, green: 0.212, blue: 0.137).opacity(0.75),
+                        style: StrokeStyle(lineWidth: 1, lineCap: .round))
+                .accessibilityHidden(true)
+            PrefectureLabelLeaders(labels: labels.filter { $0.leaderFrom != nil }, dots: true)
+                .fill(Color(red: 0.337, green: 0.212, blue: 0.137).opacity(0.85))
+                .accessibilityHidden(true)
             ForEach(labels) { label in
                 PrefectureMapLabelView(text: label.text)
                     .opacity(Double(min(1, max(0, (viewport.zoom - 1.5) / 0.2))))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(label.text))
-                    .accessibilityIdentifier("map.label.\(label.id)")
+                    .accessibilityIdentifier(label.relocated ? "map.label.\(label.id).relocated" : "map.label.\(label.id)")
                     .accessibilityAddTraits(.isStaticText)
                     .position(label.point)
             }
         }
         .frame(width: viewport.viewSize.width, height: viewport.viewSize.height)
         .allowsHitTesting(false)
+    }
+}
+
+private struct PrefectureLabelLeaders: Shape {
+    let labels: [PrefectureMapLabels.Placement]
+    let dots: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for label in labels {
+            guard let anchor = label.leaderFrom else { continue }
+            if dots {
+                path.addEllipse(in: CGRect(x: anchor.x - 1.5, y: anchor.y - 1.5, width: 3, height: 3))
+            } else {
+                path.move(to: anchor)
+                path.addLine(to: PrefectureMapLabels.leaderEnd(from: anchor, to: label.rect))
+            }
+        }
+        return path
     }
 }
 

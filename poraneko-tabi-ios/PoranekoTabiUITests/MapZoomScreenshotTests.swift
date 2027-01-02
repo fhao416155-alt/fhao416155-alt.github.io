@@ -84,14 +84,20 @@ final class MapZoomScreenshotTests: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: outDir.appendingPathComponent(name + ".png"), options: .atomic)
     }
 
+    private var relocatedIDs: Set<String> = []
+
     private func visibleLabels(_ app: XCUIApplication) throws -> [(String, String, CGRect)] {
         let snapshot = try app.snapshot()
         var result: [(String, String, CGRect)] = []
         func walk(_ node: XCUIElementSnapshot) {
             if node.identifier.hasPrefix("map.label.") {
-                let code = String(node.identifier.dropFirst("map.label.".count))
+                let suffix = String(node.identifier.dropFirst("map.label.".count))
+                let relocated = suffix.hasSuffix(".relocated")
+                let code = relocated ? String(suffix.dropLast(".relocated".count)) : suffix
                 if !result.contains(where: { $0.0 == code }) {
                     result.append((code, node.label, node.frame))
+                    if relocated { relocatedIDs.insert(code) }
+                    else { relocatedIDs.remove(code) }
                 }
             }
             for child in node.children { walk(child) }
@@ -153,7 +159,7 @@ final class MapZoomScreenshotTests: XCTestCase {
         let labels = try checkLabels(app, expectedPresent: true)
         shot("t97_ja_02_map_zoomed")
 
-        let known = labels.filter { anchors[$0.0] != nil }
+        let known = labels.filter { anchors[$0.0] != nil && !relocatedIDs.contains($0.0) }
         var center = CGPoint(x: app.frame.midX, y: 395)
         var scale: CGFloat = 0.88
         var pair: ((String, String, CGRect), (String, String, CGRect))?
@@ -178,7 +184,7 @@ final class MapZoomScreenshotTests: XCTestCase {
 
         // Infer the current map center independently from a visible, unshifted label.
         func centerNow(_ target: CGPoint, _ currentZoom: CGFloat, initialZoom: CGFloat) throws -> CGPoint? {
-            let current = try visibleLabels(app).filter { anchors[$0.0] != nil }
+            let current = try visibleLabels(app).filter { anchors[$0.0] != nil && !relocatedIDs.contains($0.0) }
             guard let ref = current.min(by: {
                 hypot($0.2.midX - center.x, $0.2.midY - center.y) <
                 hypot($1.2.midX - center.x, $1.2.midY - center.y)
@@ -217,8 +223,10 @@ final class MapZoomScreenshotTests: XCTestCase {
 
         // Kansai includes visited Kyoto and Osaka.
         try focus(CGPoint(x: 380, y: 775), zoom: 2.4)
-        _ = try checkLabels(app, expectedPresent: true)
-        XCTAssertTrue(element("map.label.JP-27", in: app).exists)
+        let kansaiLabels = try checkLabels(app, expectedPresent: true)
+        for code in ["JP-25", "JP-26", "JP-27", "JP-28", "JP-29", "JP-30"] {
+            XCTAssertTrue(kansaiLabels.contains(where: { $0.0 == code }), "Missing Kansai label \(code)")
+        }
         shot("t97_ja_03_map_kansai")
 
         // Move toward Kanto before increasing the zoom, then capture the smallest prefectures.
@@ -226,7 +234,7 @@ final class MapZoomScreenshotTests: XCTestCase {
         for _ in 0..<8 { plus.tap() } // maximum 5.0
         try focus(CGPoint(x: 610, y: 700), zoom: 5)
         _ = try checkLabels(app, expectedPresent: true)
-        XCTAssertTrue(element("map.label.JP-13", in: app).exists)
+        XCTAssertTrue(element("map.label.JP-13", in: app).exists || element("map.label.JP-13.relocated", in: app).exists)
         shot("t97_ja_04_map_kanto_max")
 
         for _ in 0..<8 { minus.tap() } // back to about 2.2
@@ -248,7 +256,7 @@ final class MapZoomScreenshotTests: XCTestCase {
             XCTAssertTrue(labels.contains(where: { $0.1 == name }), "Missing localized label \(name)")
             shot("t97_\(tag)_map_zoomed")
             if tag == "zh" {
-                let known = labels.filter { anchors[$0.0] != nil }
+                let known = labels.filter { anchors[$0.0] != nil && !relocatedIDs.contains($0.0) }
                 if known.count >= 2 {
                     let sorted = known.sorted { anchors[$0.0]!.x < anchors[$1.0]!.x }
                     let first = sorted.first!
@@ -273,6 +281,50 @@ final class MapZoomScreenshotTests: XCTestCase {
                     shot("t97_zh_map_okinawa")
                     // The isolated Okinawa inset may be the only visible region.
                     _ = try checkLabels(app, expectedPresent: true, minimumCount: 1)
+                }
+            }
+            if tag == "en" {
+                let known = labels.filter { anchors[$0.0] != nil && !relocatedIDs.contains($0.0) }
+                XCTAssertGreaterThanOrEqual(known.count, 2)
+                let sorted = known.sorted { anchors[$0.0]!.x < anchors[$1.0]!.x }
+                let first = sorted.first!
+                let last = sorted.last!
+                let scale = (last.2.midX - first.2.midX) / (anchors[last.0]!.x - anchors[first.0]!.x)
+                if let ref = known.first(where: { $0.0 == "JP-20" }) ?? known.first,
+                   let a = anchors[ref.0] {
+                    let target = CGPoint(
+                        x: ref.2.midX + (610 - a.x) * scale,
+                        y: ref.2.midY + (700 - a.y) * scale
+                    )
+                    let centerY = ref.2.midY + (556 - a.y) * scale
+                    let center = CGPoint(x: app.frame.midX, y: centerY)
+                    let minus = app.buttons["map.zoomOut"].firstMatch
+                    let height = 2 * (minus.frame.maxY + 10 - center.y)
+                    drag(center.x - target.x, center.y - target.y, center: center,
+                         height: max(250, height), app: app)
+                    for _ in 0..<8 { plus.tap() }
+                    for _ in 0..<3 {
+                        let current = try visibleLabels(app).filter {
+                            anchors[$0.0] != nil && !relocatedIDs.contains($0.0)
+                        }
+                        guard let currentRef = current.min(by: {
+                            hypot($0.2.midX - center.x, $0.2.midY - center.y) <
+                            hypot($1.2.midX - center.x, $1.2.midY - center.y)
+                        }), let currentAnchor = anchors[currentRef.0] else { break }
+                        let currentScale = scale * 5 / 2.4
+                        let dx = center.x - (currentRef.2.midX + (610 - currentAnchor.x) * currentScale)
+                        let dy = center.y - (currentRef.2.midY + (700 - currentAnchor.y) * currentScale)
+                        if hypot(dx, dy) < 12 { break }
+                        drag(dx, dy, center: center, height: max(250, height), app: app)
+                    }
+                    Thread.sleep(forTimeInterval: 0.6)
+                    shot("t97_en_map_kanto_max")
+                    _ = try checkLabels(app, expectedPresent: true)
+                    for code in ["JP-08", "JP-11", "JP-12", "JP-13", "JP-14"] {
+                        XCTAssertTrue(element("map.label.\(code)", in: app).exists ||
+                                      element("map.label.\(code).relocated", in: app).exists,
+                                      "Missing English Kanto label \(code)")
+                    }
                 }
             }
             app.terminate()
