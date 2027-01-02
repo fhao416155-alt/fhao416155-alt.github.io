@@ -9,11 +9,62 @@ struct SettingsPageHeaderLabel: View {
             .font(.system(size: 13, weight: .bold, design: .rounded))
             .foregroundStyle(SettingsSkinStyle.current(theme)?.ink ?? Color(red: 0.36, green: 0.23, blue: 0.15))
             .textCase(nil)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(
-                Capsule().fill(SettingsSkinStyle.current(theme)?.card ?? Color(red: 0.98, green: 0.96, blue: 0.92).opacity(0.96))
-            )
+            .modifier(SettingsSectionTagBackground())
+    }
+}
+
+/// Section labels on the settings page sit on a small washi-tape tag (light skins).
+private struct SettingsSectionTagBackground: ViewModifier {
+    @EnvironmentObject private var theme: ThemeManager
+
+    func body(content: Content) -> some View {
+        if theme.palette.isDark {
+            content
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(
+                    Capsule().fill(SettingsSkinStyle.current(theme)?.card ?? Color(red: 0.98, green: 0.96, blue: 0.92).opacity(0.96))
+                )
+        } else {
+            SettingsWashiTagText(content: content)
+        }
+    }
+}
+
+private struct SettingsWashiTagText<Label: View>: View {
+    @EnvironmentObject private var theme: ThemeManager
+    let content: Label
+
+    private var tapeAsset: String {
+        switch CuteDecorKind.current(theme) {
+        case .spring: return "tape_pink"
+        case .summer: return "tape_blue_summer"
+        case .autumn: return "tape_pink_autumn"
+        case .winter: return "tape_blue_winter"
+        case .animeGirl: return "tape_pink_animeGirl"
+        case .animeBoy: return "tape_blue_animeBoy"
+        case .custom: return "tape_kraft"
+        }
+    }
+
+    var body: some View {
+        content
+            .padding(.horizontal, 16)
+            .padding(.vertical, 5)
+            .background {
+                ZStack {
+                    Capsule().fill(Color(red: 0.99, green: 0.97, blue: 0.93))
+                    Image(tapeAsset)
+                        .resizable()
+                        .interpolation(.high)
+                        .opacity(0.92)
+                    Capsule().fill(Color.white.opacity(0.22))
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                .rotationEffect(.degrees(-2))
+                .shadow(color: Color.black.opacity(0.08), radius: 1.5, y: 1)
+                .accessibilityHidden(true)
+            }
     }
 }
 
@@ -136,7 +187,7 @@ struct SettingsView: View {
                 Section {
                     languageCard
                 }
-                .listRowBackground(SettingsSkinCard())
+                .listRowBackground(SettingsSkinCard(tape: .topLeading))
 
                 Section {
                     Button {
@@ -155,7 +206,7 @@ struct SettingsView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings.theme")
                 }
-                .listRowBackground(SettingsSkinCard())
+                .listRowBackground(SettingsSkinCard(tape: .topTrailing))
 
                 SubscriptionSettingsSection(languageCode: language.effective, onOpenInvite: { showInvite = true })
 

@@ -206,6 +206,7 @@ struct SubscriptionSettingsSection: View {
     var body: some View {
         let _ = language.effective
         Section {
+            VStack(alignment: .leading, spacing: 0) {
             Button {
                 subscription.paywallMessage = nil
                 subscription.showPaywall = true
@@ -219,34 +220,65 @@ struct SubscriptionSettingsSection: View {
                         .foregroundStyle((additionalStyle?.secondaryInk ?? theme.palette.textSecondary))
                 }
             }
+            .buttonStyle(.plain)
             .accessibilityIdentifier("settings.subscription")
+
+            subscriptionDivider
 
             Button(L10n.pwManage) {
                 Task { await subscription.manage() }
             }
             .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 11)
             .accessibilityIdentifier("settings.manage")
+
+            subscriptionDivider
 
             Button(L10n.pwRestore) {
                 Task { await subscription.restore() }
             }
             .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 11)
             .accessibilityIdentifier("settings.restore")
 
             if let msg = subscription.paywallMessage, !msg.isEmpty, !subscription.showPaywall {
                 Text(msg)
                     .font(.footnote)
                     .foregroundStyle((additionalStyle?.secondaryInk ?? theme.palette.textSecondary))
+                    .padding(.bottom, 8)
             }
+            }
+            .padding(.vertical, 2)
         } header: {
             SettingsPageHeaderLabel(title: L10n.pwSubSection)
         }
-        .listRowBackground(SettingsSkinCard())
+        .listRowBackground(SettingsSkinCard(tape: .topLeading, grouped: true))
 
         Section {
             inviteBlock
         }
-        .listRowBackground(SettingsSkinCard())
+        .listRowBackground(SettingsSkinCard(tape: .topTrailing, sticker: SettingsSticker.asset(theme)))
+    }
+
+    /// Soft stitched divider between the rows of the grouped subscription card.
+    private var subscriptionDivider: some View {
+        GeometryReader { geo in
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: 0.5))
+                path.addLine(to: CGPoint(x: geo.size.width, y: 0.5))
+            }
+            .stroke(
+                (theme.palette.isDark ? Color.white : CuteDecorKind.current(theme).ink).opacity(0.24),
+                style: StrokeStyle(lineWidth: 1, dash: [3, 4])
+            )
+        }
+        .frame(height: 1)
+        .padding(.horizontal, 2)
+            .accessibilityHidden(true)
     }
 
     private var badgeTitle: String {

@@ -120,8 +120,18 @@ struct SettingsSkinBackground: View {
     }
 }
 
+/// Where a washi tape sits on a settings card corner.
+enum SettingsTapeCorner {
+    case none, topLeading, topTrailing, bottomTrailing
+}
+
 struct SettingsSkinCard: View {
     @EnvironmentObject private var theme: ThemeManager
+    var tape: SettingsTapeCorner = .none
+    /// Optional small sticker asset, drawn at the trailing edge.
+    var sticker: String? = nil
+    /// Grouped subscription card: the three rows share one decorated paper.
+    var grouped: Bool = false
 
     var body: some View {
         if theme.palette.isDark {
@@ -131,10 +141,135 @@ struct SettingsSkinCard: View {
                 theme.palette.cardBg
             }
         } else {
-            // T-96: decorated paper. Grouped rows share one card, so the border is drawn
-            // by the row background and clipped by the section shape.
-            CuteCardDecoration(kind: CuteDecorKind.current(theme), radius: 12, compact: true)
+            SettingsDecoratedCard(kind: CuteDecorKind.current(theme), tape: tape, sticker: sticker, grouped: grouped)
         }
+    }
+}
+
+/// T-99: settings cards use the same illustrated stationery frames as home, plus washi tape
+/// on some corners and an occasional small skin sticker. Decorations stay inside the card
+/// bounds because list rows clip their background.
+struct SettingsDecoratedCard: View {
+    var kind: CuteDecorKind
+    var tape: SettingsTapeCorner
+    var sticker: String?
+    var grouped: Bool
+
+    private var tapeAsset: String {
+        switch kind {
+        case .spring: return "tape_pink"
+        case .summer: return "tape_yellow"
+        case .autumn: return "tape_green_autumn"
+        case .winter: return "tape_pink_winter"
+        case .animeGirl: return "tape_pink_animeGirl"
+        case .animeBoy: return "tape_blue_animeBoy"
+        case .custom: return "tape_kraft"
+        }
+    }
+
+    private var secondTapeAsset: String {
+        switch kind {
+        case .spring: return "tape_blue"
+        case .summer: return "tape_pink_summer"
+        case .autumn: return "tape_pink_autumn"
+        case .winter: return "tape_blue_winter"
+        case .animeGirl: return "tape_blue_animeGirl"
+        case .animeBoy: return "tape_pink_animeBoy"
+        case .custom: return "tape_kraft"
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            // Tall cards use the richer full card frame (lace, stitching, corner motifs);
+            // short rows keep the compact frame whose corners stay proportional.
+            let rich = h >= 84
+            ZStack(alignment: .topLeading) {
+                CuteCardDecoration(kind: kind, radius: 14, compact: !rich)
+
+                if tape != .none {
+                    let tw: CGFloat = 62
+                    let th: CGFloat = 18
+                    Image(tapeAsset)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: tw, height: th)
+                        .rotationEffect(.degrees(tape == .topTrailing || tape == .bottomTrailing ? 38 : -38))
+                        .position(
+                            x: tape == .topLeading ? 24 : w - 24,
+                            y: tape == .bottomTrailing ? h - 15 : 15
+                        )
+                        .shadow(color: Color.black.opacity(0.08), radius: 1, y: 1)
+                }
+
+                if grouped {
+                    Image(secondTapeAsset)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 56, height: 16)
+                        .rotationEffect(.degrees(38))
+                        .position(x: w - 22, y: h - 13)
+                        .shadow(color: Color.black.opacity(0.08), radius: 1, y: 1)
+                }
+
+                if let sticker, UIImage(named: sticker) != nil {
+                    Image(sticker)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 34, height: 34)
+                        .rotationEffect(.degrees(10))
+                        .position(x: w - 44, y: h - 22)
+                        .shadow(color: Color.black.opacity(0.10), radius: 1.5, y: 1)
+                }
+            }
+            .frame(width: w, height: h)
+            .clipped()
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Small washi-tape tag used for the settings section label (サブスク).
+struct SettingsWashiTag: View {
+    let title: String
+    @EnvironmentObject private var theme: ThemeManager
+
+    private func tapeAsset(_ kind: CuteDecorKind) -> String {
+        switch kind {
+        case .spring: return "tape_pink"
+        case .summer: return "tape_blue_summer"
+        case .autumn: return "tape_pink_autumn"
+        case .winter: return "tape_blue_winter"
+        case .animeGirl: return "tape_pink_animeGirl"
+        case .animeBoy: return "tape_blue_animeBoy"
+        case .custom: return "tape_kraft"
+        }
+    }
+
+    var body: some View {
+        let kind = CuteDecorKind.current(theme)
+        Text(title)
+            .font(.system(size: 13, weight: .bold, design: .rounded))
+            .foregroundStyle(kind.ink)
+            .textCase(nil)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 5)
+            .background {
+                ZStack {
+                    Image(tapeAsset(kind))
+                        .resizable()
+                        .interpolation(.high)
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Color.white.opacity(0.28))
+                }
+                .rotationEffect(.degrees(-2))
+                .shadow(color: Color.black.opacity(0.08), radius: 1.5, y: 1)
+                .accessibilityHidden(true)
+            }
     }
 }
 
@@ -146,5 +281,21 @@ extension EnvironmentValues {
     var rootProvidesSettingsBackground: Bool {
         get { self[RootSettingsBackgroundKey.self] }
         set { self[RootSettingsBackgroundKey.self] = newValue }
+    }
+}
+
+/// One or two small stickers per settings page, matched to the skin.
+enum SettingsSticker {
+    @MainActor
+    static func asset(_ theme: ThemeManager) -> String {
+        switch CuteDecorKind.current(theme) {
+        case .spring: return "sticker_sakura"
+        case .summer: return "sticker_fuji"
+        case .autumn: return "sticker_cat_travel"
+        case .winter: return "sticker_onsen_house"
+        case .animeGirl: return "sticker_sakura"
+        case .animeBoy: return "sticker_shinkansen"
+        case .custom: return "sticker_cat_travel"
+        }
     }
 }

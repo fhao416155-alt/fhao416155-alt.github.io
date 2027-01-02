@@ -611,10 +611,7 @@ struct DecorativeTicketCard: View {
                     .padding(.bottom, 14)
                 } else {
                     HStack(spacing: 10) {
-                        StickerGlyph(name: ticket.iconAssetName ?? StickerCatalog.pinkStamp)
-                            .frame(width: 44, height: 44)
-                            .padding(6)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(spec.tapeTint.opacity(0.18)))
+                        TicketListThumbnail(photo: photo, category: ticket.category, tapeAsset: ticketTapeAsset)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(categoryHeader)
                                 .font(.system(size: 9.5, weight: .heavy, design: .rounded))
@@ -703,6 +700,61 @@ struct DecorativeTicketCard: View {
         .padding(.top, spec.hasTopTape ? 8 : 2)
         .rotationEffect(.degrees(tiltDegrees))
     }
+
+// MARK: - Ticket list thumbnail
+
+/// T-99: left thumbnail of a ticket list card. A scanned photo is shown as a small print in a
+/// hand-drawn paper frame with a corner tape; without a photo, a hand-drawn category sticker
+/// (train, torii, coffee cup, ticket stub) replaces the old unrelated cute icons.
+struct TicketListThumbnail: View {
+    var photo: UIImage?
+    var category: TicketCategory
+    var tapeAsset: String
+
+    private var categoryAsset: String {
+        switch category {
+        case .train: return "sticker_shinkansen"
+        case .shrine: return "sticker_torii"
+        case .cafe: return "ticket_cat_cafe"
+        case .other: return "ticket_cat_other"
+        }
+    }
+
+    var body: some View {
+        Group {
+            if let photo {
+                ZStack(alignment: .topLeading) {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(Color(hex: "#FFFDF7"))
+                        .frame(width: 58, height: 54)
+                        .shadow(color: Color.black.opacity(0.14), radius: 2, y: 1)
+                    Image(uiImage: photo)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 50, height: 42)
+                        .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+                        .offset(x: 4, y: 4)
+                    Image(tapeAsset)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 26, height: 8)
+                        .rotationEffect(.degrees(-40))
+                        .offset(x: -5, y: 3)
+                }
+                .frame(width: 58, height: 54)
+                .rotationEffect(.degrees(-2))
+            } else {
+                Image(categoryAsset)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 54, height: 50)
+                    .frame(width: 58, height: 54)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
 
     private var ticketTapeAsset: String {
         switch CuteDecorKind.current(theme) {
