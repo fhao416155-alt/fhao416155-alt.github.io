@@ -16,9 +16,9 @@ apps = get("/apps?filter[bundleId]=com.fhao.poranekotabi&limit=10")["data"]
 app = next(a for a in apps if a["attributes"]["bundleId"] == "com.fhao.poranekotabi")
 print("APP", app["id"], app["attributes"]["name"], flush=True)
 for attempt in range(60):
-    data = get(f"/builds?filter[app]={app['id']}&filter[version]=38&include=preReleaseVersion,buildBetaDetail&limit=10")
+    data = get(f"/builds?filter[app]={app['id']}&filter[version]=39&include=preReleaseVersion,buildBetaDetail&limit=10")
     inc = {(x["type"], x["id"]): x for x in data.get("included", [])}
-    found = [b for b in data["data"] if str(b["attributes"].get("version")) == "38"]
+    found = [b for b in data["data"] if str(b["attributes"].get("version")) == "39"]
     if found:
         states = []
         betas = []
@@ -40,6 +40,6 @@ for attempt in range(60):
         if any(s in ("FAILED", "INVALID") for s in states) or (all(s == "VALID" for s in states) and all(b == "IN_BETA_TESTING" for b in betas)):
             sys.exit(0 if all(s == "VALID" for s in states) else 1)
     else:
-        print("Build 38 not visible yet; attempt", attempt + 1, flush=True)
+        print("Build 39 not visible yet; attempt", attempt + 1, flush=True)
     time.sleep(30)
 print("Timed out waiting for build 38 to finish processing.")
