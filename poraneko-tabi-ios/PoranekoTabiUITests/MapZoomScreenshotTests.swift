@@ -1,0 +1,284 @@
+import XCTest
+
+final class MapZoomScreenshotTests: XCTestCase {
+    private let outDir = URL(fileURLWithPath: "/tmp/poraneko-screenshots", isDirectory: true)
+
+    private let anchors: [String: CGPoint] = [
+        "JP-01": CGPoint(x: 786.6, y: 185.3),
+        "JP-02": CGPoint(x: 662.5, y: 371.4),
+        "JP-03": CGPoint(x: 709.1, y: 451.0),
+        "JP-04": CGPoint(x: 685.8, y: 512.1),
+        "JP-05": CGPoint(x: 658.0, y: 412.3),
+        "JP-06": CGPoint(x: 642.1, y: 511.4),
+        "JP-07": CGPoint(x: 664.2, y: 590.7),
+        "JP-08": CGPoint(x: 648.1, y: 677.2),
+        "JP-09": CGPoint(x: 627.1, y: 636.7),
+        "JP-10": CGPoint(x: 580.6, y: 650.9),
+        "JP-11": CGPoint(x: 596.1, y: 682.6),
+        "JP-12": CGPoint(x: 643.3, y: 731.4),
+        "JP-13": CGPoint(x: 592.1, y: 702.2),
+        "JP-14": CGPoint(x: 596.1, y: 722.6),
+        "JP-15": CGPoint(x: 572.2, y: 604.2),
+        "JP-16": CGPoint(x: 500.0, y: 642.0),
+        "JP-17": CGPoint(x: 449.8, y: 664.0),
+        "JP-18": CGPoint(x: 433.0, y: 688.4),
+        "JP-19": CGPoint(x: 567.0, y: 711.6),
+        "JP-20": CGPoint(x: 531.1, y: 671.0),
+        "JP-21": CGPoint(x: 479.8, y: 683.7),
+        "JP-22": CGPoint(x: 530.8, y: 751.2),
+        "JP-23": CGPoint(x: 490.5, y: 751.6),
+        "JP-24": CGPoint(x: 443.4, y: 790.2),
+        "JP-25": CGPoint(x: 425.8, y: 743.8),
+        "JP-26": CGPoint(x: 398.2, y: 740.9),
+        "JP-27": CGPoint(x: 396.7, y: 766.8),
+        "JP-28": CGPoint(x: 351.4, y: 749.3),
+        "JP-29": CGPoint(x: 412.4, y: 787.7),
+        "JP-30": CGPoint(x: 386.0, y: 824.3),
+        "JP-31": CGPoint(x: 325.2, y: 726.1),
+        "JP-32": CGPoint(x: 253.0, y: 733.0),
+        "JP-33": CGPoint(x: 300.1, y: 758.4),
+        "JP-34": CGPoint(x: 258.1, y: 773.4),
+        "JP-35": CGPoint(x: 176.8, y: 804.1),
+        "JP-36": CGPoint(x: 328.6, y: 827.4),
+        "JP-37": CGPoint(x: 310.5, y: 804.7),
+        "JP-38": CGPoint(x: 250.9, y: 840.1),
+        "JP-39": CGPoint(x: 276.1, y: 844.8),
+        "JP-40": CGPoint(x: 132.8, y: 845.3),
+        "JP-41": CGPoint(x: 98.4, y: 866.5),
+        "JP-42": CGPoint(x: 96.5, y: 893.2),
+        "JP-43": CGPoint(x: 142.9, y: 902.8),
+        "JP-44": CGPoint(x: 176.9, y: 884.4),
+        "JP-45": CGPoint(x: 167.9, y: 921.3),
+        "JP-46": CGPoint(x: 122.7, y: 960.7),
+    ]
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+    }
+
+    private func element(_ id: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)[id].firstMatch
+    }
+
+    private func launch(_ lang: String, _ locale: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE", "-UITEST_SETTINGS_THEME", "original_warm",
+            "-AppleLanguages", "(\(lang))", "-AppleLocale", locale
+        ]
+        app.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let deny = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Don't Allow", "Don’t Allow"])).firstMatch
+        if deny.exists { deny.tap() }
+        XCTAssertTrue(element("screen.home", in: app).waitForExistence(timeout: 30))
+        element("tab.map", in: app).tap()
+        XCTAssertTrue(element("screen.map", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["map.zoomIn"].firstMatch.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 1.5)
+        return app
+    }
+
+    private func shot(_ name: String) {
+        Thread.sleep(forTimeInterval: 0.6)
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: outDir.appendingPathComponent(name + ".png"), options: .atomic)
+    }
+
+    private func visibleLabels(_ app: XCUIApplication) throws -> [(String, String, CGRect)] {
+        let snapshot = try app.snapshot()
+        var result: [(String, String, CGRect)] = []
+        func walk(_ node: XCUIElementSnapshot) {
+            if node.identifier.hasPrefix("map.label.") {
+                let code = String(node.identifier.dropFirst("map.label.".count))
+                if !result.contains(where: { $0.0 == code }) {
+                    result.append((code, node.label, node.frame))
+                }
+            }
+            for child in node.children { walk(child) }
+        }
+        walk(snapshot)
+        return result
+    }
+
+    private func checkLabels(_ app: XCUIApplication, expectedPresent: Bool) throws -> [(String, String, CGRect)] {
+        let labels = try visibleLabels(app)
+        if expectedPresent {
+            XCTAssertGreaterThan(labels.count, 3, "Zoomed map should show prefecture names")
+        } else {
+            XCTAssertTrue(labels.isEmpty, "Default map should hide zoom labels")
+        }
+        let right = app.buttons["map.zoomOut"].firstMatch.frame.maxX + 10
+        let bottom = app.buttons["map.zoomOut"].firstMatch.frame.maxY + 10
+        let left = app.frame.width - right
+        for (i, a) in labels.enumerated() {
+            XCTAssertGreaterThanOrEqual(a.2.minX, left - 1, a.1)
+            XCTAssertLessThanOrEqual(a.2.maxX, right + 1, a.1)
+            XCTAssertLessThanOrEqual(a.2.maxY, bottom + 1, a.1)
+            for b in labels.dropFirst(i + 1) {
+                XCTAssertFalse(a.2.intersects(b.2), "\(a.1) overlaps \(b.1)")
+            }
+        }
+        return labels
+    }
+
+    private func drag(_ dx: CGFloat, _ dy: CGFloat, center: CGPoint, height: CGFloat, app: XCUIApplication) {
+        let maxX: CGFloat = 180
+        let maxY: CGFloat = min(180, height * 0.55)
+        let steps = max(1, Int(ceil(max(abs(dx) / maxX, abs(dy) / maxY))))
+        let sx = dx / CGFloat(steps)
+        let sy = dy / CGFloat(steps)
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        for _ in 0..<steps {
+            // Stay clear of the zoom buttons at the lower right.
+            let mid = CGPoint(x: center.x - 15, y: center.y - 15)
+            let from = origin.withOffset(CGVector(dx: mid.x - sx / 2, dy: mid.y - sy / 2))
+            let to = origin.withOffset(CGVector(dx: mid.x + sx / 2, dy: mid.y + sy / 2))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+    }
+
+    func test1JapaneseMapZoom() throws {
+        let app = launch("ja", "ja_JP")
+        _ = try checkLabels(app, expectedPresent: false)
+        shot("t97_ja_01_map_default")
+
+        let plus = app.buttons["map.zoomIn"].firstMatch
+        let minus = app.buttons["map.zoomOut"].firstMatch
+        plus.tap() // 1.35
+        _ = try checkLabels(app, expectedPresent: false)
+        plus.tap() // 1.70
+        plus.tap() // 2.05
+        plus.tap() // 2.40
+        let labels = try checkLabels(app, expectedPresent: true)
+        shot("t97_ja_02_map_zoomed")
+
+        let known = labels.filter { anchors[$0.0] != nil }
+        var center = CGPoint(x: app.frame.midX, y: 395)
+        var scale: CGFloat = 0.88
+        var pair: ((String, String, CGRect), (String, String, CGRect))?
+        var largest: CGFloat = 0
+        for a in known {
+            for b in known {
+                let distance = abs(anchors[a.0]!.x - anchors[b.0]!.x)
+                if distance > largest {
+                    largest = distance
+                    pair = (a, b)
+                }
+            }
+        }
+        if let pair = pair, largest > 0 {
+            scale = (pair.1.2.midX - pair.0.2.midX) / (anchors[pair.1.0]!.x - anchors[pair.0.0]!.x)
+        }
+
+        let right = minus.frame.maxX + 10
+        let bottom = minus.frame.maxY + 10
+        let mapWidth = right - (app.frame.width - right)
+        var mapHeight: CGFloat = 362
+
+        // Infer the current map center independently from a visible, unshifted label.
+        func centerNow(_ target: CGPoint, _ currentZoom: CGFloat, initialZoom: CGFloat) throws -> CGPoint? {
+            let current = try visibleLabels(app).filter { anchors[$0.0] != nil }
+            guard let ref = current.min(by: {
+                hypot($0.2.midX - center.x, $0.2.midY - center.y) <
+                hypot($1.2.midX - center.x, $1.2.midY - center.y)
+            }), let a = anchors[ref.0] else { return nil }
+            let s = scale * currentZoom / initialZoom
+            return CGPoint(
+                x: ref.2.midX + (target.x - a.x) * s,
+                y: ref.2.midY + (target.y - a.y) * s
+            )
+        }
+
+        if let ref = known.first(where: { $0.0 == "JP-20" }) ?? known.first, let a = anchors[ref.0] {
+            let cy = ref.2.midY - (a.y - 556) * scale
+            let h = 2 * (bottom - cy)
+            if h > 200 && h < app.frame.height {
+                center = CGPoint(x: app.frame.midX, y: cy)
+                mapHeight = h
+            }
+        }
+        print("MAP TEST bounds width=\(mapWidth) height=\(mapHeight) center=\(center) scale=\(scale)")
+
+        func focus(_ target: CGPoint, zoom: CGFloat) throws {
+            var lastDistance: CGFloat = .greatestFiniteMagnitude
+            for _ in 0..<3 {
+                guard let p = try centerNow(target, zoom, initialZoom: 2.4) else { return }
+                let dx = center.x - p.x
+                let dy = center.y - p.y
+                let distance = hypot(dx, dy)
+                if distance < 12 { return }
+                // If the estimated scale is inaccurate, avoid looping on the same movement forever.
+                if abs(distance - lastDistance) < 2 { return }
+                lastDistance = distance
+                drag(dx, dy, center: center, height: mapHeight, app: app)
+            }
+        }
+
+        // Kansai includes visited Kyoto and Osaka.
+        try focus(CGPoint(x: 380, y: 775), zoom: 2.4)
+        _ = try checkLabels(app, expectedPresent: true)
+        XCTAssertTrue(element("map.label.JP-27", in: app).exists)
+        shot("t97_ja_03_map_kansai")
+
+        // Move toward Kanto before increasing the zoom, then capture the smallest prefectures.
+        try focus(CGPoint(x: 610, y: 700), zoom: 2.4)
+        for _ in 0..<8 { plus.tap() } // maximum 5.0
+        try focus(CGPoint(x: 610, y: 700), zoom: 5)
+        _ = try checkLabels(app, expectedPresent: true)
+        XCTAssertTrue(element("map.label.JP-13", in: app).exists)
+        shot("t97_ja_04_map_kanto_max")
+
+        for _ in 0..<8 { minus.tap() } // back to about 2.2
+        for _ in 0..<12 { minus.tap() }
+        _ = try checkLabels(app, expectedPresent: false)
+        shot("t97_ja_06_map_zoomed_out")
+        app.terminate()
+    }
+
+    func test2LocalizedMapZoom() throws {
+        for (tag, lang, locale, name) in [
+            ("zh", "zh-Hans", "zh_CN", "长野"),
+            ("en", "en", "en_US", "Nagano")
+        ] {
+            let app = launch(lang, locale)
+            let plus = app.buttons["map.zoomIn"].firstMatch
+            for _ in 0..<4 { plus.tap() }
+            let labels = try checkLabels(app, expectedPresent: true)
+            XCTAssertTrue(labels.contains(where: { $0.1 == name }), "Missing localized label \(name)")
+            shot("t97_\(tag)_map_zoomed")
+            if tag == "zh" {
+                let known = labels.filter { anchors[$0.0] != nil }
+                if known.count >= 2 {
+                    let sorted = known.sorted { anchors[$0.0]!.x < anchors[$1.0]!.x }
+                    let first = sorted.first!
+                    let last = sorted.last!
+                    let scale = (last.2.midX - first.2.midX) / (anchors[last.0]!.x - anchors[first.0]!.x)
+                    let ref = known.first(where: { $0.0 == "JP-20" }) ?? first
+                    let a = anchors[ref.0]!
+                    let center = CGPoint(
+                        x: app.frame.midX,
+                        y: ref.2.midY + (556 - a.y) * scale
+                    )
+                    let target = CGPoint(
+                        x: center.x + (166 - 504.5) * scale,
+                        y: center.y + (174 - 556) * scale
+                    )
+                    let minus = app.buttons["map.zoomOut"].firstMatch
+                    let height = 2 * (minus.frame.maxY + 10 - center.y)
+                    drag(center.x - target.x, center.y - target.y, center: center, height: max(250, height), app: app)
+                    let okinawa = element("map.label.JP-47", in: app)
+                    XCTAssertTrue(okinawa.waitForExistence(timeout: 5))
+                    XCTAssertEqual(okinawa.label, "冲绳")
+                    _ = try checkLabels(app, expectedPresent: true)
+                    shot("t97_zh_map_okinawa")
+                }
+            }
+            app.terminate()
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
+        app.launch()
+        app.terminate()
+    }
+}

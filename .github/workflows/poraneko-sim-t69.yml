@@ -120,6 +120,20 @@ jobs:
           cp "$RUNNER_TEMP/invite.log" /tmp/poraneko-screenshots/invite_ui_log.txt || true
           ls -la /tmp/poraneko-screenshots
 
+      - name: Screenshots (zoomed map UI test)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/poraneko-screenshots
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/MapZoomScreenshotTests \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee "$RUNNER_TEMP/map.log" \
+            | grep -E --line-buffered "error:|failed|passed|TEST" || true
+          cp "$RUNNER_TEMP/map.log" /tmp/poraneko-screenshots/map_ui_log.txt || true
+          ls -la /tmp/poraneko-screenshots
+
       - name: Upload first screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -220,7 +234,7 @@ jobs:
             b=$(basename "$f" .mov)
             ffmpeg -y -loglevel error -i "$f" -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart "$RUNNER_TEMP/out/recordings/$b.mp4" || cp "$f" "$RUNNER_TEMP/out/recordings/"
           done
-          cp "$RUNNER_TEMP"/unit.log "$RUNNER_TEMP"/shots.log "$RUNNER_TEMP"/ticket.log "$RUNNER_TEMP"/camps.log "$RUNNER_TEMP"/sub.log "$RUNNER_TEMP"/settings.log "$RUNNER_TEMP"/invite.log "$RUNNER_TEMP"/additional_settings.log "$RUNNER_TEMP"/storekit_diag.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
+          cp "$RUNNER_TEMP"/map.log "$RUNNER_TEMP"/unit.log "$RUNNER_TEMP"/shots.log "$RUNNER_TEMP"/ticket.log "$RUNNER_TEMP"/camps.log "$RUNNER_TEMP"/sub.log "$RUNNER_TEMP"/settings.log "$RUNNER_TEMP"/invite.log "$RUNNER_TEMP"/additional_settings.log "$RUNNER_TEMP"/storekit_diag.log "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
           cp /tmp/poraneko-screenshots/*.txt "$RUNNER_TEMP/out/logs/" 2>/dev/null || true
           ls -laR "$RUNNER_TEMP/out"
 
@@ -239,7 +253,7 @@ jobs:
         if: always()
         run: |
           failed=0
-          for name in unit shots settings ticket camps sub invite additional_settings; do
+          for name in unit shots settings ticket camps sub invite additional_settings map; do
             log="$RUNNER_TEMP/$name.log"
             if [ ! -f "$log" ] || ! grep -Eq '\*\* TEST (EXECUTE )?SUCCEEDED \*\*' "$log"; then
               echo "::error::$name tests did not succeed (see $name.log)"
