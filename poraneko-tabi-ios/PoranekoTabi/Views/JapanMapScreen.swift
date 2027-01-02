@@ -13,6 +13,11 @@ struct JapanMapCanvas: View {
     @State private var gestureZoom: CGFloat?
     @State private var gesturePan: CGSize?
 
+    /// Prefectures whose local item is collected (photo or location visit), shared with the item row.
+    private var collectedCodes: Set<String> {
+        store.collectedItemPrefectureCodes
+    }
+
     var body: some View {
         GeometryReader { geo in
             let viewport = MapViewport(viewSize: geo.size, zoom: interactive ? zoom : 1, pan: interactive ? pan : .zero)
@@ -22,18 +27,19 @@ struct JapanMapCanvas: View {
                 } else {
                     // Use the same explicit viewport as the stamps, labels and hit testing.
                     PrefectureBaseMap(shapes: shapes, viewport: viewport, interactive: interactive)
-                    ForEach(shapes.filter { store.visitedPrefectureCodes.contains($0.id) }) { shape in
-                        let center = viewport.viewPoint(
-                            from: CGPoint(x: shape.boundingBox.midX, y: shape.boundingBox.midY)
-                        )
-                        StickerGlyph(name: stampAsset(for: shape.id))
-                            .frame(width: 18 * (interactive ? zoom : 1), height: 18 * (interactive ? zoom : 1))
+                    // Collected local items, drawn as small stickers at each prefecture's label point.
+                    ForEach(shapes.filter { collectedCodes.contains($0.id) && MapItemMarker.asset(for: $0.id) != nil }) { shape in
+                        let center = viewport.viewPoint(from: MapItemMarker.anchor(for: shape))
+                        let side = MapItemMarker.side(for: shape, viewport: viewport)
+                        MapItemMarkerView(asset: MapItemMarker.asset(for: shape.id) ?? "", side: side)
                             .position(center)
                             .allowsHitTesting(false)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityIdentifier("map.item.\(shape.id)")
                     }
                     if interactive {
                         let _ = language.effective
-                        PrefectureMapLabelLayer(shapes: shapes, viewport: viewport)
+                        PrefectureMapLabelLayer(shapes: shapes, viewport: viewport, itemCodes: collectedCodes)
                     }
                 }
             }
@@ -100,18 +106,11 @@ struct JapanMapCanvas: View {
             }
     }
 
-    private func stampAsset(for code: String) -> String {
-        if PrefectureCatalog.prefecture(code: code)?.region == .kanto {
-            return StickerCatalog.goldStamp
-        }
-        return StickerCatalog.pinkStamp
-    }
-
     private var fallbackGrid: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 6)
         return LazyVGrid(columns: columns, spacing: 4) {
             ForEach(PrefectureCatalog.all) { prefecture in
-                let visited = store.visitedPrefectureCodes.contains(prefecture.code)
+                let visited = store.collectedItemPrefectureCodes.contains(prefecture.code)
                 Text(prefecture.shortName)
                     .font(.system(size: 9, weight: .bold, design: .rounded))
                     .lineLimit(1)
@@ -188,7 +187,7 @@ private struct PrefectureBaseMap: View {
             }
             ForEach(shapes) { shape in
                 let path = TransformedMapPath(source: shape.path, transform: viewport.transform)
-                let visited = store.visitedPrefectureCodes.contains(shape.id)
+                let visited = store.collectedItemPrefectureCodes.contains(shape.id)
                 let fill = visited ? theme.palette.mapVisitedPrimary.opacity(0.92) : theme.palette.mapUnvisited
                 let baseLine: CGFloat = shape.id == "JP-47" ? 1.0 : 0.7
                 path.fill(fill)
@@ -267,7 +266,7 @@ struct JapanMapScreen: View {
                     .fixedSize(horizontal: true, vertical: false)
                     .accessibilityIdentifier("map.stampBook")
 
-                    Text(L10n.mapCount(store.visitedPrefectureCodes.count))
+                    Text(L10n.mapCount(store.collectedItemPrefectureCodes.count))
                         .font(.system(size: 12.5, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 11)
@@ -356,7 +355,7 @@ struct JapanMapScreen: View {
     }
 
     private var mapCountBadge: some View {
-        Text(L10n.mapCount(store.visitedPrefectureCodes.count))
+        Text(L10n.mapCount(store.collectedItemPrefectureCodes.count))
             .font(.system(size: 12.5, weight: .bold, design: .rounded))
             .foregroundStyle(.white)
             .padding(.horizontal, 11)

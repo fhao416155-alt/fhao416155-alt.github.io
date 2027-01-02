@@ -61,12 +61,12 @@ final class MapZoomScreenshotTests: XCTestCase {
         app.descendants(matching: .any)[id].firstMatch
     }
 
-    private func launch(_ lang: String, _ locale: String) -> XCUIApplication {
+    private func launch(_ lang: String, _ locale: String, extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE", "-UITEST_SETTINGS_THEME", "original_warm",
             "-AppleLanguages", "(\(lang))", "-AppleLocale", locale
-        ]
+        ] + extraArguments
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let deny = springboard.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Don't Allow", "Don’t Allow"])).firstMatch
@@ -332,6 +332,86 @@ final class MapZoomScreenshotTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-UITEST_DEMO_DATA", "-UITEST_RESET_LANGUAGE", "-AppleLanguages", "(ja)", "-AppleLocale", "ja_JP"]
         app.launch()
+        app.terminate()
+    }
+
+    /// Collected items on the map: demo Tokyo / Kyoto / Osaka plus Hokkaido seeded as a location visit.
+    func test3CollectedItemMarkers() throws {
+        let app = launch("ja", "ja_JP", extraArguments: ["-UITEST_MAP_ITEM_HOKKAIDO"])
+        _ = try checkLabels(app, expectedPresent: false)
+        for code in ["JP-01", "JP-13", "JP-26", "JP-27"] {
+            XCTAssertTrue(element("map.item.\(code)", in: app).waitForExistence(timeout: 5), "Missing item marker \(code)")
+        }
+        XCTAssertTrue(app.staticTexts["4/47 県"].firstMatch.waitForExistence(timeout: 5), "Count should follow collected items")
+        shot("t97_items_01_default")
+
+        let plus = app.buttons["map.zoomIn"].firstMatch
+        let minus = app.buttons["map.zoomOut"].firstMatch
+        for _ in 0..<3 { plus.tap() } // 2.05
+        var labels = try checkLabels(app, expectedPresent: true)
+        shot("t97_items_02_zoomed")
+
+        // Estimate scale and map centre from unshifted labels, as in the Japanese zoom test.
+        var known = labels.filter { anchors[$0.0] != nil && !relocatedIDs.contains($0.0) && !["JP-01", "JP-13", "JP-26", "JP-27"].contains($0.0) }
+        var best: CGFloat = 0
+        var scale: CGFloat = 0.88
+        for a in known {
+            for b in known {
+                let d = anchors[b.0]!.x - anchors[a.0]!.x
+                if abs(d) > abs(best) && abs(d) > 1 {
+                    best = d
+                    scale = (b.2.midX - a.2.midX) / d
+                }
+            }
+        }
+        let center = CGPoint(x: app.frame.midX, y: 395)
+        let bottom = minus.frame.maxY + 10
+        let mapHeight: CGFloat = 362
+        print("MAP ITEM TEST scale=\(scale) known=\(known.map { $0.0 }) labels=\(labels.count) center=\(center) bottom=\(bottom)")
+
+        func focus(_ target: CGPoint, zoom: CGFloat) throws {
+            for _ in 0..<4 {
+                let current = try visibleLabels(app).filter {
+                    anchors[$0.0] != nil && !relocatedIDs.contains($0.0) && !["JP-01", "JP-13", "JP-26", "JP-27"].contains($0.0)
+                }
+                guard let ref = current.min(by: {
+                    hypot($0.2.midX - center.x, $0.2.midY - center.y) < hypot($1.2.midX - center.x, $1.2.midY - center.y)
+                }), let a = anchors[ref.0] else { return }
+                let s = scale * zoom / 2.05
+                let p = CGPoint(x: ref.2.midX + (target.x - a.x) * s, y: ref.2.midY + (target.y - a.y) * s)
+                let dx = center.x - p.x
+                let dy = center.y - p.y
+                if hypot(dx, dy) < 12 { return }
+                drag(dx, dy, center: center, height: mapHeight, app: app)
+            }
+        }
+
+        func checkItemsClearOfNames(_ codes: [String]) throws {
+            let names = try visibleLabels(app)
+            for code in codes {
+                let item = element("map.item.\(code)", in: app)
+                guard item.exists else { continue }
+                for name in names {
+                    XCTAssertFalse(item.frame.insetBy(dx: 1, dy: 1).intersects(name.2), "Item \(code) covers \(name.1)")
+                }
+            }
+        }
+
+        try focus(CGPoint(x: 380, y: 775), zoom: 2.05)
+        labels = try checkLabels(app, expectedPresent: true)
+        try checkItemsClearOfNames(["JP-26", "JP-27"])
+        shot("t97_items_03_kansai")
+
+        plus.tap() // 2.40
+        try focus(CGPoint(x: 380, y: 775), zoom: 2.4)
+        try checkItemsClearOfNames(["JP-26", "JP-27"])
+        shot("t97_items_04_kansai_closer")
+
+        for _ in 0..<2 { minus.tap() }
+        try focus(CGPoint(x: 786, y: 200), zoom: 1.7)
+        try checkItemsClearOfNames(["JP-01"])
+        XCTAssertTrue(element("map.item.JP-01", in: app).exists, "Hokkaido item should be visible")
+        shot("t97_items_05_hokkaido")
         app.terminate()
     }
 }

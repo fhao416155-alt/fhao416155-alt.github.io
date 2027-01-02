@@ -43,6 +43,9 @@ final class LocalStore: ObservableObject {
             try? StorePersistence.save(snapshot, to: folder)
             isApplyingDemo = false
         }
+        if UITestLaunch.requestsDemoData {
+            applyMapItemScreenshotSeed()
+        }
         refreshWidgetSnapshot()
         // The widget text follows the in-app language, so rewrite its snapshot when the language changes.
         languageObserver = NotificationCenter.default.addObserver(
@@ -83,6 +86,12 @@ final class LocalStore: ObservableObject {
 
     var visitedPrefectureCodes: Set<String> {
         Set(snapshot.entries.compactMap(\.prefectureCode))
+    }
+
+    /// Prefectures whose ご当地アイテム is collected: photo entries plus location visits.
+    /// Same source as the collected item row on the map.
+    var collectedItemPrefectureCodes: Set<String> {
+        Set(snapshot.companion.unlocks.map(\.prefectureCode))
     }
 
     var featuredEntry: JournalEntry? {
@@ -214,6 +223,24 @@ final class LocalStore: ObservableObject {
         visits.append(CatUnlock(prefectureCode: code, unlockedAt: now))
         snapshot.companion.locationUnlocks = visits
         commit()
+    }
+
+    /// Screenshot-only: adds Hokkaido as a location-visit item so the map shows a large prefecture item.
+    /// Removed again on demo launches without the argument, so other screenshots stay unchanged.
+    private func applyMapItemScreenshotSeed() {
+        let seeded = ProcessInfo.processInfo.arguments.contains("-UITEST_MAP_ITEM_HOKKAIDO")
+        var visits = snapshot.companion.locationUnlocks ?? []
+        let has = visits.contains { $0.prefectureCode == "JP-01" }
+        if seeded && !has {
+            visits.append(CatUnlock(prefectureCode: "JP-01", unlockedAt: Date()))
+        } else if !seeded && has {
+            visits.removeAll { $0.prefectureCode == "JP-01" }
+        } else {
+            return
+        }
+        snapshot.companion.locationUnlocks = visits
+        StorePersistence.syncDerived(&snapshot)
+        try? StorePersistence.save(snapshot, to: directory)
     }
 
     func equipAccessory(_ accessoryID: String?) {

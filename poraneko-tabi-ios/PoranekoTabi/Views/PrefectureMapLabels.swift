@@ -79,6 +79,18 @@ enum PrefectureMapLabels {
         return result
     }()
 
+    /// Point on the item's edge toward the label, so a leader starts outside the sticker.
+    static func leaderEnd(from anchor: CGPoint, to rect: CGRect, item: CGRect) -> CGPoint {
+        let target = leaderEnd(from: anchor, to: rect)
+        let dx = target.x - anchor.x
+        let dy = target.y - anchor.y
+        let length = hypot(dx, dy)
+        guard length > 0.01 else { return anchor }
+        let half = item.width / 2 + 1
+        let step = min(length, half / max(abs(dx), abs(dy)) * length)
+        return CGPoint(x: anchor.x + dx / length * step, y: anchor.y + dy / length * step)
+    }
+
     static func leaderEnd(from anchor: CGPoint, to rect: CGRect) -> CGPoint {
         CGPoint(x: min(max(anchor.x, rect.minX), rect.maxX),
                 y: min(max(anchor.y, rect.minY), rect.maxY))
@@ -115,7 +127,7 @@ enum PrefectureMapLabels {
         return threshold
     }
 
-    static func placements(shapes: [PrefectureShape], viewport: MapViewport) -> [Placement] {
+    static func placements(shapes: [PrefectureShape], viewport: MapViewport, itemCodes: Set<String> = []) -> [Placement] {
         guard viewport.zoom >= threshold - 0.001 else { return [] }
         let size = viewport.viewSize
         let bounds = CGRect(origin: .zero, size: size).insetBy(dx: 5, dy: 5)
@@ -124,6 +136,20 @@ enum PrefectureMapLabels {
         var placed: [Placement] = []
         var visible: [Placement] = []
         var deferred: [Placement] = []
+        var anchorPoints: [String: CGPoint] = [:]
+
+        // Collected items sit on the label point; their own name moves just below them,
+        // and other names (and leader lines) keep clear of every item.
+        var items: [String: CGRect] = [:]
+        for shape in shapes where itemCodes.contains(shape.id) {
+            if let rect = MapItemMarker.rect(for: shape, viewport: viewport) {
+                items[shape.id] = rect
+            }
+        }
+        func hitsItem(_ rect: CGRect, except own: String? = nil) -> Bool {
+            let padded = rect.insetBy(dx: -1.5, dy: -1.5)
+            return items.contains { $0.key != own && $0.value.intersects(padded) }
+        }
 
         for code in priority where available.contains(code) {
             guard viewport.zoom >= minimumZoom(for: code) - 0.001,
@@ -143,9 +169,13 @@ enum PrefectureMapLabels {
                 continue
             }
 
+            anchorPoints[code] = point
+            if let item = items[code], code != "JP-47" {
+                point.y = item.maxY + 2 + height / 2
+            }
             let rect = CGRect(x: point.x - width / 2, y: point.y - height / 2, width: width, height: height)
             let placement = Placement(id: code, text: text, point: point, rect: rect)
-            if placed.contains(where: { $0.rect.intersects(rect) }) {
+            if placed.contains(where: { $0.rect.intersects(rect) }) || hitsItem(rect, except: code) {
                 if code != "JP-47" && bounds.contains(point) {
                     deferred.append(placement)
                 }
@@ -167,7 +197,7 @@ enum PrefectureMapLabels {
                 if dx != 0 || dy != 0 {
                     visibleRect = rect.offsetBy(dx: dx, dy: dy)
                     let conflicts = placed.dropLast().contains(where: { $0.rect.insetBy(dx: -2, dy: -2).intersects(visibleRect) })
-                    if conflicts { continue }
+                    if conflicts || hitsItem(visibleRect, except: code) { continue }
                     visiblePlacement = Placement(
                         id: code, text: text,
                         point: CGPoint(x: point.x + dx, y: point.y + dy),
@@ -206,6 +236,8 @@ enum PrefectureMapLabels {
                     guard bounds.contains(rect), !controls.intersects(rect), !inset.intersects(rect) else { continue }
                     let padded = rect.insetBy(dx: -2, dy: -2)
                     if visible.contains(where: { $0.rect.intersects(padded) }) { continue }
+                    if hitsItem(rect, except: item.id) { continue }
+                    if let ownItem = items[item.id], rect.insetBy(dx: -1.5, dy: -1.5).intersects(ownItem) { continue }
 
                     let own = paths[item.id]?.contains(viewport.viewBoxPoint(from: point)) ?? false
                     var score = distance + (own ? 0 : 15)
@@ -232,7 +264,7 @@ enum PrefectureMapLabels {
                     if score < bestScore {
                         bestScore = score
                         best = Placement(id: item.id, text: item.text, point: point, rect: rect,
-                                         relocated: true, leaderFrom: own ? nil : item.point)
+                                         relocated: true, leaderFrom: own ? nil : (anchorPoints[item.id] ?? item.point))
                     }
                 }
                 if let best = best { visible.append(best) }
@@ -245,15 +277,25 @@ enum PrefectureMapLabels {
 struct PrefectureMapLabelLayer: View {
     let shapes: [PrefectureShape]
     let viewport: MapViewport
+    var itemCodes: Set<String> = []
+
+    private func itemRects() -> [String: CGRect] {
+        var items: [String: CGRect] = [:]
+        for shape in shapes where itemCodes.contains(shape.id) {
+            if let rect = MapItemMarker.rect(for: shape, viewport: viewport) { items[shape.id] = rect }
+        }
+        return items
+    }
 
     var body: some View {
-        let labels = PrefectureMapLabels.placements(shapes: shapes, viewport: viewport)
+        let labels = PrefectureMapLabels.placements(shapes: shapes, viewport: viewport, itemCodes: itemCodes)
+        let items = itemRects()
         ZStack(alignment: .topLeading) {
-            PrefectureLabelLeaders(labels: labels.filter { $0.leaderFrom != nil }, dots: false)
+            PrefectureLabelLeaders(labels: labels.filter { $0.leaderFrom != nil }, dots: false, items: items)
                 .stroke(Color(red: 0.337, green: 0.212, blue: 0.137).opacity(0.75),
                         style: StrokeStyle(lineWidth: 1, lineCap: .round))
                 .accessibilityHidden(true)
-            PrefectureLabelLeaders(labels: labels.filter { $0.leaderFrom != nil }, dots: true)
+            PrefectureLabelLeaders(labels: labels.filter { $0.leaderFrom != nil }, dots: true, items: items)
                 .fill(Color(red: 0.337, green: 0.212, blue: 0.137).opacity(0.85))
                 .accessibilityHidden(true)
             ForEach(labels) { label in
@@ -274,15 +316,19 @@ struct PrefectureMapLabelLayer: View {
 private struct PrefectureLabelLeaders: Shape {
     let labels: [PrefectureMapLabels.Placement]
     let dots: Bool
+    var items: [String: CGRect] = [:]
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
         for label in labels {
             guard let anchor = label.leaderFrom else { continue }
+            let start = items[label.id].map { PrefectureMapLabels.leaderEnd(from: anchor, to: label.rect, item: $0) } ?? anchor
             if dots {
-                path.addEllipse(in: CGRect(x: anchor.x - 1.5, y: anchor.y - 1.5, width: 3, height: 3))
+                if items[label.id] == nil {
+                    path.addEllipse(in: CGRect(x: anchor.x - 1.5, y: anchor.y - 1.5, width: 3, height: 3))
+                }
             } else {
-                path.move(to: anchor)
+                path.move(to: start)
                 path.addLine(to: PrefectureMapLabels.leaderEnd(from: anchor, to: label.rect))
             }
         }
