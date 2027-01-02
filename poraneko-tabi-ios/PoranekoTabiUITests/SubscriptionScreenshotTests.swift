@@ -125,6 +125,9 @@ final class SubscriptionScreenshotTests: XCTestCase {
         shot("kanji_ja_01_home")
         featured.tap()
         let detail = app.descendants(matching: .any)["entry.detail"]
+        if !detail.waitForExistence(timeout: 4), featured.exists {
+            featured.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap()
+        }
         XCTAssertTrue(detail.waitForExistence(timeout: 10), "detail should open")
         shot("kanji_ja_02_detail")
     }

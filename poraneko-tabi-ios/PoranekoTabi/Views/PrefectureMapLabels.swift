@@ -96,14 +96,55 @@ enum PrefectureMapLabels {
                 y: min(max(anchor.y, rect.minY), rect.maxY))
     }
 
-    private static func segmentCrosses(_ start: CGPoint, _ end: CGPoint, _ rect: CGRect) -> Bool {
-        let area = rect.insetBy(dx: -1, dy: -1)
-        for step in 0...8 {
-            let t = CGFloat(step) / 8
-            let p = CGPoint(x: start.x + (end.x - start.x) * t,
-                            y: start.y + (end.y - start.y) * t)
-            if area.contains(p) { return true }
+    static func segmentCrosses(_ start: CGPoint, _ end: CGPoint, _ rect: CGRect, inset: CGFloat = -1.5) -> Bool {
+        let area = rect.insetBy(dx: inset, dy: inset)
+        if area.contains(start) || area.contains(end) { return true }
+        let dx = end.x - start.x
+        let dy = end.y - start.y
+        var tMin: CGFloat = 0
+        var tMax: CGFloat = 1
+        let checks: [(CGFloat, CGFloat)] = [
+            (-dx, start.x - area.minX),
+            (dx, area.maxX - start.x),
+            (-dy, start.y - area.minY),
+            (dy, area.maxY - start.y),
+        ]
+        for (p, q) in checks {
+            if abs(p) < 1e-6 {
+                if q < 0 { return false }
+            } else {
+                let r = q / p
+                if p < 0 {
+                    if r > tMax { return false }
+                    if r > tMin { tMin = r }
+                } else {
+                    if r < tMin { return false }
+                    if r < tMax { tMax = r }
+                }
+            }
         }
+        return tMin <= tMax
+    }
+
+    static func segmentsIntersect(_ a1: CGPoint, _ a2: CGPoint, _ b1: CGPoint, _ b2: CGPoint) -> Bool {
+        func cross(_ o: CGPoint, _ p: CGPoint, _ q: CGPoint) -> CGFloat {
+            (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x)
+        }
+        func onSeg(_ p: CGPoint, _ q: CGPoint, _ r: CGPoint) -> Bool {
+            q.x <= max(p.x, r.x) + 0.01 && q.x >= min(p.x, r.x) - 0.01 &&
+            q.y <= max(p.y, r.y) + 0.01 && q.y >= min(p.y, r.y) - 0.01
+        }
+        let d1 = cross(a1, a2, b1)
+        let d2 = cross(a1, a2, b2)
+        let d3 = cross(b1, b2, a1)
+        let d4 = cross(b1, b2, a2)
+        if ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0)) {
+            return true
+        }
+        if abs(d1) < 1e-4 && onSeg(a1, b1, a2) { return true }
+        if abs(d2) < 1e-4 && onSeg(a1, b2, a2) { return true }
+        if abs(d3) < 1e-4 && onSeg(b1, a1, b2) { return true }
+        if abs(d4) < 1e-4 && onSeg(b1, a2, b2) { return true }
         return false
     }
 
@@ -138,13 +179,13 @@ enum PrefectureMapLabels {
         var deferred: [Placement] = []
         var anchorPoints: [String: CGPoint] = [:]
 
-        // Collected items sit on the label point; their own name moves just below them,
-        // and other names (and leader lines) keep clear of every item.
+        // Collected items use their collision-free layout; their own name sits close by,
+        // and other names (and leader lines) keep clear of every item and every other leader.
         var items: [String: CGRect] = [:]
-        for shape in shapes where itemCodes.contains(shape.id) {
-            if let rect = MapItemMarker.rect(for: shape, viewport: viewport) {
-                items[shape.id] = rect
-            }
+        var itemCenters: [String: CGPoint] = [:]
+        for placement in MapItemMarker.layout(shapes: shapes, collectedCodes: itemCodes, viewport: viewport) {
+            items[placement.id] = placement.rect
+            itemCenters[placement.id] = placement.center
         }
         func hitsItem(_ rect: CGRect, except own: String? = nil) -> Bool {
             let padded = rect.insetBy(dx: -1.5, dy: -1.5)
@@ -169,6 +210,9 @@ enum PrefectureMapLabels {
                 continue
             }
 
+            if let itemCenter = itemCenters[code], code != "JP-47" {
+                point = itemCenter
+            }
             anchorPoints[code] = point
             if let item = items[code], code != "JP-47" {
                 point.y = item.maxY + 2 + height / 2
@@ -228,114 +272,108 @@ enum PrefectureMapLabels {
             }
             visible.append(visiblePlacement)
         }
-        // Keep the original positions where possible, then place crowded names nearby.
-        // This also ensures long English names remain available at maximum zoom.
+        // Keep the original positions where possible, then place crowded names close to their prefecture/item
+        // with leader lines that never cross another item, label, or leader line.
         if (viewport.zoom >= 2 - 0.001 || (!items.isEmpty && viewport.zoom >= threshold - 0.001)) && !deferred.isEmpty {
             var paths: [String: Path] = [:]
             for shape in shapes { paths[shape.id] = shape.path }
-            let maxDistance = min(105, 36 + max(0, viewport.zoom - 2) * 24)
-            let fallbackDistance = min(110, maxDistance + 36)
-            var fallback = false
+            let maxDistance = min(105, 42 + max(0, viewport.zoom - 2) * 24)
+            let fallbackDistance = min(115, maxDistance + 36)
             let inset = SVGMapParser.okinawaInset.applying(viewport.transform)
 
-            for item in deferred {
-                var best: Placement? = nil
-                var bestScore = CGFloat.greatestFiniteMagnitude
-                let width = item.rect.width
-                let height = item.rect.height
-
-                for offset in relocationOffsets {
-                    let distance = hypot(offset.x / 1.15, offset.y)
-                    if distance > (fallback ? fallbackDistance : maxDistance) || distance >= bestScore { break }
-                    let point = CGPoint(x: item.point.x + offset.x, y: item.point.y + offset.y)
-                    let rect = CGRect(x: point.x - width / 2, y: point.y - height / 2,
-                                      width: width, height: height)
-                    guard bounds.contains(rect), !controls.intersects(rect), !inset.intersects(rect) else { continue }
-                    let padded = rect.insetBy(dx: -2, dy: -2)
-                    if visible.contains(where: { $0.rect.intersects(padded) }) { continue }
-                    if hitsItem(rect, except: item.id) { continue }
-                    if let ownItem = items[item.id], rect.insetBy(dx: -1.5, dy: -1.5).intersects(ownItem) { continue }
-
-                    let own = paths[item.id]?.contains(viewport.viewBoxPoint(from: point)) ?? false
-                    var score = distance + (own ? 0 : 15)
-                    if score >= bestScore { continue }
-
-                    if !own {
-                        let end = leaderEnd(from: item.point, to: rect)
-                        if visible.contains(where: { segmentCrosses(item.point, end, $0.rect) }) {
-                            // Avoid drawing a leader through another name.
-                            if viewport.zoom < 4.9 && !fallback { continue }
-                            score += 60
-                        }
-                    }
-                    for other in visible {
-                        if let anchor = other.leaderFrom,
-                           segmentCrosses(anchor, leaderEnd(from: anchor, to: other.rect), padded) {
-                            score += 60
-                            break
-                        }
-                    }
-                    for other in deferred where other.id != item.id {
-                        if rect.contains(other.point) { score += 8 }
-                    }
-                    if score < bestScore {
-                        bestScore = score
-                        best = Placement(id: item.id, text: item.text, point: point, rect: rect,
-                                         relocated: true, leaderFrom: own ? nil : (anchorPoints[item.id] ?? item.point))
-                    }
-                }
-                if let best = best { visible.append(best) }
-            }
-            fallback = true
-            for item in deferred where !items.isEmpty && !visible.contains(where: { $0.id == item.id }) {
-                var best: Placement? = nil
-                var bestScore = CGFloat.greatestFiniteMagnitude
-                let width = item.rect.width
-                let height = item.rect.height
-
-                for offset in relocationOffsets {
-                    let distance = hypot(offset.x / 1.15, offset.y)
-                    if distance > (fallback ? fallbackDistance : maxDistance) || distance >= bestScore { break }
-                    let point = CGPoint(x: item.point.x + offset.x, y: item.point.y + offset.y)
-                    let rect = CGRect(x: point.x - width / 2, y: point.y - height / 2,
-                                      width: width, height: height)
-                    guard bounds.contains(rect), !controls.intersects(rect), !inset.intersects(rect) else { continue }
-                    let padded = rect.insetBy(dx: -2, dy: -2)
-                    if visible.contains(where: { $0.rect.intersects(padded) }) { continue }
-                    if hitsItem(rect, except: item.id) { continue }
-                    if let ownItem = items[item.id], rect.insetBy(dx: -1.5, dy: -1.5).intersects(ownItem) { continue }
-
-                    let own = paths[item.id]?.contains(viewport.viewBoxPoint(from: point)) ?? false
-                    var score = distance + (own ? 0 : 15)
-                    if score >= bestScore { continue }
-
-                    if !own {
-                        let end = leaderEnd(from: item.point, to: rect)
-                        if visible.contains(where: { segmentCrosses(item.point, end, $0.rect) }) {
-                            // Avoid drawing a leader through another name.
-                            if viewport.zoom < 4.9 && !fallback { continue }
-                            score += 60
-                        }
-                    }
-                    for other in visible {
-                        if let anchor = other.leaderFrom,
-                           segmentCrosses(anchor, leaderEnd(from: anchor, to: other.rect), padded) {
-                            score += 60
-                            break
-                        }
-                    }
-                    for other in deferred where other.id != item.id {
-                        if rect.contains(other.point) { score += 8 }
-                    }
-                    if score < bestScore {
-                        bestScore = score
-                        best = Placement(id: item.id, text: item.text, point: point, rect: rect,
-                                         relocated: true, leaderFrom: own ? nil : (anchorPoints[item.id] ?? item.point))
-                    }
-                }
-                if let best = best { visible.append(best) }
+            func leaderSegment(for label: Placement) -> (CGPoint, CGPoint)? {
+                guard let anchor = label.leaderFrom else { return nil }
+                let start = items[label.id].map { leaderEnd(from: anchor, to: label.rect, item: $0) } ?? anchor
+                let end = leaderEnd(from: anchor, to: label.rect)
+                return (start, end)
             }
 
+            func placeDeferred(_ list: [Placement], allowSoftCrossings: Bool) {
+                let limit = allowSoftCrossings ? fallbackDistance : maxDistance
+                for item in list {
+                    if visible.contains(where: { $0.id == item.id }) { continue }
+                    let anchor = anchorPoints[item.id] ?? item.point
+                    let ownItem = items[item.id]
+                    var best: Placement? = nil
+                    var bestScore = CGFloat.greatestFiniteMagnitude
+                    let width = item.rect.width
+                    let height = item.rect.height
+
+                    for offset in relocationOffsets {
+                        let distance = hypot(offset.x / 1.15, offset.y)
+                        if distance > limit || distance >= bestScore { break }
+                        // Search around the prefecture/item anchor so labels sit close in any direction (up/down/left/right).
+                        let point = CGPoint(x: anchor.x + offset.x, y: anchor.y + offset.y)
+                        let rect = CGRect(x: point.x - width / 2, y: point.y - height / 2,
+                                          width: width, height: height)
+                        guard bounds.contains(rect), !controls.intersects(rect), !inset.intersects(rect) else { continue }
+                        let padded = rect.insetBy(dx: -2, dy: -2)
+                        if visible.contains(where: { $0.rect.intersects(padded) }) { continue }
+                        if hitsItem(rect, except: item.id) { continue }
+                        if let ownItem, rect.insetBy(dx: -1.5, dy: -1.5).intersects(ownItem) { continue }
+
+                        let own = paths[item.id]?.contains(viewport.viewBoxPoint(from: point)) ?? false
+                        var score = distance + (own ? 0 : 12)
+                        if score >= bestScore { continue }
+
+                        var leaderBlocked = false
+                        if !own {
+                            let start = ownItem.map { leaderEnd(from: anchor, to: rect, item: $0) } ?? anchor
+                            let end = leaderEnd(from: anchor, to: rect)
+                            // 1. Leader must not pass through any other item.
+                            let hitsOtherItem = items.contains { key, otherRect in
+                                key != item.id && segmentCrosses(start, end, otherRect, inset: -2.0)
+                            }
+                            if hitsOtherItem {
+                                if !allowSoftCrossings { continue }
+                                score += 180
+                                leaderBlocked = true
+                            }
+                            // 2. Leader must not pass through any existing label.
+                            if visible.contains(where: { segmentCrosses(start, end, $0.rect, inset: -1.5) }) {
+                                if !allowSoftCrossings { continue }
+                                score += 140
+                                leaderBlocked = true
+                            }
+                            // 3. Leader must not cross any existing leader line.
+                            if visible.contains(where: { other in
+                                guard let seg = leaderSegment(for: other) else { return false }
+                                return segmentsIntersect(start, end, seg.0, seg.1)
+                            }) {
+                                if !allowSoftCrossings { continue }
+                                score += 160
+                                leaderBlocked = true
+                            }
+                        }
+                        // 4. Candidate label rect must not sit on top of any existing leader line.
+                        let coversExistingLeader = visible.contains(where: { other in
+                            guard let seg = leaderSegment(for: other) else { return false }
+                            return segmentCrosses(seg.0, seg.1, padded, inset: -1.0)
+                        })
+                        if coversExistingLeader {
+                            if !allowSoftCrossings { continue }
+                            score += 120
+                        }
+                        if leaderBlocked && score >= bestScore { continue }
+
+                        for other in deferred where other.id != item.id {
+                            let otherAnchor = anchorPoints[other.id] ?? other.point
+                            if rect.contains(otherAnchor) { score += 10 }
+                        }
+                        if score < bestScore {
+                            bestScore = score
+                            best = Placement(id: item.id, text: item.text, point: point, rect: rect,
+                                             relocated: true, leaderFrom: own ? nil : anchor)
+                        }
+                    }
+                    if let best = best { visible.append(best) }
+                }
+            }
+
+            placeDeferred(deferred, allowSoftCrossings: false)
+            if !items.isEmpty {
+                placeDeferred(deferred, allowSoftCrossings: true)
+            }
         }
         return visible
     }
@@ -348,8 +386,8 @@ struct PrefectureMapLabelLayer: View {
 
     private func itemRects() -> [String: CGRect] {
         var items: [String: CGRect] = [:]
-        for shape in shapes where itemCodes.contains(shape.id) {
-            if let rect = MapItemMarker.rect(for: shape, viewport: viewport) { items[shape.id] = rect }
+        for placement in MapItemMarker.layout(shapes: shapes, collectedCodes: itemCodes, viewport: viewport) {
+            items[placement.id] = placement.rect
         }
         return items
     }

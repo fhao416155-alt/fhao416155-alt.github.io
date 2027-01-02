@@ -27,15 +27,16 @@ struct JapanMapCanvas: View {
                 } else {
                     // Use the same explicit viewport as the stamps, labels and hit testing.
                     PrefectureBaseMap(shapes: shapes, viewport: viewport, interactive: interactive)
-                    // Collected local items, drawn as small stickers at each prefecture's label point.
-                    ForEach(shapes.filter { collectedCodes.contains($0.id) && MapItemMarker.asset(for: $0.id) != nil }) { shape in
-                        let center = viewport.viewPoint(from: MapItemMarker.anchor(for: shape))
-                        let side = MapItemMarker.side(for: shape, viewport: viewport)
-                        MapItemMarkerView(asset: MapItemMarker.asset(for: shape.id) ?? "", side: side)
-                            .position(center)
+                    // Collected local items, laid out collision-free with tiny leader lines when nudged.
+                    let itemPlacements = MapItemMarker.layout(shapes: shapes, collectedCodes: collectedCodes, viewport: viewport)
+                    MapItemLeaderLayer(placements: itemPlacements)
+                        .allowsHitTesting(false)
+                    ForEach(itemPlacements) { item in
+                        MapItemMarkerView(asset: item.asset, side: item.side)
+                            .position(item.center)
                             .allowsHitTesting(false)
                             .accessibilityElement(children: .ignore)
-                            .accessibilityIdentifier("map.item.\(shape.id)")
+                            .accessibilityIdentifier("map.item.\(item.id)")
                     }
                     if interactive {
                         let _ = language.effective
@@ -50,14 +51,14 @@ struct JapanMapCanvas: View {
                     Color.clear
                         .contentShape(Rectangle())
                         .gesture(dragGesture(in: geo.size))
-                        .simultaneousGesture(magnification)
+                        .simultaneousGesture(magnification(in: geo.size))
                 }
             }
             .overlay(alignment: .bottomTrailing) {
                 if interactive {
                     VStack(spacing: 8) {
-                        zoomButton("+", delta: 0.35)
-                        zoomButton("−", delta: -0.35)
+                        zoomButton("+", delta: 0.35, in: geo.size)
+                        zoomButton("−", delta: -0.35, in: geo.size)
                     }
                     .padding(10)
                 }
@@ -70,14 +71,28 @@ struct JapanMapCanvas: View {
         }
     }
 
-    private var magnification: some Gesture {
+    private func applyZoom(_ target: CGFloat, in size: CGSize) {
+        let oldZoom = zoom
+        let newZoom = min(5, max(1, target))
+        zoom = newZoom
+        if newZoom <= 1.001 {
+            pan = .zero
+        } else {
+            let ratio = oldZoom > 0 ? (newZoom / oldZoom) : 1
+            let scaled = CGSize(width: pan.width * ratio, height: pan.height * ratio)
+            pan = MapViewport.clampedPan(scaled, zoom: newZoom, viewSize: size)
+        }
+    }
+
+    private func magnification(in size: CGSize) -> some Gesture {
         MagnificationGesture()
             .onChanged { value in
                 if gestureZoom == nil { gestureZoom = zoom }
-                zoom = min(5, max(1, (gestureZoom ?? 1) * value))
+                applyZoom((gestureZoom ?? 1) * value, in: size)
             }
             .onEnded { _ in
                 gestureZoom = nil
+                pan = MapViewport.clampedPan(pan, zoom: zoom, viewSize: size)
             }
     }
 
@@ -87,10 +102,11 @@ struct JapanMapCanvas: View {
                 let distance = hypot(value.translation.width, value.translation.height)
                 guard distance > 8 else { return }
                 if gesturePan == nil { gesturePan = pan }
-                pan = CGSize(
+                let proposed = CGSize(
                     width: (gesturePan?.width ?? 0) + value.translation.width,
                     height: (gesturePan?.height ?? 0) + value.translation.height
                 )
+                pan = MapViewport.clampedPan(proposed, zoom: zoom, viewSize: size)
             }
             .onEnded { value in
                 let distance = hypot(value.translation.width, value.translation.height)
@@ -127,9 +143,9 @@ struct JapanMapCanvas: View {
         }
     }
 
-    private func zoomButton(_ title: String, delta: CGFloat) -> some View {
+    private func zoomButton(_ title: String, delta: CGFloat, in size: CGSize) -> some View {
         Button {
-            zoom = min(5, max(1, zoom + delta))
+            applyZoom(zoom + delta, in: size)
         } label: {
             Text(title)
                 .font(.system(size: 18, weight: .bold, design: .rounded))
@@ -140,6 +156,34 @@ struct JapanMapCanvas: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(delta > 0 ? "map.zoomIn" : "map.zoomOut")
+    }
+}
+
+private struct MapItemLeaderLayer: View {
+    let placements: [MapItemMarker.Placement]
+
+    var body: some View {
+        let shifted = placements.filter(\.needsLeader)
+        if !shifted.isEmpty {
+            ZStack {
+                Path { path in
+                    for item in shifted {
+                        let start = PrefectureMapLabels.leaderEnd(from: item.center, to: CGRect(x: item.anchor.x, y: item.anchor.y, width: 0, height: 0), item: item.rect)
+                        path.move(to: item.anchor)
+                        path.addLine(to: start)
+                    }
+                }
+                .stroke(Color(red: 0.337, green: 0.212, blue: 0.137).opacity(0.55),
+                        style: StrokeStyle(lineWidth: 0.85, lineCap: .round))
+                Path { path in
+                    for item in shifted {
+                        path.addEllipse(in: CGRect(x: item.anchor.x - 1.3, y: item.anchor.y - 1.3, width: 2.6, height: 2.6))
+                    }
+                }
+                .fill(Color(red: 0.337, green: 0.212, blue: 0.137).opacity(0.65))
+            }
+            .accessibilityHidden(true)
+        }
     }
 }
 

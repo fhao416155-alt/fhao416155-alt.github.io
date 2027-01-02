@@ -180,4 +180,19 @@ struct MapViewport: Equatable {
     func viewPoint(from viewBoxPoint: CGPoint) -> CGPoint {
         viewBoxPoint.applying(transform)
     }
+
+    /// Clamps pan so the map stays framed inside the viewport and always recenters to .zero at zoom == 1.
+    static func clampedPan(_ pan: CGSize, zoom: CGFloat, viewSize: CGSize) -> CGSize {
+        guard zoom > 1.001, viewSize.width > 0, viewSize.height > 0 else { return .zero }
+        let rect = SVGMapParser.contentRect
+        let base = min(viewSize.width / rect.width, viewSize.height / rect.height)
+        let contentW = rect.width * base * zoom
+        let contentH = rect.height * base * zoom
+        let maxX = max(0, (contentW - viewSize.width) / 2)
+        let maxY = max(0, (contentH - viewSize.height) / 2)
+        return CGSize(
+            width: min(maxX, max(-maxX, pan.width)),
+            height: min(maxY, max(-maxY, pan.height))
+        )
+    }
 }

@@ -87,4 +87,31 @@ final class MapItemMarkerTests: XCTestCase {
             }
         }
     }
+
+    func testAllItemsHaveZeroOverlapAtDefaultZoom() {
+        let shapes = SVGMapParser.load(bundle: .main)
+        let allCodes = Set(PrefectureCatalog.all.map(\.code))
+        for size in [CGSize(width: 343, height: 365), CGSize(width: 361, height: 366), CGSize(width: 398, height: 450)] {
+            let viewport = MapViewport(viewSize: size, zoom: 1, pan: .zero)
+            let items = MapItemMarker.layout(shapes: shapes, collectedCodes: allCodes, viewport: viewport)
+            XCTAssertEqual(items.count, 47)
+            for i in 0..<items.count {
+                for j in (i + 1)..<items.count {
+                    XCTAssertFalse(
+                        items[i].rect.intersects(items[j].rect),
+                        "\(size): \(items[i].id) overlaps \(items[j].id)"
+                    )
+                }
+            }
+        }
+    }
+
+    func testZoomOutClampsAndRecentersToZero() {
+        let size = CGSize(width: 361, height: 366)
+        let recentered = MapViewport.clampedPan(CGSize(width: 240, height: -180), zoom: 1, viewSize: size)
+        XCTAssertEqual(recentered, .zero)
+        let clamped = MapViewport.clampedPan(CGSize(width: 900, height: -900), zoom: 2.4, viewSize: size)
+        XCTAssertLessThan(abs(clamped.width), 400)
+        XCTAssertLessThan(abs(clamped.height), 400)
+    }
 }

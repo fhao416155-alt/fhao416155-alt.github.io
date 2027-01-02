@@ -991,6 +991,7 @@ struct HomeView: View {
             .position(x: width * 0.48, y: height * style.captionCenterY)
         }
         .frame(width: width, height: height)
+        .contentShape(Rectangle())
         .clipShape(RoundedRectangle(cornerRadius: 8 * s, style: .continuous))
         .shadow(color: Color(hex: "#E8719C").opacity(0.22), radius: (isLarge ? 10 : 7) * s, x: 1, y: (isLarge ? 5 : 3) * s)
     }
@@ -1076,6 +1077,7 @@ struct HomeView: View {
                     .shadow(color: Color(hex: "#D66892").opacity(0.18), radius: 3, y: 1.5)
             }
         }
+        .allowsHitTesting(false)
         .allowsHitTesting(false)
     }
 

@@ -468,9 +468,18 @@ final class MapZoomScreenshotTests: XCTestCase {
         try focus(CGPoint(x: 390, y: 770), zoom: 2.4)
         shot("t97_t100_04_kansai")
 
-        // Collected items row under the map, scrolled to show more prefectures.
+        try focus(CGPoint(x: 150, y: 890), zoom: 2.4)
+        shot("t97_t100_04b_kyushu")
+
+        // Zoom all the way back out to default 1.0 and verify map recenters (both Hokkaido and Okinawa visible).
         for _ in 0..<6 { minus.tap() }
         Thread.sleep(forTimeInterval: 0.8)
+        let hokkaidoAfter = element("map.item.JP-01", in: app)
+        let okinawaAfter = element("map.item.JP-47", in: app)
+        XCTAssertTrue(hokkaidoAfter.exists && hokkaidoAfter.frame.midY > 180 && hokkaidoAfter.frame.midY < 580,
+                      "Hokkaido should recenter after zoom-out: \(hokkaidoAfter.frame)")
+        XCTAssertTrue(okinawaAfter.exists && okinawaAfter.frame.midX > 20 && okinawaAfter.frame.midY > 180,
+                      "Okinawa should recenter after zoom-out: \(okinawaAfter.frame)")
         shot("t97_t100_05_items_row")
         let row = app.scrollViews.allElementsBoundByIndex.last
         if let row, row.exists {
