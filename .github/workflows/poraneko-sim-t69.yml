@@ -71,10 +71,35 @@ jobs:
           if grep -q "\*\* TEST BUILD FAILED \*\*\|BUILD FAILED" "$RUNNER_TEMP/unit.log"; then echo "::error::build failed"; exit 1; fi
           if grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/unit.log"; then echo "UNIT_TESTS=passed" >> "$GITHUB_STEP_SUMMARY"; else echo "UNIT_TESTS=failed (see log)" >> "$GITHUB_STEP_SUMMARY"; fi
 
-      - name: Screenshots (season backgrounds UI test)
+      - name: Screenshots (zoomed map UI test)
         run: |
           set -o pipefail
           rm -rf /tmp/poraneko-screenshots; mkdir -p /tmp/poraneko-screenshots
+          xcodebuild test-without-building -scheme PoranekoTabi \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -only-testing:PoranekoTabiUITests/MapZoomScreenshotTests \
+            -parallel-testing-enabled NO \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee "$RUNNER_TEMP/map.log" \
+            | grep -E --line-buffered "error:|failed|passed|TEST" || true
+          cp "$RUNNER_TEMP/map.log" /tmp/poraneko-screenshots/map_ui_log.txt || true
+          ls -la /tmp/poraneko-screenshots
+
+      - name: Upload map screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: poraneko-sim-t69-map-${{ github.run_number }}
+          path: |
+            /tmp/poraneko-screenshots/t97_*.png
+            /tmp/poraneko-screenshots/map_ui_log.txt
+          if-no-files-found: warn
+          retention-days: 5
+
+      - name: Screenshots (season backgrounds UI test)
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/poraneko-screenshots
           xcodebuild test-without-building -scheme PoranekoTabi \
             -destination "platform=iOS Simulator,id=$UDID" \
             -only-testing:PoranekoTabiUITests/SeasonBackgroundScreenshotTests/testScreenshots \
@@ -118,20 +143,6 @@ jobs:
           fi
           cat /tmp/poraneko-screenshots/invite_share_*.txt 2>/dev/null || true
           cp "$RUNNER_TEMP/invite.log" /tmp/poraneko-screenshots/invite_ui_log.txt || true
-          ls -la /tmp/poraneko-screenshots
-
-      - name: Screenshots (zoomed map UI test)
-        run: |
-          set -o pipefail
-          mkdir -p /tmp/poraneko-screenshots
-          xcodebuild test-without-building -scheme PoranekoTabi \
-            -destination "platform=iOS Simulator,id=$UDID" \
-            -only-testing:PoranekoTabiUITests/MapZoomScreenshotTests \
-            -parallel-testing-enabled NO \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
-            2>&1 | tee "$RUNNER_TEMP/map.log" \
-            | grep -E --line-buffered "error:|failed|passed|TEST" || true
-          cp "$RUNNER_TEMP/map.log" /tmp/poraneko-screenshots/map_ui_log.txt || true
           ls -la /tmp/poraneko-screenshots
 
       - name: Upload first screenshots

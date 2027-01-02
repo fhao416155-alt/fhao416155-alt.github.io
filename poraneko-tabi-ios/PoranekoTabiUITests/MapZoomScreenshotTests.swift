@@ -100,10 +100,10 @@ final class MapZoomScreenshotTests: XCTestCase {
         return result
     }
 
-    private func checkLabels(_ app: XCUIApplication, expectedPresent: Bool) throws -> [(String, String, CGRect)] {
+    private func checkLabels(_ app: XCUIApplication, expectedPresent: Bool, minimumCount: Int = 4) throws -> [(String, String, CGRect)] {
         let labels = try visibleLabels(app)
         if expectedPresent {
-            XCTAssertGreaterThan(labels.count, 3, "Zoomed map should show prefecture names")
+            XCTAssertGreaterThanOrEqual(labels.count, minimumCount, "Zoomed map should show prefecture names")
         } else {
             XCTAssertTrue(labels.isEmpty, "Default map should hide zoom labels")
         }
@@ -270,8 +270,9 @@ final class MapZoomScreenshotTests: XCTestCase {
                     let okinawa = element("map.label.JP-47", in: app)
                     XCTAssertTrue(okinawa.waitForExistence(timeout: 5))
                     XCTAssertEqual(okinawa.label, "冲绳")
-                    _ = try checkLabels(app, expectedPresent: true)
                     shot("t97_zh_map_okinawa")
+                    // The isolated Okinawa inset may be the only visible region.
+                    _ = try checkLabels(app, expectedPresent: true, minimumCount: 1)
                 }
             }
             app.terminate()
