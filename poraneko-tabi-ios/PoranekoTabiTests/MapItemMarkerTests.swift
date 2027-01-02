@@ -1,3 +1,4 @@
+import UIKit
 import SwiftUI
 import XCTest
 @testable import PoranekoTabi
@@ -45,8 +46,14 @@ final class MapItemMarkerTests: XCTestCase {
 
         // Only prefectures with an item image get a marker; the paw stamp is never used.
         XCTAssertEqual(MapItemMarker.asset(for: "JP-27"), "souvenir_osaka_takoyaki")
-        XCTAssertEqual(MapItemMarker.asset(for: "JP-13"), "souvenir_tokyo_tower")
-        XCTAssertNil(MapItemMarker.asset(for: "JP-02"))
+        XCTAssertEqual(MapItemMarker.asset(for: "JP-13"), "souvenir_jp13_tokyo_banana")
+        // Every prefecture now has its own local specialty image.
+        for prefecture in PrefectureCatalog.all {
+            let asset = MapItemMarker.asset(for: prefecture.code)
+            XCTAssertNotNil(asset, "Missing item image for \(prefecture.code)")
+            if let asset { XCTAssertNotNil(UIImage(named: asset), "Missing asset \(asset)") }
+        }
+        XCTAssertEqual(Set(PrefectureCatalog.all.compactMap(\.souvenirAsset)).count, 47, "Item images must not be shared")
     }
 
     func testCollectedItemNamesSitBelowTheirItem() {

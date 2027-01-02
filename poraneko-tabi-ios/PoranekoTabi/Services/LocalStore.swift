@@ -228,16 +228,27 @@ final class LocalStore: ObservableObject {
     /// Screenshot-only: adds Hokkaido as a location-visit item so the map shows a large prefecture item.
     /// Removed again on demo launches without the argument, so other screenshots stay unchanged.
     private func applyMapItemScreenshotSeed() {
-        let seeded = ProcessInfo.processInfo.arguments.contains("-UITEST_MAP_ITEM_HOKKAIDO")
+        let args = ProcessInfo.processInfo.arguments
+        let allSeeded = args.contains("-UITEST_MAP_ITEMS_ALL")
+        let seeded = args.contains("-UITEST_MAP_ITEM_HOKKAIDO") || allSeeded
         var visits = snapshot.companion.locationUnlocks ?? []
+        let before = visits.map(\.prefectureCode)
+        if allSeeded {
+            for prefecture in PrefectureCatalog.all where !visits.contains(where: { $0.prefectureCode == prefecture.code }) {
+                visits.append(CatUnlock(prefectureCode: prefecture.code, unlockedAt: Date()))
+            }
+        } else {
+            // Drop items left by an earlier all-items screenshot launch.
+            let demoCodes: Set<String> = ["JP-01", "JP-13", "JP-26", "JP-27"]
+            visits.removeAll { !demoCodes.contains($0.prefectureCode) }
+        }
         let has = visits.contains { $0.prefectureCode == "JP-01" }
         if seeded && !has {
             visits.append(CatUnlock(prefectureCode: "JP-01", unlockedAt: Date()))
         } else if !seeded && has {
             visits.removeAll { $0.prefectureCode == "JP-01" }
-        } else {
-            return
         }
+        if visits.map(\.prefectureCode) == before { return }
         snapshot.companion.locationUnlocks = visits
         StorePersistence.syncDerived(&snapshot)
         try? StorePersistence.save(snapshot, to: directory)

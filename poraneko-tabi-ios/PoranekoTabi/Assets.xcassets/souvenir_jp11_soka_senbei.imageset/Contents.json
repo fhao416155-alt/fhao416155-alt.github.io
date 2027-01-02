@@ -1,0 +1,16 @@
+{
+  "images": [
+    {
+      "filename": "souvenir_jp11_soka_senbei.png",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "template-rendering-intent": "original",
+    "preserves-vector-representation": false
+  }
+}

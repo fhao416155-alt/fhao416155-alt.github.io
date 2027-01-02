@@ -414,4 +414,83 @@ final class MapZoomScreenshotTests: XCTestCase {
         shot("t97_items_05_hokkaido")
         app.terminate()
     }
+
+    /// T-100: every prefecture collected, so all 47 local specialty items show on the map and in the item row.
+    func test4AllPrefectureItems() throws {
+        let app = launch("ja", "ja_JP", extraArguments: ["-UITEST_MAP_ITEMS_ALL"])
+        XCTAssertTrue(element("map.item.JP-02", in: app).waitForExistence(timeout: 5), "Aomori item should be visible")
+        shot("t97_t100_01_default_all")
+
+        let plus = app.buttons["map.zoomIn"].firstMatch
+        let minus = app.buttons["map.zoomOut"].firstMatch
+        for _ in 0..<3 { plus.tap() } // 2.05
+        var labels = try checkLabels(app, expectedPresent: true)
+
+        var known = labels.filter { anchors[$0.0] != nil && !relocatedIDs.contains($0.0) }
+        var best: CGFloat = 0
+        var scale: CGFloat = 0.88
+        for a in known {
+            for b in known {
+                let d = anchors[b.0]!.x - anchors[a.0]!.x
+                if abs(d) > abs(best) && abs(d) > 1 {
+                    best = d
+                    scale = (b.2.midX - a.2.midX) / d
+                }
+            }
+        }
+        let center = CGPoint(x: app.frame.midX, y: 395)
+        let mapHeight: CGFloat = 362
+        print("T100 scale=\(scale) known=\(known.map { $0.0 })")
+
+        func focus(_ target: CGPoint, zoom: CGFloat) throws {
+            for _ in 0..<5 {
+                let current = try visibleLabels(app).filter { anchors[$0.0] != nil && !relocatedIDs.contains($0.0) }
+                guard let ref = current.min(by: {
+                    hypot($0.2.midX - center.x, $0.2.midY - center.y) < hypot($1.2.midX - center.x, $1.2.midY - center.y)
+                }), let a = anchors[ref.0] else { return }
+                let s = scale * zoom / 2.05
+                let p = CGPoint(x: ref.2.midX + (target.x - a.x) * s, y: ref.2.midY + (target.y - a.y) * s)
+                let dx = center.x - p.x
+                let dy = center.y - p.y
+                if hypot(dx, dy) < 12 { return }
+                drag(dx, dy, center: center, height: mapHeight, app: app)
+            }
+        }
+
+        try focus(CGPoint(x: 786, y: 200), zoom: 2.05)
+        shot("t97_t100_02_hokkaido")
+
+        try focus(CGPoint(x: 610, y: 690), zoom: 2.05)
+        plus.tap() // 2.40
+        try focus(CGPoint(x: 610, y: 690), zoom: 2.4)
+        shot("t97_t100_03_kanto")
+
+        try focus(CGPoint(x: 390, y: 770), zoom: 2.4)
+        shot("t97_t100_04_kansai")
+
+        // Collected items row under the map, scrolled to show more prefectures.
+        for _ in 0..<6 { minus.tap() }
+        Thread.sleep(forTimeInterval: 0.8)
+        shot("t97_t100_05_items_row")
+        let row = app.scrollViews.allElementsBoundByIndex.last
+        if let row, row.exists {
+            row.swipeLeft()
+            shot("t97_t100_06_items_row_scrolled")
+            row.swipeLeft()
+            shot("t97_t100_07_items_row_scrolled2")
+        }
+        let seeAll = app.buttons["ぜんぶ見る"].firstMatch
+        if seeAll.exists {
+            seeAll.tap()
+            Thread.sleep(forTimeInterval: 1.2)
+            shot("t97_t100_08_see_all")
+            app.swipeUp()
+            shot("t97_t100_09_see_all_scrolled")
+        }
+        app.terminate()
+
+        // Restore the plain demo state for later screenshots.
+        let reset = launch("ja", "ja_JP")
+        reset.terminate()
+    }
 }
