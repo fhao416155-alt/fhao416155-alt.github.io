@@ -18,7 +18,7 @@ private struct SettingsSectionTagBackground: ViewModifier {
     @EnvironmentObject private var theme: ThemeManager
 
     func body(content: Content) -> some View {
-        if theme.palette.isDark {
+        if !SettingsScrapbook.enabled(theme) {
             content
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
@@ -26,45 +26,13 @@ private struct SettingsSectionTagBackground: ViewModifier {
                     Capsule().fill(SettingsSkinStyle.current(theme)?.card ?? Color(red: 0.98, green: 0.96, blue: 0.92).opacity(0.96))
                 )
         } else {
-            SettingsWashiTagText(content: content)
-        }
-    }
-}
-
-private struct SettingsWashiTagText<Label: View>: View {
-    @EnvironmentObject private var theme: ThemeManager
-    let content: Label
-
-    private var tapeAsset: String {
-        switch CuteDecorKind.current(theme) {
-        case .spring: return "tape_pink"
-        case .summer: return "tape_blue_summer"
-        case .autumn: return "tape_pink_autumn"
-        case .winter: return "tape_blue_winter"
-        case .animeGirl: return "tape_pink_animeGirl"
-        case .animeBoy: return "tape_blue_animeBoy"
-        case .custom: return "tape_kraft"
-        }
-    }
-
-    var body: some View {
-        content
-            .padding(.horizontal, 16)
-            .padding(.vertical, 5)
-            .background {
-                ZStack {
-                    Capsule().fill(Color(red: 0.99, green: 0.97, blue: 0.93))
-                    Image(tapeAsset)
-                        .resizable()
-                        .interpolation(.high)
-                        .opacity(0.92)
-                    Capsule().fill(Color.white.opacity(0.22))
+            content
+                .padding(.horizontal, 17)
+                .padding(.vertical, 6)
+                .background {
+                    SettingsSectionTape(kind: CuteDecorKind.current(theme))
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-                .rotationEffect(.degrees(-2))
-                .shadow(color: Color.black.opacity(0.08), radius: 1.5, y: 1)
-                .accessibilityHidden(true)
-            }
+        }
     }
 }
 
@@ -122,14 +90,31 @@ struct SettingsView: View {
                     .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                     .padding(.horizontal, 12)
                     .frame(minWidth: 142, maxWidth: 210, minHeight: 44)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(additionalStyle?.secondaryCard ?? theme.palette.cardBgSecondary)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke((additionalStyle?.ink ?? theme.palette.textPrimary).opacity(0.65), lineWidth: 1.2)
-                    )
+                    .background {
+                        if SettingsScrapbook.enabled(theme) {
+                            let kind = CuteDecorKind.current(theme)
+                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                .fill(Color(red: 1, green: 0.985, blue: 0.95))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                        .fill(kind.line.opacity(0.17))
+                                }
+                                .shadow(color: kind.ink.opacity(0.12), radius: 1, y: 1)
+                        } else {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(additionalStyle?.secondaryCard ?? theme.palette.cardBgSecondary)
+                        }
+                    }
+                    .overlay {
+                        if SettingsScrapbook.enabled(theme) {
+                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                .strokeBorder(CuteDecorKind.current(theme).ink.opacity(0.55),
+                                              style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                        } else {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .stroke((additionalStyle?.ink ?? theme.palette.textPrimary).opacity(0.65), lineWidth: 1.2)
+                        }
+                    }
                     .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .fixedSize(horizontal: true, vertical: false)
@@ -152,6 +137,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings.language.note")
         }
         .padding(.vertical, 6)
+        .modifier(SettingsContentInset(top: 3, bottom: 1))
     }
 
     var body: some View {
@@ -193,14 +179,25 @@ struct SettingsView: View {
                     Button {
                         showTheme = true
                     } label: {
-                        HStack {
-                            Label(L10n.themeTitle, systemImage: "paintpalette.fill")
-                                .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
+                        HStack(spacing: 8) {
+                            if SettingsScrapbook.enabled(theme) {
+                                Label(L10n.themeTitle, systemImage: "paintpalette.fill")
+                                    .labelStyle(SettingsIllustratedLabelStyle(asset: "settings_art_palette", size: 36))
+                                    .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
+                            } else {
+                                Label(L10n.themeTitle, systemImage: "paintpalette.fill")
+                                    .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
+                            }
                             Spacer()
+                            if SettingsScrapbook.enabled(theme) {
+                                SettingsSeasonSticker(width: 52, height: 38)
+                                    .padding(.trailing, 4)
+                            }
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 13, weight: .bold))
                                 .foregroundStyle((additionalStyle?.secondaryInk ?? theme.palette.textSecondary))
                         }
+                        .modifier(SettingsContentInset(top: 4, bottom: 2))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -214,26 +211,30 @@ struct SettingsView: View {
                     Toggle(L10n.noticesDemo, isOn: $store.demoMode)
                         .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                         .tint(theme.palette.accentGreen)
+                        .modifier(SettingsContentInset(top: 4, bottom: 2))
                         .accessibilityIdentifier("settings.demo")
                     Text(L10n.noticesAbout)
                         .font(.footnote)
                         .foregroundStyle((additionalStyle?.secondaryInk ?? theme.palette.textSecondary))
+                        .modifier(SettingsContentInset(top: 4, bottom: 2))
                 }
-                .listRowBackground(SettingsSkinCard())
+                .listRowBackground(SettingsSkinCard(tape: .topTrailing))
 
                 Section {
                     Link(destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) {
                         Label(L10n.pwTerms, systemImage: "doc.text")
                             .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                     }
+                    .modifier(SettingsContentInset(top: 4, bottom: 2))
                     .accessibilityIdentifier("settings.terms")
                     Link(destination: URL(string: "https://fhao416155-alt.github.io/poranekotabi/privacy.html")!) {
                         Label(L10n.pwPrivacy, systemImage: "hand.raised")
                             .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                     }
+                    .modifier(SettingsContentInset(top: 4, bottom: 2))
                     .accessibilityIdentifier("settings.privacy")
                 }
-                .listRowBackground(SettingsSkinCard())
+                .listRowBackground(SettingsSkinCard(tape: .topLeading))
             }
             .scrollContentBackground(.hidden)
             .clipped()

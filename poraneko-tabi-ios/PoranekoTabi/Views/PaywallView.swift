@@ -225,25 +225,41 @@ struct SubscriptionSettingsSection: View {
 
             subscriptionDivider
 
-            Button(L10n.pwManage) {
-                Task { await subscription.manage() }
-            }
-            .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
-            .buttonStyle(.plain)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 11)
-            .accessibilityIdentifier("settings.manage")
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Button(L10n.pwManage) {
+                        Task { await subscription.manage() }
+                    }
+                    .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 11)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("settings.manage")
 
-            subscriptionDivider
+                    subscriptionDivider
 
-            Button(L10n.pwRestore) {
-                Task { await subscription.restore() }
+                    Button(L10n.pwRestore) {
+                        Task { await subscription.restore() }
+                    }
+                    .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 11)
+                    .accessibilityIdentifier("settings.restore")
+                }
+                if SettingsScrapbook.enabled(theme) {
+                    Image(decorative: "settings_art_camera")
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(width: 54, height: 54)
+                        .rotationEffect(.degrees(6))
+                        .padding(.trailing, 3)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                }
             }
-            .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
-            .buttonStyle(.plain)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 11)
-            .accessibilityIdentifier("settings.restore")
 
             if let msg = subscription.paywallMessage, !msg.isEmpty, !subscription.showPaywall {
                 Text(msg)
@@ -253,6 +269,7 @@ struct SubscriptionSettingsSection: View {
             }
             }
             .padding(.vertical, 2)
+            .modifier(SettingsContentInset(top: 4, bottom: 2))
         } header: {
             SettingsPageHeaderLabel(title: L10n.pwSubSection)
         }
@@ -261,7 +278,7 @@ struct SubscriptionSettingsSection: View {
         Section {
             inviteBlock
         }
-        .listRowBackground(SettingsSkinCard(tape: .topTrailing, sticker: SettingsSticker.asset(theme)))
+        .listRowBackground(SettingsSkinCard(tape: .topTrailing))
     }
 
     /// Soft stitched divider between the rows of the grouped subscription card.
@@ -316,7 +333,14 @@ struct SubscriptionSettingsSection: View {
         } label: {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Label(L10n.invTitle, systemImage: "gift.fill")
+                    Group {
+                        if SettingsScrapbook.enabled(theme) {
+                            Label(L10n.invTitle, systemImage: "gift.fill")
+                                .labelStyle(SettingsIllustratedLabelStyle(asset: "settings_art_gift", size: 30))
+                        } else {
+                            Label(L10n.invTitle, systemImage: "gift.fill")
+                        }
+                    }
                         .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
                         .fixedSize(horizontal: false, vertical: true)
@@ -335,6 +359,7 @@ struct SubscriptionSettingsSection: View {
                     .foregroundStyle((additionalStyle?.ink ?? theme.palette.textPrimary))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(SettingsContentInset(top: 5, bottom: 2))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

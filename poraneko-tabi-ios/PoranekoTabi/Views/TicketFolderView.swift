@@ -713,8 +713,8 @@ struct TicketListThumbnail: View {
 
     private var categoryAsset: String {
         switch category {
-        case .train: return "sticker_shinkansen"
-        case .shrine: return "sticker_torii"
+        case .train: return "ticket_cat_train"
+        case .shrine: return "ticket_cat_shrine"
         case .cafe: return "ticket_cat_cafe"
         case .other: return "ticket_cat_other"
         }

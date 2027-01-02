@@ -134,102 +134,11 @@ struct SettingsSkinCard: View {
     var grouped: Bool = false
 
     var body: some View {
-        if theme.palette.isDark {
-            if let style = SettingsSkinStyle.current(theme) {
-                style.card.opacity(0.96)
-            } else {
-                theme.palette.cardBg
-            }
+        if !SettingsScrapbook.enabled(theme) {
+            theme.palette.cardBg
         } else {
             SettingsDecoratedCard(kind: CuteDecorKind.current(theme), tape: tape, sticker: sticker, grouped: grouped)
         }
-    }
-}
-
-/// T-99: settings cards use the same illustrated stationery frames as home, plus washi tape
-/// on some corners and an occasional small skin sticker. Decorations stay inside the card
-/// bounds because list rows clip their background.
-struct SettingsDecoratedCard: View {
-    var kind: CuteDecorKind
-    var tape: SettingsTapeCorner
-    var sticker: String?
-    var grouped: Bool
-
-    private var tapeAsset: String {
-        switch kind {
-        case .spring: return "tape_pink"
-        case .summer: return "tape_yellow"
-        case .autumn: return "tape_green_autumn"
-        case .winter: return "tape_pink_winter"
-        case .animeGirl: return "tape_pink_animeGirl"
-        case .animeBoy: return "tape_blue_animeBoy"
-        case .custom: return "tape_kraft"
-        }
-    }
-
-    private var secondTapeAsset: String {
-        switch kind {
-        case .spring: return "tape_blue"
-        case .summer: return "tape_pink_summer"
-        case .autumn: return "tape_pink_autumn"
-        case .winter: return "tape_blue_winter"
-        case .animeGirl: return "tape_blue_animeGirl"
-        case .animeBoy: return "tape_pink_animeBoy"
-        case .custom: return "tape_kraft"
-        }
-    }
-
-    var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            // Tall cards use the richer full card frame (lace, stitching, corner motifs);
-            // short rows keep the compact frame whose corners stay proportional.
-            let rich = h >= 84
-            ZStack(alignment: .topLeading) {
-                CuteCardDecoration(kind: kind, radius: 14, compact: !rich)
-
-                if tape != .none {
-                    let tw: CGFloat = 62
-                    let th: CGFloat = 18
-                    Image(tapeAsset)
-                        .resizable()
-                        .interpolation(.high)
-                        .frame(width: tw, height: th)
-                        .rotationEffect(.degrees(tape == .topTrailing || tape == .bottomTrailing ? 38 : -38))
-                        .position(
-                            x: tape == .topLeading ? 24 : w - 24,
-                            y: tape == .bottomTrailing ? h - 15 : 15
-                        )
-                        .shadow(color: Color.black.opacity(0.08), radius: 1, y: 1)
-                }
-
-                if grouped {
-                    Image(secondTapeAsset)
-                        .resizable()
-                        .interpolation(.high)
-                        .frame(width: 56, height: 16)
-                        .rotationEffect(.degrees(38))
-                        .position(x: w - 22, y: h - 13)
-                        .shadow(color: Color.black.opacity(0.08), radius: 1, y: 1)
-                }
-
-                if let sticker, UIImage(named: sticker) != nil {
-                    Image(sticker)
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
-                        .frame(width: 34, height: 34)
-                        .rotationEffect(.degrees(10))
-                        .position(x: w - 44, y: h - 22)
-                        .shadow(color: Color.black.opacity(0.10), radius: 1.5, y: 1)
-                }
-            }
-            .frame(width: w, height: h)
-            .clipped()
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 
